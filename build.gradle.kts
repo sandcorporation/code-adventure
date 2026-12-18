@@ -21,3 +21,16 @@ tasks.test {
     // 입력이 저장소 전체 파일이라 Gradle 이 변화를 못 본다. 늘 돈다.
     outputs.upToDateWhen { false }
 }
+
+// 제3자 목록 대조용: 각 모듈의 런타임 의존성(group:name:version)을 build/runtime-deps.txt 에 쓴다.
+subprojects {
+    tasks.register("runtimeDeps") {
+        val out = layout.buildDirectory.file("runtime-deps.txt")
+        doLast {
+            val ids = project.configurations.getByName("runtimeClasspath").resolvedConfiguration.resolvedArtifacts
+                .map { "${it.moduleVersion.id.group}:${it.moduleVersion.id.name}:${it.moduleVersion.id.version}" }
+                .toSortedSet()
+            out.get().asFile.apply { parentFile.mkdirs() }.writeText(ids.joinToString("\n", postfix = "\n"))
+        }
+    }
+}

@@ -1,0 +1,23 @@
+services:
+  dungeon:
+    image: ${DUNGEON_IMAGE:-ghcr.io/sandcorporation/dungeon:latest}
+    restart: unless-stopped
+    ports:
+      - "${DUNGEON_PORT:-8080}:8080"
+    environment:
+      # 첫 관리자: 처음 띄울 때만 필요하다. 기본값은 없다. 로그인한 뒤 .env 에서 지운다.
+      DUNGEON_ADMIN_USERNAME: ${DUNGEON_ADMIN_USERNAME:-}
+      DUNGEON_ADMIN_PASSWORD: ${DUNGEON_ADMIN_PASSWORD:-}
+      DUNGEON_ADMIN_DISPLAY_NAME: ${DUNGEON_ADMIN_DISPLAY_NAME:-}
+      DUNGEON_ACADEMY_NAME: ${DUNGEON_ACADEMY_NAME:-}
+    volumes:
+      - dungeon-data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c '</dev/tcp/127.0.0.1/8080'"]
+      interval: 10s
+      timeout: 3s
+      retries: 12
+      start_period: 20s
+
+volumes:
+  dungeon-data:

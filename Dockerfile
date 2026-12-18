@@ -1,0 +1,39 @@
+# 설치본 이미지 하나: 화면 정적 파일 + 백엔드(Spring Boot). 데이터는 /data 볼륨의 SQLite 파일 하나.
+# 실행기 산출물(compiler.wasm 등)은 빌드 때 해시를 확인해 받아 이미지 안에 넣는다. 실행 때는 바깥 주소를 쓰지 않는다.
+
+FROM node:22-slim AS web
+WORKDIR /src
+COPY web/package.json web/package-lock.json web/
+RUN cd web && npm ci
+COPY brand.json theme.json ./
+COPY levels levels
+COPY engine/src engine/src
+COPY web web
+# prebuild 가 실행기 파일을 받아 SHA-256 을 확인한다. 화면은 web/dist 로 나온다.
+RUN cd web && npm run build
+
+FROM eclipse-temurin:21-jdk AS backend
+WORKDIR /src
+COPY gradlew settings.gradle.kts build.gradle.kts gradle.properties ./
+COPY gradle gradle
+COPY engine/build.gradle.kts engine/
+COPY backend/build.gradle.kts backend/
+RUN ./gradlew --no-daemon -q help
+COPY engine engine
+COPY backend backend
+COPY --from=web /src/web/dist backend/src/main/resources/static
+RUN ./gradlew --no-daemon :backend:bootJar -x test --console=plain \
+ && cp backend/build/libs/*.jar /app.jar
+
+FROM eclipse-temurin:21-jre
+RUN useradd --system --uid 10001 --home-dir /data dungeon && mkdir -p /data && chown dungeon /data
+COPY --from=backend /app.jar /app/app.jar
+USER dungeon
+ENV DUNGEON_DATA_DIR=/data \
+    SERVER_PORT=8080 \
+    SERVER_COMPRESSION_ENABLED=true \
+    SERVER_COMPRESSION_MIME_TYPES=text/html,text/css,application/javascript,text/javascript,application/json,application/wasm,application/octet-stream,model/gltf-binary \
+    JAVA_TOOL_OPTIONS="-XX:MaxRAMPercentage=70"
+VOLUME /data
+EXPOSE 8080
+ENTRYPOINT ["java", "-jar", "/app/app.jar"]

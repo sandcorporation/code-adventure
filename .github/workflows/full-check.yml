@@ -150,6 +150,11 @@ jobs:
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 21, cache: gradle }
       - run: ./gradlew :test --console=plain
+      # 제3자 목록 ↔ 의존성 대조(설치본 라이선스 고지)
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: ./gradlew runtimeDeps --console=plain
+      - run: node --test scripts/install/third-party.test.mjs
 
   # 이 잡이 초록인 run 만 「마지막 초록」으로 센다(scripts/ci/last-green.sh). 건너뛴 run 에선 skipped.
   full-check:
