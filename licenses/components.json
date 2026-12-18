@@ -1,0 +1,44 @@
+{
+  "_": "제3자 구성 요소 표. 의존성(Gradle 런타임 클래스패스·npm 운영 의존성)은 scripts/install/third-party.mjs 가 이 표의 match 로 찾아 목록을 만든다. 표에 없는 의존성이 생기면 생성기와 시험이 실패한다.",
+  "java": [
+    { "name": "Spring Framework", "url": "https://github.com/spring-projects/spring-framework", "license": "Apache-2.0", "match": ["org.springframework:"] },
+    { "name": "Spring Boot", "url": "https://github.com/spring-projects/spring-boot", "license": "Apache-2.0", "match": ["org.springframework.boot:"] },
+    { "name": "Spring Security", "url": "https://github.com/spring-projects/spring-security", "license": "Apache-2.0", "match": ["org.springframework.security:"] },
+    { "name": "Apache Tomcat (embed)", "url": "https://tomcat.apache.org/", "license": "Apache-2.0", "match": ["org.apache.tomcat.embed:"] },
+    { "name": "Jackson", "url": "https://github.com/FasterXML/jackson", "license": "Apache-2.0", "match": ["tools.jackson.core:", "com.fasterxml.jackson.core:", "com.fasterxml:classmate"] },
+    { "name": "SLF4J", "url": "https://www.slf4j.org/", "license": "MIT", "match": ["org.slf4j:"] },
+    { "name": "Logback", "url": "https://logback.qos.ch/", "license": "EPL-1.0", "note": "EPL 1.0 / LGPL 2.1 겸용. EPL 1.0 으로 쓴다", "match": ["ch.qos.logback:"] },
+    { "name": "Apache Log4j API", "url": "https://logging.apache.org/log4j/", "license": "Apache-2.0", "match": ["org.apache.logging.log4j:"] },
+    { "name": "Apache Commons Logging", "url": "https://commons.apache.org/proper/commons-logging/", "license": "Apache-2.0", "match": ["commons-logging:"] },
+    { "name": "Micrometer", "url": "https://micrometer.io/", "license": "Apache-2.0", "match": ["io.micrometer:"] },
+    { "name": "Flyway", "url": "https://github.com/flyway/flyway", "license": "Apache-2.0", "match": ["org.flywaydb:"] },
+    { "name": "HikariCP", "url": "https://github.com/brettwooldridge/HikariCP", "license": "Apache-2.0", "match": ["com.zaxxer:"] },
+    { "name": "SQLite JDBC (xerial)", "url": "https://github.com/xerial/sqlite-jdbc", "license": "Apache-2.0", "note": "안에 든 SQLite 는 퍼블릭 도메인", "match": ["org.xerial:"] },
+    { "name": "Hibernate Validator", "url": "https://hibernate.org/validator/", "license": "Apache-2.0", "match": ["org.hibernate.validator:"] },
+    { "name": "Jakarta Validation API", "url": "https://github.com/jakartaee/validation", "license": "Apache-2.0", "match": ["jakarta.validation:"] },
+    { "name": "Jakarta Annotations API", "url": "https://github.com/jakartaee/common-annotations-api", "license": "EPL-2.0", "note": "EPL 2.0 / GPL 2.0 + Classpath Exception 겸용. EPL 2.0 으로 쓴다", "match": ["jakarta.annotation:"] },
+    { "name": "JBoss Logging", "url": "https://github.com/jboss-logging/jboss-logging", "license": "Apache-2.0", "match": ["org.jboss.logging:"] },
+    { "name": "JSpecify", "url": "https://jspecify.dev/", "license": "Apache-2.0", "match": ["org.jspecify:"] },
+    { "name": "SnakeYAML", "url": "https://bitbucket.org/snakeyaml/snakeyaml", "license": "Apache-2.0", "match": ["org.yaml:"] },
+    { "name": "JavaParser", "url": "https://github.com/javaparser/javaparser", "license": "Apache-2.0", "note": "Apache 2.0 / LGPL 3.0 겸용. Apache 2.0 으로 쓴다", "match": ["com.github.javaparser:"] }
+  ],
+  "npm": [
+    { "name": "Three.js", "url": "https://threejs.org/", "license": "MIT", "licenseText": "MIT-three.js.txt", "match": ["three"] }
+  ],
+  "runner": [
+    { "name": "TeaVM", "url": "https://github.com/konsoletyper/teavm", "license": "Apache-2.0", "note": "브라우저에서 Java 를 wasm 으로 바꾼다. 클래스 라이브러리 `runtime-classlib-teavm.bin` 포함", "files": ["runtime-classlib-teavm.bin"] },
+    { "name": "teavm-javac", "url": "https://github.com/konsoletyper/teavm-javac", "license": "Apache-2.0", "note": "javac 를 TeaVM 으로 옮긴 것. 학생 소스를 브라우저에서 컴파일한다", "files": ["compiler.wasm", "compiler.wasm-runtime.js", "compile-classlib-teavm.bin"] },
+    { "name": "javac (OpenJDK)", "url": "https://github.com/openjdk/jdk", "license": "GPL-2.0-with-Classpath-Exception", "note": "`compiler.wasm` 안에 든 컴파일러. 소스 제공 방법은 SOURCE-OFFER.md", "files": ["compiler.wasm"] }
+  ],
+  "image": [
+    { "name": "Eclipse Temurin JRE 21 (OpenJDK)", "url": "https://adoptium.net/", "license": "GPL-2.0-with-Classpath-Exception", "note": "이미지의 Java 실행 환경. 소스: https://github.com/openjdk/jdk21u" }
+  ],
+  "licenseTexts": {
+    "Apache-2.0": "Apache-2.0.txt",
+    "EPL-1.0": "EPL-1.0.txt",
+    "EPL-2.0": "EPL-2.0.txt",
+    "MIT": "MIT-slf4j.txt",
+    "GPL-2.0-with-Classpath-Exception": "GPL-2.0-with-Classpath-Exception.txt",
+    "CC0-1.0": null
+  }
+}

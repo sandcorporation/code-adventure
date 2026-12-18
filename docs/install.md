@@ -1,4 +1,31 @@
-# 설치 — 백엔드 설정과 첫 관리자
+# 설치 — Docker 와 첫 관리자
+
+## 학원 서버에 설치(Docker)
+
+필요한 것: Docker(Compose v2 포함)가 깔린 PC·서버 하나. 이미지 하나(화면 + 백엔드)와 볼륨 하나(SQLite 파일)가 전부다. 실행기(브라우저 컴파일러)도 이미지 안에 있어 설치 뒤에는 바깥 주소에 기대지 않는다.
+
+설치 묶음(`dungeon-install-<버전>.zip`, 릴리스에 붙는다)을 풀고 그 폴더에서:
+
+```sh
+cp env.example .env          # DUNGEON_ADMIN_PASSWORD 를 정해 넣는다(8자 이상, 기본값 없음)
+docker compose up -d
+```
+
+`http://<서버 주소>:8080` 이 열리면 `.env` 의 아이디·비밀번호로 로그인한다. 로그인한 뒤에는 `.env` 에서 `DUNGEON_ADMIN_PASSWORD` 줄을 지운다(이미 관리자가 있으면 값이 있어도 아무것도 만들지 않는다).
+
+갱신(데이터는 볼륨에 그대로 남는다):
+
+```sh
+docker compose pull && docker compose up -d
+```
+
+특정 판으로 고정하려면 `.env` 에 `DUNGEON_IMAGE=ghcr.io/sandcorporation/dungeon:<버전>` 을 둔다. 포트는 `DUNGEON_PORT`.
+
+백업은 볼륨의 `dungeon.db` 한 파일이다: `docker compose cp dungeon:/data/dungeon.db ./dungeon.db.bak`. 지우기(데이터까지): `docker compose down -v`.
+
+설치 묶음에는 제3자 구성 요소 목록(`THIRD-PARTY-LICENSES.md`), 라이선스 전문(`licenses/`), javac 고지(`javac-notice.md`), 소스 제공 안내(`SOURCE-OFFER.md`)가 함께 든다.
+
+## 백엔드 설정과 첫 관리자
 
 백엔드는 Spring Boot 하나이고 데이터는 SQLite 파일 하나(`<데이터 폴더>/dungeon.db`)다. 설치본에서는 데이터 폴더를 볼륨으로 건다. 스키마는 Flyway 가 띄울 때마다 알아서 올린다(`backend/src/main/resources/db/migration`).
 

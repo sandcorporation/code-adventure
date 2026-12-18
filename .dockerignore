@@ -1,0 +1,11 @@
+.git
+.gradle
+**/build
+**/node_modules
+web/dist
+web/public/teavm
+web/test-results
+web/playwright-report
+backend/data
+docs
+.github

@@ -109,6 +109,11 @@ jobs:
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 21, cache: gradle }
       - run: ./gradlew :test --console=plain
+      # 제3자 목록 ↔ 의존성 대조(설치본 라이선스 고지)
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: ./gradlew runtimeDeps --console=plain
+      - run: node --test scripts/install/third-party.test.mjs
 
   result:
     needs: [plan, engine, backend, web, assets, runner, repo-rules]

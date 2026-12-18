@@ -11,3 +11,4 @@ web/playwright-report/
 # SQLite 데이터 폴더(DUNGEON_DATA_DIR 기본값)
 backend/data/
 web/public/teavm/
+dist-install/
