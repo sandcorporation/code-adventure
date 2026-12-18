@@ -86,5 +86,5 @@
     "line": "문은 5턴마다 처음 2턴만 열려요. 지나가려면 턴 수를 5 로 나눈 나머지가 0 일 때 들어가야 해요.",
     "skeleton": "while (hero.getTurn() % 5 != ▮) {\n    hero.turnLeft();\n    hero.turnRight();\n}"
   },
-  "naiveExpect": { "earns": ["escape"], "misses": ["treasure", "code"], "missedWorlds": ["문 뒤가 긴 복도", "문 뒤에서 꺾이는 복도"] }
+  "naiveExpect": { "earns": ["escape"], "misses": ["treasure", "code"], "missedWorlds": ["문 뒤가 긴 복도", "문 뒤에서 꺾이는 복도"], "missedKeys": [] }
 }

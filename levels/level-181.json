@@ -116,11 +116,21 @@
     "onBlocked",
     "onTreasure",
     "class",
-    "Hero"
+    "Hero",
+    "string",
+    "Map",
+    "hero.getSpell",
+    "hero.getSpellBook",
+    "hero.cast"
   ],
   "newApi": [
     "class",
-    "Hero"
+    "Hero",
+    "string",
+    "Map",
+    "hero.getSpell",
+    "hero.getSpellBook",
+    "hero.cast"
   ],
-  "naiveExpect": { "earns": ["escape"], "misses": ["treasure", "code"], "missedWorlds": ["6칸 더 긴 길, 보물이 다른 곳", "6칸 더 긴 길, 보물이 다른 곳 (2)", "2칸 더 긴 길, 보물이 다른 곳"] }
+  "naiveExpect": { "earns": ["escape"], "misses": ["treasure", "code"], "missedWorlds": ["6칸 더 긴 길, 보물이 다른 곳", "6칸 더 긴 길, 보물이 다른 곳 (2)", "2칸 더 긴 길, 보물이 다른 곳"], "missedKeys": [] }
 }

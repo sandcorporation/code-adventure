@@ -107,5 +107,5 @@
     "line": "walk 의 { } 안을 채운다. n 번 step 하되 canStep 이 false 이면 멈춘다. 큰 수를 넣으면 막힐 때까지 걷는다.",
     "skeleton": "for (int i = 0; i < n && hero.canStep(); i++) {\n    ▮\n}"
   },
-  "naiveExpect": { "earns": ["escape"], "misses": ["treasure", "code"], "missedWorlds": ["긴 길", "가로로 먼 길", "높은 길"] }
+  "naiveExpect": { "earns": ["escape"], "misses": ["treasure", "code"], "missedWorlds": ["긴 길", "가로로 먼 길", "높은 길"], "missedKeys": [] }
 }

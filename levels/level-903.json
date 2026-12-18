@@ -34,5 +34,5 @@
   "startCode": "public void run() {\n    \n}",
   "visible": "run",
   "api": ["hero.step", "hero.turn", "hero.turnLeft", "hero.turnRight", "hero.rest", "Direction", "for", "if", "hero.isBlocked", "else", "hero.canStep", "hero.isTrapAhead", "hero.isEnemyAhead"],
-  "naiveExpect": { "earns": [], "misses": ["escape", "treasure", "code"], "missedWorlds": [] }
+  "naiveExpect": { "earns": [], "misses": ["escape", "treasure", "code"], "missedWorlds": [], "missedKeys": [] }
 }

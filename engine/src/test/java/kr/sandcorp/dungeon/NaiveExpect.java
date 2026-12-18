@@ -7,7 +7,7 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * 단계 JSON 의 `naiveExpect`(순진한 풀이가 받는 별·놓치는 별·보물을 못 줍는 판)와 순진한 풀이를 돌린 Trace 를 맞춰 본다.
+ * 단계 JSON 의 `naiveExpect`(순진한 풀이가 받는 별·놓치는 별·보물을 못 줍는 판·못 줍는 열쇠)와 순진한 풀이를 돌린 Trace 를 맞춰 본다.
  * 칸 뜻은 docs/level-format.md 「순진한 풀이 기대」.
  */
 final class NaiveExpect {
@@ -20,12 +20,13 @@ final class NaiveExpect {
     static List<String> problems(Map<?, ?> level, Trace t) {
         List<String> out = new ArrayList<>();
         if (!(level.get("naiveExpect") instanceof Map<?, ?> e)) {
-            out.add("naiveExpect 가 없다 — 순진한 풀이가 받는 별(earns)·놓치는 별(misses)·보물을 못 줍는 판(missedWorlds)을 적는다");
+            out.add("naiveExpect 가 없다 — 순진한 풀이가 받는 별(earns)·놓치는 별(misses)·보물을 못 줍는 판(missedWorlds)·못 줍는 열쇠(missedKeys)를 적는다");
             return out;
         }
         Set<String> earns = names(e.get("earns"), "earns", out);
         Set<String> misses = names(e.get("misses"), "misses", out);
         Set<String> worlds = names(e.get("missedWorlds"), "missedWorlds", out);
+        List<Integer> keys = numbers(e.get("missedKeys"), "missedKeys", out);
         if (!out.isEmpty()) return out;
         for (Trace.Star s : KINDS) {
             Trace.StarState got = t.star(s);
@@ -39,7 +40,23 @@ final class NaiveExpect {
         if (!new LinkedHashSet<>(t.missedWorlds).equals(worlds)) {
             out.add("보물을 못 주운 판: 기대 " + worlds + " ≠ 실제 " + t.missedWorlds);
         }
+        if (!t.missedKeys.equals(keys)) {
+            out.add("못 주운 열쇠: 기대 " + keys + " ≠ 실제 " + t.missedKeys);
+        }
         return out;
+    }
+
+    private static List<Integer> numbers(Object v, String field, List<String> out) {
+        List<Integer> list = new ArrayList<>();
+        if (!(v instanceof List<?> l)) {
+            out.add("naiveExpect." + field + " 가 없거나 목록이 아니다");
+            return list;
+        }
+        for (Object o : l) {
+            if (!(o instanceof Long n) || list.contains(n.intValue())) out.add("naiveExpect." + field + " 에 정수가 아니거나 겹친 값 " + o);
+            else list.add(n.intValue());
+        }
+        return list;
     }
 
     private static Set<String> names(Object v, String field, List<String> out) {

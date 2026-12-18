@@ -44,5 +44,5 @@
   "hints": {
     "skeleton": "for (int i = 0; i < ▮; i++) {\n    if (▮) {\n        hero.turnRight();\n    }\n    hero.step();\n}"
   },
-  "naiveExpect": { "earns": ["escape"], "misses": ["treasure", "code"], "missedWorlds": ["짧은 복도", "긴 복도"] }
+  "naiveExpect": { "earns": ["escape"], "misses": ["treasure", "code"], "missedWorlds": ["짧은 복도", "긴 복도"], "missedKeys": [] }
 }

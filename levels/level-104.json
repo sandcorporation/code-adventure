@@ -76,5 +76,5 @@
     "line": "uTurn 안에서 한 번만 돈다. 뒤돌려면 두 번 돌아야 한다.",
     "skeleton": "void uTurn() {\n    ▮\n    ▮\n}"
   },
-  "naiveExpect": { "earns": ["escape"], "misses": ["treasure", "code"], "missedWorlds": ["긴 복도", "보물이 먼 판"] }
+  "naiveExpect": { "earns": ["escape"], "misses": ["treasure", "code"], "missedWorlds": ["긴 복도", "보물이 먼 판"], "missedKeys": [] }
 }

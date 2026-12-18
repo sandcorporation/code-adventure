@@ -197,5 +197,5 @@
     "Enemy.getY",
     "Enemy.getDistance"
   ],
-  "naiveExpect": { "earns": ["escape"], "misses": ["treasure", "code"], "missedWorlds": ["긴 뒷길", "순찰이 늦게 시작", "순찰이 한 칸 앞서 시작"] }
+  "naiveExpect": { "earns": ["escape"], "misses": ["treasure", "code"], "missedWorlds": ["긴 뒷길", "순찰이 늦게 시작", "순찰이 한 칸 앞서 시작"], "missedKeys": [] }
 }

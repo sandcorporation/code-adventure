@@ -536,5 +536,5 @@
     "List.add",
     "hero.scanList"
   ],
-  "naiveExpect": { "earns": ["escape"], "misses": ["treasure", "code"], "missedWorlds": ["둘째 줄이 빈다", "넷째 줄이 빈다", "맨 아랫줄이 빈다"] }
+  "naiveExpect": { "earns": ["escape"], "misses": ["treasure", "code"], "missedWorlds": ["둘째 줄이 빈다", "넷째 줄이 빈다", "맨 아랫줄이 빈다"], "missedKeys": [] }
 }

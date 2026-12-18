@@ -145,5 +145,5 @@
     "line": "두 구간이에요. 앞은 걸음 수가 1, 2, 3, 4 로 자라는 나선, 뒤는 함정·몬스터·문이 있는 복도예요. 앞 단계에서 쓴 틀을 이어 붙여요.",
     "skeleton": "int n = 1;\nfor (int i = 0; i < 4; i++) {\n    ...\n}\nwhile (hero.getX() < ▮) {\n    boolean wait = ...;\n}"
   },
-  "naiveExpect": { "earns": ["escape"], "misses": ["treasure", "code"], "missedWorlds": ["보물이 옮겨지고 시각이 다른 판", "보물이 옮겨지고 시각이 다른 판 2", "보물이 옮겨지고 시각이 다른 판 3"] }
+  "naiveExpect": { "earns": ["escape"], "misses": ["treasure", "code"], "missedWorlds": ["보물이 옮겨지고 시각이 다른 판", "보물이 옮겨지고 시각이 다른 판 2", "보물이 옮겨지고 시각이 다른 판 3"], "missedKeys": [] }
 }

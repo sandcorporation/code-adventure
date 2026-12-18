@@ -204,6 +204,50 @@ export function defineContract(shard: number, shards: number): void {
       assert.equal(t.turns[0].line, 5); // 줄 번호도 답하기 줄을 가리킨다
     });
 
+    extra("8층 열쇠 순서 배열: 두 구현이 같고, 순서대로 줍는 풀이만 출구가 열린다", async () => {
+      const lv: LevelSource = {
+        id: "level-904",
+        json: JSON.stringify({
+          id: "level-904", map: ["#########", "#S.T...E#", "#########"], turnLimit: 80,
+          keys: [{ x: 2, y: 1 }, { x: 4, y: 1 }, { x: 6, y: 1 }], keyOrder: [2, 0, 1],
+        }),
+      };
+      const goTo = "    void goTo(int x) {\n        if (x == hero.getX()) return;\n        Compass want = x > hero.getX() ? Compass.EAST : Compass.WEST;\n        while (hero.getFacing() != want) hero.turnRight();\n        hero.step(Math.abs(x - hero.getX()));\n    }\n";
+      const byOrder = `import kr.sandcorp.dungeon.*;\npublic class Student extends Adventure {\n${goTo}    public void run() {\n        int[] xs = {2, 4, 6};\n        int[] order = hero.getKeyOrder();\n        for (int i = 0; i < order.length; i++) {\n            goTo(xs[order[i]]);\n        }\n        goTo(7);\n    }\n}\n`;
+      const straight = wrap("        hero.step(6);");
+      for (const [name, src, end, missed] of [["순서대로", byOrder, "escaped", undefined], ["곧장", straight, "failed", [0, 1]]] as const) {
+        const [j, t] = await Promise.all([traceOf(jvm, src, lv), traceOf(teavm, src, lv)]);
+        assert.equal(j.end.reason, end, name);
+        assert.deepEqual(j.missedKeys, missed, name);
+        assert.deepEqual(t, j, name);
+      }
+      const [j] = await Promise.all([traceOf(jvm, byOrder, lv)]);
+      assert.deepEqual(j.turns.flatMap((x) => x.changes).filter((c) => c.type === "key").map((c) => (c as { id: string }).id), ["2", "0", "1"]);
+    });
+
+    extra("10층 주문 이름 Map: 두 구현이 같고, 주문서로 찾은 공방 문만 열린다", async () => {
+      const lv: LevelSource = {
+        id: "level-905",
+        json: JSON.stringify({
+          id: "level-905", map: ["#######", "#....E#", "#.#.#.#", "#..S..#", "#######"], heroDir: "N", turnLimit: 80,
+          gates: [{ name: "왼문", x: 1, y: 2 }, { name: "가운뎃문", x: 3, y: 2 }, { name: "오른문", x: 5, y: 2 }],
+          spellBook: { 불꽃: "가운뎃문", 얼음: "왼문", 번개: "오른문" }, spell: "불꽃",
+        }),
+      };
+      const book = `import kr.sandcorp.dungeon.*;\nimport java.util.Map;\npublic class Student extends Adventure {\n    void face(Compass c) { while (hero.getFacing() != c) hero.turnRight(); }\n    void goTo(int x) {\n        if (x == hero.getX()) return;\n        face(x > hero.getX() ? Compass.EAST : Compass.WEST);\n        hero.step(Math.abs(x - hero.getX()));\n    }\n    public void run() {\n        String spell = hero.getSpell();\n        Map<String, String> book = hero.getSpellBook();\n        String gate = book.get(spell);\n        int x = gate.equals("왼문") ? 1 : gate.equals("가운뎃문") ? 3 : 5;\n        goTo(x);\n        face(Compass.NORTH);\n        hero.cast(spell);\n        hero.step(2);\n        goTo(5);\n    }\n}\n`;
+      const fixed = wrap("        hero.cast(\"불꽃\");\n        hero.step(2);\n        hero.turnRight();\n        hero.step(2);");
+      for (const [name, src] of [["주문서", book], ["굳은 주문", fixed]] as const) {
+        const [j, t] = await Promise.all([traceOf(jvm, src, lv), traceOf(teavm, src, lv)]);
+        assert.deepEqual(t, j, name);
+        assert.equal(j.end.reason, "escaped", name);
+      }
+      const [j, t] = await Promise.all([traceOf(jvm, book, lv), traceOf(teavm, book, lv)]);
+      const cast = t.turns.find((x) => x.action === "cast");
+      assert.ok(cast, "cast 턴이 없다");
+      assert.deepEqual(cast.changes, j.turns.find((x) => x.action === "cast")!.changes);
+      assert.equal(cast.changes[0].type, "gate");
+    });
+
     extra("학생 코드 예외는 exception", async () => {
       const src = wrap("        int[] a = new int[1];\n        a[2] = 1;");
       const a = await traceOf(teavm, src, level);

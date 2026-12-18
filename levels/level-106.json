@@ -95,5 +95,5 @@
     "line": "뒤돌기(두 번 돌기)와, 막다른 길에 들어갔다 나오는 일이 두 군데 나온다. 이름을 붙여 한 번만 쓴다.",
     "skeleton": "void uTurn() {\n    ▮\n}"
   },
-  "naiveExpect": { "earns": ["escape"], "misses": ["treasure", "code"], "missedWorlds": ["깊은 막다른 길", "긴 복도", "더 깊은 두 번째 길"] }
+  "naiveExpect": { "earns": ["escape"], "misses": ["treasure", "code"], "missedWorlds": ["깊은 막다른 길", "긴 복도", "더 깊은 두 번째 길"], "missedKeys": [] }
 }

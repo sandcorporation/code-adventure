@@ -92,5 +92,5 @@
   "hints": {
     "skeleton": "for (int i = 0; i < ▮; i++) {\n    hero.rest(▮);\n    hero.step();\n}"
   },
-  "naiveExpect": { "earns": ["escape", "treasure"], "misses": ["code"], "missedWorlds": [] }
+  "naiveExpect": { "earns": ["escape", "treasure"], "misses": ["code"], "missedWorlds": [], "missedKeys": [] }
 }

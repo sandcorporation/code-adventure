@@ -145,5 +145,5 @@
     "String.charAt"
   ],
   "newApi": [],
-  "naiveExpect": { "earns": ["escape"], "misses": ["treasure", "code"], "missedWorlds": ["6칸 더 긴 길, 보물이 다른 곳", "7칸 더 긴 길, 보물이 다른 곳", "3칸 더 긴 길, 보물이 다른 곳"] }
+  "naiveExpect": { "earns": ["escape"], "misses": ["treasure", "code"], "missedWorlds": ["6칸 더 긴 길, 보물이 다른 곳", "7칸 더 긴 길, 보물이 다른 곳", "3칸 더 긴 길, 보물이 다른 곳"], "missedKeys": [] }
 }

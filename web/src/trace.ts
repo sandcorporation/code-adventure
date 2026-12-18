@@ -18,12 +18,18 @@ export type TraceChange =
   | { type: "door"; id: string; to: Cell; state: "open" | "closed" }
   | { type: "trap"; id: string; to: Cell; state: "on" | "off" }
   | { type: "collision"; id: string; to: Cell }
-  | { type: "answer"; state: "right" | "wrong"; value: number };
+  | { type: "answer"; state: "right" | "wrong"; value: number }
+  | { type: "key"; id: string; to: Cell; state: "taken" }
+  | { type: "gate"; id: string; to: Cell; state: "open" };
 
 export interface TraceInitial {
   monsters: (Cell & { id: string })[];
   doors: (Cell & { id: string; state: "open" | "closed" })[];
   traps: (Cell & { id: string; state: "on" | "off" })[];
+  /** 열쇠(번호 `no`). 열쇠가 있는 판에만 있다 */
+  keys?: (Cell & { no: number })[];
+  /** 닫힌 공방 문. 공방 문이 있는 판에만 있다 */
+  gates?: (Cell & { id: string; state: "closed" })[];
 }
 
 export interface Trace {

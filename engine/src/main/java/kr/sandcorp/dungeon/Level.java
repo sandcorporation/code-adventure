@@ -38,9 +38,24 @@ public final class Level {
     /** 물음 {@code question} 에 맞는 답은 {@code answer}. 변형 판마다 다른 값을 적는다. */
     public record Ask(int question, int answer) {}
 
+    /** 열쇠 칸. 번호는 목록 순서(0부터). 있으면 열쇠를 {@link #keyOrder} 순서대로 다 주워야 출구가 열린다. 없으면 빈 목록. */
+    public final List<Pos> keys;
+    /** 열쇠를 주워야 하는 순서(열쇠 번호의 순열). 열쇠가 없으면 빈 목록, 적지 않으면 0, 1, 2 … 순서. 학생은 {@code hero.getKeyOrder()} 로 받는다. */
+    public final List<Integer> keyOrder;
+    /** 공방 문: 이름이 붙은 닫힌 문. 주문이 맞게 {@code hero.cast(주문)} 하면 열린다. 없으면 빈 목록. */
+    public final List<Gate> gates;
+    /** 뮤텍스가 외친 주문 이름({@code hero.getSpell()}). 공방 문이 없으면 빈 글. */
+    public final String spell;
+    /** 주문 이름 → 그 주문이 여는 공방 문 이름({@code hero.getSpellBook()}). 공방 문이 없으면 빈 Map. */
+    public final Map<String, String> spellBook;
+
+    /** 이름이 붙은 공방 문의 칸. 열리기 전에는 벽처럼 막는다. */
+    public record Gate(String name, Pos pos) {}
+
     private Level(String id, String title, boolean[][] wall, Pos start, Dir startDir, Pos exit, int turnLimit,
             World world, Pos treasure, long timeLimitMs, int maxLines, List<String> usesConcepts, int sight,
-            List<String> api, List<Level> variants, String variantName, Integer shout, Ask ask) {
+            List<String> api, List<Level> variants, String variantName, Integer shout, Ask ask, List<Pos> keys,
+            List<Integer> keyOrder, List<Gate> gates, String spell, Map<String, String> spellBook) {
         this.id = id;
         this.title = title;
         this.height = wall.length;
@@ -61,6 +76,11 @@ public final class Level {
         this.variantName = variantName;
         this.shout = shout;
         this.ask = ask;
+        this.keys = keys;
+        this.keyOrder = keyOrder;
+        this.gates = gates;
+        this.spell = spell;
+        this.spellBook = spellBook;
     }
 
     public boolean hasCodeStar() {
@@ -74,7 +94,8 @@ public final class Level {
     }
 
     /** 변형 칸이 기본 판 위에 덮어쓸 수 있는 칸. 그 밖의 칸(별 조건·api·시작 코드 …)은 단계 하나에 하나뿐이다. */
-    private static final List<String> VARIANT_KEYS = List.of("map", "heroDir", "turnLimit", "monsters", "doors", "traps", "shout", "ask");
+    private static final List<String> VARIANT_KEYS = List.of("map", "heroDir", "turnLimit", "monsters", "doors", "traps", "shout", "ask",
+            "keys", "keyOrder", "gates", "spell", "spellBook");
 
     @SuppressWarnings("unchecked")
     public static Level parse(String json) {
@@ -135,6 +156,11 @@ public final class Level {
                 throw new IllegalArgumentException(id + ": ask 는 {\"question\": 정수, \"answer\": 정수}");
             ask = new Ask(q.intValue(), r.intValue());
         }
+        List<Pos> keys = parseKeys(id, m, wall, start, exit, treasure);
+        List<Integer> keyOrder = parseKeyOrder(id, m, keys.size());
+        List<Gate> gates = parseGates(id, m, wall, start, exit, treasure, keys);
+        String spell = m.get("spell") instanceof String sp ? sp : "";
+        Map<String, String> spellBook = parseSpellBook(id, m, gates, spell);
         List<Level> variants = List.of();
         if (withVariants && m.get("variants") instanceof List<?> raw && !raw.isEmpty()) {
             if (treasure == null) throw new IllegalArgumentException(id + ": variants 가 있으면 기본 판 map 에 보물 T 가 있어야 한다");
@@ -158,12 +184,85 @@ public final class Level {
             }
             variants = java.util.Collections.unmodifiableList(built);
         }
-        return new Level(id, title, wall, start, dir, exit, limit, world, treasure, timeMs, maxLines, uses, sight, api, variants, null, shout, ask);
+        return new Level(id, title, wall, start, dir, exit, limit, world, treasure, timeMs, maxLines, uses, sight, api, variants, null, shout, ask,
+                keys, keyOrder, gates, spell, spellBook);
+    }
+
+    @SuppressWarnings("unchecked")
+    private static List<Pos> parseKeys(String id, Map<String, Object> m, boolean[][] wall, Pos start, Pos exit, Pos treasure) {
+        if (!(m.get("keys") instanceof List<?> raw) || raw.isEmpty()) return List.of();
+        List<Pos> keys = new java.util.ArrayList<>();
+        for (int k = 0; k < raw.size(); k++) {
+            Map<String, Object> e = (Map<String, Object>) raw.get(k);
+            Pos p = cell(id, "열쇠 " + k, e, wall);
+            if (p.equals(start) || p.equals(exit) || p.equals(treasure) || keys.contains(p))
+                throw new IllegalArgumentException(id + ": 열쇠 " + k + " 가 시작·출구·보물·다른 열쇠와 같은 칸 " + p.x() + "," + p.y());
+            keys.add(p);
+        }
+        return java.util.Collections.unmodifiableList(keys);
+    }
+
+    private static List<Integer> parseKeyOrder(String id, Map<String, Object> m, int n) {
+        List<Integer> order = new java.util.ArrayList<>();
+        if (m.get("keyOrder") instanceof List<?> raw) {
+            for (Object o : raw) {
+                if (!(o instanceof Long v)) throw new IllegalArgumentException(id + ": keyOrder 는 정수 목록");
+                order.add(v.intValue());
+            }
+            if (n == 0 && !order.isEmpty()) throw new IllegalArgumentException(id + ": keyOrder 가 있으면 keys 도 있어야 한다");
+            if (n > 0 && !(order.size() == n && new java.util.HashSet<>(order).size() == n && order.stream().allMatch(v -> v >= 0 && v < n)))
+                throw new IllegalArgumentException(id + ": keyOrder 는 열쇠 번호 0~" + (n - 1) + " 를 한 번씩 담아야 한다: " + order);
+        } else {
+            for (int k = 0; k < n; k++) order.add(k);
+        }
+        return java.util.Collections.unmodifiableList(order);
+    }
+
+    @SuppressWarnings("unchecked")
+    private static List<Gate> parseGates(String id, Map<String, Object> m, boolean[][] wall, Pos start, Pos exit, Pos treasure, List<Pos> keys) {
+        if (!(m.get("gates") instanceof List<?> raw) || raw.isEmpty()) return List.of();
+        List<Gate> gates = new java.util.ArrayList<>();
+        java.util.Set<String> names = new java.util.HashSet<>();
+        for (Object o : raw) {
+            Map<String, Object> e = (Map<String, Object>) o;
+            String name = str(e, "name");
+            Pos p = cell(id, "공방 문 " + name, e, wall);
+            if (!names.add(name)) throw new IllegalArgumentException(id + ": 공방 문 이름 '" + name + "' 이 겹친다");
+            if (p.equals(start) || p.equals(exit) || p.equals(treasure) || keys.contains(p) || gates.stream().anyMatch(g -> g.pos().equals(p)))
+                throw new IllegalArgumentException(id + ": 공방 문 " + name + " 이 시작·출구·보물·열쇠·다른 문과 같은 칸 " + p.x() + "," + p.y());
+            gates.add(new Gate(name, p));
+        }
+        return java.util.Collections.unmodifiableList(gates);
+    }
+
+    private static Map<String, String> parseSpellBook(String id, Map<String, Object> m, List<Gate> gates, String spell) {
+        Map<String, String> book = new java.util.LinkedHashMap<>();
+        if (m.get("spellBook") instanceof Map<?, ?> raw) {
+            for (Map.Entry<?, ?> e : raw.entrySet()) {
+                if (!(e.getValue() instanceof String gate) || gates.stream().noneMatch(g -> g.name().equals(gate)))
+                    throw new IllegalArgumentException(id + ": spellBook 의 '" + e.getKey() + "' 이 여는 문 " + e.getValue() + " 이 gates 에 없다");
+                book.put(String.valueOf(e.getKey()), gate);
+            }
+        }
+        if (gates.isEmpty()) {
+            if (!book.isEmpty() || !spell.isEmpty()) throw new IllegalArgumentException(id + ": spell·spellBook 이 있으면 gates 도 있어야 한다");
+            return Map.of();
+        }
+        if (!book.containsKey(spell)) throw new IllegalArgumentException(id + ": 외친 주문 '" + spell + "' 이 spellBook 에 없다");
+        return java.util.Collections.unmodifiableMap(book);
+    }
+
+    private static Pos cell(String id, String what, Map<String, Object> e, boolean[][] wall) {
+        if (!(e.get("x") instanceof Long x) || !(e.get("y") instanceof Long y))
+            throw new IllegalArgumentException(id + ": " + what + " 의 칸은 x·y 정수");
+        if (y < 0 || y >= wall.length || x < 0 || x >= wall[0].length || wall[y.intValue()][x.intValue()])
+            throw new IllegalArgumentException(id + ": " + what + " 가 벽이나 지도 밖 " + x + "," + y + " 에 있다");
+        return new Pos(x.intValue(), y.intValue());
     }
 
     private Level named(String name) {
         return new Level(id, title, wall, start, startDir, exit, turnLimit, world, treasure, timeLimitMs, maxLines, usesConcepts, sight,
-                api, List.of(), name, shout, ask);
+                api, List.of(), name, shout, ask, keys, keyOrder, gates, spell, spellBook);
     }
 
     private static Pos unique(String id, Pos old, Pos now, String ch) {

@@ -99,5 +99,5 @@
     "line": "오른쪽으로 꺾고, 다음엔 왼쪽으로 꺾고, 다시 오른쪽… 번갈아요. true 와 false 를 번갈아 담는 상자를 만들어요.",
     "skeleton": "boolean right = true;\nfor (int i = 0; i < 5; i++) {\n    ...\n    right = !right;\n}"
   },
-  "naiveExpect": { "earns": ["escape"], "misses": ["treasure", "code"], "missedWorlds": ["넓은 뱀", "긴 이음길 뱀"] }
+  "naiveExpect": { "earns": ["escape"], "misses": ["treasure", "code"], "missedWorlds": ["넓은 뱀", "긴 이음길 뱀"], "missedKeys": [] }
 }

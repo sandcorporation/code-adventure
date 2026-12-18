@@ -51,6 +51,8 @@
 - **기다리기 `rest()`·`rest(int n)`(챕터 1 의 15단계부터)**: 제자리에서 한 턴(`rest(n)` 은 n턴) 쉰다. 모험가의 칸·방향은 그대로이고 세계(몬스터·문·함정)만 한 턴씩 나아간다. 한 번에 한 턴이라 `rest(2)` 는 `rest(); rest();` 와 같다. `n` 이 0 이면 아무 일 없고 음수면 예외. 돌기 두 번(`turnLeft(); turnRight();`)으로 시간을 벌던 꼼수는 `rest(2)` 로 쓴다.
 - **5층의 두 문과 외친 수(81단계부터)**: `hero.isDoorOpen(int n)` 은 단계 데이터 `doors` 의 n번째 문(1부터, 목록 순서)이 **지금** 열려 있으면 `true` 다. 「지금」은 `isBlocked()` 와 같은 때 — 행동 전, 지금까지 쓴 턴 수 `t` 에서 열림 구간(`(t + phase) % 주기 < 열림`)이면 열린 것이다. 턴을 쓰지 않는다. 그 번호의 문이 없으면 예외(`exception`). 함께 열려야 지나는 두 문은 `if (hero.isDoorOpen(1) && hero.isDoorOpen(2))` 로 읽는다. `hero.getShout()` 은 연금술사가 외친 수(`int`)다. 판마다 다르고(단계 데이터 `shout`, 변형 판마다 적는다) 난수가 아니라 단계 데이터에 적힌 고정값이라 같은 판은 늘 같은 수다. 외치는 이가 없는 판은 `0`. 턴을 쓰지 않는다.
 - **7층의 `ask()`·`answer(int value)`(121단계부터)**: 대장장이는 판마다 수 하나를 묻는다(단계 데이터 `ask: { question, answer }`, 변형 판마다 적는다). `hero.ask()` 가 그 물음(`int`)을 읽고(턴을 쓰지 않는다, 묻는 이가 없으면 `0`), 학생이 자기 메서드로 구한 값을 `hero.answer(value)` 로 답한다. 답하기는 제자리에서 한 턴을 쓴다(`rest()` 처럼 세계는 한 턴 나아간다). `value` 가 맞는 답(`answer`)이면 출구가 열리고 그 뒤로는 닫히지 않는다. 틀리면 턴만 쓰고 다시 답할 수 있다. 물음이 있는 판에서는 맞는 답을 하기 전까지 출구 칸이 벽처럼 막혀(`isBlocked()` 가 `true`, 걸으면 `blocked`) 닿지 못한다. 묻는 이가 없는 판에서 `answer` 를 부르면 턴을 쓰기 전에 예외.
+- **8층의 열쇠 순서 `int[] hero.getKeyOrder()`(141단계부터)**: 열쇠지기가 정한, 주워야 하는 열쇠 번호의 순서다. 열쇠 번호는 단계 데이터 `keys` 목록의 순서(0부터)이고, `keyOrder`(번호의 순열, 안 적으면 0, 1, 2 …)가 순서를 정한다. 판마다 다르고(변형 판마다 적는다) 난수가 아니라 고정값이다. 열쇠가 없는 판은 길이 0. 부를 때마다 새 배열을 준다(고쳐도 엔진 값은 그대로). 턴을 쓰지 않는다. 열쇠 칸에 **차례가 된 열쇠** 일 때 밟으면 주워지고(차례가 아닌 열쇠 칸은 그냥 지나친다), 열쇠를 다 줍기 전에는 출구 칸에 닿아도 탈출이 아니다(출구는 지나다니는 칸일 뿐이고 `isBlocked()` 는 `false`). 코드가 끝나도 열쇠가 남았으면 `failed`(`message`: 「열쇠를 순서대로 다 줍지 못해 출구가 열리지 않았다 (남은 열쇠 N개)」), Trace 의 `missedKeys` 에 못 주운 번호가 실린다.
+- **10층의 주문 이름과 주문서 `String hero.getSpell()` · `Map<String, String> hero.getSpellBook()` · `void hero.cast(String spell)`(181단계부터)**: 뮤텍스가 외친 주문 이름이 `getSpell()`(판마다 다르고 고정값, 공방 문이 없으면 `""`), 주문서가 `getSpellBook()`(주문 이름 → 그 주문이 여는 공방 문 이름, 공방 문이 없으면 빈 `Map`, 부를 때마다 새 `Map`)이다. 둘 다 턴을 쓰지 않는다. `cast(spell)` 은 제자리에서 한 턴을 쓰고(`rest()` 처럼 세계는 한 턴 나아간다), **바라보는 앞 칸이 닫힌 공방 문이고 `spell` 이 그 문을 여는 주문**(주문서에서 그 문 이름으로 이어진 이름)이면 문이 열려 걸을 수 있는 칸이 된다. 아니면 턴만 쓴다. 닫힌 공방 문은 벽처럼 막는다(`isBlocked()`·`canStep()` 이 막힘으로 읽는다). `null` 을 넘기면 턴을 쓰기 전에 예외.
 - **시야**: 단계 데이터 `sight`(칸, 기본 3). 가로 칸 수 + 세로 칸 수가 `sight` 이하인 몬스터가 보인다(벽은 무시). `hero.scan()`·`scanList()`·`scanMap()` 과 `onEnemySeen` 이 같은 시야를 쓴다. 가까운 순(같으면 `id` 순).
 - **`Enemy`**: 그 순간의 모습(바뀌지 않는다). `getX()` `getY()` `getDistance()`(챕터 8), `getId()` `getKind()`(`String`, 챕터 10). 단계 데이터 몬스터의 `kind`(선택, 기본 `"monster"`) 가 `getKind()` 다.
 - **훑어보기 결과의 형**: 배열 `Enemy[] hero.scan()`(챕터 8) · `List<Enemy> hero.scanList()`(챕터 8) · `Map<String, Enemy> hero.scanMap()`(챕터 10, 키는 `id`).
@@ -164,6 +166,7 @@
 | method | `Enemy.getDistance` | `Enemy.getDistance()` | 141 | 모험가까지 가로 칸 수 + 세로 칸 수 (벽은 무시) |
 | method | `hero.scan` | `hero.scan()` | 141 | 시야 안 몬스터를 가까운 순의 Enemy[] 로 (없으면 길이 0) |
 | method | `hero.scanList` | `hero.scanList()` | 141 | 시야 안 몬스터를 가까운 순의 List<Enemy> 로 |
+| method | `hero.getKeyOrder` | `hero.getKeyOrder()` | 141 | 열쇠지기가 정한 열쇠 순서: 주울 열쇠 번호를 차례대로 담은 int[] (판마다 다르다, 열쇠가 없으면 길이 0) |
 | type | `List` | `List` | 141 | 순서 있는 값 목록 (List<Enemy>) |
 | type | `ArrayList` | `ArrayList` | 141 | List 를 만드는 클래스 (new ArrayList<>()) |
 | method | `List.size` | `List.size()` | 141 | 목록에 든 값의 개수 (형이 열리면 같이) |
@@ -188,6 +191,9 @@
 | syntax | `interface` | `interface` | 181 | 인터페이스를 만들거나 implements 로 구현한다 |
 | syntax | `string` | `문자열` | 181 | "글" 과 String 으로 글자를 다룬다 |
 | method | `hero.scanMap` | `hero.scanMap()` | 181 | 시야 안 몬스터를 id → Enemy 의 Map<String, Enemy> 로 (가까운 순) |
+| method | `hero.getSpell` | `hero.getSpell()` | 181 | 뮤텍스가 외친 주문 이름 (판마다 다르다) |
+| method | `hero.getSpellBook` | `hero.getSpellBook()` | 181 | 주문서: 주문 이름 → 그 주문이 여는 공방 문 이름의 Map<String, String> (판마다 다르다) |
+| method | `hero.cast` | `hero.cast(String spell)` | 181 | 앞 칸의 닫힌 공방 문에 주문을 외친다 (spell: 주문 이름, 한 턴). 그 문을 여는 주문이면 문이 열린다 |
 | method | `Enemy.getId` | `Enemy.getId()` | 181 | 몬스터 이름표 (예: "m1") |
 | method | `Enemy.getKind` | `Enemy.getKind()` | 181 | 몬스터 종류 (예: "skeleton") |
 | type | `Hero` | `Hero` | 181 | 모험가의 형 (메서드가 hero 를 받을 때) |

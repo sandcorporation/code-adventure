@@ -129,5 +129,5 @@
     "line": "문 앞(가로 9번)에서 턴 수를 5 로 나눈 나머지가 0 일 때만 들어가요. 함정·몬스터 때문에 기다리는 것과 문 때문에 기다리는 것을 상자 하나(wait)에 모아요.",
     "skeleton": "boolean wait = hero.isTrapAhead() || hero.isEnemyAhead();\nif (hero.getX() == ▮ && hero.getTurn() % 5 != ▮) {\n    wait = true;\n}"
   },
-  "naiveExpect": { "earns": ["escape"], "misses": ["treasure", "code"], "missedWorlds": ["함정 시각이 다른 판", "함정이 더 오래 켜진 판", "문 뒤가 긴 복도"] }
+  "naiveExpect": { "earns": ["escape"], "misses": ["treasure", "code"], "missedWorlds": ["함정 시각이 다른 판", "함정이 더 오래 켜진 판", "문 뒤가 긴 복도"], "missedKeys": [] }
 }

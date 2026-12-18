@@ -157,5 +157,5 @@
     "params",
     "return"
   ],
-  "naiveExpect": { "earns": ["escape"], "misses": ["treasure", "code"], "missedWorlds": ["12칸 복도", "14칸 복도", "17칸 복도"] }
+  "naiveExpect": { "earns": ["escape"], "misses": ["treasure", "code"], "missedWorlds": ["12칸 복도", "14칸 복도", "17칸 복도"], "missedKeys": [] }
 }

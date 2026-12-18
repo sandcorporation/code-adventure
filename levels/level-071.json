@@ -82,5 +82,5 @@
   "newApi": [
     "nested"
   ],
-  "naiveExpect": { "earns": ["escape"], "misses": ["treasure", "code"], "missedWorlds": ["가로로 늘린 판 (9×6)", "가로로 많이 늘린 판 (12×6)", "가로로 늘린 판 (8×6)"] }
+  "naiveExpect": { "earns": ["escape"], "misses": ["treasure", "code"], "missedWorlds": ["가로로 늘린 판 (9×6)", "가로로 많이 늘린 판 (12×6)", "가로로 늘린 판 (8×6)"], "missedKeys": [] }
 }

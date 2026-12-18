@@ -97,5 +97,5 @@
     "line": "걸음 수가 1, 2, 3, … 로 자라요. 변수 하나를 늘려 가며 써요. 출구에 닿으면 멈추니 반복 횟수는 넉넉하게 해요.",
     "skeleton": "int n = 1;\nfor (int i = 0; i < ▮; i++) {\n    ▮\n}"
   },
-  "naiveExpect": { "earns": ["escape"], "misses": ["treasure", "code"], "missedWorlds": ["여섯 번 꺾이는 판", "일곱 번 꺾이는 판", "여덟 번 꺾이는 판"] }
+  "naiveExpect": { "earns": ["escape"], "misses": ["treasure", "code"], "missedWorlds": ["여섯 번 꺾이는 판", "일곱 번 꺾이는 판", "여덟 번 꺾이는 판"], "missedKeys": [] }
 }

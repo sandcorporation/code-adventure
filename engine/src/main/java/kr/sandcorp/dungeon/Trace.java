@@ -81,6 +81,8 @@ public final class Trace {
     public final String[] starReasons = new String[3];
     /** 보물을 못 주운 세계 변형 판의 이름(없으면 빈 목록). 기본 판에서 보물 별 조건을 채웠을 때만 변형 판을 돌린다. */
     public final List<String> missedWorlds = new ArrayList<>();
+    /** 기본 판에서 못 주운 열쇠의 번호(주워야 하는 순서대로, 없으면 빈 목록). */
+    public final List<Integer> missedKeys = new ArrayList<>();
 
     Trace(String levelId) {
         this.levelId = levelId;
@@ -131,6 +133,14 @@ public final class Trace {
             for (int k = 0; k < missedWorlds.size(); k++) {
                 if (k > 0) b.append(',');
                 b.append(Json.quote(missedWorlds.get(k)));
+            }
+            b.append(']');
+        }
+        if (!missedKeys.isEmpty()) {
+            b.append(",\"missedKeys\":[");
+            for (int k = 0; k < missedKeys.size(); k++) {
+                if (k > 0) b.append(',');
+                b.append(missedKeys.get(k));
             }
             b.append(']');
         }

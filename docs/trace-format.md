@@ -40,10 +40,10 @@
 |---|---|
 | `schema` | 형식 판. 지금 1 |
 | `level` | 단계 `id` |
-| `initial` | 첫 턴 전 몬스터(칸)·문·함정(칸, `state`: 문 `open`·`closed`, 함정 `on`·`off`). 없는 것은 빈 목록 |
+| `initial` | 첫 턴 전 몬스터(칸)·문·함정(칸, `state`: 문 `open`·`closed`, 함정 `on`·`off`). 없는 것은 빈 목록. 열쇠가 있는 판은 `keys`(`no` 번호·`x`·`y`), 공방 문이 있는 판은 `gates`(`id`·`x`·`y`·`state` `closed`)가 더 있다 |
 | `turns[].n` | 턴 번호, 1부터 |
 | `turns[].line` | 이 턴을 일으킨 학생 소스 줄 번호(1부터). 모르면 `-1` |
-| `turns[].action` | `step` · `turnLeft` · `turnRight` · `rest`(제자리에서 한 턴, 모험가 변화 없음) · `answer`(7층 `hero.answer(v)`, 제자리에서 한 턴) |
+| `turns[].action` | `step` · `turnLeft` · `turnRight` · `rest`(제자리에서 한 턴, 모험가 변화 없음) · `answer`(7층 `hero.answer(v)`, 제자리에서 한 턴) · `cast`(10층 `hero.cast(주문)`, 제자리에서 한 턴) |
 | `turns[].hero` | 이 턴이 끝난 뒤 모험가의 칸 `x`(오른쪽 +)·`y`(아래쪽 +)와 방향 `N`·`E`·`S`·`W` |
 | `turns[].changes[]` | 세계 변화. `type` 별 칸이 다르다 |
 | `end.reason` | `escaped` 탈출 · `failed` 출구에 못 닿고 코드가 끝남 또는 몬스터·함정·문에 닿음(`message` 에 이유) · `timeout` 턴 한도 또는 실행 시간 한도 초과 · `exception` 학생 코드 예외 |
@@ -51,6 +51,7 @@
 | `end.message` | 사람이 읽을 보충(없으면 `null`). `timeout` 은 「너무 오래 걸렸다 …」 |
 | `stars` | 별마다 `earned` 받음 · `missed` 놓침 · `pending` 판정 규칙이 아직 없는 자리 |
 | `missed` | 놓친(`missed`) 별마다 빠진 이유 한 줄. 놓치지 않은 별은 없다 |
+| `missedKeys` | (선택) 순서대로 줍지 못한 열쇠 번호 목록(기본 판 기준, 차례 순). 열쇠를 다 주웠거나 열쇠가 없으면 칸 자체가 없다 |
 | `missedWorlds` | (선택) 보물을 못 주운 세계 변형 판의 이름 목록([level-format.md](level-format.md) 「세계 변형」). 변형이 없거나 모든 판에서 주웠거나 기본 판에서 이미 보물 별을 놓쳤으면 칸 자체가 없다. 있으면 `stars.treasure` 는 `missed` |
 
 `changes[].type`:
@@ -65,6 +66,8 @@
 | `trap` | `id`, `to`(함정 칸), `state`(`on`·`off`). 상태가 바뀐 턴에만 |
 | `collision` | `id`(부딪힌 몬스터·함정·문), `to`(모험가 칸). 이 턴에 `failed` 로 끝난다 |
 | `answer` | `state`(`right`·`wrong`), `value`(학생이 답한 수). `answer` 턴에만. `right` 이면 이 판의 출구가 열린다 |
+| `key` | `id`(열쇠 번호), `to`(열쇠 칸), `state`(`taken`). 줍는 턴에만 |
+| `gate` | `id`(공방 문 이름), `to`(문 칸), `state`(`open`). 열리는 턴에만 |
 
 세계 변화는 모험가 자신의 변화(`move`·`blocked`·`turn`) 뒤에 이어 담긴다.
 

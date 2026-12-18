@@ -19,3 +19,11 @@ test("7층 answer 도 행동이라 줄 번호를 넣고, 읽기만 하는 ask·g
     "int q = hero.ask();\nkr.sandcorp.dungeon.Hero.at(2, hero).answer(q);\nif (hero.isDoorOpen(1) && hero.getShout() > 0) {}\n",
   );
 });
+
+test("10층 cast 도 한 턴을 쓰는 행동이라 줄 번호를 넣고, 읽기만 하는 getSpell·getSpellBook·getKeyOrder 는 건드리지 않는다", () => {
+  const src = "String s = hero.getSpell();\nhero.cast(s);\nint[] o = hero.getKeyOrder(); var b = hero.getSpellBook();\n";
+  assert.equal(
+    instrumentLines(src),
+    "String s = hero.getSpell();\nkr.sandcorp.dungeon.Hero.at(2, hero).cast(s);\nint[] o = hero.getKeyOrder(); var b = hero.getSpellBook();\n",
+  );
+});

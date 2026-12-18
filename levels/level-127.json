@@ -133,5 +133,5 @@
     "params",
     "return"
   ],
-  "naiveExpect": { "earns": ["escape"], "misses": ["treasure", "code"], "missedWorlds": ["오래 켜진 함정", "긴 복도 두 함정", "앞쪽 함정"] }
+  "naiveExpect": { "earns": ["escape"], "misses": ["treasure", "code"], "missedWorlds": ["오래 켜진 함정", "긴 복도 두 함정", "앞쪽 함정"], "missedKeys": [] }
 }

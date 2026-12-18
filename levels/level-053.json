@@ -77,5 +77,5 @@
   "hints": {
     "skeleton": "for (int i = 0; i < ▮; i++) {\n    if (▮) {\n        hero.rest(▮);\n    } else if (▮) {\n        hero.turnRight();\n    } else {\n        hero.step();\n    }\n}"
   },
-  "naiveExpect": { "earns": ["escape"], "misses": ["treasure", "code"], "missedWorlds": ["세로로 늘린 판 (8×10)", "세로로 많이 늘린 판 (8×13)", "세로로 늘린 판 (8×9)"] }
+  "naiveExpect": { "earns": ["escape"], "misses": ["treasure", "code"], "missedWorlds": ["세로로 늘린 판 (8×10)", "세로로 많이 늘린 판 (8×13)", "세로로 늘린 판 (8×9)"], "missedKeys": [] }
 }

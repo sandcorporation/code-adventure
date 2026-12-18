@@ -106,5 +106,5 @@
     "params",
     "return"
   ],
-  "naiveExpect": { "earns": ["escape"], "misses": ["treasure", "code"], "missedWorlds": ["긴 가운데·짧은 끝", "셋 다 길다", "왼쪽이 가장 길다"] }
+  "naiveExpect": { "earns": ["escape"], "misses": ["treasure", "code"], "missedWorlds": ["긴 가운데·짧은 끝", "셋 다 길다", "왼쪽이 가장 길다"], "missedKeys": [] }
 }

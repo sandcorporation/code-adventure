@@ -42,6 +42,8 @@ export interface Trace {
   missed?: Record<string, string>;
   /** 보물을 못 주운 세계 변형 판의 이름. 없으면 칸이 없다 */
   missedWorlds?: string[];
+  /** 순서대로 줍지 못한 열쇠 번호. 없으면 칸이 없다 */
+  missedKeys?: number[];
 }
 
 /** 단계 데이터(levels/level-NNN.json)를 읽은 것. 실행기는 `id` 와, 엔진에 그대로 넘길 원문만 쓴다. */

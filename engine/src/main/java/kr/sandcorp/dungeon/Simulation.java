@@ -28,6 +28,10 @@ public final class Simulation {
     private boolean gotTreasure;
     /** 대장장이의 물음에 맞게 답했나(한 번 맞으면 그대로). */
     private boolean answered;
+    /** 주운 열쇠 수: {@link Level#keyOrder} 의 앞에서부터 이만큼을 주웠다. */
+    private int keysTaken;
+    /** 열린 공방 문의 이름. */
+    private final Set<String> openGates = new HashSet<>();
     private Adventure student;
     private boolean inHandler;
     /** 지금 시야에 있는 것으로 이미 알린 몬스터 id. 시야를 벗어나면 빠지고, 다시 들어오면 또 알린다. */
@@ -54,7 +58,27 @@ public final class Simulation {
         cyclesJson(b, w.doors, "open", "closed");
         b.append("],\"traps\":[");
         cyclesJson(b, w.traps, "on", "off");
-        return b.append("]}").toString();
+        b.append(']');
+        if (!level.keys.isEmpty()) {
+            b.append(",\"keys\":[");
+            for (int i = 0; i < level.keys.size(); i++) {
+                if (i > 0) b.append(',');
+                b.append("{\"no\":").append(i).append(",\"x\":").append(level.keys.get(i).x())
+                        .append(",\"y\":").append(level.keys.get(i).y()).append('}');
+            }
+            b.append(']');
+        }
+        if (!level.gates.isEmpty()) {
+            b.append(",\"gates\":[");
+            for (int i = 0; i < level.gates.size(); i++) {
+                Level.Gate g = level.gates.get(i);
+                if (i > 0) b.append(',');
+                b.append("{\"id\":").append(Json.quote(g.name())).append(",\"x\":").append(g.pos().x())
+                        .append(",\"y\":").append(g.pos().y()).append(",\"state\":\"closed\"}");
+            }
+            b.append(']');
+        }
+        return b.append('}').toString();
     }
 
     private static void cyclesJson(StringBuilder b, List<World.Cycle> cycles, String on, String off) {
@@ -117,8 +141,23 @@ public final class Simulation {
     void answer(int value, int line) {
         if (over) throw new Stop();
         if (level.ask == null) throw new IllegalStateException("answer 에 답할 물음이 없다 — 이 판에는 묻는 이가 없다");
-        int events = actLocked("answer", line, value);
+        int events = actLocked("answer", line, value, null);
         dispatchEvents((events & 1) != 0, (events & 2) != 0);
+    }
+
+    /** 열쇠를 주워야 하는 순서(복사본). */
+    int[] keyOrder() {
+        int[] a = new int[level.keyOrder.size()];
+        for (int i = 0; i < a.length; i++) a[i] = level.keyOrder.get(i);
+        return a;
+    }
+
+    String spell() {
+        return level.spell;
+    }
+
+    java.util.Map<String, String> spellBook() {
+        return new java.util.LinkedHashMap<>(level.spellBook);
     }
 
     Pos heroPos() {
@@ -173,7 +212,18 @@ public final class Simulation {
 
     /** 벽·닫힌 문, 그리고 물음에 맞게 답하기 전의 출구(물음이 있는 판). */
     private boolean blockedAt(Pos p, int t) {
-        return level.isWall(p) || level.world.isClosedDoor(p, t) || (level.ask != null && !answered && p.equals(level.exit));
+        return level.isWall(p) || level.world.isClosedDoor(p, t) || closedGateAt(p) != null
+                || (level.ask != null && !answered && p.equals(level.exit));
+    }
+
+    /** p 에 아직 닫힌 공방 문이 있으면 그 문, 없으면 null. */
+    private Level.Gate closedGateAt(Pos p) {
+        for (Level.Gate g : level.gates) if (g.pos().equals(p) && !openGates.contains(g.name())) return g;
+        return null;
+    }
+
+    private boolean keysDone() {
+        return keysTaken >= level.keys.size();
     }
 
     /** 소스를 모르면 코드 별은 판정하지 않는다(pending). */
@@ -220,7 +270,7 @@ public final class Simulation {
         Simulation base = runner.apply(level);
         List<String> missed = new ArrayList<>();
         if (!level.variants.isEmpty() && base.treasureEarned()) {
-            for (Level v : level.variants) if (!runner.apply(v).treasureTaken()) missed.add(v.variantName);
+            for (Level v : level.variants) if (!runner.apply(v).worldCleared()) missed.add(v.variantName);
         }
         return base.judge(source, missed);
     }
@@ -233,7 +283,8 @@ public final class Simulation {
             this.student = student;
             dispatchEvents(false, false);
             student.run();
-            finishIfOpen(Trace.End.FAILED, "출구에 닿기 전에 코드가 끝났다");
+            finishIfOpen(Trace.End.FAILED, keysDone() ? "출구에 닿기 전에 코드가 끝났다"
+                    : "열쇠를 순서대로 다 줍지 못해 출구가 열리지 않았다 (남은 열쇠 " + (level.keys.size() - keysTaken) + "개)");
         } catch (Stop stop) {
             // 탈출 또는 턴 한도로 끝남. 이유는 이미 기록됨
         } catch (Throwable e) {
@@ -265,12 +316,17 @@ public final class Simulation {
 
     /** 행동 하나. 잠금 안에서 세계를 나아가게 하고, 잠금 밖에서 이벤트 핸들러를 부른다(핸들러가 멈추지 않아도 시간 한도가 끊을 수 있게). */
     void act(String action, int line) {
-        int events = actLocked(action, line, 0);
+        act(action, line, null);
+    }
+
+    /** {@code spell} 은 {@code cast} 의 주문 이름. */
+    void act(String action, int line, String spell) {
+        int events = actLocked(action, line, 0, spell);
         dispatchEvents((events & 1) != 0, (events & 2) != 0);
     }
 
     /** 1 = 막힘, 2 = 보물을 처음 밟음. */
-    private synchronized int actLocked(String action, int line, int arg) {
+    private synchronized int actLocked(String action, int line, int number, String spell) {
         if (over) throw new Stop();
         if (trace.turns.size() >= level.turnLimit) {
             finish(Trace.End.TIMEOUT, "너무 오래 걸렸다 (턴 한도 " + level.turnLimit + " 초과)");
@@ -289,17 +345,31 @@ public final class Simulation {
                     pos = next;
                 }
             }
+            case "cast" -> {
+                // 앞 칸이 닫힌 공방 문이고 외친 주문이 그 문을 여는 주문이면 연다. 아니면 한 턴만 쓴다.
+                Level.Gate g = closedGateAt(pos.plus(dir));
+                if (g != null && g.name().equals(level.spellBook.get(spell))) {
+                    openGates.add(g.name());
+                    changes = List.of(new Trace.Change("gate", null, g.pos(), null, null, g.name(), "open"));
+                } else {
+                    changes = List.of();
+                }
+            }
             case "turnLeft" -> changes = turn(dir.left());
             case "turnRight" -> changes = turn(dir.right());
             case "rest" -> changes = List.of();
             case "answer" -> {
-                boolean right = arg == level.ask.answer();
+                boolean right = number == level.ask.answer();
                 if (right) answered = true;
-                changes = List.of(new Trace.Change("answer", null, null, null, null, null, right ? "right" : "wrong", arg));
+                changes = List.of(new Trace.Change("answer", null, null, null, null, null, right ? "right" : "wrong", number));
             }
             default -> throw new IllegalStateException(action);
         }
         changes = new ArrayList<>(changes);
+        if (!keysDone() && pos.equals(level.keys.get(level.keyOrder.get(keysTaken)))) {
+            changes.add(new Trace.Change("key", null, pos, null, null, String.valueOf(level.keyOrder.get(keysTaken)), "taken"));
+            keysTaken++;
+        }
         String hit = advanceWorld(t, before, changes);
         trace.turns.add(new Trace.Turn(t + 1, line, action, pos, dir, changes));
         boolean firstTreasure = pos.equals(level.treasure) && !gotTreasure;
@@ -308,7 +378,7 @@ public final class Simulation {
             finish(Trace.End.FAILED, hit);
             throw new Stop();
         }
-        if (pos.equals(level.exit)) {
+        if (pos.equals(level.exit) && keysDone()) {
             finish(Trace.End.ESCAPED, null);
             throw new Stop();
         }
@@ -380,11 +450,13 @@ public final class Simulation {
             case EXCEPTION -> "코드에서 예외가 나서 멈췄다 — 고쳐서 출구에 닿으면 ⭐ 하나 더";
             default -> "출구에 닿으면 ⭐ 하나 더";
         });
+        for (int i = keysTaken; i < level.keys.size(); i++) trace.missedKeys.add(level.keyOrder.get(i));
         if (level.treasure != null) {
             trace.missedWorlds.addAll(missedWorlds);
+            String what = level.keys.isEmpty() ? "보물을 못 주웠다" : "보물을 못 줍거나 열쇠를 순서대로 다 못 주웠다";
             setStar(Trace.Star.TREASURE, escaped && gotTreasure && missedWorlds.isEmpty(),
                     missedWorlds.isEmpty() ? "보물을 밟고 출구에 닿으면 ⭐ 하나 더"
-                            : "다른 판(" + String.join("·", missedWorlds) + ")에서는 보물을 못 주웠다 — 모든 판에서 보물을 주우면 ⭐ 하나 더");
+                            : "다른 판(" + String.join("·", missedWorlds) + ")에서는 " + what + " — 모든 판에서 보물을 주우면 ⭐ 하나 더");
         }
         if (level.hasCodeStar() && source != null) judgeCode(source, escaped);
         return trace;
@@ -417,10 +489,10 @@ public final class Simulation {
         return trace.end == Trace.End.ESCAPED && gotTreasure;
     }
 
-    /** 이 판에서 보물을 주웠나(탈출은 따지지 않는다). */
-    private synchronized boolean treasureTaken() {
+    /** 이 판에서 보물을 줍고 열쇠를 순서대로 다 주웠나(탈출은 따지지 않는다). */
+    private synchronized boolean worldCleared() {
         over = true;
-        return gotTreasure;
+        return gotTreasure && keysDone();
     }
 
     private void setStar(Trace.Star star, boolean earned, String missedReason) {

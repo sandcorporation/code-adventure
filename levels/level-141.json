@@ -95,10 +95,12 @@
     "method",
     "params",
     "return",
-    "array"
+    "array",
+    "hero.getKeyOrder"
   ],
   "newApi": [
-    "array"
+    "array",
+    "hero.getKeyOrder"
   ],
-  "naiveExpect": { "earns": ["escape"], "misses": ["treasure", "code"], "missedWorlds": ["긴 복도", "첫 줄이 짧다", "마지막이 짧다"] }
+  "naiveExpect": { "earns": ["escape"], "misses": ["treasure", "code"], "missedWorlds": ["긴 복도", "첫 줄이 짧다", "마지막이 짧다"], "missedKeys": [] }
 }

@@ -90,5 +90,5 @@
     "line": "셋째 길은 첫 길(a + b)에서 둘째 길(a)을 뺀 b 예요. 빼기는 - 예요.",
     "skeleton": "hero.step(total ▮ a);"
   },
-  "naiveExpect": { "earns": ["escape"], "misses": ["treasure", "code"], "missedWorlds": ["긴 길", "짧은 가로, 낮은 세로", "아주 긴 길"] }
+  "naiveExpect": { "earns": ["escape"], "misses": ["treasure", "code"], "missedWorlds": ["긴 길", "짧은 가로, 낮은 세로", "아주 긴 길"], "missedKeys": [] }
 }

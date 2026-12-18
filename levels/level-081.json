@@ -100,5 +100,5 @@
     "line": "1번째 줄의 숫자를 바꿔 보세요. n 이 모험가가 걷는 칸 수예요.",
     "skeleton": "int n = ▮;\nhero.step(n);\nhero.turn(Direction.RIGHT);\nhero.step(n);"
   },
-  "naiveExpect": { "earns": ["escape"], "misses": ["treasure", "code"], "missedWorlds": ["긴 상자", "조금 더 큰 상자", "아주 큰 상자"] }
+  "naiveExpect": { "earns": ["escape"], "misses": ["treasure", "code"], "missedWorlds": ["긴 상자", "조금 더 큰 상자", "아주 큰 상자"], "missedKeys": [] }
 }

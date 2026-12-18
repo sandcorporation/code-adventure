@@ -27,7 +27,7 @@ class NaiveExpectTest {
     void sameIsClean() {
         Trace t = trace(E, M, M, "긴 판");
         assertEquals(java.util.List.of(), NaiveExpect.problems(
-                level("{\"earns\":[\"escape\"],\"misses\":[\"treasure\",\"code\"],\"missedWorlds\":[\"긴 판\"]}"), t));
+                level("{\"earns\":[\"escape\"],\"misses\":[\"treasure\",\"code\"],\"missedWorlds\":[\"긴 판\"],\"missedKeys\":[]}"), t));
     }
 
     @Test
@@ -39,7 +39,7 @@ class NaiveExpectTest {
     @Test
     void wrongStarFails() {
         // 보물 별을 받아야 하는 풀이가 탈출 별을 놓친 경우
-        var p = NaiveExpect.problems(level("{\"earns\":[\"escape\",\"treasure\"],\"misses\":[\"code\"],\"missedWorlds\":[]}"), trace(M, M, M));
+        var p = NaiveExpect.problems(level("{\"earns\":[\"escape\",\"treasure\"],\"misses\":[\"code\"],\"missedWorlds\":[],\"missedKeys\":[]}"), trace(M, M, M));
         assertEquals(2, p.size(), p.toString());
         assertTrue(p.get(0).contains("escape"), p.toString());
         assertTrue(p.get(1).contains("treasure"), p.toString());
@@ -47,7 +47,7 @@ class NaiveExpectTest {
 
     @Test
     void wrongWorldsFail() {
-        String exp = "{\"earns\":[\"escape\"],\"misses\":[\"treasure\",\"code\"],\"missedWorlds\":[\"긴 판\"]}";
+        String exp = "{\"earns\":[\"escape\"],\"misses\":[\"treasure\",\"code\"],\"missedWorlds\":[\"긴 판\"],\"missedKeys\":[]}";
         assertTrue(!NaiveExpect.problems(level(exp), trace(E, M, M, "짧은 판")).isEmpty());
         assertTrue(!NaiveExpect.problems(level(exp), trace(E, M, M)).isEmpty());
     }
@@ -55,7 +55,19 @@ class NaiveExpectTest {
     @Test
     void unlistedStarMustBePending() {
         // 코드 별이 기대에 없으면 판정 규칙이 없는 자리(pending)여야 한다
-        var p = NaiveExpect.problems(level("{\"earns\":[\"escape\"],\"misses\":[\"treasure\"],\"missedWorlds\":[]}"), trace(E, M, M));
+        var p = NaiveExpect.problems(level("{\"earns\":[\"escape\"],\"misses\":[\"treasure\"],\"missedWorlds\":[],\"missedKeys\":[]}"), trace(E, M, M));
         assertEquals(1, p.size(), p.toString());
+    }
+
+    @Test
+    void missedKeysAreCompared() {
+        String exp = "{\"earns\":[],\"misses\":[\"escape\"],\"missedWorlds\":[],\"missedKeys\":[2,1]}";
+        Trace same = trace(M, Trace.StarState.PENDING, Trace.StarState.PENDING);
+        same.missedKeys.addAll(java.util.List.of(2, 1));
+        assertEquals(java.util.List.of(), NaiveExpect.problems(level(exp), same));
+        Trace fewer = trace(M, Trace.StarState.PENDING, Trace.StarState.PENDING);
+        fewer.missedKeys.add(2);
+        assertTrue(NaiveExpect.problems(level(exp), fewer).get(0).contains("열쇠"));
+        assertTrue(!NaiveExpect.problems(level("{\"earns\":[],\"misses\":[\"escape\"],\"missedWorlds\":[]}"), same).isEmpty(), "missedKeys 가 빠진 기대");
     }
 }

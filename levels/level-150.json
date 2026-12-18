@@ -234,5 +234,5 @@
     "Enemy.getY",
     "Enemy.getDistance"
   ],
-  "naiveExpect": { "earns": ["escape"], "misses": ["treasure", "code"], "missedWorlds": ["셋째 칸이 빈다", "다섯째 칸이 빈다", "아홉째 칸이 빈다"] }
+  "naiveExpect": { "earns": ["escape"], "misses": ["treasure", "code"], "missedWorlds": ["셋째 칸이 빈다", "다섯째 칸이 빈다", "아홉째 칸이 빈다"], "missedKeys": [] }
 }

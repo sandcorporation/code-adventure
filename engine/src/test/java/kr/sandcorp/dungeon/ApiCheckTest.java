@@ -140,4 +140,24 @@ class ApiCheckTest {
         assertEquals(161, t.byId("onEnemySeen").get(0).since());
         assertEquals(181, t.byId("class").get(0).since());
     }
+
+    @Test
+    void keyOrderOpensAt141AndSpellsAt181() {
+        ApiTable t = ApiTable.load();
+        assertEquals(141, t.byId("hero.getKeyOrder").get(0).since());
+        for (String id : List.of("hero.getSpell", "hero.getSpellBook", "hero.cast")) assertEquals(181, t.byId(id).get(0).since(), id);
+
+        String keys = "int[] order = hero.getKeyOrder(); hero.step(order[0]);";
+        List<String> before = List.of("hero.step", "variable", "array");
+        assertTrue(ids(keys, before).contains("hero.getKeyOrder"), "141단계 앞에서는 열쇠 순서 배열이 막힌다");
+        assertEquals(Set.of(), ids(keys, List.of("hero.step", "variable", "array", "hero.getKeyOrder")));
+
+        String spells = "String s = hero.getSpell(); Map<String, String> book = hero.getSpellBook(); hero.cast(book.get(s));";
+        List<String> open181 = List.of("variable", "string", "String", "Map", "hero.getSpell", "hero.getSpellBook", "hero.cast");
+        assertEquals(Set.of(), ids(spells, open181));
+        for (String id : List.of("hero.getSpell", "hero.getSpellBook", "hero.cast")) {
+            List<String> without = open181.stream().filter(x -> !x.equals(id)).toList();
+            assertTrue(ids(spells, without).contains(id), "열리기 전에는 " + id + " 가 막힌다");
+        }
+    }
 }

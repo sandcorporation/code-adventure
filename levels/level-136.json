@@ -99,5 +99,5 @@
     "params",
     "return"
   ],
-  "naiveExpect": { "earns": ["escape"], "misses": ["treasure", "code"], "missedWorlds": ["한 변 6칸 나선", "한 변 10칸 나선"] }
+  "naiveExpect": { "earns": ["escape"], "misses": ["treasure", "code"], "missedWorlds": ["한 변 6칸 나선", "한 변 10칸 나선"], "missedKeys": [] }
 }

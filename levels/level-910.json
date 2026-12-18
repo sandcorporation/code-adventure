@@ -199,5 +199,5 @@
     "String.charAt"
   ],
   "newApi": [],
-  "naiveExpect": { "earns": [], "misses": ["escape", "treasure", "code"], "missedWorlds": [] }
+  "naiveExpect": { "earns": [], "misses": ["escape", "treasure", "code"], "missedWorlds": [], "missedKeys": [] }
 }

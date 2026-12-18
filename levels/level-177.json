@@ -426,5 +426,5 @@
     "onEnemySeen"
   ],
   "newApi": [],
-  "naiveExpect": { "earns": ["escape"], "misses": ["treasure", "code"], "missedWorlds": ["4칸 더 긴 길, 순찰이 다른 때 시작", "4칸 더 긴 길, 순찰이 다른 때 시작 (2)", "2칸 더 긴 길, 순찰이 다른 때 시작"] }
+  "naiveExpect": { "earns": ["escape"], "misses": ["treasure", "code"], "missedWorlds": ["4칸 더 긴 길, 순찰이 다른 때 시작", "4칸 더 긴 길, 순찰이 다른 때 시작 (2)", "2칸 더 긴 길, 순찰이 다른 때 시작"], "missedKeys": [] }
 }

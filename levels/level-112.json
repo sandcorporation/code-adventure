@@ -101,5 +101,5 @@
     "line": "walkTurn 의 { } 안이 비었다. n 칸까지(막히면 멈춘다) 걸은 뒤 d 쪽으로 돈다.",
     "skeleton": "void walkTurn(int n, Direction d) {\n    for (int i = 0; i < n && hero.canStep(); i++) {\n        hero.step();\n    }\n    hero.turn(▮);\n}"
   },
-  "naiveExpect": { "earns": ["escape"], "misses": ["treasure", "code"], "missedWorlds": ["긴 길", "가로로 먼 길", "들쭉날쭉한 길"] }
+  "naiveExpect": { "earns": ["escape"], "misses": ["treasure", "code"], "missedWorlds": ["긴 길", "가로로 먼 길", "들쭉날쭉한 길"], "missedKeys": [] }
 }

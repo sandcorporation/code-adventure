@@ -101,5 +101,5 @@
     "line": "walk 는 n 칸까지 걷되 막히면 멈춘다. 큰 수를 넣으면 막힐 때까지 걷는다. 길을 따라 walk 와 돌기를 이어 쓴다.",
     "skeleton": "walk(20);\nhero.turn(Direction.▮);\nwalk(▮);"
   },
-  "naiveExpect": { "earns": ["escape"], "misses": ["treasure", "code"], "missedWorlds": ["긴 길", "깊은 길", "먼 길"] }
+  "naiveExpect": { "earns": ["escape"], "misses": ["treasure", "code"], "missedWorlds": ["긴 길", "깊은 길", "먼 길"], "missedKeys": [] }
 }

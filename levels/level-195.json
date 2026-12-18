@@ -150,5 +150,5 @@
     "Map.containsKey",
     "Map.size"
   ],
-  "naiveExpect": { "earns": ["escape"], "misses": ["treasure", "code"], "missedWorlds": ["4칸 더 긴 길, 보물이 다른 곳", "4칸 더 긴 길, 보물이 다른 곳 (2)", "4칸 더 긴 길, 보물이 다른 곳 (3)"] }
+  "naiveExpect": { "earns": ["escape"], "misses": ["treasure", "code"], "missedWorlds": ["4칸 더 긴 길, 보물이 다른 곳", "4칸 더 긴 길, 보물이 다른 곳 (2)", "4칸 더 긴 길, 보물이 다른 곳 (3)"], "missedKeys": [] }
 }

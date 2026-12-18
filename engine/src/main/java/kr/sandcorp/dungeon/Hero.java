@@ -58,6 +58,30 @@ public final class Hero {
         for (int i = 0; i < n; i++) sim.act("rest", line);
     }
 
+    /**
+     * 열쇠지기가 정한 열쇠 순서: 열쇠 번호를 주워야 할 차례대로 담은 배열(판마다 다르다). 열쇠가 없는 판은 길이 0.
+     * 받은 배열을 고쳐도 판은 그대로다.
+     */
+    public int[] getKeyOrder() {
+        return sim.keyOrder();
+    }
+
+    /** 뮤텍스가 외친 주문 이름(판마다 다르다). 공방 문이 없는 판은 빈 글. */
+    public String getSpell() {
+        return sim.spell();
+    }
+
+    /** 주문서: 주문 이름 → 그 주문이 여는 공방 문 이름. 공방 문이 없는 판은 빈 Map. 받은 Map 을 고쳐도 판은 그대로다. */
+    public Map<String, String> getSpellBook() {
+        return sim.spellBook();
+    }
+
+    /** 앞 칸의 닫힌 공방 문에 주문 이름을 외친다. 한 턴. 그 문을 여는 주문이면 문이 열리고, 아니면 아무 일 없이 한 턴만 쓴다. */
+    public void cast(String spell) {
+        if (spell == null) throw new IllegalArgumentException("cast 에는 주문 이름(글)을 넣는다");
+        sim.act("cast", line(), spell);
+    }
+
     public void turnLeft() {
         sim.act("turnLeft", line());
     }

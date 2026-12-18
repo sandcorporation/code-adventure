@@ -54,11 +54,12 @@
     "naiveExpect": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["earns", "misses", "missedWorlds"],
+      "required": ["earns", "misses", "missedWorlds", "missedKeys"],
       "properties": {
         "earns": { "type": "array", "items": { "enum": ["escape", "treasure", "code"] } },
         "misses": { "type": "array", "items": { "enum": ["escape", "treasure", "code"] } },
-        "missedWorlds": { "type": "array", "items": { "type": "string", "minLength": 1 } }
+        "missedWorlds": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+        "missedKeys": { "type": "array", "items": { "type": "integer", "minimum": 0 } }
       }
     },
     "variants": {
@@ -77,7 +78,12 @@
           "doors": { "$ref": "#/properties/doors" },
           "traps": { "$ref": "#/properties/traps" },
           "shout": { "$ref": "#/properties/shout" },
-          "ask": { "$ref": "#/properties/ask" }
+          "ask": { "$ref": "#/properties/ask" },
+          "keys": { "$ref": "#/properties/keys" },
+          "keyOrder": { "$ref": "#/properties/keyOrder" },
+          "gates": { "$ref": "#/properties/gates" },
+          "spell": { "$ref": "#/properties/spell" },
+          "spellBook": { "$ref": "#/properties/spellBook" }
         }
       }
     },
@@ -91,6 +97,34 @@
         "answer": { "type": "integer" }
       }
     },
+    "keys": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["x", "y"],
+        "properties": {
+          "x": { "type": "integer", "minimum": 0 },
+          "y": { "type": "integer", "minimum": 0 }
+        }
+      }
+    },
+    "keyOrder": { "type": "array", "items": { "type": "integer", "minimum": 0 } },
+    "gates": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "x", "y"],
+        "properties": {
+          "name": { "type": "string", "minLength": 1 },
+          "x": { "type": "integer", "minimum": 0 },
+          "y": { "type": "integer", "minimum": 0 }
+        }
+      }
+    },
+    "spell": { "type": "string", "minLength": 1 },
+    "spellBook": { "type": "object", "additionalProperties": { "type": "string", "minLength": 1 } },
     "monsters": {
       "type": "array",
       "items": {

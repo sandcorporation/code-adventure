@@ -89,5 +89,5 @@
     "line": "걸을 때마다 far 를 1 늘려 칸 수를 세요. far++ 는 far 를 1 늘려요. 세 번째 길은 far 와 같아요.",
     "skeleton": "int far = 0;\nwhile (hero.canStep()) {\n    hero.step();\n    ▮\n}"
   },
-  "naiveExpect": { "earns": ["escape"], "misses": ["treasure", "code"], "missedWorlds": ["큰 상자", "넓고 낮은 상자", "좁고 깊은 상자"] }
+  "naiveExpect": { "earns": ["escape"], "misses": ["treasure", "code"], "missedWorlds": ["큰 상자", "넓고 낮은 상자", "좁고 깊은 상자"], "missedKeys": [] }
 }

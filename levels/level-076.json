@@ -133,5 +133,5 @@
     "break"
   ],
   "newApi": [],
-  "naiveExpect": { "earns": ["escape"], "misses": ["treasure", "code"], "missedWorlds": ["세로로 늘린 판 (10×11)", "보물이 옮겨지고 시각이 다른 판", "몬스터가 반대쪽에서 시작하는 판"] }
+  "naiveExpect": { "earns": ["escape"], "misses": ["treasure", "code"], "missedWorlds": ["세로로 늘린 판 (10×11)", "보물이 옮겨지고 시각이 다른 판", "몬스터가 반대쪽에서 시작하는 판"], "missedKeys": [] }
 }

@@ -189,5 +189,5 @@
     "Enemy.getDistance",
     "hero.scan"
   ],
-  "naiveExpect": { "earns": ["escape"], "misses": ["treasure", "code"], "missedWorlds": ["둘째 줄이 빈다", "첫 줄이 빈다", "넓은 방"] }
+  "naiveExpect": { "earns": ["escape"], "misses": ["treasure", "code"], "missedWorlds": ["둘째 줄이 빈다", "첫 줄이 빈다", "넓은 방"], "missedKeys": [] }
 }

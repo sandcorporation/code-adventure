@@ -285,5 +285,5 @@
     "Enemy.getId",
     "Enemy.getKind"
   ],
-  "naiveExpect": { "earns": ["escape"], "misses": ["treasure", "code"], "missedWorlds": ["거울에 비춘 길(해골이 오른쪽)", "3칸 더 긴 길, 보물이 끝", "거울에 비춘 길, 입구가 2칸 더 길다"] }
+  "naiveExpect": { "earns": ["escape"], "misses": ["treasure", "code"], "missedWorlds": ["거울에 비춘 길(해골이 오른쪽)", "3칸 더 긴 길, 보물이 끝", "거울에 비춘 길, 입구가 2칸 더 길다"], "missedKeys": [] }
 }

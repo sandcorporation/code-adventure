@@ -114,5 +114,5 @@
     "return",
     "array"
   ],
-  "naiveExpect": { "earns": ["escape"], "misses": ["treasure", "code"], "missedWorlds": ["큰 나선", "더 큰 나선", "중간 나선"] }
+  "naiveExpect": { "earns": ["escape"], "misses": ["treasure", "code"], "missedWorlds": ["큰 나선", "더 큰 나선", "중간 나선"], "missedKeys": [] }
 }

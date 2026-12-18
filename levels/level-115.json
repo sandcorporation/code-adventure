@@ -94,5 +94,5 @@
     "line": "detour 가 비었다. 오른쪽으로 돌아 막힐 때까지 → 왼쪽으로 돌아 n칸까지 → 왼쪽으로 돌아 막힐 때까지 → 오른쪽 (돌 방향에 주의).",
     "skeleton": "void detour(int n) {\n    hero.turn(Direction.RIGHT);\n    walk(20);\n    ▮\n}"
   },
-  "naiveExpect": { "earns": ["escape"], "misses": ["treasure", "code"], "missedWorlds": ["넓은 웅덩이", "깊은 웅덩이", "긴 길의 웅덩이"] }
+  "naiveExpect": { "earns": ["escape"], "misses": ["treasure", "code"], "missedWorlds": ["넓은 웅덩이", "깊은 웅덩이", "긴 길의 웅덩이"], "missedKeys": [] }
 }

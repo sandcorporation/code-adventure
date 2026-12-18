@@ -245,5 +245,5 @@
     "params",
     "return"
   ],
-  "naiveExpect": { "earns": ["escape"], "misses": ["treasure", "code"], "missedWorlds": ["끝에 있는 보물", "첫 줄의 보물", "함정 많은 길"] }
+  "naiveExpect": { "earns": ["escape"], "misses": ["treasure", "code"], "missedWorlds": ["끝에 있는 보물", "첫 줄의 보물", "함정 많은 길"], "missedKeys": [] }
 }

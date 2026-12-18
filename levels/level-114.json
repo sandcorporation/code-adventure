@@ -118,5 +118,5 @@
     "line": "stair 의 두 번째 줄이 오른쪽으로 돈다. 계단은 오른쪽 다음 왼쪽이다.",
     "skeleton": "void stair(int n) {\n    corner(n, Direction.RIGHT);\n    corner(n, Direction.▮);\n}"
   },
-  "naiveExpect": { "earns": ["escape"], "misses": ["treasure", "code"], "missedWorlds": ["큰 계단", "계단이 많은 판", "들쭉날쭉한 계단"] }
+  "naiveExpect": { "earns": ["escape"], "misses": ["treasure", "code"], "missedWorlds": ["큰 계단", "계단이 많은 판", "들쭉날쭉한 계단"], "missedKeys": [] }
 }

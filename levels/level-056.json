@@ -62,5 +62,5 @@
   "hints": {
     "skeleton": "for (int i = 0; i < ▮; i++) {\n    if (▮) {\n        hero.rest(▮);\n    } else if (▮) {\n        hero.turnRight();\n        if (▮) {\n            hero.turnLeft();\n            hero.turnLeft();\n        }\n    } else {\n        hero.step();\n    }\n}"
   },
-  "naiveExpect": { "earns": ["escape"], "misses": ["treasure", "code"], "missedWorlds": ["가로로 늘린 판 (18×6)", "함정 시각이 다른 판", "가로로 줄인 판 (15×6)"] }
+  "naiveExpect": { "earns": ["escape"], "misses": ["treasure", "code"], "missedWorlds": ["가로로 늘린 판 (18×6)", "함정 시각이 다른 판", "가로로 줄인 판 (15×6)"], "missedKeys": [] }
 }
