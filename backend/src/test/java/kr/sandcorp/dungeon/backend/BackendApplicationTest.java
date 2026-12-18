@@ -1,10 +1,8 @@
 package kr.sandcorp.dungeon.backend;
 
 import org.junit.jupiter.api.Test;
-import org.springframework.boot.test.context.SpringBootTest;
 
-@SpringBootTest
-class BackendApplicationTest {
+class BackendApplicationTest extends ApiTestBase {
     @Test
     void contextLoads() {}
 }

@@ -1,0 +1,44 @@
+# 계정·로그인·권한 API
+
+세션 로그인이다. 로그인하면 `JSESSIONID` 쿠키(HttpOnly, SameSite=Lax)가 오고, 화면과 API 가 같은 출처에서 뜬다. 서버는 아무 요청에나 `XSRF-TOKEN` 쿠키를 내려 주고, 바꾸는 요청(POST·PUT·PATCH·DELETE, 로그인 포함)은 그 값을 `X-XSRF-TOKEN` 머리글로 되돌려 보내야 한다. 없으면 403.
+
+로그인하지 않았으면 `/api/**` 는 401(`/api/auth/login` 제외). 세션 안의 계정이 삭제·비활성·역할 변경됐으면 다음 요청에서 세션이 끊긴다.
+
+## 역할
+
+| 역할 | 값 | 할 수 있는 것 |
+|---|---|---|
+| 학원 관리자 | `ACADEMY_ADMIN` | 자기 학원의 계정·반을 만들고 관리 |
+| 강사 | `INSTRUCTOR` | 자기가 속한 반과 그 구성원(학생·강사)을 봄 |
+| 학생 | `STUDENT` | 자기 정보와 자기 반 이름만 봄 |
+
+다른 학원의 계정·반은 어느 역할에게도 「없음」(404)이다. 같은 학원이지만 권한이 없으면 403.
+
+## 엔드포인트
+
+| 메서드·경로 | 누가 | 내용 |
+|---|---|---|
+| `POST /api/auth/login` `{username, password}` | 누구나 | 성공 시 계정(`id, academyId, username, displayName, role, active`), 실패는 401(아이디·비밀번호 어느 쪽이 틀렸는지 알리지 않는다) |
+| `POST /api/auth/logout` | 로그인 | 204 |
+| `GET /api/me` · `GET /api/academy` | 로그인 | 자기 계정 · 자기 학원 |
+| `GET /api/classrooms` | 로그인 | 관리자는 학원의 모든 반, 강사·학생은 자기가 속한 반 |
+| `GET /api/classrooms/{id}/members` | 관리자·강사(자기 반만) | 구성원 목록. 학생은 403 |
+| `POST /api/classrooms` `{name}` | 관리자 | 반 만들기(이름 중복 409) |
+| `PUT·DELETE /api/classrooms/{id}/members/{userId}` | 관리자 | 반에 넣기·빼기 |
+| `GET /api/accounts[?role=]` · `GET /api/accounts/{id}` | 관리자 | 학원의 계정 |
+| `POST /api/accounts` `{username, password, displayName, role, classroomIds?}` | 관리자 | 계정 만들기(아이디 중복 409, 비밀번호 8자 미만 400) |
+| `PATCH /api/accounts/{id}` `{displayName?, active?}` | 관리자 | 이름 바꾸기·계정 끄기(자기 자신은 못 끈다) |
+| `PUT /api/accounts/{id}/password` `{password}` | 관리자 | 비밀번호 다시 정하기 |
+
+오류는 `{"message": "…"}` 로 온다.
+
+## 스키마(`V1__accounts.sql`)
+
+| 표 | 칸 |
+|---|---|
+| `academy` | `id`, `name`, `created_at` |
+| `app_user` | `id`, `academy_id`, `username`(전체에서 유일), `password_hash`, `display_name`, `role`, `active`, `created_at` |
+| `classroom` | `id`, `academy_id`, `name`(학원 안에서 유일), `created_at` |
+| `classroom_member` | `classroom_id`, `user_id` — 반의 학생·강사 |
+
+마이그레이션 도구는 Flyway 다. 파일 이름 `V<번호>__<이름>.sql`, 이미 적용된 파일은 고치지 않고 새 번호를 더한다. SQLite 는 연결마다 외래 키·WAL·잠금 대기를 켠다(`DataSourceConfig`).
