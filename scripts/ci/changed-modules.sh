@@ -13,6 +13,7 @@ if [[ -z "$before" || "$before" =~ ^0+$ ]] || ! git cat-file -e "$before^{commit
 else
   while IFS= read -r f; do
     case "$f" in
+      levels/unlock-cases.json) engine=true backend=true web=true ;; # 열림 규칙 표: 화면 시험과 서버 시험이 같이 돈다
       engine/*|levels/*) engine=true backend=true ;;
       backend/*) backend=true ;;
       assets/*|THIRD_PARTY_NOTICES.md) assets=true ;;

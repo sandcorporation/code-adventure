@@ -1,0 +1,100 @@
+package kr.sandcorp.dungeon.backend;
+
+import static org.hamcrest.Matchers.hasSize;
+import static org.hamcrest.Matchers.containsString;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import java.nio.file.Files;
+import java.nio.file.Path;
+import org.junit.jupiter.api.Test;
+import org.springframework.mock.web.MockHttpSession;
+import org.springframework.test.web.servlet.ResultActions;
+
+/**
+ * 잠긴 단계(챕터 별 관문 전의 보스방, 챕터를 3별로 끝내기 전의 숨은 던전) 제출은 서버가 거절한다.
+ * 열림 판정이 화면과 같은 것은 UnlockRulesTest 가 같은 표로 본다. 여기서는 API 에서 실제로 막히고 풀리는지 본다.
+ */
+class ProgressGateApiTest extends ApiTestBase {
+    private static String solution(String levelId) throws Exception {
+        return Files.readString(Path.of(System.getProperty("levels.dir"), levelId + ".solution.java"));
+    }
+
+    private static String quote(String s) {
+        return "\"" + s.replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\"";
+    }
+
+    private ResultActions submit(MockHttpSession session, String levelId) throws Exception {
+        return mvc.perform(post("/api/progress/levels/" + levelId + "/submissions").session(session).with(xsrf())
+                .contentType("application/json").content("{\"code\":" + quote(solution(levelId)) + "}"));
+    }
+
+    /** 단계 from–to 에 받은 별을 직접 적어 둔다(재판정을 거치지 않고 진도 상태만 만든다). */
+    private void seedStars(long userId, int from, int to, boolean escape, boolean treasure, boolean code) {
+        for (int n = from; n <= to; n++) {
+            jdbc.sql("""
+                            INSERT INTO level_progress (user_id, level_id, star_escape, star_treasure, star_code, attempts, updated_at)
+                            VALUES (:u, :l, :e, :t, :c, 1, '2026-01-01T00:00:00Z')
+                            """)
+                    .param("u", userId)
+                    .param("l", "level-%03d".formatted(n))
+                    .param("e", escape ? 1 : 0)
+                    .param("t", treasure ? 1 : 0)
+                    .param("c", code ? 1 : 0)
+                    .update();
+        }
+    }
+
+    @Test
+    void bossRoomIsRefusedBeforeTheChapterGateAndNothingIsRecorded() throws Exception {
+        MockHttpSession me = login("stud-a1");
+        submit(me, "level-020").andExpect(status().isForbidden()).andExpect(jsonPath("$.message").value(containsString("잠긴")));
+        // 35별 — 관문(36)에 한 별 모자란다
+        seedStars(studentA1, 1, 11, true, true, true);
+        seedStars(studentA1, 12, 12, true, true, false);
+        submit(me, "level-020").andExpect(status().isForbidden());
+        mvc.perform(get("/api/progress").session(me)).andExpect(jsonPath("$", hasSize(12)));
+    }
+
+    @Test
+    void bossRoomOpensAtTheChapterGate() throws Exception {
+        MockHttpSession me = login("stud-a1");
+        seedStars(studentA1, 1, 12, true, true, true); // 36별
+        submit(me, "level-020")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.result").value("judged"))
+                .andExpect(jsonPath("$.progress.levelId").value("level-020"));
+    }
+
+    @Test
+    void hiddenDungeonNeedsEveryLevelOfTheChapterAtThreeStars() throws Exception {
+        MockHttpSession me = login("stud-a1");
+        submit(me, "level-901").andExpect(status().isForbidden());
+        seedStars(studentA1, 1, 19, true, true, true);
+        seedStars(studentA1, 20, 20, true, true, false); // 20번째가 2별이면 아직
+        submit(me, "level-901").andExpect(status().isForbidden());
+        jdbc.sql("UPDATE level_progress SET star_code = 1 WHERE user_id = :u AND level_id = 'level-020'").param("u", studentA1).update();
+        submit(me, "level-901")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.result").value("judged"));
+        // 챕터 2 의 숨은 던전은 챕터 2 를 끝내야 한다
+        submit(me, "level-902").andExpect(status().isForbidden());
+    }
+
+    @Test
+    void anotherStudentsStarsDoNotOpenTheGate() throws Exception {
+        seedStars(studentA2, 1, 12, true, true, true);
+        MockHttpSession me = login("stud-a1");
+        submit(me, "level-020").andExpect(status().isForbidden());
+    }
+
+    @Test
+    void ordinaryLevelsAndUnknownLevelsAreNotAffected() throws Exception {
+        MockHttpSession me = login("stud-a1");
+        submit(me, "level-003").andExpect(status().isOk());
+        mvc.perform(post("/api/progress/levels/level-9999/submissions").session(me).with(xsrf()).contentType("application/json").content("{\"code\":\"x\"}"))
+                .andExpect(status().isNotFound());
+    }
+}

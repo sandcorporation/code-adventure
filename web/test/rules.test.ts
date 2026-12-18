@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
-import { Catalog, type LevelJson } from "../src/app/levels.ts";
+import { Catalog, type LevelJson, type StarKind } from "../src/app/levels.ts";
 import { applyRun, emptyProgress, parseProgress, withHintOpened, type Progress } from "../src/app/progress.ts";
 import {
   HINT_AFTER_FAILS,
@@ -17,6 +17,21 @@ import {
   unlockState,
 } from "../src/app/rules.ts";
 import { hintCards, pointLine } from "../src/app/hints.ts";
+
+// ── 서버(backend UnlockRulesTest)와 같은 표: levels/unlock-cases.json ──
+interface UnlockCase {
+  name: string;
+  levels?: [number, number][];
+  progress?: { levels: [number, number]; stars: StarKind[] }[];
+  open: [number, number][];
+  hidden: string[];
+  badges: number[];
+  locked: string[];
+}
+const table = JSON.parse(readFileSync(new URL("../../levels/unlock-cases.json", import.meta.url), "utf8")) as { probe: string[]; levels: [number, number][]; cases: UnlockCase[] };
+const expand = (ranges: [number, number][]) => ranges.flatMap(([a, b]) => range(a, b));
+const levelOf = (n: number): LevelJson => lv(n);
+
 
 const id = (n: number) => `level-${String(n).padStart(3, "0")}`;
 const lv = (n: number): LevelJson => ({ id: id(n), title: `t${n}`, startCode: "", visible: "run", api: [] });
@@ -66,6 +81,11 @@ test("숨은 던전 들어가기: 열쇠 없이 막고, 그 밖의 단계는 막
   assert.equal(canEnter(catalog, emptyProgress(), "level-007"), true);
   assert.equal(canEnter(catalog, emptyProgress(), "e2e-run"), true);
   assert.equal(canEnter(catalog, emptyProgress(), "level-950"), true);
+});
+
+test("보스방 들어가기: 챕터 별 관문 전에는 주소로도 막는다", () => {
+  assert.equal(canEnter(catalog, emptyProgress(), "level-020"), false);
+  assert.equal(canEnter(catalog, all3(range(1, 12)), "level-020"), true);
 });
 
 test("열림 상태 한 번에 + 열림 소식", () => {
@@ -147,3 +167,21 @@ test("챕터 1–3 단계에는 답안 뼈대가 있다", () => {
     assert.ok(sk && sk.includes("▮"), `${f} 에 뼈대 칸이 없다`);
   }
 });
+
+for (const c of table.cases) {
+  test(`공유 열림 표: ${c.name}`, () => {
+    const cat = new Catalog(expand(c.levels ?? table.levels).map(levelOf));
+    let p = emptyProgress();
+    for (const g of c.progress ?? []) {
+      for (const n of expand([g.levels])) {
+        p = applyRun(p, { levelId: id(n), stars: Object.fromEntries(g.stars.map((k) => [k, "earned"])) });
+      }
+    }
+    const s = unlockState(cat, p);
+    assert.deepEqual(s.open, expand(c.open));
+    assert.deepEqual(s.hidden, c.hidden);
+    assert.deepEqual(s.badges, c.badges);
+    const ids = [...new Set([...expand(c.levels ?? table.levels).map(id), ...table.probe])].sort();
+    assert.deepEqual(ids.filter((x) => !canEnter(cat, p, x)), [...c.locked].sort());
+  });
+}

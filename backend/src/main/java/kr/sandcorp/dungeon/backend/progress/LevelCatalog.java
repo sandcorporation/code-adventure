@@ -26,6 +26,10 @@ public class LevelCatalog {
         return Optional.ofNullable(jsonById.get(levelId));
     }
 
+    public java.util.Set<String> ids() {
+        return java.util.Collections.unmodifiableSet(jsonById.keySet());
+    }
+
     public int size() {
         return jsonById.size();
     }

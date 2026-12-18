@@ -56,6 +56,7 @@ class ProgressController {
     private final LevelCatalog levels;
     private final JudgeRunner judge;
     private final TeacherCallRepository teacherCalls;
+    private final UnlockRules unlock;
     private final int maxCodeChars;
 
     ProgressController(ProgressRepository progress, LevelCatalog levels, JudgeRunner judge, TeacherCallRepository teacherCalls, @Value("${dungeon.judge.max-code-chars}") int maxCodeChars) {
@@ -63,6 +64,7 @@ class ProgressController {
         this.teacherCalls = teacherCalls;
         this.levels = levels;
         this.judge = judge;
+        this.unlock = new UnlockRules(levels.ids());
         this.maxCodeChars = maxCodeChars;
     }
 
@@ -73,11 +75,13 @@ class ProgressController {
 
     /**
      * 코드를 낸다. 서버가 같은 규칙 엔진으로 다시 돌려 별을 판정하고, 받은 별(늘기만 한다)·제출 횟수·마지막 코드를 저장한다.
+     * 잠긴 단계(챕터 별 관문 전의 보스방, 챕터를 3별로 끝내기 전의 숨은 던전)는 403 — 열림 규칙은 화면과 같다({@link UnlockRules}).
      * 컴파일 오류·쓸 수 없는 클래스는 422, 재판정이 끝나지 않으면 별 없이 `timeout`(제출 횟수는 센다).
      */
     @PostMapping("/levels/{levelId}/submissions")
     SubmitResponse submit(@AuthenticationPrincipal AccountPrincipal me, @PathVariable String levelId, @RequestBody @Valid SubmitRequest body) {
         String json = levels.json(levelId).orElseThrow(() -> ApiException.notFound("단계"));
+        if (!unlock.canSubmit(progress.starsFor(me.id()), levelId)) throw ApiException.forbidden("아직 잠긴 단계다");
         if (body.code().length() > maxCodeChars) throw new ApiException(HttpStatus.CONTENT_TOO_LARGE, "코드가 너무 길다(" + maxCodeChars + "자까지)");
         Verdict v = judge.judge(json, timeLimitMs(json), body.code());
         switch (v.kind()) {
