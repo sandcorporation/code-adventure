@@ -1,0 +1,81 @@
+{
+  "schema": 1,
+  "id": "level-039",
+  "title": "세 가지 함정",
+  "map": [
+    "#############",
+    "#S###########",
+    "#.#####.#####",
+    "#...###.#..E#",
+    "###.###.#.###",
+    "###...#T..###",
+    "#####.#.#####",
+    "#####...#####",
+    "#####.#.#####",
+    "#####.#.#####",
+    "#############"
+  ],
+  "heroDir": "E",
+  "turnLimit": 42,
+  "stars": {
+    "escape": true,
+    "treasure": null,
+    "code": {
+      "maxLines": 16
+    }
+  },
+  "startCode": "public void run() {\n    \n}",
+  "visible": "run",
+  "api": [
+    "hero.step",
+    "hero.turn",
+    "hero.turnLeft",
+    "hero.turnRight",
+    "Direction",
+    "for"
+  ],
+  "monsters": [
+    {
+      "path": [
+        [
+          7,
+          3
+        ],
+        [
+          7,
+          4
+        ],
+        [
+          7,
+          5
+        ],
+        [
+          7,
+          6
+        ]
+      ],
+      "mode": "pingpong",
+      "id": "m1"
+    }
+  ],
+  "doors": [
+    {
+      "id": "d1",
+      "x": 5,
+      "y": 5,
+      "open": 5,
+      "closed": 2,
+      "phase": 6
+    }
+  ],
+  "traps": [
+    {
+      "id": "t1",
+      "x": 2,
+      "y": 3,
+      "on": 1,
+      "off": 3,
+      "phase": 3
+    }
+  ]
+}

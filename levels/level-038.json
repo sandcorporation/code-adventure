@@ -1,0 +1,59 @@
+{
+  "schema": 1,
+  "id": "level-038",
+  "title": "문 달린 뱀길",
+  "map": [
+    "#########",
+    "##S...###",
+    "#####.###",
+    "##....###",
+    "##.######",
+    "#.....###",
+    "#####.###",
+    "##....###",
+    "##.######",
+    "##T...###",
+    "#####.###",
+    "##......#",
+    "##.######",
+    "##...E###",
+    "#########"
+  ],
+  "heroDir": "E",
+  "turnLimit": 53,
+  "stars": {
+    "escape": true,
+    "treasure": null,
+    "code": {
+      "maxLines": 13
+    }
+  },
+  "startCode": "public void run() {\n    \n}",
+  "visible": "run",
+  "api": [
+    "hero.step",
+    "hero.turn",
+    "hero.turnLeft",
+    "hero.turnRight",
+    "Direction",
+    "for"
+  ],
+  "doors": [
+    {
+      "id": "d1",
+      "x": 5,
+      "y": 3,
+      "open": 3,
+      "closed": 1,
+      "phase": 1
+    },
+    {
+      "id": "d2",
+      "x": 4,
+      "y": 5,
+      "open": 3,
+      "closed": 1,
+      "phase": 0
+    }
+  ]
+}

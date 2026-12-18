@@ -1,0 +1,40 @@
+{
+  "schema": 1,
+  "id": "level-025",
+  "title": "북쪽 계단",
+  "map": [
+    "#############",
+    "#########E###",
+    "#########.###",
+    "#######.....#",
+    "#######.##..#",
+    "#####..T#####",
+    "#####.#.#####",
+    "###...#######",
+    "###.#########",
+    "#S..#########",
+    "##.##########",
+    "##.##########",
+    "##.##########",
+    "#############"
+  ],
+  "heroDir": "N",
+  "turnLimit": 26,
+  "stars": {
+    "escape": true,
+    "treasure": null,
+    "code": {
+      "maxLines": 6
+    }
+  },
+  "startCode": "public void run() {\n    \n}",
+  "visible": "run",
+  "api": [
+    "hero.step",
+    "hero.turn",
+    "hero.turnLeft",
+    "hero.turnRight",
+    "Direction",
+    "for"
+  ]
+}

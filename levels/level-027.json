@@ -1,0 +1,68 @@
+{
+  "schema": 1,
+  "id": "level-027",
+  "title": "깜빡이는 함정",
+  "map": [
+    "###########",
+    "###.#######",
+    "###.#######",
+    "###.#######",
+    "#S...T...E#",
+    "######.#.##",
+    "######.####",
+    "###########"
+  ],
+  "heroDir": "E",
+  "turnLimit": 26,
+  "stars": {
+    "escape": true,
+    "treasure": null,
+    "code": {
+      "maxLines": 5
+    }
+  },
+  "startCode": "public void run() {\n    \n}",
+  "visible": "run",
+  "api": [
+    "hero.step",
+    "hero.turn",
+    "hero.turnLeft",
+    "hero.turnRight",
+    "Direction",
+    "for"
+  ],
+  "traps": [
+    {
+      "id": "t1",
+      "x": 3,
+      "y": 4,
+      "on": 1,
+      "off": 4,
+      "phase": 0
+    },
+    {
+      "id": "t2",
+      "x": 5,
+      "y": 4,
+      "on": 1,
+      "off": 5,
+      "phase": 2
+    },
+    {
+      "id": "t3",
+      "x": 7,
+      "y": 4,
+      "on": 1,
+      "off": 5,
+      "phase": 2
+    },
+    {
+      "id": "t4",
+      "x": 8,
+      "y": 4,
+      "on": 1,
+      "off": 4,
+      "phase": 1
+    }
+  ]
+}

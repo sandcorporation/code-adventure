@@ -1,0 +1,69 @@
+{
+  "schema": 1,
+  "id": "level-029",
+  "title": "지나가는 몬스터",
+  "map": [
+    "#########",
+    "####.####",
+    "##.#.####",
+    "##.#.####",
+    "#S..T..E#",
+    "####.####",
+    "####.####",
+    "####.####",
+    "#########"
+  ],
+  "heroDir": "E",
+  "turnLimit": 20,
+  "stars": {
+    "escape": true,
+    "treasure": null,
+    "code": {
+      "uses": [
+        "for"
+      ]
+    }
+  },
+  "startCode": "public void run() {\n    \n}",
+  "visible": "run",
+  "api": [
+    "hero.step",
+    "hero.turn",
+    "hero.turnLeft",
+    "hero.turnRight",
+    "Direction",
+    "for"
+  ],
+  "monsters": [
+    {
+      "path": [
+        [
+          4,
+          7
+        ],
+        [
+          4,
+          6
+        ],
+        [
+          4,
+          5
+        ],
+        [
+          4,
+          4
+        ],
+        [
+          4,
+          3
+        ],
+        [
+          4,
+          2
+        ]
+      ],
+      "mode": "pingpong",
+      "id": "m1"
+    }
+  ]
+}

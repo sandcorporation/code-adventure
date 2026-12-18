@@ -1,0 +1,53 @@
+{
+  "schema": 1,
+  "id": "level-032",
+  "title": "문 달린 고리",
+  "map": [
+    "#########",
+    "#S....###",
+    "#####.###",
+    "#E###.###",
+    "#.###.###",
+    "#...T...#",
+    "####.####",
+    "####.####",
+    "#########"
+  ],
+  "heroDir": "E",
+  "turnLimit": 27,
+  "stars": {
+    "escape": true,
+    "treasure": null,
+    "code": {
+      "maxLines": 9
+    }
+  },
+  "startCode": "public void run() {\n    \n}",
+  "visible": "run",
+  "api": [
+    "hero.step",
+    "hero.turn",
+    "hero.turnLeft",
+    "hero.turnRight",
+    "Direction",
+    "for"
+  ],
+  "doors": [
+    {
+      "id": "d1",
+      "x": 5,
+      "y": 1,
+      "open": 5,
+      "closed": 2,
+      "phase": 2
+    },
+    {
+      "id": "d2",
+      "x": 5,
+      "y": 5,
+      "open": 5,
+      "closed": 2,
+      "phase": 2
+    }
+  ]
+}

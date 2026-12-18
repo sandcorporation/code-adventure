@@ -1,0 +1,56 @@
+{
+  "schema": 1,
+  "id": "level-036",
+  "title": "두 번 반복",
+  "map": [
+    "##########",
+    "###.######",
+    "###.###..#",
+    "#S......##",
+    "#######.##",
+    "#######.##",
+    "####E..T##",
+    "##########"
+  ],
+  "heroDir": "E",
+  "turnLimit": 22,
+  "stars": {
+    "escape": true,
+    "treasure": null,
+    "code": {
+      "uses": [
+        "for"
+      ]
+    }
+  },
+  "startCode": "public void run() {\n    \n}",
+  "visible": "run",
+  "api": [
+    "hero.step",
+    "hero.turn",
+    "hero.turnLeft",
+    "hero.turnRight",
+    "Direction",
+    "for"
+  ],
+  "doors": [
+    {
+      "id": "d1",
+      "x": 7,
+      "y": 5,
+      "open": 3,
+      "closed": 1,
+      "phase": 2
+    }
+  ],
+  "traps": [
+    {
+      "id": "t1",
+      "x": 5,
+      "y": 3,
+      "on": 1,
+      "off": 3,
+      "phase": 1
+    }
+  ]
+}

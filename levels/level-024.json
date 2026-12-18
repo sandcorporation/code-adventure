@@ -1,0 +1,36 @@
+{
+  "schema": 1,
+  "id": "level-024",
+  "title": "탑 한 바퀴",
+  "map": [
+    "#########",
+    "###S....#",
+    "#######.#",
+    "###E###.#",
+    "###.###.#",
+    "#.....T.#",
+    "####.####",
+    "####.####",
+    "####.####",
+    "#########"
+  ],
+  "heroDir": "E",
+  "turnLimit": 19,
+  "stars": {
+    "escape": true,
+    "treasure": null,
+    "code": {
+      "maxLines": 5
+    }
+  },
+  "startCode": "public void run() {\n    \n}",
+  "visible": "run",
+  "api": [
+    "hero.step",
+    "hero.turn",
+    "hero.turnLeft",
+    "hero.turnRight",
+    "Direction",
+    "for"
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "schema": 1,
+  "id": "level-021",
+  "title": "계단 오르기",
+  "map": [
+    "#########",
+    "###S#####",
+    "#....####",
+    "####..###",
+    "#####T.##",
+    "######.E#",
+    "#####..##",
+    "#####..##",
+    "#########"
+  ],
+  "heroDir": "E",
+  "turnLimit": 18,
+  "stars": {
+    "escape": true,
+    "treasure": null,
+    "code": {
+      "uses": [
+        "for"
+      ]
+    }
+  },
+  "startCode": "public void run() {\n    for (int i = 0; i < 2; i++) {\n        hero.turnRight();\n        hero.step();\n        hero.turnLeft();\n        hero.step();\n    }\n}",
+  "visible": "run",
+  "api": [
+    "hero.step",
+    "hero.turn",
+    "hero.turnLeft",
+    "hero.turnRight",
+    "Direction",
+    "for"
+  ],
+  "newApi": [
+    "for"
+  ]
+}

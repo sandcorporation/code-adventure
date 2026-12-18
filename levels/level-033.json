@@ -1,0 +1,63 @@
+{
+  "schema": 1,
+  "id": "level-033",
+  "title": "뱀길 파수꾼",
+  "map": [
+    "#######",
+    "#####.#",
+    "####..#",
+    "##S...#",
+    "####..#",
+    "##....#",
+    "##.#.##",
+    "#...T.#",
+    "####..#",
+    "##....#",
+    "##.####",
+    "##...E#",
+    "#######"
+  ],
+  "heroDir": "E",
+  "turnLimit": 37,
+  "stars": {
+    "escape": true,
+    "treasure": null,
+    "code": {
+      "maxLines": 13
+    }
+  },
+  "startCode": "public void run() {\n    \n}",
+  "visible": "run",
+  "api": [
+    "hero.step",
+    "hero.turn",
+    "hero.turnLeft",
+    "hero.turnRight",
+    "Direction",
+    "for"
+  ],
+  "monsters": [
+    {
+      "path": [
+        [
+          4,
+          5
+        ],
+        [
+          4,
+          6
+        ],
+        [
+          4,
+          7
+        ],
+        [
+          4,
+          8
+        ]
+      ],
+      "mode": "pingpong",
+      "id": "m1"
+    }
+  ]
+}

@@ -1,0 +1,91 @@
+{
+  "schema": 1,
+  "id": "level-034",
+  "title": "두 마리 순찰",
+  "map": [
+    "############",
+    "####.###.###",
+    "####.##..###",
+    "####.##..###",
+    "#S....T...E#",
+    "####.#.#.###",
+    "####.###.###",
+    "####.###.###",
+    "############"
+  ],
+  "heroDir": "E",
+  "turnLimit": 29,
+  "stars": {
+    "escape": true,
+    "treasure": null,
+    "code": {
+      "uses": [
+        "for"
+      ]
+    }
+  },
+  "startCode": "public void run() {\n    \n}",
+  "visible": "run",
+  "api": [
+    "hero.step",
+    "hero.turn",
+    "hero.turnLeft",
+    "hero.turnRight",
+    "Direction",
+    "for"
+  ],
+  "monsters": [
+    {
+      "path": [
+        [
+          4,
+          7
+        ],
+        [
+          4,
+          6
+        ],
+        [
+          4,
+          5
+        ],
+        [
+          4,
+          4
+        ],
+        [
+          4,
+          3
+        ],
+        [
+          4,
+          2
+        ]
+      ],
+      "mode": "pingpong",
+      "id": "m1"
+    },
+    {
+      "path": [
+        [
+          8,
+          4
+        ],
+        [
+          8,
+          3
+        ],
+        [
+          8,
+          2
+        ],
+        [
+          8,
+          1
+        ]
+      ],
+      "mode": "pingpong",
+      "id": "m2"
+    }
+  ]
+}

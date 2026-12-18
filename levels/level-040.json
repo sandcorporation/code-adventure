@@ -1,0 +1,85 @@
+{
+  "schema": 1,
+  "id": "level-040",
+  "title": "보스방",
+  "map": [
+    "#######",
+    "#####E#",
+    "#####.#",
+    "###.#.#",
+    "###...#",
+    "#S....#",
+    "####..#",
+    "###...#",
+    "###...#",
+    "#T....#",
+    "##.#.##",
+    "##.####",
+    "#######"
+  ],
+  "heroDir": "E",
+  "turnLimit": 47,
+  "stars": {
+    "escape": true,
+    "treasure": null,
+    "code": {
+      "uses": [
+        "for"
+      ]
+    }
+  },
+  "startCode": "public void run() {\n    \n}",
+  "visible": "run",
+  "api": [
+    "hero.step",
+    "hero.turn",
+    "hero.turnLeft",
+    "hero.turnRight",
+    "Direction",
+    "for"
+  ],
+  "monsters": [
+    {
+      "path": [
+        [
+          4,
+          6
+        ],
+        [
+          4,
+          7
+        ],
+        [
+          4,
+          8
+        ],
+        [
+          4,
+          9
+        ]
+      ],
+      "mode": "pingpong",
+      "id": "m1"
+    }
+  ],
+  "doors": [
+    {
+      "id": "d1",
+      "x": 4,
+      "y": 9,
+      "open": 3,
+      "closed": 1,
+      "phase": 0
+    }
+  ],
+  "traps": [
+    {
+      "id": "t1",
+      "x": 4,
+      "y": 5,
+      "on": 1,
+      "off": 3,
+      "phase": 1
+    }
+  ]
+}

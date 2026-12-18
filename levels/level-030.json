@@ -1,0 +1,36 @@
+{
+  "schema": 1,
+  "id": "level-030",
+  "title": "계단 다음 방",
+  "map": [
+    "########",
+    "###S####",
+    "#....###",
+    "####..##",
+    "#####..#",
+    "######.#",
+    "######.#",
+    "###E..T#",
+    "######.#",
+    "########"
+  ],
+  "heroDir": "E",
+  "turnLimit": 22,
+  "stars": {
+    "escape": true,
+    "treasure": null,
+    "code": {
+      "maxLines": 10
+    }
+  },
+  "startCode": "public void run() {\n    \n}",
+  "visible": "run",
+  "api": [
+    "hero.step",
+    "hero.turn",
+    "hero.turnLeft",
+    "hero.turnRight",
+    "Direction",
+    "for"
+  ]
+}
