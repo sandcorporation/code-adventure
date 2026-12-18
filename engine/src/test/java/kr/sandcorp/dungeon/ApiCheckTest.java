@@ -106,8 +106,22 @@ class ApiCheckTest {
         // 문법 id 는 검사기가 아는 것만(오탈자 방지): 검사기가 실제로 부르는 id 는 표에 있다
         for (String id : List.of("for", "foreach", "while", "do", "if", "else", "switch", "break", "continue", "nested",
                 "variable", "operator", "compare", "logic", "method", "params", "return", "array", "field", "class",
-                "extends", "interface", "string", "lambda", "try", "throw")) {
+                "extends", "interface", "string", "try", "throw")) {
             assertTrue(t.has(id), id);
+        }
+    }
+
+    @Test
+    void lambdaIsNotInTheCurriculumSoNoLevelOpensIt() throws Exception {
+        ApiTable t = ApiTable.load();
+        assertFalse(t.has("lambda"));
+        String code = "Runnable r = () -> hero.step(); r.run();";
+        assertTrue(ids(code, List.of("hero.step", "variable", "class", "extends", "interface", "string")).contains("lambda"));
+        try (var files = java.nio.file.Files.list(java.nio.file.Path.of(System.getProperty("levels.dir")))) {
+            for (var f : files.filter(x -> x.toString().endsWith(".json")).toList()) {
+                if (f.getFileName().toString().equals("level.schema.json") || f.getFileName().toString().equals("unlock-cases.json")) continue;
+                assertFalse(java.nio.file.Files.readString(f).contains("\"lambda\""), f.getFileName() + " 이 람다를 연다");
+            }
         }
     }
 

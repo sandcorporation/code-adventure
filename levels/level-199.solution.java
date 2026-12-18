@@ -5,19 +5,35 @@ public class Solution extends Adventure {
     @Override
     public void run() {
         Map<String, Strategy> actions = new HashMap<>();
-        actions.put("run", h -> {
-            while (h.canStep()) {
-                while (h.isTrapAhead() || h.isEnemyAhead()) {
-                    h.rest(2);
-                }
-                h.step();
-            }
-        });
-        actions.put("left", h -> h.turn(Direction.LEFT));
-        actions.put("right", h -> h.turn(Direction.RIGHT));
+        actions.put("run", new Run());
+        actions.put("left", new Turn(Direction.LEFT));
+        actions.put("right", new Turn(Direction.RIGHT));
         String[] script = {"run", "right", "run", "left", "run"};
         for (String word : script) {
             actions.get(word).act(hero);
         }
+    }
+}
+
+class Run implements Strategy {
+    public void act(Hero hero) {
+        while (hero.canStep()) {
+            while (hero.isTrapAhead() || hero.isEnemyAhead()) {
+                hero.rest(2);
+            }
+            hero.step();
+        }
+    }
+}
+
+class Turn implements Strategy {
+    Direction side;
+
+    Turn(Direction side) {
+        this.side = side;
+    }
+
+    public void act(Hero hero) {
+        hero.turn(side);
     }
 }

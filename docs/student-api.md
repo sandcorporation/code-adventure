@@ -181,7 +181,6 @@
 | syntax | `extends` | `extends` | 181 | 다른 클래스를 이어받는다 (상속) |
 | syntax | `interface` | `interface` | 181 | 인터페이스를 만들거나 implements 로 구현한다 |
 | syntax | `string` | `문자열` | 181 | "글" 과 String 으로 글자를 다룬다 |
-| syntax | `lambda` | `람다` | 181 | (값) -> 식 꼴의 짧은 함수 |
 | method | `hero.scanMap` | `hero.scanMap()` | 181 | 시야 안 몬스터를 id → Enemy 의 Map<String, Enemy> 로 (가까운 순) |
 | method | `Enemy.getId` | `Enemy.getId()` | 181 | 몬스터 이름표 (예: "m1") |
 | method | `Enemy.getKind` | `Enemy.getKind()` | 181 | 몬스터 종류 (예: "skeleton") |

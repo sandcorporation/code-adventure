@@ -356,12 +356,11 @@
     "code": {
       "uses": [
         "class",
-        "lambda",
         "foreach"
       ]
     }
   },
-  "startCode": "import kr.sandcorp.dungeon.*;\nimport java.util.*;\n\npublic class Solution extends Adventure {\n    @Override\n    public void run() {\n        Map<String, Strategy> actions = new HashMap<>();\n        // 칸마다 살피며 가는 \"go\" 전략과 돌기 전략(\"left\", \"right\")을 짝짓는다\n        String[] script = {\"go\", \"right\", \"go\", \"left\", \"go\", \"right\", \"go\"};\n        for (String word : script) {\n            actions.get(word).act(hero);\n        }\n    }\n}\n\nclass Walker {\n    void pause(Hero hero) {\n        hero.rest(2);\n    }\n}\n\nclass Careful extends Walker implements Strategy {\n    // Strategy 의 act 를 채운다: 함정·몬스터가 앞에 있는 동안 pause 하고, 앞이 막히면 한 번 pause 해 본다(문이 열린다). 두 번 기다려도 막혀 있으면 벽이니 멈춘다\n}\n",
+  "startCode": "import kr.sandcorp.dungeon.*;\nimport java.util.*;\n\npublic class Solution extends Adventure {\n    @Override\n    public void run() {\n        Map<String, Strategy> actions = new HashMap<>();\n        // 칸마다 살피며 가는 \"go\" 전략과 돌기 전략(\"left\", \"right\")을 짝짓는다\n        String[] script = {\"go\", \"right\", \"go\", \"left\", \"go\", \"right\", \"go\"};\n        for (String word : script) {\n            actions.get(word).act(hero);\n        }\n    }\n}\n\nclass Walker {\n    void pause(Hero hero) {\n        hero.rest(2);\n    }\n}\n\nclass Careful extends Walker implements Strategy {\n    // Strategy 의 act 를 채운다: 함정·몬스터가 앞에 있는 동안 pause 하고, 앞이 막히면 한 번 pause 해 본다(문이 열린다). 두 번 기다려도 막혀 있으면 벽이니 멈춘다\n}\n\nclass Turn implements Strategy {\n    Direction side;\n\n    Turn(Direction side) {\n        this.side = side;\n    }\n\n    public void act(Hero hero) {\n        hero.turn(side);\n    }\n}",
   "startCodeBroken": true,
   "visible": "file",
   "api": [
@@ -423,7 +422,6 @@
     "extends",
     "interface",
     "string",
-    "lambda",
     "hero.scanMap",
     "Enemy.getId",
     "Enemy.getKind",

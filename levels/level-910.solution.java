@@ -7,7 +7,7 @@ public class Solution extends Adventure {
         Map<String, Strategy> actions = new HashMap<>();
         actions.put("go", new Careful());
         actions.put("away", new Away());
-        actions.put("left", h -> h.turn(Direction.LEFT));
+        actions.put("left", new Turn(Direction.LEFT));
         String[] script = {
             "go", "go", "go", "go", "away", "go", "go", "go", "left",
             "go", "go", "go", "go", "left", "go", "go", "go", "go", "go", "go", "go"
@@ -44,5 +44,17 @@ class Away implements Strategy {
                 }
             }
         }
+    }
+}
+
+class Turn implements Strategy {
+    Direction side;
+
+    Turn(Direction side) {
+        this.side = side;
+    }
+
+    public void act(Hero hero) {
+        hero.turn(side);
     }
 }
