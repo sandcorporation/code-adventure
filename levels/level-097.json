@@ -107,5 +107,6 @@
   "hints": {
     "line": "i 가 0 이면 막힐 때까지 걸어 오른쪽으로, 1 이면 막힐 때까지 걸어 왼쪽으로 돌아요. 1 번 갈래를 채워요.",
     "skeleton": "case 1:\n    while (hero.canStep()) {\n        hero.step();\n    }\n    hero.turn(Direction.▮);\n    break;"
-  }
+  },
+  "naiveExpect": { "earns": ["escape"], "misses": ["treasure", "code"], "missedWorlds": ["넓은 계단", "긴 가로 계단", "깊은 계단"] }
 }

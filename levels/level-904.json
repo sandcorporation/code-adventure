@@ -121,5 +121,6 @@
     "break",
     "continue"
   ],
-  "newApi": []
+  "newApi": [],
+  "naiveExpect": { "earns": ["escape", "treasure"], "misses": ["code"], "missedWorlds": [] }
 }

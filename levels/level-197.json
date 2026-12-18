@@ -287,5 +287,6 @@
   ],
   "newApi": [
     "hero.scanMap"
-  ]
+  ],
+  "naiveExpect": { "earns": ["escape"], "misses": ["treasure", "code"], "missedWorlds": ["3칸 더 긴 길, 보물이 끝", "2칸 더 긴 길, 해골이 반대쪽에서 출발", "4칸 더 긴 길, 해골이 반대쪽에서 출발"] }
 }

@@ -125,5 +125,6 @@
   "hints": {
     "line": "계단이 1, 2, 3, … 칸으로 커진다. 크기를 매개변수 n 으로 받고, k 를 하나씩 키우며 부른다.",
     "skeleton": "void stair(int n) {\n    hero.step(▮);\n    ▮\n}"
-  }
+  },
+  "naiveExpect": { "earns": ["escape"], "misses": ["treasure", "code"], "missedWorlds": ["한 단 더 있는 계단", "두 단 더 있는 계단", "끝이 긴 계단"] }
 }

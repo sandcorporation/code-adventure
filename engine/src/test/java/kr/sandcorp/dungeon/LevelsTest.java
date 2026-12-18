@@ -7,6 +7,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -77,6 +78,16 @@ class LevelsTest {
         assertTrue(t.earnedStars() <= 2, "순진한 풀이가 " + t.earnedStars() + "별: " + t.toJson());
         assertEquals(Trace.StarState.MISSED, t.star(Trace.Star.CODE),
                 "순진한 풀이가 놓친 별에 코드 별이 없다: " + t.toJson());
+    }
+
+    @ParameterizedTest(name = "{0} 순진한 풀이는 기대한 별만 받고 기대한 별·판을 놓친다")
+    @MethodSource("levelIds")
+    @SuppressWarnings("unchecked")
+    void naiveMatchesExpectation(String id) throws Exception {
+        Map<String, Object> level = (Map<String, Object>) Json.parse(Files.readString(LEVELS.resolve(id + ".json")));
+        Trace t = run(id, "naive");
+        List<String> problems = NaiveExpect.problems(level, t);
+        assertTrue(problems.isEmpty(), id + " 순진한 풀이가 naiveExpect 와 다르다: " + problems + " " + t.toJson());
     }
 
     // ---- 세계 변형(docs/level-format.md 「세계 변형」) ----

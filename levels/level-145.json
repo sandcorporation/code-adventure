@@ -112,5 +112,6 @@
   ],
   "newApi": [
     "foreach"
-  ]
+  ],
+  "naiveExpect": { "earns": ["escape"], "misses": ["treasure", "code"], "missedWorlds": ["넓은 로비", "긴 로비", "깊은 로비"] }
 }

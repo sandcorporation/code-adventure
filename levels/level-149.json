@@ -260,5 +260,6 @@
     "Enemy.getX",
     "Enemy.getY",
     "Enemy.getDistance"
-  ]
+  ],
+  "naiveExpect": { "earns": ["escape"], "misses": ["treasure", "code"], "missedWorlds": ["둘째 줄이 빈다", "맨 아랫줄이 빈다", "첫 줄이 빈다"] }
 }

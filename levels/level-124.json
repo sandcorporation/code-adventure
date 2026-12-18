@@ -93,5 +93,6 @@
     "method",
     "params",
     "return"
-  ]
+  ],
+  "naiveExpect": { "earns": ["escape"], "misses": ["treasure", "code"], "missedWorlds": ["긴 복도", "더 긴 복도", "아주 긴 복도"] }
 }

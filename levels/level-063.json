@@ -74,5 +74,6 @@
     "hero.isEnemyAhead",
     "while"
   ],
-  "newApi": []
+  "newApi": [],
+  "naiveExpect": { "earns": ["escape"], "misses": ["treasure", "code"], "missedWorlds": ["세로로 늘린 판 (10×6)", "세로로 많이 늘린 판 (10×8)", "가로로 늘린 판 (12×5)"] }
 }

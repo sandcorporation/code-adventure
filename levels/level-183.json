@@ -141,5 +141,6 @@
     "class",
     "Hero"
   ],
-  "newApi": []
+  "newApi": [],
+  "naiveExpect": { "earns": ["escape"], "misses": ["treasure", "code"], "missedWorlds": ["8칸 더 긴 길, 보물이 다른 곳", "4칸 더 긴 길, 보물이 다른 곳", "4칸 더 긴 길, 보물이 다른 곳 (2)"] }
 }

@@ -59,5 +59,6 @@
   ],
   "hints": {
     "skeleton": "hero.rest(▮);\nhero.step(▮);"
-  }
+  },
+  "naiveExpect": { "earns": ["escape", "treasure"], "misses": ["code"], "missedWorlds": [] }
 }

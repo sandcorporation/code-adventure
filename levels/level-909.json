@@ -121,5 +121,6 @@
     "onTreasure",
     "onEnemySeen"
   ],
-  "newApi": []
+  "newApi": [],
+  "naiveExpect": { "earns": [], "misses": ["escape", "treasure", "code"], "missedWorlds": [] }
 }

@@ -93,5 +93,6 @@
   "hints": {
     "line": "벽을 도는 동작이 두 번 나온다. 가운데 걷는 칸 수를 n 으로 받는다(크게 주면 막힐 때까지).",
     "skeleton": "void detour(int n) {\n    ▮\n}"
-  }
+  },
+  "naiveExpect": { "earns": ["escape"], "misses": ["treasure", "code"], "missedWorlds": ["깊고 넓은 판", "가운데가 넓은 판", "깊은 두 번째 판"] }
 }

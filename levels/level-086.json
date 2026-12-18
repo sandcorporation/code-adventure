@@ -92,5 +92,6 @@
   "hints": {
     "line": "걸을 때마다 n 이 1 씩 늘어나야 해요. n++ 는 n 을 1 늘려요. 출구에 닿으면 멈추니 반복 횟수는 넉넉하게 8 로 해요.",
     "skeleton": "int n = 1;\nfor (int i = 0; i < 8; i++) {\n    hero.step(n);\n    hero.turn(Direction.RIGHT);\n    n++;\n}"
-  }
+  },
+  "naiveExpect": { "earns": ["escape"], "misses": ["treasure", "code"], "missedWorlds": ["다섯 번 꺾이는 판", "여섯 번 꺾이는 판", "일곱 번 꺾이는 판"] }
 }

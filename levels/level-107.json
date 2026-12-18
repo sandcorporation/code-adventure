@@ -102,5 +102,6 @@
   "hints": {
     "line": "corner 가 왼쪽으로 돈다. 길은 오른쪽으로 감긴다. 막힐 때까지 걷고 도는 것을 되풀이한다.",
     "skeleton": "void corner(int n) {\n    for (int i = 0; i < n && hero.canStep(); i++) {\n        hero.step();\n    }\n    hero.turn(Direction.▮);\n}"
-  }
+  },
+  "naiveExpect": { "earns": ["escape"], "misses": ["treasure", "code"], "missedWorlds": ["큰 나선", "더 큰 나선", "가장 큰 나선"] }
 }

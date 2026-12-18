@@ -78,5 +78,6 @@
   ],
   "newApi": [
     "do"
-  ]
+  ],
+  "naiveExpect": { "earns": ["escape"], "misses": ["treasure", "code"], "missedWorlds": ["가로로 늘린 판 (10×6, 보물 자리 바뀜)", "가로로 많이 늘린 판 (13×6)", "가로로 늘린 판 (10×6, 보물 자리 바뀜) 2"] }
 }

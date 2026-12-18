@@ -68,5 +68,6 @@
     "hero.turnRight",
     "hero.rest",
     "Direction"
-  ]
+  ],
+  "naiveExpect": { "earns": ["escape", "treasure"], "misses": ["code"], "missedWorlds": [] }
 }

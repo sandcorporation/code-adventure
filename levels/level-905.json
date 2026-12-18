@@ -99,5 +99,6 @@
   "hints": {
     "line": "복도 셋을 번갈아 가요. 멈출 칸 번호는 1 과 10 을 오가요. 가운데 복도에는 문이 있어요.",
     "skeleton": "int target = 10;\nboolean right = true;\nfor (int row = 0; row < 3; row++) {\n    while (hero.getX() != target) {\n        ...\n    }\n    ...\n    target = ▮ - target;\n}"
-  }
+  },
+  "naiveExpect": { "earns": [], "misses": ["escape", "treasure", "code"], "missedWorlds": [] }
 }

@@ -38,5 +38,6 @@
   "newApi": ["hero.rest"],
   "hints": {
     "skeleton": "hero.step(▮);\nhero.rest(▮);\nhero.rest(▮);\nhero.step(▮);"
-  }
+  },
+  "naiveExpect": { "earns": ["escape", "treasure"], "misses": ["code"], "missedWorlds": [] }
 }

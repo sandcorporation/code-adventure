@@ -93,5 +93,6 @@
   "hints": {
     "line": "세 번 모두 칸 번호를 보고 멈춰요: 가로 9, 세로 5, 가로 3.",
     "skeleton": "while (hero.getX() < ▮) {\n    hero.step();\n}\nhero.turn(Direction.RIGHT);"
-  }
+  },
+  "naiveExpect": { "earns": ["escape"], "misses": ["treasure", "code"], "missedWorlds": ["첫 가로 길이 긴 판", "첫 세로 길이 긴 판", "가로·세로 모두 긴 판"] }
 }

@@ -118,5 +118,6 @@
   "hints": {
     "line": "걷기가 계속 되풀이된다. 막힐 때까지 걷는 일을 walk 메서드로 만들어 부른다.",
     "skeleton": "void walk() {\n    while (hero.canStep()) {\n        hero.step();\n    }\n}"
-  }
+  },
+  "naiveExpect": { "earns": ["escape"], "misses": ["treasure", "code"], "missedWorlds": ["긴 길", "짧게 꺾이는 길", "먼 길"] }
 }

@@ -67,5 +67,6 @@
   ],
   "newApi": [
     "while"
-  ]
+  ],
+  "naiveExpect": { "earns": ["escape"], "misses": ["treasure", "code"], "missedWorlds": ["긴 복도", "보물이 끝 쪽에 있는 복도", "아주 긴 복도"] }
 }

@@ -116,5 +116,6 @@
     "field",
     "onTreasure"
   ],
-  "newApi": []
+  "newApi": [],
+  "naiveExpect": { "earns": ["escape"], "misses": ["treasure", "code"], "missedWorlds": ["8칸 더 긴 길", "8칸 더 긴 길 (2)", "6칸 더 긴 길"] }
 }

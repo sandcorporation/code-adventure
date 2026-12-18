@@ -53,5 +53,6 @@
   "newApi": ["else"],
   "hints": {
     "skeleton": "for (int i = 0; i < ▮; i++) {\n    if (▮) {\n        hero.turnRight();\n    } else {\n        hero.step();\n    }\n}"
-  }
+  },
+  "naiveExpect": { "earns": ["escape"], "misses": ["treasure", "code"], "missedWorlds": ["세로로 늘린 판 (10×6)", "가로로 늘린 판 (11×5)", "세로로 늘린 판 (10×7)"] }
 }

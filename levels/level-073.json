@@ -102,5 +102,6 @@
     "do",
     "break"
   ],
-  "newApi": []
+  "newApi": [],
+  "naiveExpect": { "earns": ["escape"], "misses": ["treasure", "code"], "missedWorlds": ["계단이 네 번 이어지는 판", "계단이 다섯 번 이어지는 판", "계단이 여섯 번 이어지는 판"] }
 }

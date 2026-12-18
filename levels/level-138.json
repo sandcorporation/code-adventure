@@ -107,5 +107,6 @@
     "method",
     "params",
     "return"
-  ]
+  ],
+  "naiveExpect": { "earns": ["escape"], "misses": ["treasure", "code"], "missedWorlds": ["가로 7칸 지그재그", "가로 9칸 지그재그", "가로 11칸 지그재그"] }
 }

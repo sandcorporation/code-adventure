@@ -120,5 +120,6 @@
   "hints": {
     "line": "함정이 앞에 있을 때만 기다리고 있어요. 몬스터가 앞에 있을 때도 기다려야 해요. 두 조건을 || (또는) 로 이어요.",
     "skeleton": "if (hero.isTrapAhead() || ▮) {\n    hero.turnLeft();\n    hero.turnRight();\n} else {\n    hero.step();\n}"
-  }
+  },
+  "naiveExpect": { "earns": ["escape"], "misses": ["treasure", "code"], "missedWorlds": ["함정 시각이 다른 판", "가로로 줄인 판 (11×4)", "가로로 줄인 판 (11×4) 2"] }
 }

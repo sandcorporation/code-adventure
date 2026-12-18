@@ -76,5 +76,6 @@
     "while",
     "do"
   ],
-  "newApi": []
+  "newApi": [],
+  "naiveExpect": { "earns": ["escape"], "misses": ["treasure", "code"], "missedWorlds": ["보물이 옮겨지고 시각이 다른 판", "보물이 옮겨지고 시각이 다른 판 2", "보물이 옮겨지고 시각이 다른 판 3"] }
 }

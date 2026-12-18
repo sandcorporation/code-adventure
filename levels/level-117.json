@@ -94,5 +94,6 @@
   "hints": {
     "line": "safeStep 이 함정을 보지 않고 걷는다. 함정이 앞에 있는 동안은 pause() 한다.",
     "skeleton": "void safeStep() {\n    while (▮) {\n        pause();\n    }\n    hero.step();\n}"
-  }
+  },
+  "naiveExpect": { "earns": ["escape"], "misses": ["treasure", "code"], "missedWorlds": ["가로로 많이 늘린 판 (16×3, 보물 자리 바뀜)", "보물이 옮겨지고 시각이 다른 판", "가로로 많이 늘린 판 (16×3)"] }
 }

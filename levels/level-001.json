@@ -18,5 +18,6 @@
   "newApi": ["hero.step", "hero.turn", "hero.turnLeft", "hero.turnRight", "Direction"],
   "hints": {
     "skeleton": "hero.step(▮);\nhero.turn(▮);\nhero.step(▮);"
-  }
+  },
+  "naiveExpect": { "earns": ["escape", "treasure"], "misses": ["code"], "missedWorlds": [] }
 }

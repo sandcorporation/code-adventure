@@ -127,5 +127,6 @@
   "hints": {
     "line": "이 챕터에서 만든 도우미를 모두 쓴다: pause, safeStep, safeWalk, bend.",
     "skeleton": "void bend(int n, Direction d) {\n    safeWalk(▮);\n    hero.turn(▮);\n}"
-  }
+  },
+  "naiveExpect": { "earns": [], "misses": ["escape", "treasure", "code"], "missedWorlds": [] }
 }

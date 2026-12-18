@@ -102,5 +102,6 @@
   "hints": {
     "line": "첫 길은 n 의 3배라서 n 은 총 칸 수를 3 으로 나눈 값이에요. 곱하기는 * 예요.",
     "skeleton": "hero.step(n * ▮);"
-  }
+  },
+  "naiveExpect": { "earns": ["escape"], "misses": ["treasure", "code"], "missedWorlds": ["n 이 3 인 판", "n 이 4 인 판", "n 이 5 인 판"] }
 }

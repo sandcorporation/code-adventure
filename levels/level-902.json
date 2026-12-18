@@ -84,5 +84,6 @@
       "off": 4,
       "phase": 1
     }
-  ]
+  ],
+  "naiveExpect": { "earns": ["escape", "treasure"], "misses": ["code"], "missedWorlds": [] }
 }

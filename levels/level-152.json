@@ -290,5 +290,6 @@
     "Enemy.getX",
     "Enemy.getY",
     "Enemy.getDistance"
-  ]
+  ],
+  "naiveExpect": { "earns": ["escape"], "misses": ["treasure", "code"], "missedWorlds": ["긴 뒷길", "순찰이 늦게 시작", "두 순찰이 어긋남"] }
 }

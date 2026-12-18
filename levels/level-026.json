@@ -34,5 +34,6 @@
   ],
   "hints": {
     "skeleton": "hero.step(▮);\nfor (int i = 0; i < ▮; i++) {\n    hero.turnLeft();\n    hero.step(▮);\n    hero.turnRight();\n    hero.step(▮);\n    hero.turnRight();\n    hero.step(▮);\n    hero.turnLeft();\n    hero.step(▮);\n}"
-  }
+  },
+  "naiveExpect": { "earns": ["escape", "treasure"], "misses": ["code"], "missedWorlds": [] }
 }

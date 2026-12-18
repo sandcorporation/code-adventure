@@ -124,5 +124,6 @@
   "hints": {
     "line": "함정과 몬스터, 어느 쪽이든 앞에 있으면 기다려요. 기다릴 때는 turnLeft 와 turnRight 를 한 쌍으로 써요.",
     "skeleton": "while (hero.getX() < ▮) {\n    if (▮ || ▮) {\n        hero.turnLeft();\n        hero.turnRight();\n    } else {\n        hero.step();\n    }\n}"
-  }
+  },
+  "naiveExpect": { "earns": ["escape"], "misses": ["treasure", "code"], "missedWorlds": ["함정 시각이 다른 판", "가로로 줄인 판 (15×4)", "함정 시각이 다른 판 2"] }
 }

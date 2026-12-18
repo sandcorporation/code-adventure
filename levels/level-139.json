@@ -204,5 +204,6 @@
     "method",
     "params",
     "return"
-  ]
+  ],
+  "naiveExpect": { "earns": ["escape"], "misses": ["treasure", "code"], "missedWorlds": ["늦은 보물", "촘촘한 함정", "함정 둘 사이"] }
 }

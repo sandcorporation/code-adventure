@@ -109,5 +109,6 @@
   ],
   "newApi": [
     "return"
-  ]
+  ],
+  "naiveExpect": { "earns": ["escape"], "misses": ["treasure", "code"], "missedWorlds": ["조금 긴 ㄱ자", "긴 ㄱ자", "아주 긴 ㄱ자"] }
 }

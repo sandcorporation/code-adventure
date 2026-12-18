@@ -96,5 +96,6 @@
     "method",
     "params",
     "return"
-  ]
+  ],
+  "naiveExpect": { "earns": ["escape"], "misses": ["treasure", "code"], "missedWorlds": ["중간에서 시작", "모퉁이 코앞에서 시작", "모퉁이에서 시작"] }
 }

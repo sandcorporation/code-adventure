@@ -146,5 +146,6 @@
     "Strategy",
     "Strategy.act"
   ],
-  "newApi": []
+  "newApi": [],
+  "naiveExpect": { "earns": ["escape"], "misses": ["treasure", "code"], "missedWorlds": ["5칸 더 긴 길, 보물이 다른 곳", "1칸 더 긴 길, 보물이 다른 곳", "2칸 더 긴 길, 보물이 다른 곳"] }
 }

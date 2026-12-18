@@ -4,7 +4,7 @@
   "title": "단계 데이터 level-NNN.json",
   "type": "object",
   "additionalProperties": false,
-  "required": ["schema", "id", "title", "map", "turnLimit", "stars", "startCode", "visible", "api"],
+  "required": ["schema", "id", "title", "map", "turnLimit", "stars", "startCode", "visible", "api", "naiveExpect"],
   "properties": {
     "schema": { "const": 1 },
     "id": { "type": "string", "pattern": "^level-\\d{3}$" },
@@ -49,6 +49,16 @@
       "properties": {
         "line": { "type": "string", "minLength": 1 },
         "skeleton": { "type": "string", "minLength": 1 }
+      }
+    },
+    "naiveExpect": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["earns", "misses", "missedWorlds"],
+      "properties": {
+        "earns": { "type": "array", "items": { "enum": ["escape", "treasure", "code"] } },
+        "misses": { "type": "array", "items": { "enum": ["escape", "treasure", "code"] } },
+        "missedWorlds": { "type": "array", "items": { "type": "string", "minLength": 1 } }
       }
     },
     "variants": {

@@ -182,5 +182,6 @@
     "List.get",
     "List.add",
     "hero.scanList"
-  ]
+  ],
+  "naiveExpect": { "earns": ["escape", "treasure"], "misses": ["code"], "missedWorlds": [] }
 }

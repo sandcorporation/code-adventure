@@ -113,5 +113,6 @@
     "params",
     "return",
     "array"
-  ]
+  ],
+  "naiveExpect": { "earns": ["escape"], "misses": ["treasure", "code"], "missedWorlds": ["아주 큰 나선", "큰 나선", "더 큰 나선"] }
 }

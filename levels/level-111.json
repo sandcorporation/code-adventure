@@ -95,5 +95,6 @@
   "hints": {
     "line": "walkTurn 은 늘 오른쪽으로 돈다. 받은 d 로 돌아야 한다. n 은 걷는 칸 수의 한도이고 막히면 멈춘다.",
     "skeleton": "void walkTurn(int n, Direction d) {\n    for (int i = 0; i < n && hero.canStep(); i++) {\n        hero.step();\n    }\n    hero.turn(▮);\n}"
-  }
+  },
+  "naiveExpect": { "earns": ["escape"], "misses": ["treasure", "code"], "missedWorlds": ["긴 길", "깊은 길", "먼 길"] }
 }

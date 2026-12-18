@@ -116,5 +116,6 @@
     "return",
     "array",
     "foreach"
-  ]
+  ],
+  "naiveExpect": { "earns": ["escape"], "misses": ["treasure", "code"], "missedWorlds": ["긴 계단", "넓은 계단", "들쭉날쭉"] }
 }

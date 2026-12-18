@@ -113,5 +113,6 @@
   "hints": {
     "line": "되풀이되는 것은 for, 걷고 도는 묶음은 메서드.",
     "skeleton": "void walkTurn(int n, Direction d) {\n    for (int i = 0; i < n && hero.canStep(); i++) {\n        hero.step();\n    }\n    hero.turn(▮);\n}"
-  }
+  },
+  "naiveExpect": { "earns": ["escape"], "misses": ["treasure", "code"], "missedWorlds": ["계단이 세 번", "큰 계단 두 번", "가로로 먼 계단"] }
 }

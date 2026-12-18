@@ -100,5 +100,6 @@
   "hints": {
     "line": "첫 길을 걸으며 칸 수를 세어 상자 n 에 넣어 두면 나머지 두 길에도 쓸 수 있어요.",
     "skeleton": "int n = 0;\nwhile (hero.canStep()) {\n    hero.step();\n    ▮\n}\nhero.turn(Direction.RIGHT);\nhero.step(n);\n..."
-  }
+  },
+  "naiveExpect": { "earns": ["escape"], "misses": ["treasure", "code"], "missedWorlds": ["조금 큰 길", "더 큰 길", "아주 큰 길"] }
 }

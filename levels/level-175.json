@@ -333,5 +333,6 @@
     "onTreasure",
     "onEnemySeen"
   ],
-  "newApi": []
+  "newApi": [],
+  "naiveExpect": { "earns": ["escape"], "misses": ["treasure", "code"], "missedWorlds": ["8칸 더 긴 길, 순찰이 다른 때 시작, 보물이 다른 곳", "8칸 더 긴 길, 순찰이 다른 때 시작, 보물이 다른 곳 (2)"] }
 }

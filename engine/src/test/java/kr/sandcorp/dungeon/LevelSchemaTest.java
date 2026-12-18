@@ -73,7 +73,7 @@ class LevelSchemaTest {
         validate(schema(), Json.parse(text), "$", errors);
         assertTrue(errors.stream().anyMatch(e -> e.contains("hidden")), errors.toString());
         errors.clear();
-        text = Files.readString(LEVELS.resolve("level-001.json")).replace("\"escape\"", "\"extra\": 1, \"escape\"");
+        text = Files.readString(LEVELS.resolve("level-001.json")).replace("\"escape\": true", "\"extra\": 1, \"escape\": true");
         validate(schema(), Json.parse(text), "$", errors);
         assertFalse(errors.isEmpty(), "stars 안의 모르는 칸도 실패해야 한다");
     }

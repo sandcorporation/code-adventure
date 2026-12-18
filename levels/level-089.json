@@ -97,5 +97,6 @@
   "hints": {
     "line": "가로 복도는 위에서 4번째 줄이에요. 줄 번호는 0 부터 세요. 가로 복도 끝까지는 canStep 으로 걸어요.",
     "skeleton": "while (hero.getY() != ▮) {\n    hero.step();\n}"
-  }
+  },
+  "naiveExpect": { "earns": ["escape"], "misses": ["treasure", "code"], "missedWorlds": ["긴 가로 복도", "한 칸 위에서 시작하는 판", "가로 복도가 더 긴 판"] }
 }

@@ -118,5 +118,6 @@
   "hints": {
     "line": "safeWalk 가 비었다. n 번(막히면 멈춘다) safeStep 을 부른다.",
     "skeleton": "void safeWalk(int n) {\n    for (int i = 0; i < n && hero.canStep(); i++) {\n        ▮\n    }\n}"
-  }
+  },
+  "naiveExpect": { "earns": ["escape"], "misses": ["treasure", "code"], "missedWorlds": ["가로로 늘린 판 (15×7)", "함정 시각이 다른 판", "가로로 줄인 판 (12×7)"] }
 }

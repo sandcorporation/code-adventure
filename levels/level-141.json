@@ -99,5 +99,6 @@
   ],
   "newApi": [
     "array"
-  ]
+  ],
+  "naiveExpect": { "earns": ["escape"], "misses": ["treasure", "code"], "missedWorlds": ["긴 복도", "첫 줄이 짧다", "마지막이 짧다"] }
 }

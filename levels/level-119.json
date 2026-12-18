@@ -113,5 +113,6 @@
   "hints": {
     "line": "몬스터가 앞 칸으로 올 때는 걷지 말고 기다린다. 기다리기와 걷기를 메서드로 묶는다.",
     "skeleton": "void safeStep() {\n    while (hero.isEnemyAhead()) {\n        ▮\n    }\n    hero.step();\n}"
-  }
+  },
+  "naiveExpect": { "earns": ["escape"], "misses": ["treasure", "code"], "missedWorlds": ["세로로 늘린 판 (15×6)", "몬스터가 반대쪽에서 시작하는 판", "가로로 줄인 판 (14×5)"] }
 }
