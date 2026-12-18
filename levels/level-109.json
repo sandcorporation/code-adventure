@@ -13,6 +13,70 @@
     "#######.E#",
     "##########"
   ],
+  "variants": [
+    {
+      "name": "한 단 더 있는 계단",
+      "map": [
+        "##############",
+        "#S.###########",
+        "##...#########",
+        "####.#########",
+        "####....######",
+        "#######.######",
+        "#######.######",
+        "#######.....##",
+        "###########.##",
+        "###########.##",
+        "###########.##",
+        "###########TE#",
+        "##############"
+      ],
+      "turnLimit": 73
+    },
+    {
+      "name": "두 단 더 있는 계단",
+      "map": [
+        "###################",
+        "#S.################",
+        "##...##############",
+        "####.##############",
+        "####....###########",
+        "#######.###########",
+        "#######.###########",
+        "#######.....#######",
+        "###########.#######",
+        "###########.#######",
+        "###########.#######",
+        "###########......##",
+        "################.##",
+        "################.##",
+        "################.##",
+        "################.##",
+        "################TE#",
+        "###################"
+      ],
+      "turnLimit": 103
+    },
+    {
+      "name": "끝이 긴 계단",
+      "map": [
+        "################",
+        "#S.#############",
+        "##...###########",
+        "####.###########",
+        "####....########",
+        "#######.########",
+        "#######.########",
+        "#######.....####",
+        "###########.####",
+        "###########.####",
+        "###########.####",
+        "###########T..E#",
+        "################"
+      ],
+      "turnLimit": 79
+    }
+  ],
   "heroDir": "E",
   "turnLimit": 25,
   "stars": {
@@ -24,7 +88,7 @@
       ]
     }
   },
-  "startCode": "public void run() {\n    hero.step(1);\n    hero.turn(Direction.RIGHT);\n    hero.step(1);\n    hero.turn(Direction.LEFT);\n    hero.step(2);\n    hero.turn(Direction.RIGHT);\n    hero.step(2);\n    hero.turn(Direction.LEFT);\n    hero.step(3);\n    hero.turn(Direction.RIGHT);\n    hero.step(3);\n    hero.turn(Direction.LEFT);\n    hero.step(1);\n}",
+  "startCode": "void stair(int n) {\n    hero.step(n);\n    // 나머지를 채우세요\n}\n\npublic void run() {\n    for (int k = 1; k <= 10; k++) {\n        stair(k);\n    }\n}",
   "visible": "method",
   "api": [
     "hero.step",
@@ -33,16 +97,33 @@
     "hero.turnRight",
     "hero.rest",
     "Direction",
-    "method",
-    "params",
+    "for",
+    "if",
+    "else",
+    "hero.isBlocked",
+    "hero.canStep",
+    "hero.isTrapAhead",
+    "hero.isEnemyAhead",
+    "while",
+    "do",
+    "nested",
+    "break",
+    "continue",
     "variable",
     "operator",
     "compare",
     "logic",
-    "nested"
+    "switch",
+    "hero.getX",
+    "hero.getY",
+    "hero.getFacing",
+    "hero.getTurn",
+    "Compass",
+    "method",
+    "params"
   ],
   "hints": {
-    "line": "계단이 1, 2, 3칸으로 커진다. 크기를 매개변수 n 으로 받는다.",
+    "line": "계단이 1, 2, 3, … 칸으로 커진다. 크기를 매개변수 n 으로 받고, k 를 하나씩 키우며 부른다.",
     "skeleton": "void stair(int n) {\n    hero.step(▮);\n    ▮\n}"
   }
 }

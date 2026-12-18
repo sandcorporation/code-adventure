@@ -7,6 +7,26 @@
     "#E.S...T#",
     "#########"
   ],
+  "variants": [
+    {
+      "name": "긴 복도",
+      "map": [
+        "##############",
+        "#E...S......T#",
+        "##############"
+      ],
+      "turnLimit": 30
+    },
+    {
+      "name": "보물이 먼 판",
+      "map": [
+        "###########",
+        "#E.S.....T#",
+        "###########"
+      ],
+      "turnLimit": 24
+    }
+  ],
   "heroDir": "E",
   "turnLimit": 18,
   "stars": {
@@ -18,7 +38,7 @@
       ]
     }
   },
-  "startCode": "void uTurn() {\n    hero.turn(Direction.LEFT);\n}\n\npublic void run() {\n    hero.step(4);\n    uTurn();\n    hero.step(6);\n}",
+  "startCode": "void uTurn() {\n    hero.turn(Direction.LEFT);\n}\n\npublic void run() {\n    while (hero.canStep()) {\n        hero.step();\n    }\n    uTurn();\n    while (hero.canStep()) {\n        hero.step();\n    }\n}",
   "visible": "method",
   "api": [
     "hero.step",
@@ -27,13 +47,30 @@
     "hero.turnRight",
     "hero.rest",
     "Direction",
-    "method",
-    "params",
+    "for",
+    "if",
+    "else",
+    "hero.isBlocked",
+    "hero.canStep",
+    "hero.isTrapAhead",
+    "hero.isEnemyAhead",
+    "while",
+    "do",
+    "nested",
+    "break",
+    "continue",
     "variable",
     "operator",
     "compare",
     "logic",
-    "nested"
+    "switch",
+    "hero.getX",
+    "hero.getY",
+    "hero.getFacing",
+    "hero.getTurn",
+    "Compass",
+    "method",
+    "params"
   ],
   "hints": {
     "line": "uTurn 안에서 한 번만 돈다. 뒤돌려면 두 번 돌아야 한다.",

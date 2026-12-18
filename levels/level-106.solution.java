@@ -6,20 +6,30 @@ public class Solution extends Adventure {
         hero.turn(Direction.LEFT);
     }
 
+    void dive() {
+        hero.turn(Direction.RIGHT);
+        while (hero.canStep()) {
+            hero.step();
+        }
+        uTurn();
+        while (hero.canStep()) {
+            hero.step();
+        }
+        hero.turn(Direction.RIGHT);
+    }
+
     @Override
     public void run() {
-        hero.step(2);
-        hero.turn(Direction.RIGHT);
-        hero.step(2);
-        uTurn();
-        hero.step(2);
-        hero.turn(Direction.RIGHT);
-        hero.step(3);
-        hero.turn(Direction.RIGHT);
-        hero.step(2);
-        uTurn();
-        hero.step(2);
-        hero.turn(Direction.RIGHT);
-        hero.step(3);
+        while (hero.getX() < 3) {
+            hero.step();
+        }
+        dive();
+        while (hero.getX() < 6) {
+            hero.step();
+        }
+        dive();
+        while (hero.canStep()) {
+            hero.step();
+        }
     }
 }

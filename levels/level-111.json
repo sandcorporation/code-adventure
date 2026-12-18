@@ -9,6 +9,44 @@
     "####...T###",
     "###########"
   ],
+  "variants": [
+    {
+      "name": "긴 길",
+      "map": [
+        "#############",
+        "#S....###..E#",
+        "#####.###.###",
+        "#####.###.###",
+        "#####....T###",
+        "#############"
+      ],
+      "turnLimit": 58
+    },
+    {
+      "name": "깊은 길",
+      "map": [
+        "###########",
+        "#S...##..E#",
+        "####.##.###",
+        "####.##.###",
+        "####.##.###",
+        "####...T###",
+        "###########"
+      ],
+      "turnLimit": 58
+    },
+    {
+      "name": "먼 길",
+      "map": [
+        "###############",
+        "#S.....###...E#",
+        "######.###.####",
+        "######....T####",
+        "###############"
+      ],
+      "turnLimit": 58
+    }
+  ],
   "heroDir": "E",
   "turnLimit": 22,
   "stars": {
@@ -20,7 +58,7 @@
       ]
     }
   },
-  "startCode": "void walkTurn(int n, Direction d) {\n    hero.step(n);\n    hero.turn(Direction.RIGHT);\n}\n\npublic void run() {\n    walkTurn(3, Direction.RIGHT);\n    // 이어서 길을 따라가세요\n}",
+  "startCode": "void walkTurn(int n, Direction d) {\n    for (int i = 0; i < n && hero.canStep(); i++) {\n        hero.step();\n    }\n    hero.turn(Direction.RIGHT);\n}\n\npublic void run() {\n    walkTurn(20, Direction.RIGHT);\n    // 이어서 길을 따라가세요\n}",
   "visible": "method",
   "api": [
     "hero.step",
@@ -29,16 +67,33 @@
     "hero.turnRight",
     "hero.rest",
     "Direction",
-    "method",
-    "params",
+    "for",
+    "if",
+    "else",
+    "hero.isBlocked",
+    "hero.canStep",
+    "hero.isTrapAhead",
+    "hero.isEnemyAhead",
+    "while",
+    "do",
+    "nested",
+    "break",
+    "continue",
     "variable",
     "operator",
     "compare",
     "logic",
-    "nested"
+    "switch",
+    "hero.getX",
+    "hero.getY",
+    "hero.getFacing",
+    "hero.getTurn",
+    "Compass",
+    "method",
+    "params"
   ],
   "hints": {
-    "line": "walkTurn 은 늘 오른쪽으로 돈다. 받은 d 로 돌아야 한다.",
-    "skeleton": "void walkTurn(int n, Direction d) {\n    hero.step(n);\n    hero.turn(▮);\n}"
+    "line": "walkTurn 은 늘 오른쪽으로 돈다. 받은 d 로 돌아야 한다. n 은 걷는 칸 수의 한도이고 막히면 멈춘다.",
+    "skeleton": "void walkTurn(int n, Direction d) {\n    for (int i = 0; i < n && hero.canStep(); i++) {\n        hero.step();\n    }\n    hero.turn(▮);\n}"
   }
 }

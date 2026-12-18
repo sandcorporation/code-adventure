@@ -9,6 +9,44 @@
     "##...#...T##",
     "############"
   ],
+  "variants": [
+    {
+      "name": "깊고 넓은 판",
+      "map": [
+        "#################",
+        "#S..##....###..E#",
+        "###.##.##.###.###",
+        "###.##.##.###.###",
+        "###....##....T###",
+        "#################"
+      ],
+      "turnLimit": 88
+    },
+    {
+      "name": "가운데가 넓은 판",
+      "map": [
+        "###############",
+        "#S.###....#..E#",
+        "##.###.##.#.###",
+        "##.....##..T###",
+        "###############"
+      ],
+      "turnLimit": 70
+    },
+    {
+      "name": "깊은 두 번째 판",
+      "map": [
+        "##############",
+        "#S...#...##.E#",
+        "####.#.#.##.##",
+        "####.#.#.##.##",
+        "####.#.#.##.##",
+        "####...#...T##",
+        "##############"
+      ],
+      "turnLimit": 91
+    }
+  ],
   "heroDir": "E",
   "turnLimit": 31,
   "stars": {
@@ -18,7 +56,7 @@
       "maxLines": 5
     }
   },
-  "startCode": "public void run() {\n    hero.step(1);\n    hero.turn(Direction.RIGHT);\n    hero.step(2);\n    hero.turn(Direction.LEFT);\n    hero.step(2);\n    hero.turn(Direction.LEFT);\n    hero.step(2);\n    hero.turn(Direction.RIGHT);\n    hero.step(2);\n    hero.turn(Direction.RIGHT);\n    hero.step(2);\n    hero.turn(Direction.LEFT);\n    hero.step(3);\n    hero.turn(Direction.LEFT);\n    hero.step(2);\n    hero.turn(Direction.RIGHT);\n    hero.step(1);\n}",
+  "startCode": "public void run() {\n    while (hero.canStep()) {\n        hero.step();\n    }\n    hero.turn(Direction.RIGHT);\n    while (hero.canStep()) {\n        hero.step();\n    }\n    hero.turn(Direction.LEFT);\n    while (hero.canStep()) {\n        hero.step();\n    }\n    hero.turn(Direction.LEFT);\n    while (hero.canStep()) {\n        hero.step();\n    }\n    hero.turn(Direction.RIGHT);\n    while (hero.canStep()) {\n        hero.step();\n    }\n    hero.turn(Direction.RIGHT);\n    while (hero.canStep()) {\n        hero.step();\n    }\n    hero.turn(Direction.LEFT);\n    while (hero.canStep()) {\n        hero.step();\n    }\n    hero.turn(Direction.LEFT);\n    while (hero.canStep()) {\n        hero.step();\n    }\n    hero.turn(Direction.RIGHT);\n    while (hero.canStep()) {\n        hero.step();\n    }\n}",
   "visible": "method",
   "api": [
     "hero.step",
@@ -27,16 +65,33 @@
     "hero.turnRight",
     "hero.rest",
     "Direction",
-    "method",
-    "params",
+    "for",
+    "if",
+    "else",
+    "hero.isBlocked",
+    "hero.canStep",
+    "hero.isTrapAhead",
+    "hero.isEnemyAhead",
+    "while",
+    "do",
+    "nested",
+    "break",
+    "continue",
     "variable",
     "operator",
     "compare",
     "logic",
-    "nested"
+    "switch",
+    "hero.getX",
+    "hero.getY",
+    "hero.getFacing",
+    "hero.getTurn",
+    "Compass",
+    "method",
+    "params"
   ],
   "hints": {
-    "line": "벽을 도는 동작이 두 번 나오고 가운데 길이만 다르다. 그 길이를 n 으로 받는다.",
+    "line": "벽을 도는 동작이 두 번 나온다. 가운데 걷는 칸 수를 n 으로 받는다(크게 주면 막힐 때까지).",
     "skeleton": "void detour(int n) {\n    ▮\n}"
   }
 }

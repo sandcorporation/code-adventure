@@ -2,15 +2,16 @@ import kr.sandcorp.dungeon.*;
 
 public class Solution extends Adventure {
     void corner(int n) {
-        hero.step(n);
+        for (int i = 0; i < n && hero.canStep(); i++) {
+            hero.step();
+        }
         hero.turn(Direction.RIGHT);
     }
 
     @Override
     public void run() {
-        corner(4);
-        corner(3);
-        corner(2);
-        hero.step(1);
+        for (int i = 0; i < 10; i++) {
+            corner(20);
+        }
     }
 }

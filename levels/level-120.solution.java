@@ -13,7 +13,7 @@ public class Solution extends Adventure {
     }
 
     void safeWalk(int n) {
-        for (int i = 0; i < n; i++) {
+        for (int i = 0; i < n && hero.canStep(); i++) {
             safeStep();
         }
     }
@@ -25,10 +25,10 @@ public class Solution extends Adventure {
 
     @Override
     public void run() {
-        bend(6, Direction.RIGHT);
-        bend(4, Direction.LEFT);
-        bend(6, Direction.RIGHT);
-        bend(4, Direction.LEFT);
-        safeWalk(5);
+        bend(20, Direction.RIGHT);
+        bend(20, Direction.LEFT);
+        bend(20, Direction.RIGHT);
+        bend(20, Direction.LEFT);
+        safeWalk(20);
     }
 }

@@ -13,3 +13,4 @@ backend/data/
 web/public/teavm/
 dist-install/
 .cache/
+__pycache__/

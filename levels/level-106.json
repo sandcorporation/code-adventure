@@ -9,6 +9,43 @@
     "###.##T####",
     "###########"
   ],
+  "variants": [
+    {
+      "name": "깊은 막다른 길",
+      "map": [
+        "###########",
+        "#S.......E#",
+        "###.##.####",
+        "###.##.####",
+        "###.##T####",
+        "###.#######"
+      ],
+      "turnLimit": 60
+    },
+    {
+      "name": "긴 복도",
+      "map": [
+        "##############",
+        "#S.........TE#",
+        "###.##.#######",
+        "###.##.#######"
+      ],
+      "turnLimit": 60
+    },
+    {
+      "name": "더 깊은 두 번째 길",
+      "map": [
+        "############",
+        "#S........E#",
+        "###.##.#####",
+        "###.##.#####",
+        "###.##.#####",
+        "######.#####",
+        "######T#####"
+      ],
+      "turnLimit": 70
+    }
+  ],
   "heroDir": "E",
   "turnLimit": 30,
   "stars": {
@@ -20,7 +57,7 @@
       ]
     }
   },
-  "startCode": "public void run() {\n    hero.step(2);\n    hero.turn(Direction.RIGHT);\n    hero.step(2);\n    hero.turn(Direction.LEFT);\n    hero.turn(Direction.LEFT);\n    hero.step(2);\n    hero.turn(Direction.RIGHT);\n    hero.step(3);\n    hero.turn(Direction.RIGHT);\n    hero.step(2);\n    hero.turn(Direction.LEFT);\n    hero.turn(Direction.LEFT);\n    hero.step(2);\n    hero.turn(Direction.RIGHT);\n    hero.step(3);\n}",
+  "startCode": "void uTurn() {\n    hero.turn(Direction.LEFT);\n    hero.turn(Direction.LEFT);\n}\n\npublic void run() {\n    while (hero.getX() < 3) {\n        hero.step();\n    }\n    hero.turn(Direction.RIGHT);\n    while (hero.canStep()) {\n        hero.step();\n    }\n    uTurn();\n    while (hero.canStep()) {\n        hero.step();\n    }\n    hero.turn(Direction.RIGHT);\n    while (hero.getX() < 6) {\n        hero.step();\n    }\n    hero.turn(Direction.RIGHT);\n    while (hero.canStep()) {\n        hero.step();\n    }\n    uTurn();\n    while (hero.canStep()) {\n        hero.step();\n    }\n    hero.turn(Direction.RIGHT);\n    while (hero.canStep()) {\n        hero.step();\n    }\n}",
   "visible": "method",
   "api": [
     "hero.step",
@@ -29,16 +66,33 @@
     "hero.turnRight",
     "hero.rest",
     "Direction",
-    "method",
-    "params",
+    "for",
+    "if",
+    "else",
+    "hero.isBlocked",
+    "hero.canStep",
+    "hero.isTrapAhead",
+    "hero.isEnemyAhead",
+    "while",
+    "do",
+    "nested",
+    "break",
+    "continue",
     "variable",
     "operator",
     "compare",
     "logic",
-    "nested"
+    "switch",
+    "hero.getX",
+    "hero.getY",
+    "hero.getFacing",
+    "hero.getTurn",
+    "Compass",
+    "method",
+    "params"
   ],
   "hints": {
-    "line": "뒤돌기(두 번 돌기)가 두 군데 나온다. 이름을 붙여 한 번만 쓴다.",
+    "line": "뒤돌기(두 번 돌기)와, 막다른 길에 들어갔다 나오는 일이 두 군데 나온다. 이름을 붙여 한 번만 쓴다.",
     "skeleton": "void uTurn() {\n    ▮\n}"
   }
 }

@@ -10,9 +10,8 @@ public class Solution extends Adventure {
 
     @Override
     public void run() {
-        stair(1);
-        stair(2);
-        stair(3);
-        hero.step(1);
+        for (int k = 1; k <= 10; k++) {
+            stair(k);
+        }
     }
 }

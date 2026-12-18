@@ -13,6 +13,60 @@
     "####E#",
     "######"
   ],
+  "variants": [
+    {
+      "name": "넓은 뱀 길",
+      "map": [
+        "#######",
+        "#S....#",
+        "#####.#",
+        "#####.#",
+        "#.....#",
+        "#.#####",
+        "#.#####",
+        "#....T#",
+        "#####.#",
+        "#####.#",
+        "#####E#",
+        "#######"
+      ],
+      "turnLimit": 73
+    },
+    {
+      "name": "들쭉날쭉한 뱀 길",
+      "map": [
+        "########",
+        "#S.....#",
+        "######.#",
+        "##.....#",
+        "##.#####",
+        "##.#####",
+        "##...T##",
+        "#####.##",
+        "#####E##",
+        "########"
+      ],
+      "turnLimit": 67
+    },
+    {
+      "name": "더 긴 뱀 길",
+      "map": [
+        "##########",
+        "#S......##",
+        "#######.##",
+        "#######.##",
+        "##......##",
+        "##.#######",
+        "##.#######",
+        "##......T#",
+        "########.#",
+        "########.#",
+        "########E#",
+        "##########"
+      ],
+      "turnLimit": 88
+    }
+  ],
   "heroDir": "E",
   "turnLimit": 26,
   "stars": {
@@ -22,7 +76,7 @@
       "maxLines": 6
     }
   },
-  "startCode": "void right(int n) {\n    hero.step(n);\n    hero.turn(Direction.RIGHT);\n}\n\npublic void run() {\n\n}",
+  "startCode": "void right(int n) {\n    for (int i = 0; i < n && hero.canStep(); i++) {\n        hero.step();\n    }\n    hero.turn(Direction.RIGHT);\n}\n\npublic void run() {\n\n}",
   "visible": "method",
   "api": [
     "hero.step",
@@ -31,16 +85,33 @@
     "hero.turnRight",
     "hero.rest",
     "Direction",
-    "method",
-    "params",
+    "for",
+    "if",
+    "else",
+    "hero.isBlocked",
+    "hero.canStep",
+    "hero.isTrapAhead",
+    "hero.isEnemyAhead",
+    "while",
+    "do",
+    "nested",
+    "break",
+    "continue",
     "variable",
     "operator",
     "compare",
     "logic",
-    "nested"
+    "switch",
+    "hero.getX",
+    "hero.getY",
+    "hero.getFacing",
+    "hero.getTurn",
+    "Compass",
+    "method",
+    "params"
   ],
   "hints": {
     "line": "right 와 같은 모양으로 left 도 만든다. run 은 6줄 안에 끝난다.",
-    "skeleton": "void left(int n) {\n    hero.step(n);\n    hero.turn(Direction.▮);\n}"
+    "skeleton": "void left(int n) {\n    for (int i = 0; i < n && hero.canStep(); i++) {\n        hero.step();\n    }\n    hero.turn(Direction.▮);\n}"
   }
 }

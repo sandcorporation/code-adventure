@@ -13,17 +13,17 @@ public class Solution extends Adventure {
     }
 
     void safeWalk(int n) {
-        for (int i = 0; i < n; i++) {
+        for (int i = 0; i < n && hero.canStep(); i++) {
             safeStep();
         }
     }
 
     @Override
     public void run() {
-        safeWalk(5);
+        safeWalk(20);
         hero.turn(Direction.RIGHT);
-        safeWalk(4);
+        safeWalk(20);
         hero.turn(Direction.LEFT);
-        safeWalk(5);
+        safeWalk(20);
     }
 }

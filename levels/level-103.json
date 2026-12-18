@@ -14,6 +14,62 @@
     "#####E###",
     "#########"
   ],
+  "variants": [
+    {
+      "name": "긴 길",
+      "map": [
+        "###########",
+        "#S........#",
+        "#########.#",
+        "#########.#",
+        "#########.#",
+        "######T...#",
+        "######.####",
+        "######.####",
+        "######.####",
+        "######.####",
+        "######E####",
+        "###########"
+      ],
+      "turnLimit": 73
+    },
+    {
+      "name": "짧게 꺾이는 길",
+      "map": [
+        "#######",
+        "#S....#",
+        "#####.#",
+        "#####.#",
+        "#####.#",
+        "#####.#",
+        "##T...#",
+        "##.####",
+        "##.####",
+        "##.####",
+        "##.####",
+        "##.####",
+        "##E####",
+        "#######"
+      ],
+      "turnLimit": 67
+    },
+    {
+      "name": "먼 길",
+      "map": [
+        "##########",
+        "#S.......#",
+        "########.#",
+        "########.#",
+        "####T....#",
+        "####.#####",
+        "####.#####",
+        "####.#####",
+        "####E#####",
+        "##########"
+      ],
+      "turnLimit": 67
+    }
+  ],
   "heroDir": "E",
   "turnLimit": 24,
   "stars": {
@@ -25,7 +81,7 @@
       ]
     }
   },
-  "startCode": "public void run() {\n    hero.step(6);\n    hero.turn(Direction.RIGHT);\n    hero.step(3);\n    hero.turn(Direction.RIGHT);\n    hero.step(2);\n    hero.turn(Direction.LEFT);\n    hero.step(4);\n}",
+  "startCode": "public void run() {\n    while (hero.canStep()) {\n        hero.step();\n    }\n    hero.turn(Direction.RIGHT);\n    while (hero.canStep()) {\n        hero.step();\n    }\n    hero.turn(Direction.RIGHT);\n    while (hero.canStep()) {\n        hero.step();\n    }\n    hero.turn(Direction.LEFT);\n    while (hero.canStep()) {\n        hero.step();\n    }\n}",
   "visible": "method",
   "api": [
     "hero.step",
@@ -34,16 +90,33 @@
     "hero.turnRight",
     "hero.rest",
     "Direction",
-    "method",
-    "params",
+    "for",
+    "if",
+    "else",
+    "hero.isBlocked",
+    "hero.canStep",
+    "hero.isTrapAhead",
+    "hero.isEnemyAhead",
+    "while",
+    "do",
+    "nested",
+    "break",
+    "continue",
     "variable",
     "operator",
     "compare",
     "logic",
-    "nested"
+    "switch",
+    "hero.getX",
+    "hero.getY",
+    "hero.getFacing",
+    "hero.getTurn",
+    "Compass",
+    "method",
+    "params"
   ],
   "hints": {
-    "line": "step 이 같은 모양으로 되풀이된다. run() 밖에 이름을 붙여 묶는다.",
-    "skeleton": "void walk(int n) {\n    ▮\n}"
+    "line": "걷기가 계속 되풀이된다. 막힐 때까지 걷는 일을 walk 메서드로 만들어 부른다.",
+    "skeleton": "void walk() {\n    while (hero.canStep()) {\n        hero.step();\n    }\n}"
   }
 }

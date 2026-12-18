@@ -9,6 +9,44 @@
     "##....T##",
     "#########"
   ],
+  "variants": [
+    {
+      "name": "넓은 웅덩이",
+      "map": [
+        "############",
+        "#S..####..E#",
+        "###.####.###",
+        "###.####.###",
+        "###.....T###",
+        "############"
+      ],
+      "turnLimit": 55
+    },
+    {
+      "name": "깊은 웅덩이",
+      "map": [
+        "########",
+        "#S.##.E#",
+        "##.##.##",
+        "##.##.##",
+        "##.##.##",
+        "##...T##",
+        "########"
+      ],
+      "turnLimit": 49
+    },
+    {
+      "name": "긴 길의 웅덩이",
+      "map": [
+        "#############",
+        "#S...#####.E#",
+        "####.#####.##",
+        "####......T##",
+        "#############"
+      ],
+      "turnLimit": 52
+    }
+  ],
   "heroDir": "E",
   "turnLimit": 20,
   "stars": {
@@ -18,7 +56,7 @@
       "maxLines": 3
     }
   },
-  "startCode": "void walk(int n) {\n    hero.step(n);\n}\n\nvoid detour(int n) {\n    // 여기를 채우세요\n}\n\npublic void run() {\n    walk(1);\n    detour(4);\n    walk(1);\n}",
+  "startCode": "void walk(int n) {\n    for (int i = 0; i < n && hero.canStep(); i++) {\n        hero.step();\n    }\n}\n\nvoid detour(int n) {\n    // 여기를 채우세요\n}\n\npublic void run() {\n    walk(20);\n    detour(20);\n    walk(20);\n}",
   "visible": "method",
   "api": [
     "hero.step",
@@ -27,16 +65,33 @@
     "hero.turnRight",
     "hero.rest",
     "Direction",
-    "method",
-    "params",
+    "for",
+    "if",
+    "else",
+    "hero.isBlocked",
+    "hero.canStep",
+    "hero.isTrapAhead",
+    "hero.isEnemyAhead",
+    "while",
+    "do",
+    "nested",
+    "break",
+    "continue",
     "variable",
     "operator",
     "compare",
     "logic",
-    "nested"
+    "switch",
+    "hero.getX",
+    "hero.getY",
+    "hero.getFacing",
+    "hero.getTurn",
+    "Compass",
+    "method",
+    "params"
   ],
   "hints": {
-    "line": "detour 가 비었다. 아래로 2칸 → 옆으로 n칸 → 위로 2칸 (돌 방향에 주의).",
-    "skeleton": "void detour(int n) {\n    hero.turn(Direction.RIGHT);\n    walk(▮);\n    ▮\n}"
+    "line": "detour 가 비었다. 오른쪽으로 돌아 막힐 때까지 → 왼쪽으로 돌아 n칸까지 → 왼쪽으로 돌아 막힐 때까지 → 오른쪽 (돌 방향에 주의).",
+    "skeleton": "void detour(int n) {\n    hero.turn(Direction.RIGHT);\n    walk(20);\n    ▮\n}"
   }
 }

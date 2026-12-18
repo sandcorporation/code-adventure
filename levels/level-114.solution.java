@@ -2,7 +2,9 @@ import kr.sandcorp.dungeon.*;
 
 public class Solution extends Adventure {
     void corner(int n, Direction d) {
-        hero.step(n);
+        for (int i = 0; i < n && hero.canStep(); i++) {
+            hero.step();
+        }
         hero.turn(d);
     }
 
@@ -13,9 +15,8 @@ public class Solution extends Adventure {
 
     @Override
     public void run() {
-        stair(2);
-        stair(2);
-        stair(3);
-        hero.step(1);
+        for (int i = 0; i < 10; i++) {
+            stair(20);
+        }
     }
 }

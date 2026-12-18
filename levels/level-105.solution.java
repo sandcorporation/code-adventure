@@ -8,12 +8,20 @@ public class Solution extends Adventure {
 
     @Override
     public void run() {
-        hero.step(2);
+        while (hero.canStep()) {
+            hero.step();
+        }
         hero.turn(Direction.RIGHT);
-        hero.step(3);
+        while (hero.canStep()) {
+            hero.step();
+        }
         uTurn();
-        hero.step(3);
+        while (hero.canStep()) {
+            hero.step();
+        }
         hero.turn(Direction.LEFT);
-        hero.step(4);
+        while (hero.canStep()) {
+            hero.step();
+        }
     }
 }

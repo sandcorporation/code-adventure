@@ -10,6 +10,50 @@
     "#####T#",
     "#######"
   ],
+  "variants": [
+    {
+      "name": "긴 복도",
+      "map": [
+        "#########",
+        "#E..S...#",
+        "#######.#",
+        "#######.#",
+        "#######.#",
+        "#######T#",
+        "#########"
+      ],
+      "turnLimit": 40
+    },
+    {
+      "name": "깊은 골짜기",
+      "map": [
+        "########",
+        "#E..S..#",
+        "######.#",
+        "######.#",
+        "######.#",
+        "######.#",
+        "######T#",
+        "########"
+      ],
+      "turnLimit": 40
+    },
+    {
+      "name": "더 깊은 골짜기",
+      "map": [
+        "######",
+        "#E.S.#",
+        "####.#",
+        "####.#",
+        "####.#",
+        "####.#",
+        "####.#",
+        "####T#",
+        "######"
+      ],
+      "turnLimit": 40
+    }
+  ],
   "heroDir": "E",
   "turnLimit": 22,
   "stars": {
@@ -21,7 +65,7 @@
       ]
     }
   },
-  "startCode": "void uTurn() {\n    // 여기를 채우세요\n}\n\npublic void run() {\n    hero.step(2);\n    hero.turn(Direction.RIGHT);\n    hero.step(3);\n    uTurn();\n    hero.step(3);\n    hero.turn(Direction.LEFT);\n    hero.step(4);\n}",
+  "startCode": "void uTurn() {\n    // 여기를 채우세요\n}\n\npublic void run() {\n    while (hero.canStep()) {\n        hero.step();\n    }\n    hero.turn(Direction.RIGHT);\n    while (hero.canStep()) {\n        hero.step();\n    }\n    uTurn();\n    while (hero.canStep()) {\n        hero.step();\n    }\n    hero.turn(Direction.LEFT);\n    while (hero.canStep()) {\n        hero.step();\n    }\n}",
   "visible": "method",
   "api": [
     "hero.step",
@@ -30,13 +74,30 @@
     "hero.turnRight",
     "hero.rest",
     "Direction",
-    "method",
-    "params",
+    "for",
+    "if",
+    "else",
+    "hero.isBlocked",
+    "hero.canStep",
+    "hero.isTrapAhead",
+    "hero.isEnemyAhead",
+    "while",
+    "do",
+    "nested",
+    "break",
+    "continue",
     "variable",
     "operator",
     "compare",
     "logic",
-    "nested"
+    "switch",
+    "hero.getX",
+    "hero.getY",
+    "hero.getFacing",
+    "hero.getTurn",
+    "Compass",
+    "method",
+    "params"
   ],
   "hints": {
     "line": "uTurn 의 { } 안이 비었다.",

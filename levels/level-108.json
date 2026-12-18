@@ -13,6 +13,61 @@
     "#######.E#",
     "##########"
   ],
+  "variants": [
+    {
+      "name": "큰 계단",
+      "map": [
+        "##############",
+        "#S...#########",
+        "####.#########",
+        "####.#########",
+        "####....######",
+        "#######.######",
+        "#######.######",
+        "#######T...###",
+        "##########.###",
+        "##########.###",
+        "##########..E#",
+        "##############"
+      ],
+      "turnLimit": 70
+    },
+    {
+      "name": "계단이 많은 판",
+      "map": [
+        "##############",
+        "#S..##########",
+        "###.##########",
+        "###...########",
+        "#####.########",
+        "#####...######",
+        "#######.######",
+        "#######..T####",
+        "#########.####",
+        "#########...##",
+        "###########.##",
+        "###########.E#",
+        "##############"
+      ],
+      "turnLimit": 73
+    },
+    {
+      "name": "들쭉날쭉한 계단",
+      "map": [
+        "#############",
+        "#S...########",
+        "####.########",
+        "####...######",
+        "######.######",
+        "######.######",
+        "######T...###",
+        "#########.###",
+        "#########..E#",
+        "#############"
+      ],
+      "turnLimit": 61
+    }
+  ],
   "heroDir": "E",
   "turnLimit": 25,
   "stars": {
@@ -24,7 +79,7 @@
       ]
     }
   },
-  "startCode": "void stair() {\n    // 여기를 채우세요\n}\n\npublic void run() {\n    for (int i = 0; i < 3; i++) {\n        stair();\n    }\n    hero.step(1);\n}",
+  "startCode": "void stair() {\n    // 여기를 채우세요\n}\n\npublic void run() {\n    for (int i = 0; i < 10; i++) {\n        stair();\n    }\n}",
   "visible": "method",
   "api": [
     "hero.step",
@@ -33,17 +88,33 @@
     "hero.turnRight",
     "hero.rest",
     "Direction",
-    "method",
-    "params",
+    "for",
+    "if",
+    "else",
+    "hero.isBlocked",
+    "hero.canStep",
+    "hero.isTrapAhead",
+    "hero.isEnemyAhead",
+    "while",
+    "do",
+    "nested",
+    "break",
+    "continue",
     "variable",
     "operator",
     "compare",
     "logic",
-    "nested",
-    "for"
+    "switch",
+    "hero.getX",
+    "hero.getY",
+    "hero.getFacing",
+    "hero.getTurn",
+    "Compass",
+    "method",
+    "params"
   ],
   "hints": {
-    "line": "stair 가 비었다. 한 계단 = 두 칸 → 오른쪽 → 두 칸 → 왼쪽.",
-    "skeleton": "void stair() {\n    hero.step(▮);\n    hero.turn(▮);\n    ▮\n}"
+    "line": "stair 가 비었다. 한 계단 = 막힐 때까지 걷기 → 오른쪽 → 막힐 때까지 걷기 → 왼쪽.",
+    "skeleton": "void stair() {\n    while (hero.canStep()) {\n        hero.step();\n    }\n    hero.turn(▮);\n    ▮\n}"
   }
 }

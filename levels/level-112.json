@@ -11,6 +11,47 @@
     "#S..#..E#",
     "#########"
   ],
+  "variants": [
+    {
+      "name": "긴 길",
+      "map": [
+        "###########",
+        "####...T###",
+        "####.##.###",
+        "####.##.###",
+        "####.##.###",
+        "####.##.###",
+        "#S...##..E#",
+        "###########"
+      ],
+      "turnLimit": 64
+    },
+    {
+      "name": "가로로 먼 길",
+      "map": [
+        "###########",
+        "###....####",
+        "###.##.####",
+        "###.##.####",
+        "###.##.####",
+        "#S..##T..E#",
+        "###########"
+      ],
+      "turnLimit": 58
+    },
+    {
+      "name": "들쭉날쭉한 길",
+      "map": [
+        "############",
+        "#####..T####",
+        "#####.#.####",
+        "#####.#.####",
+        "#S....#...E#",
+        "############"
+      ],
+      "turnLimit": 55
+    }
+  ],
   "heroDir": "E",
   "turnLimit": 24,
   "stars": {
@@ -22,7 +63,7 @@
       ]
     }
   },
-  "startCode": "void walkTurn(int n, Direction d) {\n    // 여기를 채우세요\n}\n\npublic void run() {\n    walkTurn(2, Direction.LEFT);\n    walkTurn(4, Direction.RIGHT);\n    walkTurn(2, Direction.RIGHT);\n    walkTurn(4, Direction.LEFT);\n    hero.step(2);\n}",
+  "startCode": "void walkTurn(int n, Direction d) {\n    // 여기를 채우세요\n}\n\npublic void run() {\n    walkTurn(20, Direction.LEFT);\n    walkTurn(20, Direction.RIGHT);\n    walkTurn(20, Direction.RIGHT);\n    walkTurn(20, Direction.LEFT);\n    walkTurn(20, Direction.LEFT);\n}",
   "visible": "method",
   "api": [
     "hero.step",
@@ -31,16 +72,33 @@
     "hero.turnRight",
     "hero.rest",
     "Direction",
-    "method",
-    "params",
+    "for",
+    "if",
+    "else",
+    "hero.isBlocked",
+    "hero.canStep",
+    "hero.isTrapAhead",
+    "hero.isEnemyAhead",
+    "while",
+    "do",
+    "nested",
+    "break",
+    "continue",
     "variable",
     "operator",
     "compare",
     "logic",
-    "nested"
+    "switch",
+    "hero.getX",
+    "hero.getY",
+    "hero.getFacing",
+    "hero.getTurn",
+    "Compass",
+    "method",
+    "params"
   ],
   "hints": {
-    "line": "walkTurn 의 { } 안이 비었다. 걸은 뒤 d 쪽으로 돈다.",
-    "skeleton": "void walkTurn(int n, Direction d) {\n    hero.step(▮);\n    hero.turn(▮);\n}"
+    "line": "walkTurn 의 { } 안이 비었다. n 칸까지(막히면 멈춘다) 걸은 뒤 d 쪽으로 돈다.",
+    "skeleton": "void walkTurn(int n, Direction d) {\n    for (int i = 0; i < n && hero.canStep(); i++) {\n        hero.step();\n    }\n    hero.turn(▮);\n}"
   }
 }
