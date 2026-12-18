@@ -1,4 +1,4 @@
-// 진도. 화면은 ProgressStore 인터페이스만 안다. 지금 구현은 브라우저 저장소이고, 서버 저장(#17)이 같은 인터페이스를 채운다.
+// 진도. 화면은 ProgressStore 인터페이스만 안다. 구현은 둘: 로그인하지 않았을 때의 브라우저 저장소, 로그인했을 때의 서버(server-progress.ts).
 import { STAR_KINDS, type StarKind } from "./levels.ts";
 import { nextHintStep } from "./rules.ts";
 
@@ -11,6 +11,8 @@ export interface LevelProgress {
   fails: number;
   /** 지금까지 연 힌트 단계 수(0–3) */
   hints: number;
+  /** 마지막으로 낸 코드(편집기가 다시 열릴 때 이어 쓴다) */
+  lastCode?: string;
 }
 
 export interface Progress {
@@ -21,6 +23,8 @@ export interface Progress {
 export interface RunRecord {
   levelId: string;
   stars: Partial<Record<StarKind, "earned" | "missed" | "pending">>;
+  /** 낸 학생 파일 전체 글. 서버는 이것을 다시 컴파일·실행해 별을 새로 판정한다(`stars` 는 믿지 않는다). */
+  code?: string;
 }
 
 export interface ProgressStore {
@@ -43,13 +47,14 @@ export function emptyStars(): Record<StarKind, boolean> {
 export function parseProgress(text: string | null): Progress {
   if (!text) return emptyProgress();
   try {
-    const raw = JSON.parse(text) as { levels?: Record<string, { stars?: Partial<Record<StarKind, unknown>>; tries?: unknown; fails?: unknown; hints?: unknown }> };
+    const raw = JSON.parse(text) as { levels?: Record<string, { stars?: Partial<Record<StarKind, unknown>>; tries?: unknown; fails?: unknown; hints?: unknown; lastCode?: unknown }> };
     const out = emptyProgress();
     for (const [id, v] of Object.entries(raw.levels ?? {})) {
       const stars = emptyStars();
       for (const k of STAR_KINDS) stars[k] = v.stars?.[k] === true;
       const count = (x: unknown) => (typeof x === "number" && x >= 0 ? Math.floor(x) : 0);
       out.levels[id] = { stars, tries: count(v.tries), fails: count(v.fails), hints: count(v.hints) };
+      if (typeof v.lastCode === "string") out.levels[id].lastCode = v.lastCode;
     }
     return out;
   } catch {
@@ -63,12 +68,10 @@ export function applyRun(p: Progress, run: RunRecord): Progress {
   const stars = { ...(before?.stars ?? emptyStars()) };
   for (const k of STAR_KINDS) if (run.stars[k] === "earned") stars[k] = true;
   const failed = run.stars.escape !== "earned";
-  return {
-    levels: {
-      ...p.levels,
-      [run.levelId]: { stars, tries: (before?.tries ?? 0) + 1, fails: (before?.fails ?? 0) + (failed ? 1 : 0), hints: before?.hints ?? 0 },
-    },
-  };
+  const next: LevelProgress = { stars, tries: (before?.tries ?? 0) + 1, fails: (before?.fails ?? 0) + (failed ? 1 : 0), hints: before?.hints ?? 0 };
+  const lastCode = run.code ?? before?.lastCode;
+  if (lastCode !== undefined) next.lastCode = lastCode;
+  return { levels: { ...p.levels, [run.levelId]: next } };
 }
 
 export function starsOf(p: Progress, id: string): Record<StarKind, boolean> {

@@ -20,12 +20,14 @@ COPY engine/build.gradle.kts engine/
 COPY backend/build.gradle.kts backend/
 RUN ./gradlew --no-daemon -q help
 COPY engine engine
+COPY levels levels
 COPY backend backend
 COPY --from=web /src/web/dist backend/src/main/resources/static
 RUN ./gradlew --no-daemon :backend:bootJar -x test --console=plain \
  && cp backend/build/libs/*.jar /app.jar
 
-FROM eclipse-temurin:21-jre
+# 서버가 제출 코드를 다시 컴파일해 별을 재판정한다(javac 가 필요해서 JRE 가 아니라 JDK).
+FROM eclipse-temurin:21-jdk
 RUN useradd --system --uid 10001 --home-dir /data dungeon && mkdir -p /data && chown dungeon /data
 COPY --from=backend /app.jar /app/app.jar
 USER dungeon

@@ -31,7 +31,7 @@
     { "name": "javac (OpenJDK)", "url": "https://github.com/openjdk/jdk", "license": "GPL-2.0-with-Classpath-Exception", "note": "`compiler.wasm` 안에 든 컴파일러. 소스 제공 방법은 SOURCE-OFFER.md", "files": ["compiler.wasm"] }
   ],
   "image": [
-    { "name": "Eclipse Temurin JRE 21 (OpenJDK)", "url": "https://adoptium.net/", "license": "GPL-2.0-with-Classpath-Exception", "note": "이미지의 Java 실행 환경. 소스: https://github.com/openjdk/jdk21u" }
+    { "name": "Eclipse Temurin JDK 21 (OpenJDK)", "url": "https://adoptium.net/", "license": "GPL-2.0-with-Classpath-Exception", "note": "이미지의 Java 개발 환경(서버가 제출 코드를 다시 컴파일한다). 소스: https://github.com/openjdk/jdk21u" }
   ],
   "licenseTexts": {
     "Apache-2.0": "Apache-2.0.txt",

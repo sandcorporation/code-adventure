@@ -1,0 +1,69 @@
+// 로그인한 학생의 진도: 서버가 기억한다. 별은 서버가 낸 코드를 다시 컴파일·실행해 판정한 값만 담는다.
+import { STAR_KINDS } from "./levels.ts";
+import { emptyProgress, emptyStars, type LevelProgress, type Progress, type ProgressStore, type RunRecord } from "./progress.ts";
+import { HINT_STEPS, nextHintStep } from "./rules.ts";
+
+/** 서버가 주는 단계 하나의 진도(`GET /api/progress` 의 원소·제출 응답의 `progress`·힌트 응답). */
+export interface ServerLevelProgress {
+  levelId: string;
+  stars: { escape: boolean; treasure: boolean; code: boolean };
+  attempts: number;
+  fails: number;
+  /** 연 힌트 단계 이름들(`HINT_STEPS` 의 이름) */
+  hints: string[];
+  lastCode: string | null;
+}
+
+export function fromServer(list: ServerLevelProgress[]): Progress {
+  const out = emptyProgress();
+  for (const s of list) out.levels[s.levelId] = levelFromServer(s);
+  return out;
+}
+
+export function levelFromServer(s: ServerLevelProgress): LevelProgress {
+  const stars = emptyStars();
+  for (const k of STAR_KINDS) stars[k] = s.stars?.[k] === true;
+  const level: LevelProgress = { stars, tries: s.attempts ?? 0, fails: s.fails ?? 0, hints: (s.hints ?? []).length };
+  if (typeof s.lastCode === "string") level.lastCode = s.lastCode;
+  return level;
+}
+
+/** 서버 요청 하나를 보내는 쪽(main.ts 가 `api.raw` 를 넘기고, 시험은 가짜를 넘긴다). */
+export type Transport = (method: "GET" | "POST", path: string, body?: unknown) => Promise<unknown>;
+
+export class ServerProgressStore implements ProgressStore {
+  private current: Progress | null = null;
+  private readonly send: Transport;
+
+  constructor(send: Transport) {
+    this.send = send;
+  }
+
+  async load(): Promise<Progress> {
+    if (!this.current) this.current = fromServer((await this.send("GET", "/api/progress")) as ServerLevelProgress[]);
+    return this.current;
+  }
+
+  async record(run: RunRecord): Promise<Progress> {
+    if (run.code === undefined) throw new Error("서버에 낼 코드가 없다");
+    // 화면이 계산한 별도 같이 보내지만 서버는 믿지 않고 다시 판정한다.
+    const res = (await this.send("POST", `/api/progress/levels/${encodeURIComponent(run.levelId)}/submissions`, {
+      code: run.code,
+      claimedStars: run.stars,
+    })) as { progress: ServerLevelProgress };
+    return this.merge(res.progress);
+  }
+
+  async revealHint(levelId: string): Promise<Progress> {
+    const p = await this.load();
+    const next = nextHintStep(p, levelId);
+    if (next === null) return p;
+    const res = (await this.send("POST", `/api/progress/levels/${encodeURIComponent(levelId)}/hints`, { stage: HINT_STEPS[next - 1] })) as ServerLevelProgress;
+    return this.merge(res);
+  }
+
+  private merge(s: ServerLevelProgress): Progress {
+    this.current = { levels: { ...(this.current?.levels ?? {}), [s.levelId]: levelFromServer(s) } };
+    return this.current;
+  }
+}

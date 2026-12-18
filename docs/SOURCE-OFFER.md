@@ -13,7 +13,7 @@ GPL 2.0(+ Classpath Exception) 로 배포되는 구성 요소의 대응 소스 �
 | OpenJDK 소스(javac 포함) | https://github.com/openjdk/jdk (teavm-javac 의 `gradle.properties` 의 `jdk.revision` 커밋) |
 | teavm-javac | https://github.com/konsoletyper/teavm-javac |
 | TeaVM(옮김 도구) | https://github.com/konsoletyper/teavm |
-| 이미지의 Java 실행 환경(Eclipse Temurin JRE 21) | https://github.com/adoptium/temurin21-binaries · 소스 https://github.com/openjdk/jdk21u |
+| 이미지의 Java 개발 환경(Eclipse Temurin JDK 21) | https://github.com/adoptium/temurin21-binaries · 소스 https://github.com/openjdk/jdk21u |
 
 받은 파일의 SHA-256 은 `THIRD-PARTY-LICENSES.md` 에 있어 사본이 같은지 대조할 수 있다.
 

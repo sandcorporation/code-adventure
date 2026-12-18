@@ -101,3 +101,10 @@ select.btn { padding: 5px 8px; }
 .step pre { margin: 6px 0 0; font: 13px/1.5 ui-monospace, monospace; white-space: pre-wrap; }
 .step .hintbody { white-space: pre-line; }
 .step.lock { color: var(--dim); background: var(--muted); border-color: transparent; }
+
+/* 로그인 */
+.who { display: flex; align-items: center; gap: 10px; }
+.who-name { font-weight: 600; }
+.field { display: block; width: 100%; margin-bottom: 10px; padding: 9px 12px; font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; }
+.field:focus-visible { outline: 2px solid var(--acc); outline-offset: 1px; }
+.form-error { min-height: 18px; margin-bottom: 8px; font-size: 13px; color: var(--danger, var(--ink)); }

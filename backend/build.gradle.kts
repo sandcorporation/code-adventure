@@ -11,6 +11,8 @@ java {
 }
 
 dependencies {
+    // 서버 재판정: 같은 규칙 엔진 jar(JudgeCli 가 따로 띄운 JVM 에서 학생 코드를 돌린다)
+    implementation(project(":engine"))
     implementation("org.springframework.boot:spring-boot-starter-webmvc")
     implementation("org.springframework.boot:spring-boot-starter-security")
     implementation("org.springframework.boot:spring-boot-starter-validation")
@@ -21,4 +23,16 @@ dependencies {
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
 
-tasks.test { useJUnitPlatform() }
+// 단계 데이터(level-NNN.json)를 jar 에 싣는다: 서버가 재판정할 단계. 모범 답안·순진한 풀이(.java)는 싣지 않는다.
+val bundleLevels = tasks.register<Sync>("bundleLevels") {
+    from(rootProject.file("levels")) { include("level-*.json") }
+    into(layout.buildDirectory.dir("generated/levels/levels"))
+}
+sourceSets.main { resources.srcDir(layout.buildDirectory.dir("generated/levels")) }
+tasks.processResources { dependsOn(bundleLevels) }
+
+tasks.test {
+    useJUnitPlatform()
+    // 모범 답안·순진한 풀이로 재판정을 시험한다.
+    systemProperty("levels.dir", rootProject.file("levels").absolutePath)
+}

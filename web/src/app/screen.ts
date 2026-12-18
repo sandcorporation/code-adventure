@@ -1,5 +1,6 @@
 import type { HintProvider } from "./hints.ts";
 import type { Catalog } from "./levels.ts";
+import type { Account } from "../admin/api.ts";
 import type { Progress, ProgressStore } from "./progress.ts";
 import type { Route } from "./router.ts";
 import type { Runner } from "../runner/types.ts";
@@ -14,6 +15,12 @@ export interface AppContext {
   progress(): Progress;
   /** 실행 결과를 저장하고 새 진도를 받는다 */
   record: ProgressStore["record"];
+  /** 로그인한 사람. 없으면 이 브라우저에만 진도를 둔다 */
+  account(): Account | null;
+  /** 로그인할 수 있는 서버가 있는가 */
+  canLogin(): boolean;
+  login(username: string, password: string): Promise<void>;
+  logout(): Promise<void>;
   /** 힌트를 한 단계 더 열고 새 진도를 받는다 */
   revealHint: ProgressStore["revealHint"];
   /** AI 힌트 제공자(기본은 끔) */

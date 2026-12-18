@@ -10,4 +10,4 @@
 - 같은 판의 teavm-javac 소스는 설치 묶음 안 `source/teavm-javac-source.tar.gz` 에 함께 들어 있다(판은 `source/VERSION.txt`). 바이너리와 소스를 같이 주므로 따로 요청할 필요가 없다.
 - 그 밖의 소스를 받는 방법은 `SOURCE-OFFER.md`.
 
-서버 이미지의 Java 실행 환경(Eclipse Temurin JRE 21)도 OpenJDK 이며 같은 라이선스(GPL 2.0 + Classpath Exception)다.
+서버 이미지의 Java 개발 환경(Eclipse Temurin JDK 21)도 OpenJDK 이며 같은 라이선스(GPL 2.0 + Classpath Exception)다. 서버는 별 재판정 때 제출된 학생 소스를 이 JDK 의 `javac` 로 다시 컴파일한다(JRE 에는 `javac` 가 없다). 학생 소스는 이 라이선스의 영향을 받지 않는다.
