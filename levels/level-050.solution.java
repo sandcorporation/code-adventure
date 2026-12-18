@@ -5,7 +5,7 @@ public class Solution extends Adventure {
     public void run() {
         hero.step(3);
         hero.turnRight();
-        for (int i = 0; i < 20; i++) {
+        for (int i = 0; i < 30; i++) {
             if (hero.isBlocked()) {
                 hero.rest(2);
             } else {

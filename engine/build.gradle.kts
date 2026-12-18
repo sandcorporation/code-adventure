@@ -43,6 +43,14 @@ tasks.register<JavaExec>("play") {
     workingDir = rootProject.projectDir
 }
 
+// 세계 변형 후보 찾기·점검: ./gradlew -q :engine:variants --args='42-60 [check|apply]' (docs/level-format.md 「세계 변형」)
+tasks.register<JavaExec>("variants") {
+    classpath = sourceSets.main.get().runtimeClasspath
+    mainClass = "kr.sandcorp.dungeon.VariantLab"
+    systemProperty("levels.dir", rootProject.file("levels").absolutePath)
+    workingDir = rootProject.projectDir
+}
+
 // 웹의 실행기 계약 시험(JvmRunner)이 JVM 기준을 돌릴 때 쓰는 클래스 경로(JavaParser 포함). testClasses 뒤에 저절로 쓴다.
 val testClasspathFile = layout.buildDirectory.file("test-classpath.txt")
 val writeTestClasspath = tasks.register("writeTestClasspath") {

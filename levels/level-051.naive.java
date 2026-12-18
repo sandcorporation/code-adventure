@@ -5,6 +5,10 @@ public class Naive extends Adventure {
     public void run() {
         hero.step(4);
         hero.turnRight();
-        hero.step(8);
+        hero.step(2);
+        hero.rest(2);
+        hero.step(3);
+        hero.rest(2);
+        hero.step(3);
     }
 }

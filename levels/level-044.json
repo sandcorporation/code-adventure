@@ -9,10 +9,42 @@
     "#S.......#",
     "##########"
   ],
+  "variants": [
+    {
+      "name": "가로로 늘린 판 (12×5)",
+      "map": [
+        "############",
+        "#E.........#",
+        "##########T#",
+        "#S.........#",
+        "############"
+      ]
+    },
+    {
+      "name": "가로로 많이 늘린 판 (15×5)",
+      "map": [
+        "###############",
+        "#E............#",
+        "#############T#",
+        "#S............#",
+        "###############"
+      ]
+    },
+    {
+      "name": "가로로 늘린 판 (11×5)",
+      "map": [
+        "###########",
+        "#E........#",
+        "#########T#",
+        "#S........#",
+        "###########"
+      ]
+    }
+  ],
   "heroDir": "E",
   "turnLimit": 30,
   "stars": { "escape": true, "treasure": null, "code": {"uses": ["if", "else"]} },
-  "startCode": "public void run() {\n    for (int i = 0; i < 20; i++) {\n        if (hero.canStep()) {\n            hero.turnLeft();\n        } else {\n            hero.step();\n        }\n    }\n}",
+  "startCode": "public void run() {\n    for (int i = 0; i < 30; i++) {\n        if (hero.canStep()) {\n            hero.turnLeft();\n        } else {\n            hero.step();\n        }\n    }\n}",
   "visible": "run",
   "api": ["hero.step", "hero.turn", "hero.turnLeft", "hero.turnRight", "hero.rest", "Direction", "for", "if", "hero.isBlocked", "else", "hero.canStep"],
   "newApi": ["hero.canStep"],
