@@ -7,12 +7,28 @@ export interface TraceTurn {
   line: number;
   action: string;
   hero: Pose;
-  changes: unknown[];
+  changes: TraceChange[];
+}
+
+/** 세계 변화(docs/trace-format.md). 모르는 type 은 무시한다. */
+export type TraceChange =
+  | { type: "move" | "blocked"; from: Cell; to: Cell }
+  | { type: "turn"; fromDir: Dir; toDir: Dir }
+  | { type: "monster"; id: string; from: Cell; to: Cell }
+  | { type: "door"; id: string; to: Cell; state: "open" | "closed" }
+  | { type: "trap"; id: string; to: Cell; state: "on" | "off" }
+  | { type: "collision"; id: string; to: Cell };
+
+export interface TraceInitial {
+  monsters: (Cell & { id: string })[];
+  doors: (Cell & { id: string; state: "open" | "closed" })[];
+  traps: (Cell & { id: string; state: "on" | "off" })[];
 }
 
 export interface Trace {
   schema: number;
   level: string;
+  initial?: Partial<TraceInitial>;
   turns: TraceTurn[];
   end: { reason: string; turns: number; message: string | null };
   stars: Record<string, "earned" | "missed" | "pending">;
@@ -22,6 +38,8 @@ export interface LevelData {
   id: string;
   map: string[];
   heroDir?: Dir;
+  /** 몬스터 종류 글자만 읽는다(칸은 Trace.initial 이 정본). */
+  monsters?: { id: string; kind?: string }[];
 }
 
 /** 지도에서 모험가 시작 칸·출구 칸을 찾는다. */

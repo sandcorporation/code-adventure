@@ -15,7 +15,8 @@ export interface PlayerState {
   endReason: string;
 }
 
-export interface Frame { x: number; y: number; angle: number }
+/** a: 지금 턴(내림), t: 다음 턴으로 가는 진행(0..1). */
+export interface Frame { x: number; y: number; angle: number; a: number; t: number }
 
 /**
  * Trace 재생 상태기계. 그림은 모른다 — 화면·되감기·한 턴 실행이 이 API 만 쓴다.
@@ -28,7 +29,7 @@ export class Player {
   private stopAt: number | null = null;
   private listeners = new Set<(s: PlayerState) => void>();
 
-  constructor(private readonly trace: Trace, private readonly start: Pose) {}
+  constructor(readonly trace: Trace, private readonly start: Pose) {}
 
   get total(): number { return this.trace.turns.length; }
 
@@ -95,7 +96,7 @@ export class Player {
     const q = this.poseAt(Math.min(a + 1, this.total));
     let da = ANGLE[q.dir] - ANGLE[p.dir];
     da = ((da + 540) % 360) - 180;
-    return { x: p.x + (q.x - p.x) * t, y: p.y + (q.y - p.y) * t, angle: ANGLE[p.dir] + da * t };
+    return { x: p.x + (q.x - p.x) * t, y: p.y + (q.y - p.y) * t, angle: ANGLE[p.dir] + da * t, a, t };
   }
 
   state(): PlayerState {

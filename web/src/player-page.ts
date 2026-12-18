@@ -1,6 +1,10 @@
 import "./player.css";
 import levelJson from "../../levels/level-001.json";
 import traceJson from "../fixtures/level-001.trace.json";
+import worldLevel from "../fixtures/world.level.json";
+import worldTrace from "../fixtures/world.trace.json";
+import worldFailTrace from "../fixtures/world-fail.trace.json";
+import { loadAssets } from "./assets";
 import { Player, type PlayerState } from "./player";
 import { Stage } from "./stage";
 import { applyTheme, currentTheme, defaultTheme, themeKeys, themeName } from "./theme";
@@ -13,8 +17,11 @@ const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as 
 applyTheme(defaultTheme);
 $("brand").textContent = __BRAND_NAME__;
 
-const level = levelJson as LevelData;
-const trace = traceJson as Trace;
+// ?fixture=world(순찰·문·함정) · world-fail(몬스터에 닿음). 없으면 level-001.
+const pick = new URLSearchParams(location.search).get("fixture");
+const level = (pick?.startsWith("world") ? worldLevel : levelJson) as LevelData;
+const trace = (pick === "world" ? worldTrace : pick === "world-fail" ? worldFailTrace : traceJson) as Trace;
+await loadAssets();
 const player = new Player(trace, startPose(level));
 const stage = new Stage($("view"), level, player);
 

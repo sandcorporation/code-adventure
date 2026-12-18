@@ -1,0 +1,106 @@
+import { expect, test } from "@playwright/test";
+
+type Info = { id: string; kind: string; asset: string; source: string; x: number; z: number; action?: string; state?: string; amount?: number };
+type Dungeon = {
+  player: { state(): { turn: number; finished: boolean; playing: boolean }; goTo(n: number): void; pause(): void; play(): void; setSpeed(v: number): void };
+  stage: {
+    entities(): Info[];
+    wallInfo(): { opacity: number; transparent: boolean; depthWrite: boolean; castShadow: boolean }[];
+    occluders(c: { x: number; y: number }, eye?: { x: number; y: number; z: number }): { opacity: number; depthWrite: boolean }[];
+  };
+};
+declare global { interface Window { dungeon: Dungeon } }
+
+const ents = (page: import("@playwright/test").Page) => page.evaluate(() => window.dungeon.stage.entities());
+const find = (list: Info[], id: string) => list.find((e) => e.id === id)!;
+/** 턴 n 으로 가서 문·함정이 목표 상태에 닿을 때까지 기다린다. */
+async function at(page: import("@playwright/test").Page, n: number) {
+  await page.evaluate((k) => { window.dungeon.player.pause(); window.dungeon.player.goTo(k); }, n);
+  // 장면이 새 턴을 한 번 그린 뒤에 상태를 읽는다
+  await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+  await page.waitForFunction(() => window.dungeon.stage.entities().every((e) => e.amount === undefined || e.amount === 0 || e.amount === 1));
+  return ents(page);
+}
+
+test.describe("순찰·문·함정 Trace", () => {
+  test.beforeEach(async ({ page }) => {
+    await page.goto("/player.html?fixture=world");
+    await page.waitForFunction(() => !!window.dungeon);
+    await page.evaluate(() => window.dungeon.player.pause());
+  });
+
+  test("에셋 파일 모형으로 그린다", async ({ page }) => {
+    const list = await ents(page);
+    expect(list.map((e) => e.id).sort()).toEqual(["d1", "hero", "m1", "m2", "t1"]);
+    expect(list.every((e) => e.source === "glb")).toBe(true);
+    expect(find(list, "m1").asset).toBe("monster-skeleton");
+    expect(find(list, "m2").asset).toBe("monster-bat");
+  });
+
+  test("순찰 몬스터가 턴마다 움직이고 문·함정 상태가 바뀐다", async ({ page }) => {
+    let l = await at(page, 0);
+    expect(find(l, "m1")).toMatchObject({ x: 6, z: 2 });
+    expect(find(l, "d1").state).toBe("closed");
+    expect(find(l, "t1").state).toBe("off");
+
+    l = await at(page, 2);
+    expect(find(l, "m1")).toMatchObject({ x: 4, z: 2 });
+    expect(find(l, "d1").state).toBe("open");
+    expect(find(l, "t1").state).toBe("on");
+
+    l = await at(page, 3);
+    expect(find(l, "m1")).toMatchObject({ x: 3, z: 2 });
+    expect(find(l, "d1").state).toBe("closed");
+    expect(find(l, "t1").state).toBe("off");
+  });
+
+  test("걸을 때 walk, 멈추면 idle 동작", async ({ page }) => {
+    expect(find(await ents(page), "hero").action).toBe("idle");
+    await page.evaluate(() => { window.dungeon.player.setSpeed(0.5); window.dungeon.player.goTo(0); window.dungeon.player.play(); });
+    await page.waitForFunction(() => window.dungeon.stage.entities().find((e) => e.id === "hero")?.action === "walk");
+    const walking = await ents(page);
+    expect(find(walking, "m1").action).toBe("walk");
+    await page.evaluate(() => window.dungeon.player.pause());
+    await page.evaluate(() => window.dungeon.player.goTo(3));
+    await page.waitForFunction(() => window.dungeon.stage.entities().find((e) => e.id === "hero")?.action === "idle");
+  });
+
+  test("끝까지 재생하면 탈출", async ({ page }) => {
+    await page.evaluate(() => { window.dungeon.player.setSpeed(40); window.dungeon.player.goTo(0); window.dungeon.player.play(); });
+    await page.locator("#app[data-finished=true]").waitFor();
+    expect(find(await ents(page), "hero")).toMatchObject({ x: 7, z: 1 });
+  });
+
+  test("벽이 눈과 모험가·출구 사이를 가려도 모두 반투명이다", async ({ page }) => {
+    // 낮은 눈높이로 남쪽 벽 너머를 본다: 모험가·출구 앞에 벽이 있다.
+    const hero = await page.evaluate(() => window.dungeon.stage.occluders({ x: 1, y: 1 }, { x: 1, y: 0.8, z: 6 }));
+    const exit = await page.evaluate(() => window.dungeon.stage.occluders({ x: 7, y: 1 }, { x: 7, y: 0.8, z: 6 }));
+    expect(hero.length).toBeGreaterThan(0);
+    expect(exit.length).toBeGreaterThan(0);
+    for (const w of [...hero, ...exit]) expect(w).toMatchObject({ opacity: 0.32, depthWrite: false });
+    const walls = await page.evaluate(() => window.dungeon.stage.wallInfo());
+    for (const w of walls) expect(w).toEqual({ opacity: 0.32, transparent: true, depthWrite: false, castShadow: false });
+  });
+});
+
+test("몬스터에 닿으면 몬스터 attack · 모험가 hit", async ({ page }) => {
+  await page.goto("/player.html?fixture=world-fail");
+  await page.waitForFunction(() => !!window.dungeon);
+  await page.evaluate(() => { window.dungeon.player.setSpeed(40); });
+  await page.locator("#app[data-finished=true]").waitFor();
+  await page.waitForFunction(() => window.dungeon.stage.entities().find((e) => e.id === "hero")?.action === "hit");
+  const l = await ents(page);
+  expect(find(l, "m1").action).toBe("attack");
+});
+
+test("에셋 파일이 빠지면 코드 도형으로 대신 그리고 콘솔에 ID 를 남긴다", async ({ page }) => {
+  const warnings: string[] = [];
+  page.on("console", (m) => warnings.push(m.text()));
+  await page.route("**/models/monster-bat.glb", (r) => r.abort());
+  await page.goto("/player.html?fixture=world");
+  await page.waitForFunction(() => !!window.dungeon);
+  const l = await ents(page);
+  expect(find(l, "m2")).toMatchObject({ asset: "monster-bat", source: "shape" });
+  expect(find(l, "m1").source).toBe("glb");
+  expect(warnings.some((w) => w.includes("monster-bat"))).toBe(true);
+});

@@ -1,0 +1,141 @@
+{
+  "schema": 1,
+  "level": "world-demo",
+  "initial": {
+    "monsters": [
+      {
+        "id": "m1",
+        "x": 7,
+        "y": 1
+      }
+    ],
+    "doors": [],
+    "traps": []
+  },
+  "turns": [
+    {
+      "n": 1,
+      "line": 5,
+      "action": "step",
+      "hero": {
+        "x": 2,
+        "y": 1,
+        "dir": "E"
+      },
+      "changes": [
+        {
+          "type": "move",
+          "from": {
+            "x": 1,
+            "y": 1
+          },
+          "to": {
+            "x": 2,
+            "y": 1
+          }
+        },
+        {
+          "type": "monster",
+          "id": "m1",
+          "from": {
+            "x": 7,
+            "y": 1
+          },
+          "to": {
+            "x": 6,
+            "y": 1
+          }
+        }
+      ]
+    },
+    {
+      "n": 2,
+      "line": 6,
+      "action": "step",
+      "hero": {
+        "x": 3,
+        "y": 1,
+        "dir": "E"
+      },
+      "changes": [
+        {
+          "type": "move",
+          "from": {
+            "x": 2,
+            "y": 1
+          },
+          "to": {
+            "x": 3,
+            "y": 1
+          }
+        },
+        {
+          "type": "monster",
+          "id": "m1",
+          "from": {
+            "x": 6,
+            "y": 1
+          },
+          "to": {
+            "x": 5,
+            "y": 1
+          }
+        }
+      ]
+    },
+    {
+      "n": 3,
+      "line": 7,
+      "action": "step",
+      "hero": {
+        "x": 4,
+        "y": 1,
+        "dir": "E"
+      },
+      "changes": [
+        {
+          "type": "move",
+          "from": {
+            "x": 3,
+            "y": 1
+          },
+          "to": {
+            "x": 4,
+            "y": 1
+          }
+        },
+        {
+          "type": "monster",
+          "id": "m1",
+          "from": {
+            "x": 5,
+            "y": 1
+          },
+          "to": {
+            "x": 4,
+            "y": 1
+          }
+        },
+        {
+          "type": "collision",
+          "id": "m1",
+          "to": {
+            "x": 4,
+            "y": 1
+          }
+        }
+      ]
+    }
+  ],
+  "end": {
+    "reason": "failed",
+    "turns": 3,
+    "message": "몬스터에 닿았다"
+  },
+  "stars": {
+    "escape": "missed",
+    "treasure": "pending",
+    "code": "missed"
+  },
+  "missed": {}
+}

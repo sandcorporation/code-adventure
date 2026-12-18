@@ -1,18 +1,44 @@
 import * as THREE from "three";
-import { createModel, type AssetId, type Model } from "./assets";
+import { createModel, type Action, type AssetId, type Model } from "./assets";
 import type { Player } from "./player";
 import { onThemeChange, palette, type Palette } from "./theme";
 import type { LevelData } from "./trace";
+import { World } from "./world";
 
-/** 지도·모험가를 그리는 3D 장면. 칸 (x, y) 는 장면의 (x, z) 다. */
+const CAMERA_FIT = { fov: 36 };
+
+interface Mover { model: Model; kind: "hero" | "monster"; id: string; facing: number }
+interface Fixture { model: Model; kind: "door" | "trap"; id: string }
+
+/** 시험이 읽는 개체 한 줄. */
+export interface EntityInfo {
+  id: string;
+  kind: "hero" | "monster" | "door" | "trap";
+  asset: AssetId;
+  source: Model["source"];
+  x: number;
+  z: number;
+  action?: Action;
+  /** 문: open/closed · 함정: on/off */
+  state?: string;
+  amount?: number;
+}
+
+/** 지도·모험가·몬스터·문·함정을 그리는 3D 장면. 칸 (x, y) 는 장면의 (x, z) 다. */
 export class Stage {
   private readonly renderer = new THREE.WebGLRenderer({ antialias: true });
   private readonly scene = new THREE.Scene();
-  private readonly camera = new THREE.PerspectiveCamera(36, 1, 0.1, 200);
+  private readonly camera = new THREE.PerspectiveCamera(CAMERA_FIT.fov, 1, 0.1, 200);
   private readonly models: Model[] = [];
-  private readonly hero: Model;
+  private readonly walls: Model[] = [];
+  private readonly hero: Mover;
+  private readonly monsters: Mover[] = [];
+  private readonly fixtures: Fixture[] = [];
+  private readonly world: World;
+  private lastTime = performance.now();
 
   constructor(private readonly host: HTMLElement, private readonly level: LevelData, private readonly player: Player) {
+    this.world = new World(player.trace);
     // 그림자는 어디서도 쓰지 않는다(벽이 그림자를 드리우지 않는다).
     this.renderer.shadowMap.enabled = false;
     this.renderer.setPixelRatio(window.devicePixelRatio);
@@ -25,16 +51,31 @@ export class Stage {
     sun.castShadow = false;
     this.scene.add(sun);
 
+    const doorCells = new Map([...this.world.doorCells].map(([id, c]) => [`${c.x},${c.y}`, id]));
+    const trapCells = new Map([...this.world.trapCells].map(([id, c]) => [`${c.x},${c.y}`, id]));
     level.map.forEach((row, y) => {
       [...row].forEach((ch, x) => {
-        this.place(((x + y) % 2 ? "floor-alt" : "floor") as AssetId, x, y);
-        if (ch === "#") this.place("wall", x, y);
-        if (ch === "E") this.place("exit", x, y);
+        this.place("floor", x, y, (x + y) % 2 === 1);
+        if (ch === "#") this.walls.push(this.place("wall", x, y));
+        if (ch === "E") this.place("exit-stairs", x, y);
+        const door = doorCells.get(`${x},${y}`);
+        if (door) this.addDoor(door, x, y);
+        const trap = trapCells.get(`${x},${y}`);
+        if (trap) this.addTrap(trap, x, y);
       });
     });
-    this.hero = createModel("hero");
-    this.models.push(this.hero);
-    this.scene.add(this.hero.object);
+
+    const kinds = new Map((level.monsters ?? []).map((m) => [m.id, m.kind]));
+    for (const m of this.world.snap(0).monsters.keys()) {
+      const asset: AssetId = kinds.get(m) === "bat" ? "monster-bat" : "monster-skeleton";
+      const mover: Mover = { model: createModel(asset), kind: "monster", id: m, facing: 180 };
+      this.monsters.push(mover);
+      this.models.push(mover.model);
+      this.scene.add(mover.model.object);
+    }
+    this.hero = { model: createModel("hero"), kind: "hero", id: "hero", facing: 0 };
+    this.models.push(this.hero.model);
+    this.scene.add(this.hero.model.object);
 
     onThemeChange((p) => this.paint(p));
     this.paint(palette());
@@ -43,12 +84,34 @@ export class Stage {
     this.resize();
   }
 
-  private place(id: AssetId, x: number, y: number): void {
+  private place(id: AssetId, x: number, y: number, alt = false): Model {
     const model = createModel(id);
+    if (alt && model.source === "shape") {
+      const paint = model.paint;
+      model.paint = (p) => paint({ ...p, floor: p.floor2 });
+    }
     model.object.position.x = x;
     model.object.position.z = y;
     this.models.push(model);
     this.scene.add(model.object);
+    return model;
+  }
+
+  private open(x: number, y: number): boolean {
+    const ch = this.level.map[y]?.[x];
+    return ch !== undefined && ch !== "#";
+  }
+
+  private addDoor(id: string, x: number, y: number): void {
+    const model = this.place("doorway", x, y);
+    // 틀은 통로를 가로지른다: 통로가 가로(x)면 그대로, 세로면 돌린다.
+    if (!this.open(x - 1, y) && !this.open(x + 1, y)) model.object.rotation.y = Math.PI / 2;
+    this.fixtures.push({ model, kind: "door", id });
+    this.walls.push(model);
+  }
+
+  private addTrap(id: string, x: number, y: number): void {
+    this.fixtures.push({ model: this.place("spikes", x, y), kind: "trap", id });
   }
 
   private paint(p: Palette): void {
@@ -64,6 +127,7 @@ export class Stage {
     const span = Math.max(cols, rows * 1.6);
     this.camera.position.set(cx, span * 0.9, cz + span * 0.85);
     this.camera.lookAt(cx, 0, cz);
+    this.camera.updateMatrixWorld(true);
   }
 
   private resize(): void {
@@ -75,9 +139,47 @@ export class Stage {
   }
 
   render(): void {
+    const now = performance.now();
+    const dt = Math.min(0.1, (now - this.lastTime) / 1000);
+    this.lastTime = now;
     const f = this.player.frame();
-    this.hero.object.position.set(f.x, 0, f.y);
-    this.hero.object.rotation.y = -THREE.MathUtils.degToRad(f.angle);
+    const total = this.player.total;
+    const b = Math.min(f.a + 1, total);
+    const from = this.world.snap(f.a);
+    const to = this.world.snap(b);
+    const finished = f.a >= total;
+    const crashed = finished ? this.world.collision() : null;
+
+    // 모험가
+    const hero = this.hero.model;
+    hero.object.position.set(f.x, 0, f.y);
+    hero.object.rotation.y = -THREE.MathUtils.degToRad(f.angle);
+    const pa = this.player.poseAt(f.a);
+    const pb = this.player.poseAt(b);
+    const heroWalks = f.t > 0 && (pa.x !== pb.x || pa.y !== pb.y);
+    hero.play(crashed ? "hit" : heroWalks ? "walk" : "idle");
+
+    // 몬스터
+    for (const m of this.monsters) {
+      const a = from.monsters.get(m.id);
+      const c = to.monsters.get(m.id);
+      if (!a || !c) continue;
+      const x = a.x + (c.x - a.x) * f.t;
+      const y = a.y + (c.y - a.y) * f.t;
+      m.model.object.position.set(x, 0, y);
+      const moving = f.t > 0 && (a.x !== c.x || a.y !== c.y);
+      if (a.x !== c.x || a.y !== c.y) m.facing = (Math.atan2(c.y - a.y, c.x - a.x) * 180) / Math.PI;
+      m.model.object.rotation.y = -THREE.MathUtils.degToRad(m.facing);
+      m.model.play(crashed === m.id ? "attack" : moving ? "walk" : "idle");
+    }
+
+    // 문·함정: 턴의 절반을 넘으면 다음 상태를 보인다
+    const snap = f.t >= 0.5 ? to : from;
+    for (const fx of this.fixtures) {
+      fx.model.setOn(fx.kind === "door" ? snap.doors.get(fx.id) === "open" : snap.traps.get(fx.id) === "on");
+    }
+
+    this.models.forEach((m) => m.update(dt));
     this.renderer.render(this.scene, this.camera);
   }
 
@@ -91,6 +193,41 @@ export class Stage {
         out.push({ opacity: m.opacity, transparent: m.transparent, depthWrite: m.depthWrite, castShadow: mesh.castShadow });
       }
     });
+    return out;
+  }
+
+  /** 눈(기본은 카메라)에서 칸 (x, y) 의 물건까지 가는 길을 가로막는 벽 칸과 그 불투명도. */
+  occluders(cell: { x: number; y: number }, eye?: { x: number; y: number; z: number }): { x: number; z: number; opacity: number; depthWrite: boolean }[] {
+    const target = new THREE.Vector3(cell.x, 0.4, cell.y);
+    const from = eye ? new THREE.Vector3(eye.x, eye.y, eye.z) : this.camera.position.clone();
+    const dir = target.clone().sub(from);
+    const dist = dir.length();
+    const ray = new THREE.Raycaster(from, dir.normalize(), 0, dist);
+    this.scene.updateMatrixWorld(true);
+    const seen = new Map<string, { x: number; z: number; opacity: number; depthWrite: boolean }>();
+    for (const hit of ray.intersectObjects(this.walls.map((w) => w.object), true)) {
+      const mat = (hit.object as THREE.Mesh).material as THREE.MeshStandardMaterial;
+      if (!mat.transparent) continue;
+      let root: THREE.Object3D = hit.object;
+      while (root.parent && root.parent !== this.scene) root = root.parent;
+      const key = `${root.position.x},${root.position.z}`;
+      seen.set(key, { x: root.position.x, z: root.position.z, opacity: mat.opacity, depthWrite: mat.depthWrite });
+    }
+    return [...seen.values()];
+  }
+
+  /** 시험이 읽는 개체 상태. */
+  entities(): EntityInfo[] {
+    const out: EntityInfo[] = [];
+    const add = (kind: EntityInfo["kind"], id: string, model: Model, extra: Partial<EntityInfo> = {}) =>
+      out.push({ id, kind, asset: model.id, source: model.source, x: model.object.position.x, z: model.object.position.z, ...extra });
+    add("hero", "hero", this.hero.model, { action: this.hero.model.action });
+    for (const m of this.monsters) add("monster", m.id, m.model, { action: m.model.action });
+    for (const fx of this.fixtures) {
+      const target = fx.model.amount;
+      const state = fx.kind === "door" ? (target > 0.5 ? "open" : "closed") : target > 0.5 ? "on" : "off";
+      add(fx.kind, fx.id, fx.model, { state, amount: target });
+    }
     return out;
   }
 }

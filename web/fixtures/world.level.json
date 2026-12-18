@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "id": "world-demo",
+  "title": "순찰·문·함정",
+  "map": [
+    "#########",
+    "#S.....E#",
+    "#.......#",
+    "#########"
+  ],
+  "heroDir": "E",
+  "turnLimit": 20,
+  "monsters": [
+    {
+      "id": "m1",
+      "kind": "monster"
+    },
+    {
+      "id": "m2",
+      "kind": "bat"
+    }
+  ]
+}
