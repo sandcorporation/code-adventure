@@ -7,6 +7,116 @@
     "#S.....T.......E#",
     "#################"
   ],
+  "variants": [
+    {
+      "name": "16칸 복도",
+      "map": [
+        "###################",
+        "#S..............TE#",
+        "###################"
+      ],
+      "heroDir": "E",
+      "turnLimit": 25,
+      "doors": [
+        {
+          "id": "d1",
+          "x": 4,
+          "y": 1,
+          "open": 3,
+          "closed": 1,
+          "phase": 0
+        },
+        {
+          "id": "d2",
+          "x": 8,
+          "y": 1,
+          "open": 3,
+          "closed": 1,
+          "phase": 2
+        },
+        {
+          "id": "d3",
+          "x": 12,
+          "y": 1,
+          "open": 3,
+          "closed": 1,
+          "phase": 0
+        }
+      ]
+    },
+    {
+      "name": "19칸 복도",
+      "map": [
+        "######################",
+        "#S................T.E#",
+        "######################"
+      ],
+      "heroDir": "E",
+      "turnLimit": 28,
+      "doors": [
+        {
+          "id": "d1",
+          "x": 4,
+          "y": 1,
+          "open": 3,
+          "closed": 1,
+          "phase": 0
+        },
+        {
+          "id": "d2",
+          "x": 8,
+          "y": 1,
+          "open": 3,
+          "closed": 1,
+          "phase": 2
+        },
+        {
+          "id": "d3",
+          "x": 12,
+          "y": 1,
+          "open": 3,
+          "closed": 1,
+          "phase": 0
+        }
+      ]
+    },
+    {
+      "name": "22칸 복도",
+      "map": [
+        "#########################",
+        "#S..................T..E#",
+        "#########################"
+      ],
+      "heroDir": "E",
+      "turnLimit": 31,
+      "doors": [
+        {
+          "id": "d1",
+          "x": 4,
+          "y": 1,
+          "open": 3,
+          "closed": 1,
+          "phase": 0
+        },
+        {
+          "id": "d2",
+          "x": 8,
+          "y": 1,
+          "open": 3,
+          "closed": 1,
+          "phase": 2
+        },
+        {
+          "id": "d3",
+          "x": 12,
+          "y": 1,
+          "open": 3,
+          "closed": 1,
+          "phase": 0
+        }
+      ]
+    }
+  ],
   "heroDir": "E",
   "turnLimit": 24,
   "doors": [
@@ -44,7 +154,7 @@
       ]
     }
   },
-  "startCode": "// boolean doorSafe(int phase) 메서드를 만들어 지금 들어가도 안전하면 true 를 돌려주세요\n// (문은 4턴 주기: 3턴 열리고 1턴 닫혀요)\n\npublic void run() {\n    hero.step(2);\n    while (!doorSafe(0)) {\n        hero.rest(2);\n    }\n    hero.step(4);\n    while (!doorSafe(2)) {\n        hero.rest(2);\n    }\n    hero.step(4);\n    while (!doorSafe(0)) {\n        hero.rest(2);\n    }\n    hero.step(4);\n}",
+  "startCode": "// boolean doorSafe(int phase) 메서드를 만들어 지금 들어가도 안전하면 true 를 돌려주세요\n// (문은 4턴 주기: 3턴 열리고 1턴 닫혀요)\n\npublic void run() {\n    hero.step(2);\n    while (!doorSafe(0)) {\n        hero.rest(2);\n    }\n    hero.step(4);\n    while (!doorSafe(2)) {\n        hero.rest(2);\n    }\n    hero.step(4);\n    while (!doorSafe(0)) {\n        hero.rest(2);\n    }\n    // 마지막 구간은 출구까지 이어서 가세요\n}",
   "visible": "method",
   "api": [
     "hero.step",

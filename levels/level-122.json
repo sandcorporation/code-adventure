@@ -13,6 +13,52 @@
     "#####..E#",
     "#########"
   ],
+  "variants": [
+    {
+      "name": "긴 첫 복도",
+      "map": [
+        "#############",
+        "#S......#####",
+        "#######.#####",
+        "#######.#####",
+        "#######..T.E#",
+        "#############"
+      ],
+      "heroDir": "E",
+      "turnLimit": 999
+    },
+    {
+      "name": "긴 가운데 복도",
+      "map": [
+        "########",
+        "#S..####",
+        "###.####",
+        "###.####",
+        "###.####",
+        "###.####",
+        "###.####",
+        "###.####",
+        "###.####",
+        "###T####",
+        "###...E#",
+        "########"
+      ],
+      "heroDir": "E",
+      "turnLimit": 999
+    },
+    {
+      "name": "긴 양끝 복도",
+      "map": [
+        "################",
+        "#S........######",
+        "#########.######",
+        "#########..T..E#",
+        "################"
+      ],
+      "heroDir": "E",
+      "turnLimit": 999
+    }
+  ],
   "heroDir": "E",
   "turnLimit": 17,
   "stars": {
@@ -24,7 +70,7 @@
       ]
     }
   },
-  "startCode": "int twice(int n) {\n    return 0;   // n 의 두 배를 돌려주세요\n}\n\npublic void run() {\n    hero.step(twice(2));\n    hero.turn(Direction.RIGHT);\n    // 이어서 길을 따라가세요\n}",
+  "startCode": "int walk() {\n    int n = 0;\n    while (hero.canStep()) {\n        hero.step();\n        n++;\n    }\n    return 0;   // 걸은 걸음 수를 돌려주세요\n}\n\npublic void run() {\n    walk();\n    hero.turn(Direction.RIGHT);\n    // 이어서 길을 따라가세요\n}",
   "visible": "method",
   "api": [
     "hero.step",

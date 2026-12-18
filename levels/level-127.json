@@ -7,6 +7,76 @@
     "#S...T.E#",
     "#########"
   ],
+  "variants": [
+    {
+      "name": "오래 켜진 함정",
+      "map": [
+        "#########",
+        "#S....TE#",
+        "#########"
+      ],
+      "heroDir": "E",
+      "turnLimit": 12,
+      "traps": [
+        {
+          "id": "t1",
+          "x": 4,
+          "y": 1,
+          "on": 3,
+          "off": 2,
+          "phase": 2
+        }
+      ]
+    },
+    {
+      "name": "긴 복도 두 함정",
+      "map": [
+        "############",
+        "#S.......TE#",
+        "############"
+      ],
+      "heroDir": "E",
+      "turnLimit": 14,
+      "traps": [
+        {
+          "id": "t1",
+          "x": 4,
+          "y": 1,
+          "on": 4,
+          "off": 1,
+          "phase": 0
+        },
+        {
+          "id": "t2",
+          "x": 7,
+          "y": 1,
+          "on": 3,
+          "off": 1,
+          "phase": 3
+        }
+      ]
+    },
+    {
+      "name": "앞쪽 함정",
+      "map": [
+        "#########",
+        "#S....TE#",
+        "#########"
+      ],
+      "heroDir": "E",
+      "turnLimit": 12,
+      "traps": [
+        {
+          "id": "t1",
+          "x": 2,
+          "y": 1,
+          "on": 4,
+          "off": 1,
+          "phase": 0
+        }
+      ]
+    }
+  ],
   "heroDir": "E",
   "turnLimit": 11,
   "traps": [
@@ -28,7 +98,7 @@
       ]
     }
   },
-  "startCode": "boolean safe() {\n    return hero.isTrapAhead();\n}\n\npublic void run() {\n    for (int i = 0; i < 6; i++) {\n        while (!safe()) {\n            hero.rest(2);\n        }\n        hero.step();\n    }\n}",
+  "startCode": "boolean safe() {\n    return hero.isTrapAhead();\n}\n\npublic void run() {\n    while (hero.canStep()) {\n        while (!safe()) {\n            hero.rest();\n        }\n        hero.step();\n    }\n}",
   "visible": "method",
   "api": [
     "hero.step",

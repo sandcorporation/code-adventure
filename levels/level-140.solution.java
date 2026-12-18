@@ -1,18 +1,23 @@
 import kr.sandcorp.dungeon.*;
 
 public class Solution extends Adventure {
-    boolean safe() {
-        return hero.canStep() && !hero.isTrapAhead();
+    boolean ready() {
+        if (hero.isTrapAhead()) {
+            return false;
+        }
+        if (hero.getX() == 6 && hero.getY() == 3) {
+            return hero.getTurn() % 4 < 2;
+        }
+        return true;
     }
 
-    boolean doorSafe() {
-        return hero.getTurn() % 4 != 2;
-    }
-
-    void walk(int n, int doorAt) {
-        for (int i = 0; i < n; i++) {
-            while (!safe() || (i == doorAt && !doorSafe())) {
-                hero.rest(2);
+    void walk() {
+        while (true) {
+            while (!ready()) {
+                hero.rest();
+            }
+            if (!hero.canStep()) {
+                return;
             }
             hero.step();
         }
@@ -20,18 +25,18 @@ public class Solution extends Adventure {
 
     void bend(Direction d) {
         hero.turn(d);
-        walk(2, -1);
+        hero.step(2);
         hero.turn(d);
     }
 
     @Override
     public void run() {
-        walk(8, -1);
+        walk();
         bend(Direction.RIGHT);
-        walk(8, 3);
+        walk();
         bend(Direction.LEFT);
-        walk(8, -1);
+        walk();
         bend(Direction.RIGHT);
-        walk(8, -1);
+        walk();
     }
 }

@@ -7,10 +7,11 @@ public class Solution extends Adventure {
 
     @Override
     public void run() {
-        hero.step(2);
-        while (!doorSafe()) {
-            hero.rest(2);
+        while (true) {
+            while (!doorSafe()) {
+                hero.rest();
+            }
+            hero.step();
         }
-        hero.step(6);
     }
 }

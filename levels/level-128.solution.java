@@ -7,9 +7,9 @@ public class Solution extends Adventure {
 
     @Override
     public void run() {
-        for (int i = 0; i < 8; i++) {
+        while (hero.canStep()) {
             while (!clear()) {
-                hero.rest(2);
+                hero.rest();
             }
             hero.step();
         }

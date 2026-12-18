@@ -11,6 +11,56 @@
     "#####E#",
     "#######"
   ],
+  "variants": [
+    {
+      "name": "조금 긴 ㄱ자",
+      "map": [
+        "########",
+        "#S.....#",
+        "######.#",
+        "######.#",
+        "######T#",
+        "######.#",
+        "######E#",
+        "########"
+      ],
+      "heroDir": "E",
+      "turnLimit": 999
+    },
+    {
+      "name": "긴 ㄱ자",
+      "map": [
+        "#########",
+        "#S......#",
+        "#######.#",
+        "#######.#",
+        "#######T#",
+        "#######.#",
+        "#######.#",
+        "#######E#",
+        "#########"
+      ],
+      "heroDir": "E",
+      "turnLimit": 999
+    },
+    {
+      "name": "아주 긴 ㄱ자",
+      "map": [
+        "##########",
+        "#S.......#",
+        "########.#",
+        "########.#",
+        "########.#",
+        "########T#",
+        "########.#",
+        "########.#",
+        "########E#",
+        "##########"
+      ],
+      "heroDir": "E",
+      "turnLimit": 999
+    }
+  ],
   "heroDir": "E",
   "turnLimit": 12,
   "stars": {
@@ -22,7 +72,7 @@
       ]
     }
   },
-  "startCode": "int len() {\n    return 2;\n}\n\npublic void run() {\n    hero.step(len());\n    hero.turn(Direction.RIGHT);\n    hero.step(len());\n}",
+  "startCode": "int len() {\n    int n = 0;\n    while (hero.canStep()) {\n        hero.step();\n        n++;\n    }\n    return 0;   // 걸은 걸음 수를 돌려주세요\n}\n\npublic void run() {\n    int n = len();\n    hero.turn(Direction.RIGHT);\n    hero.step(n);\n}",
   "visible": "method",
   "api": [
     "hero.step",

@@ -1,16 +1,21 @@
 import kr.sandcorp.dungeon.*;
 
 public class Solution extends Adventure {
-    int triple(int n) {
-        return n * 3;
+    int walk() {
+        int n = 0;
+        while (hero.canStep()) {
+            hero.step();
+            n++;
+        }
+        return n;
     }
 
     @Override
     public void run() {
-        hero.step(triple(1));
+        walk();
         hero.turn(Direction.RIGHT);
-        hero.step(triple(2));
+        walk();
         hero.turn(Direction.LEFT);
-        hero.step(triple(1));
+        walk();
     }
 }

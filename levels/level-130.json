@@ -7,6 +7,68 @@
     "#S....T..E#",
     "###########"
   ],
+  "variants": [
+    {
+      "name": "11칸 복도 · 문 3칸 앞",
+      "map": [
+        "##############",
+        "#S.........TE#",
+        "##############"
+      ],
+      "heroDir": "E",
+      "turnLimit": 19,
+      "doors": [
+        {
+          "id": "d1",
+          "x": 4,
+          "y": 1,
+          "open": 3,
+          "closed": 1,
+          "phase": 0
+        }
+      ]
+    },
+    {
+      "name": "12칸 복도 · 문 7칸 앞",
+      "map": [
+        "###############",
+        "#S..........TE#",
+        "###############"
+      ],
+      "heroDir": "E",
+      "turnLimit": 19,
+      "doors": [
+        {
+          "id": "d1",
+          "x": 8,
+          "y": 1,
+          "open": 3,
+          "closed": 1,
+          "phase": 0
+        }
+      ]
+    },
+    {
+      "name": "14칸 복도 · 문 6칸 앞",
+      "map": [
+        "#################",
+        "#S............TE#",
+        "#################"
+      ],
+      "heroDir": "E",
+      "turnLimit": 23,
+      "doors": [
+        {
+          "id": "d1",
+          "x": 7,
+          "y": 1,
+          "open": 3,
+          "closed": 1,
+          "phase": 0
+        }
+      ]
+    }
+  ],
   "heroDir": "E",
   "turnLimit": 13,
   "doors": [
@@ -28,7 +90,7 @@
       ]
     }
   },
-  "startCode": "// 문은 4턴마다 되풀이: 0·1·2 턴째에 열려 있고 3 턴째에 닫혀요.\n// 2 턴째에 들어가면 곧바로 닫히니까 그때만 안전하지 않아요.\nboolean doorSafe() {\n    return hero.getTurn() % 4 == 2;\n}\n\npublic void run() {\n    hero.step(2);\n    while (!doorSafe()) {\n        hero.rest(2);\n    }\n    hero.step(6);\n}",
+  "startCode": "// 문은 4턴마다 되풀이: 0·1·2 턴째에 열려 있고 3 턴째에 닫혀요.\n// 2 턴째에 들어가면 곧바로 닫히니까 그때만 안전하지 않아요.\nboolean doorSafe() {\n    return hero.getTurn() % 4 == 2;\n}\n\npublic void run() {\n    while (true) {\n        while (!doorSafe()) {\n            hero.rest();\n        }\n        hero.step();\n    }\n}",
   "visible": "method",
   "api": [
     "hero.step",

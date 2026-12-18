@@ -11,9 +11,9 @@ public class Solution extends Adventure {
 
     @Override
     public void run() {
-        for (int i = 0; i < 12; i++) {
-            while (!trapSafe() || (i == 5 && !doorSafe())) {
-                hero.rest(2);
+        while (true) {
+            while (!trapSafe() || (hero.getX() == 6 && !doorSafe())) {
+                hero.rest();
             }
             hero.step();
         }

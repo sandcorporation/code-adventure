@@ -15,6 +15,8 @@ public class Solution extends Adventure {
         while (!doorSafe(2)) {
             hero.rest(2);
         }
-        hero.step(4);
+        while (true) {
+            hero.step();
+        }
     }
 }

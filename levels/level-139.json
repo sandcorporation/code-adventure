@@ -7,6 +7,130 @@
     "#S...T.......E#",
     "###############"
   ],
+  "variants": [
+    {
+      "name": "늦은 보물",
+      "map": [
+        "###############",
+        "#S..........TE#",
+        "###############"
+      ],
+      "heroDir": "E",
+      "turnLimit": 24,
+      "doors": [
+        {
+          "id": "d1",
+          "x": 7,
+          "y": 1,
+          "open": 3,
+          "closed": 1,
+          "phase": 0
+        }
+      ],
+      "traps": [
+        {
+          "id": "t1",
+          "x": 3,
+          "y": 1,
+          "on": 2,
+          "off": 2,
+          "phase": 0
+        },
+        {
+          "id": "t2",
+          "x": 10,
+          "y": 1,
+          "on": 1,
+          "off": 2,
+          "phase": 1
+        }
+      ]
+    },
+    {
+      "name": "촘촘한 함정",
+      "map": [
+        "###############",
+        "#S..........TE#",
+        "###############"
+      ],
+      "heroDir": "E",
+      "turnLimit": 29,
+      "doors": [
+        {
+          "id": "d1",
+          "x": 7,
+          "y": 1,
+          "open": 3,
+          "closed": 1,
+          "phase": 0
+        }
+      ],
+      "traps": [
+        {
+          "id": "t1",
+          "x": 3,
+          "y": 1,
+          "on": 1,
+          "off": 2,
+          "phase": 1
+        },
+        {
+          "id": "t2",
+          "x": 5,
+          "y": 1,
+          "on": 2,
+          "off": 1,
+          "phase": 0
+        },
+        {
+          "id": "t3",
+          "x": 10,
+          "y": 1,
+          "on": 2,
+          "off": 1,
+          "phase": 0
+        }
+      ]
+    },
+    {
+      "name": "함정 둘 사이",
+      "map": [
+        "###############",
+        "#S.......T...E#",
+        "###############"
+      ],
+      "heroDir": "E",
+      "turnLimit": 28,
+      "doors": [
+        {
+          "id": "d1",
+          "x": 7,
+          "y": 1,
+          "open": 3,
+          "closed": 1,
+          "phase": 0
+        }
+      ],
+      "traps": [
+        {
+          "id": "t1",
+          "x": 4,
+          "y": 1,
+          "on": 2,
+          "off": 1,
+          "phase": 1
+        },
+        {
+          "id": "t2",
+          "x": 11,
+          "y": 1,
+          "on": 1,
+          "off": 1,
+          "phase": 1
+        }
+      ]
+    }
+  ],
   "heroDir": "E",
   "turnLimit": 40,
   "doors": [
@@ -46,7 +170,7 @@
       ]
     }
   },
-  "startCode": "// trapSafe(): 앞으로 갈 수 있고 앞에 함정이 없으면 true\n// doorSafe(): 문이 닫히는 때(턴 수 % 4 가 2)가 아니면 true  (문은 3턴 열리고 1턴 닫혀요)\n// 두 메서드를 만들어, 7번째 걸음(i == 5)에서 들어가는 문까지 안전하게 12칸을 가세요.\npublic void run() {\n    for (int i = 0; i < 12; i++) {\n        hero.step();\n    }\n}",
+  "startCode": "// trapSafe(): 앞으로 갈 수 있고 앞에 함정이 없으면 true\n// doorSafe(): 문이 닫히는 때(턴 수 % 4 가 2)가 아니면 true  (문은 3턴 열리고 1턴 닫혀요)\n// 두 메서드를 만들어, 문(x 가 7 인 칸) 앞에서는 둘 다 확인하며 출구까지 가세요.\npublic void run() {\n    while (true) {\n        hero.step();\n    }\n}",
   "visible": "method",
   "api": [
     "hero.step",
