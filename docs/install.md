@@ -25,6 +25,15 @@ docker compose pull && docker compose up -d
 
 설치 묶음에는 제3자 구성 요소 목록(`THIRD-PARTY-LICENSES.md`), 라이선스 전문(`licenses/`), javac 고지(`javac-notice.md`), 소스 제공 안내(`SOURCE-OFFER.md`), teavm-javac 소스(`source/`)가 함께 든다.
 
+## 서버 준비: 바깥 통신 차단은 서버 방화벽에서
+
+판정 컨테이너의 바깥 통신 차단은 compose 로 하지 않는다. 컨테이너를 `internal` 네트워크에 두면 게시한 포트(`DUNGEON_PORT`)가 열리지 않아서다. 판정 JVM 의 보안 관리자가 소켓·이름 풀이를 막지만, 컨테이너 자체의 바깥 방향 통신까지 닫으려면 학원 서버의 방화벽에서 막아야 한다.
+
+- 막는 것: 컨테이너에서 바깥으로 나가는 연결(컨테이너 네트워크의 바깥 방향).
+- 그대로 두는 것: 학생·강사 브라우저가 들어오는 게시 포트. 이미 맺어진 연결의 응답도 허용한다.
+
+규칙은 서버의 방화벽 도구에 맞게 쓴다. 이 문서는 개발 문서의 「한계」와 같은 내용이다.
+
 ## 백엔드 설정과 첫 관리자
 
 백엔드는 Spring Boot 하나이고 데이터는 SQLite 파일 하나(`<데이터 폴더>/dungeon.db`)다. 설치본에서는 데이터 폴더를 볼륨으로 건다. 스키마는 Flyway 가 띄울 때마다 알아서 올린다(`backend/src/main/resources/db/migration`).
