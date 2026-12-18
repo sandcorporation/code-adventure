@@ -1,0 +1,27 @@
+/* 강사 화면. 흰 바탕·얇은 테두리·평평한 카드. 색은 테마 변수(theme.json 토큰)에서만 읽는다. */
+.classview { justify-content: center; overflow: auto; }
+.tbox { width: 900px; max-width: 100%; padding: 28px 0 40px; }
+.classhead { margin-bottom: 16px; }
+.classhead h1 { font-size: 22px; margin: 2px 0 0; }
+.classhead select { margin-top: 10px; }
+.kpis { display: flex; gap: 10px; margin-bottom: 18px; }
+.kpi { flex: 1; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); padding: 12px 14px; }
+.kpi b { font-size: 22px; display: block; font-weight: 600; font-variant-numeric: tabular-nums; }
+.kpi span { font-size: 12px; color: var(--dim); }
+.kpi.alert { border-color: var(--acc); }
+.kpi.alert b { color: var(--acc); }
+.classview .form-error:empty { display: none; }
+.classview .form-error { margin-bottom: 12px; }
+.classview table { width: 100%; border-collapse: separate; border-spacing: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.classview th { text-align: left; font-size: 12px; color: var(--dim); font-weight: 500; padding: 10px 14px; border-bottom: 1px solid var(--line); }
+.classview td { padding: 10px 14px; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+.classview tbody tr:last-child td { border-bottom: 0; }
+.classview tr:focus-visible { outline: 2px solid var(--acc); outline-offset: -2px; }
+.classview tr[aria-selected="true"] td { background: var(--muted); }
+.classview tr.raise td { background: var(--acc-soft); }
+.classview tr[data-status="stuck"] td:last-child { color: var(--acc); font-weight: 600; }
+.gauge { display: flex; align-items: center; gap: 10px; }
+.bar { width: 120px; height: 6px; background: var(--muted); border-radius: 3px; flex: none; }
+.bar i { display: block; height: 100%; background: var(--acc); border-radius: 3px; }
+.pill { font-size: 12px; padding: 2px 8px; border-radius: 999px; background: var(--acc); color: var(--on-acc); }
+.btn.small { margin-left: 8px; padding: 2px 8px; font-size: 12px; }

@@ -1,0 +1,78 @@
+// 강사 화면의 계산: 서버가 준 반 진도에서 위쪽 숫자·행 글을 뽑는다(순수 함수, 화면 없음). 순위는 만들지 않는다.
+import type { ClassCall, ClassProgress, ClassStudent, Classroom } from "../admin/api.ts";
+import { levelLabel, levelNumber, type Catalog } from "./levels.ts";
+
+/** 강사 화면이 서버에 묻고 요청하는 것(main.ts 가 `api` 를 넘기고, 시험은 가짜를 넘긴다). */
+export interface ClassPort {
+  classrooms(): Promise<Classroom[]>;
+  progress(classroomId: number): Promise<ClassProgress>;
+  endCall(classroomId: number, userId: number): Promise<void>;
+}
+
+/** 같은 단계에서 이만큼 실패하면 막힌 것으로 센다(서버 `stuck` 와 같은 기준). */
+export const STUCK_AFTER_FAILS = 3;
+
+export interface ClassSummary {
+  /** 손든 학생 수 */
+  calls: number;
+  /** 학생들이 지금 있는 단계의 가운데 이름표(2-6). 아직 아무도 시작하지 않았으면 null */
+  middle: string | null;
+  /** 한 문제에서 3번 이상 실패한 학생 수 */
+  stuck: number;
+  /** 손댄 단계 중 ★3 인 단계의 비율(0–100). 손댄 단계가 없으면 null */
+  fullStarPercent: number | null;
+}
+
+export function summarize(students: ClassStudent[]): ClassSummary {
+  const numbers = students
+    .map((s) => (s.current ? levelNumber(s.current.levelId) : null))
+    .filter((n): n is number => n !== null)
+    .sort((a, b) => a - b);
+  const touched = students.reduce((sum, s) => sum + s.touchedLevels, 0);
+  const full = students.reduce((sum, s) => sum + s.fullStarLevels, 0);
+  return {
+    calls: students.filter((s) => s.call).length,
+    middle: numbers.length ? levelLabel(`level-${String(numbers[Math.floor((numbers.length - 1) / 2)]).padStart(3, "0")}`) : null,
+    stuck: students.filter((s) => s.stuck).length,
+    fullStarPercent: touched === 0 ? null : Math.round((full / touched) * 100),
+  };
+}
+
+/** 기다린 시간: 1분 안이면 「방금」. */
+export function waitLabel(seconds: number): string {
+  if (seconds < 60) return "방금";
+  if (seconds < 3600) return `${Math.floor(seconds / 60)}분`;
+  return `${Math.floor(seconds / 3600)}시간`;
+}
+
+export function callLabel(call: ClassCall): string {
+  return `호출 ${waitLabel(call.waitingSeconds)}`;
+}
+
+/** 「2-7 긴 복도」. 손댄 단계가 없으면 「—」. */
+export function currentLabel(s: ClassStudent, catalog: Catalog): string {
+  if (!s.current) return "—";
+  const title = catalog.get(s.current.levelId)?.title;
+  return title ? `${levelLabel(s.current.levelId)} ${title}` : levelLabel(s.current.levelId);
+}
+
+/** 챕터 별 막대의 채움(0–100). 챕터 밖 단계면 0. */
+export function chapterPercent(s: ClassStudent): number {
+  return s.chapterStarsMax > 0 ? Math.round((s.chapterStars / s.chapterStarsMax) * 100) : 0;
+}
+
+export type StatusKind = "call" | "stuck" | "idle" | "working";
+
+/** 상태 칸: 호출 중 · 막힘 · 시작 전 · 풀이 중. */
+export function statusOf(s: ClassStudent): { kind: StatusKind; text: string } {
+  if (s.call) return { kind: "call", text: callLabel(s.call) };
+  if (s.stuck) return { kind: "stuck", text: "막힘" };
+  if (!s.current) return { kind: "idle", text: "시작 전" };
+  return { kind: "working", text: "풀이 중" };
+}
+
+/** 힌트 칸: 연 단계 수(「2단계」), 없으면 「—」. */
+export function hintLabel(s: ClassStudent): string {
+  const n = s.current?.hints.length ?? 0;
+  return n === 0 ? "—" : `${n}단계`;
+}

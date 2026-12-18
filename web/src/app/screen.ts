@@ -1,6 +1,7 @@
 import type { HintProvider } from "./hints.ts";
 import type { Catalog } from "./levels.ts";
 import type { Account } from "../admin/api.ts";
+import type { ClassPort } from "./class-progress.ts";
 import type { Progress, ProgressStore } from "./progress.ts";
 import type { Route } from "./router.ts";
 import type { Runner } from "../runner/types.ts";
@@ -25,6 +26,8 @@ export interface AppContext {
   revealHint: ProgressStore["revealHint"];
   /** AI 힌트 제공자(기본은 끔) */
   hintProvider: HintProvider;
+  /** 강사 화면이 반 진도를 읽는 통로. 로그인한 강사·관리자가 아니면 없다 */
+  classes(): ClassPort | undefined;
   go(route: Route): void;
   /** 위 막대의 경로 글 */
   setCrumb(text: string): void;

@@ -53,7 +53,8 @@ export class LoginScreen implements Screen {
     this.error.textContent = "";
     try {
       await this.ctx.login(username, this.pass.value);
-      this.ctx.go({ name: "start" });
+      // 강사는 풀이가 아니라 자기 반을 보러 온다
+      this.ctx.go(this.ctx.account()?.role === "INSTRUCTOR" && this.ctx.classes() ? { name: "class" } : { name: "start" });
     } catch (e) {
       this.error.textContent = e instanceof ApiError ? e.message : "서버에 닿지 않아요";
       this.pass.value = "";

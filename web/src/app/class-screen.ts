@@ -1,0 +1,214 @@
+// 강사 화면: 한 반의 진도·별·힌트·지금 단계와 손든 학생. 서버에 몇 초마다 다시 묻는다(새로고침 없이 갱신).
+import type { ClassProgress, ClassStudent, Classroom } from "../admin/api.ts";
+import { chapterPercent, currentLabel, hintLabel, statusOf, summarize, type ClassPort } from "./class-progress.ts";
+import { el, isTyping, keyHint } from "./dom.ts";
+import type { AppContext, Screen } from "./screen.ts";
+
+/** 서버에 다시 묻는 간격(밀리초). */
+export const CLASS_POLL_MS = 3000;
+
+export class ClassScreen implements Screen {
+  readonly root = el("section", "screen classview");
+  private readonly box = el("div", "tbox");
+  private readonly head = el("div", "classhead");
+  private readonly kpis = el("div", "kpis");
+  private readonly body = el("tbody");
+  private readonly error = el("div", "form-error");
+  private readonly empty = el("div", "dim");
+  private readonly picker = el("select", "btn");
+  private readonly onKey = (e: KeyboardEvent) => this.key(e);
+  private classrooms: Classroom[] = [];
+  private classroom: Classroom | null = null;
+  private students: ClassStudent[] = [];
+  private selected: number | null = null;
+  private timer: ReturnType<typeof setTimeout> | undefined;
+  private disposed = false;
+
+  constructor(
+    private readonly ctx: AppContext,
+    private readonly port: ClassPort,
+    private readonly wanted?: number,
+  ) {
+    this.error.setAttribute("role", "alert");
+    this.error.dataset.role = "class-error";
+    this.empty.dataset.role = "class-empty";
+    this.picker.setAttribute("aria-label", "반");
+    this.picker.hidden = true;
+    this.picker.onchange = () => this.ctx.go({ name: "class", id: Number(this.picker.value) });
+
+    const table = el("table");
+    table.setAttribute("aria-label", "반 학생 진도");
+    const heads = el("tr");
+    for (const h of ["학생", "지금 문제", "챕터 별", "실패", "힌트", "상태"]) heads.append(el("th", "", h));
+    const thead = el("thead");
+    thead.append(heads);
+    table.append(thead, this.body);
+    this.box.append(this.head, this.kpis, this.error, table, this.empty, this.footer());
+    this.root.append(this.box);
+    ctx.setCrumb("반 진도");
+    document.addEventListener("keydown", this.onKey);
+    void this.start();
+  }
+
+  private footer(): HTMLElement {
+    const foot = el("div", "foot");
+    foot.append(keyHint(["↑", "↓"], "학생"), keyHint(["C"], "호출 끝내기"));
+    return foot;
+  }
+
+  private async start(): Promise<void> {
+    try {
+      this.classrooms = await this.port.classrooms();
+    } catch (e) {
+      this.fail(e);
+      return;
+    }
+    if (this.disposed) return;
+    this.classroom = this.classrooms.find((c) => c.id === this.wanted) ?? this.classrooms[0] ?? null;
+    if (!this.classroom) {
+      this.empty.textContent = "맡은 반이 없어요";
+      return;
+    }
+    if (this.classrooms.length > 1) {
+      this.picker.replaceChildren(...this.classrooms.map((c) => new Option(c.name, String(c.id))));
+      this.picker.value = String(this.classroom.id);
+      this.picker.hidden = false;
+    }
+    await this.refresh();
+  }
+
+  /** 반 진도를 다시 읽어 그리고 다음 읽기를 건다. */
+  private async refresh(): Promise<void> {
+    if (this.disposed || !this.classroom) return;
+    try {
+      const data = await this.port.progress(this.classroom.id);
+      if (this.disposed) return;
+      this.error.textContent = "";
+      this.render(data);
+    } catch (e) {
+      this.fail(e);
+    }
+    if (!this.disposed) this.timer = setTimeout(() => void this.refresh(), CLASS_POLL_MS);
+  }
+
+  private fail(e: unknown): void {
+    if (this.disposed) return;
+    this.error.textContent = e instanceof Error ? e.message : "서버에 닿지 않아요";
+  }
+
+  private render(data: ClassProgress): void {
+    this.students = data.students;
+    if (this.selected !== null && !data.students.some((s) => s.id === this.selected)) this.selected = null;
+    const sum = summarize(data.students);
+
+    this.ctx.setCrumb(data.classroom.name);
+    const eyebrow = el("div", "eyebrow", `${data.classroom.name} · 학생 ${data.students.length}명`);
+    const title = el("h1", "", "오늘 수업");
+    this.head.replaceChildren(eyebrow, title, this.picker);
+
+    this.kpis.replaceChildren(
+      this.kpi(String(sum.calls), "선생님 호출", sum.calls > 0, "calls"),
+      this.kpi(sum.middle ?? "—", "반 중간 진도", false, "middle"),
+      this.kpi(`${sum.stuck}명`, "한 문제 3번 이상 실패", false, "stuck"),
+      this.kpi(sum.fullStarPercent === null ? "—" : `${sum.fullStarPercent}%`, "★3 단계 비율", false, "full"),
+    );
+
+    this.body.replaceChildren(...data.students.map((s) => this.row(s)));
+    this.empty.textContent = data.students.length === 0 ? "이 반에 학생이 없어요" : "";
+  }
+
+  private kpi(value: string, label: string, alert: boolean, key: string): HTMLElement {
+    const k = el("div", alert ? "kpi alert" : "kpi");
+    k.dataset.kpi = key;
+    k.append(el("b", "", value), el("span", "", label));
+    return k;
+  }
+
+  private row(s: ClassStudent): HTMLElement {
+    const status = statusOf(s);
+    const tr = el("tr", s.call ? "raise" : "");
+    tr.dataset.student = String(s.id);
+    tr.dataset.status = status.kind;
+    tr.tabIndex = -1;
+    if (s.id === this.selected) tr.setAttribute("aria-selected", "true");
+    tr.onclick = () => this.select(s.id);
+
+    const bar = el("div", "bar");
+    const fill = el("i");
+    fill.style.width = `${chapterPercent(s)}%`;
+    bar.append(fill);
+    const chapter = el("td");
+    const gauge = el("div", "gauge");
+    gauge.title = s.chapter ? `${s.chapter}챕터 ★ ${s.chapterStars} / ${s.chapterStarsMax}` : "챕터 밖 단계";
+    gauge.append(bar, el("span", "dim", `★ ${s.stars}`));
+    chapter.append(gauge);
+
+    const state = el("td");
+    if (s.call) {
+      const pill = el("span", "pill", status.text);
+      pill.dataset.role = "call-pill";
+      const end = el("button", "btn small", "끝내기");
+      end.type = "button";
+      end.dataset.role = "end-call";
+      end.setAttribute("aria-label", `${s.displayName} 호출 끝내기`);
+      end.onclick = (e) => {
+        e.stopPropagation();
+        void this.endCall(s.id);
+      };
+      state.append(pill, end);
+    } else {
+      state.textContent = status.text;
+    }
+
+    const name = el("td", "", s.displayName);
+    const now = el("td", "", currentLabel(s, this.ctx.catalog));
+    now.dataset.role = "current";
+    tr.append(name, now, chapter, el("td", "", String(s.current?.fails ?? 0)), el("td", "", hintLabel(s)), state);
+    return tr;
+  }
+
+  private select(id: number): void {
+    this.selected = id;
+    for (const tr of Array.from(this.body.rows)) {
+      if (tr.dataset.student === String(id)) tr.setAttribute("aria-selected", "true");
+      else tr.removeAttribute("aria-selected");
+    }
+  }
+
+  /** 호출을 끝내고(손을 내리고) 바로 다시 읽는다. */
+  private async endCall(userId: number): Promise<void> {
+    if (!this.classroom) return;
+    try {
+      await this.port.endCall(this.classroom.id, userId);
+      this.error.textContent = "";
+    } catch (e) {
+      this.fail(e);
+    }
+    clearTimeout(this.timer);
+    await this.refresh();
+  }
+
+  private key(e: KeyboardEvent): void {
+    if (e.ctrlKey || e.altKey || e.metaKey || isTyping(e.target) || this.students.length === 0) return;
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      e.preventDefault();
+      const at = this.students.findIndex((s) => s.id === this.selected);
+      const next = e.key === "ArrowDown" ? Math.min(this.students.length - 1, at + 1) : Math.max(0, at < 0 ? 0 : at - 1);
+      this.select(this.students[next].id);
+    } else if (e.key === "c" || e.key === "C") {
+      const s = this.students.find((x) => x.id === this.selected);
+      if (s?.call) {
+        e.preventDefault();
+        void this.endCall(s.id);
+      }
+    }
+  }
+
+  focus(): void {}
+
+  dispose(): void {
+    this.disposed = true;
+    clearTimeout(this.timer);
+    document.removeEventListener("keydown", this.onKey);
+  }
+}

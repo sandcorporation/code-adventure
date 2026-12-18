@@ -19,6 +19,47 @@ export interface Classroom {
   name: string;
 }
 
+/** 강사 화면: 학생이 마지막으로 손댄 단계(`GET /api/classrooms/{id}/progress`). */
+export interface ClassCurrent {
+  levelId: string;
+  fails: number;
+  attempts: number;
+  /** 연 힌트 단계 이름들 */
+  hints: string[];
+  stars: { escape: boolean; treasure: boolean; code: boolean };
+  lastEnd?: string;
+  updatedAt: string;
+}
+
+export interface ClassCall {
+  id: number;
+  levelId: string;
+  fails: number;
+  calledAt: string;
+  waitingSeconds: number;
+}
+
+export interface ClassStudent {
+  id: number;
+  displayName: string;
+  username: string;
+  stars: number;
+  fullStarLevels: number;
+  touchedLevels: number;
+  hints: number;
+  current?: ClassCurrent;
+  chapter?: number;
+  chapterStars: number;
+  chapterStarsMax: number;
+  stuck: boolean;
+  call?: ClassCall;
+}
+
+export interface ClassProgress {
+  classroom: Classroom;
+  students: ClassStudent[];
+}
+
 export interface NewAccount {
   username: string;
   password: string;
@@ -72,6 +113,8 @@ export const api = {
   classrooms: () => call<Classroom[]>("GET", "/api/classrooms"),
   createClassroom: (name: string) => call<Classroom>("POST", "/api/classrooms", { name }),
   members: (classroomId: number) => call<Account[]>("GET", `/api/classrooms/${classroomId}/members`),
+  classProgress: (classroomId: number) => call<ClassProgress>("GET", `/api/classrooms/${classroomId}/progress`),
+  endCall: (classroomId: number, userId: number) => call<void>("DELETE", `/api/classrooms/${classroomId}/students/${userId}/call`),
   addMember: (classroomId: number, userId: number) => call<void>("PUT", `/api/classrooms/${classroomId}/members/${userId}`),
   removeMember: (classroomId: number, userId: number) => call<void>("DELETE", `/api/classrooms/${classroomId}/members/${userId}`),
   accounts: () => call<Account[]>("GET", "/api/accounts"),

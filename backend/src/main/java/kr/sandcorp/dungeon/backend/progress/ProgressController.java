@@ -9,6 +9,7 @@ import java.util.Map;
 import java.util.Set;
 import kr.sandcorp.dungeon.backend.progress.ProgressRepository.LevelProgress;
 import kr.sandcorp.dungeon.backend.security.AccountPrincipal;
+import kr.sandcorp.dungeon.backend.teacher.TeacherCallRepository;
 import kr.sandcorp.dungeon.backend.web.ApiException;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
@@ -21,7 +22,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * 진도·별·힌트. 로그인한 계정 자기 것만 읽고 쓴다(다른 계정의 진도는 강사 화면 티켓이 잇는다).
+ * 진도·별·힌트. 로그인한 계정 자기 것만 읽고 쓴다(반 학생들의 진도는 강사 화면 `teacher` 패키지가 보여 준다).
  * 별은 화면이 알려 주는 값이 아니라 제출 코드를 서버가 다시 돌려 얻은 값만 저장한다.
  */
 @RestController
@@ -54,10 +55,12 @@ class ProgressController {
     private final ProgressRepository progress;
     private final LevelCatalog levels;
     private final JudgeRunner judge;
+    private final TeacherCallRepository teacherCalls;
     private final int maxCodeChars;
 
-    ProgressController(ProgressRepository progress, LevelCatalog levels, JudgeRunner judge, @Value("${dungeon.judge.max-code-chars}") int maxCodeChars) {
+    ProgressController(ProgressRepository progress, LevelCatalog levels, JudgeRunner judge, TeacherCallRepository teacherCalls, @Value("${dungeon.judge.max-code-chars}") int maxCodeChars) {
         this.progress = progress;
+        this.teacherCalls = teacherCalls;
         this.levels = levels;
         this.judge = judge;
         this.maxCodeChars = maxCodeChars;
@@ -107,7 +110,10 @@ class ProgressController {
         if (levels.json(levelId).isEmpty()) throw ApiException.notFound("단계");
         if (!HINT_STAGES.contains(body.stage())) throw ApiException.badRequest("알 수 없는 힌트 단계다: " + body.stage());
         progress.recordHint(me.id(), levelId, body.stage());
-        return progress.find(me.id(), levelId).orElseThrow();
+        LevelProgress now = progress.find(me.id(), levelId).orElseThrow();
+        // 강사 호출 단계를 열면 그 반 강사 화면에 손든 표시가 뜬다
+        if ("teacher".equals(body.stage())) teacherCalls.open(me.id(), levelId, now.fails());
+        return now;
     }
 
     /** 화면이 받았다고 한 별(earned)을 서버가 인정하지 않았다. */

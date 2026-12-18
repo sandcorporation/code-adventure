@@ -1,5 +1,6 @@
 import "./style.css";
 import "./app/app.css";
+import "./app/class-screen.css";
 import "./admin/admin.css";
 import { AdminView } from "./admin/view";
 import { App, type AuthPort } from "./app/app";
@@ -35,6 +36,7 @@ if (app && location.pathname.replace(/\/$/, "") === "/admin") {
     login: (username, password) => api.login(username, password),
     logout: () => api.logout(),
     store: () => new ServerProgressStore(api.raw),
+    classes: { classrooms: api.classrooms, progress: api.classProgress, endCall: api.endCall },
   };
   const frame = new App(app, { brand: brand.name, catalog, runner, store, auth });
   const replay = import.meta.env.DEV ? new URLSearchParams(location.search).get("replay") : null;
