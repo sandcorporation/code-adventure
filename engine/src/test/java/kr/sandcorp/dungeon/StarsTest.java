@@ -146,4 +146,21 @@ class StarsTest {
         Trace t = run(level("{\"maxLines\":2}", 2000), WALK);
         assertTrue(t.toJson().contains("\"missed\":{\"code\":\"2줄 이하로 줄이면 ⭐ 하나 더\"}"), t.toJson());
     }
+
+    private static final String ONE_LINE = """
+            import kr.sandcorp.dungeon.Adventure;
+            public class S extends Adventure {
+                public void run() {
+                    hero.step(); hero.step(); hero.step();
+                }
+            }
+            """;
+
+    @Test
+    void statementsOnOneLineCountEach() throws Exception {
+        Trace t = run(level("{\"maxLines\":2}", 2000), ONE_LINE);
+        assertEquals(3, Concepts.analyze(ONE_LINE).lines);
+        assertEquals(3, LexConcepts.analyze(ONE_LINE).lines);
+        assertFalse(t.earnedStars() == 3, t.toJson());
+    }
 }

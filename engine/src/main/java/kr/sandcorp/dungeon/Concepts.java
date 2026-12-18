@@ -21,6 +21,10 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
+import java.util.Map;
+import java.util.TreeMap;
+import java.util.Deque;
+import java.util.ArrayDeque;
 import java.util.TreeSet;
 
 /** 학생 소스의 구문 분석 결과: 쓴 개념과 코드 줄 수. 주석·문자열 속 낱말은 구문 트리에 없으므로 속지 않는다. */
@@ -72,11 +76,22 @@ public final class Concepts {
         // run() 본문이면 바깥 { } 두 토큰은 세지 않는다.
         int from = body.isPresent() ? 1 : 0;
         int to = body.isPresent() ? code.size() - 1 : code.size();
-        Set<Integer> lines = new TreeSet<>();
+        // 줄 수 = 줄마다 max(1, 그 줄에서 끝나는 문장 수). 한 줄에 문장을 이어 써도 문장마다 센다.
+        // 문장 끝 = for ( … ) 안이 아닌 ';'.
+        Map<Integer, Integer> perLine = new TreeMap<>();
+        Deque<Boolean> parens = new ArrayDeque<>();
         for (int k = from; k < to; k++) {
-            var r = code.get(k).getRange().get();
-            for (int l = r.begin.line; l <= r.end.line; l++) lines.add(l);
+            JavaToken tk = code.get(k);
+            var r = tk.getRange().get();
+            for (int l = r.begin.line; l <= r.end.line; l++) perLine.putIfAbsent(l, 0);
+            String x = tk.getText();
+            if (x.equals("(")) parens.push(k > 0 && code.get(k - 1).getText().equals("for"));
+            else if (x.equals(")")) {
+                if (!parens.isEmpty()) parens.pop();
+            } else if (x.equals(";") && !parens.contains(true)) perLine.merge(r.end.line, 1, Integer::sum);
         }
-        return lines.size();
+        int total = 0;
+        for (int v : perLine.values()) total += Math.max(1, v);
+        return total;
     }
 }

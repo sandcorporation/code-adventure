@@ -1,7 +1,9 @@
 package kr.sandcorp.dungeon;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
+import java.util.Map;
 import java.util.List;
 import java.util.Set;
 import java.util.TreeSet;
@@ -374,12 +376,21 @@ public final class LexConcepts {
         }
 
         int countLines(int from, int to) {
-            Set<Integer> lines = new HashSet<>();
+            // 줄 수 = 줄마다 max(1, 그 줄에서 끝나는 문장 수). for ( … ) 안의 ';' 는 문장 끝이 아니다.
+            Map<Integer, Integer> perLine = new HashMap<>();
+            java.util.ArrayDeque<Boolean> parens = new java.util.ArrayDeque<>();
             for (int k = from; k < to; k++) {
                 Tok x = t.get(k);
-                for (int l = x.l0; l <= x.l1; l++) lines.add(l);
+                for (int l = x.l0; l <= x.l1; l++) perLine.putIfAbsent(l, 0);
+                if (x.lit) continue;
+                if (x.t.equals("(")) parens.push(k > 0 && t.get(k - 1).t.equals("for"));
+                else if (x.t.equals(")")) {
+                    if (!parens.isEmpty()) parens.pop();
+                } else if (x.t.equals(";") && !parens.contains(true)) perLine.merge(x.l1, 1, Integer::sum);
             }
-            return lines.size();
+            int total = 0;
+            for (int v : perLine.values()) total += Math.max(1, v);
+            return total;
         }
 
         /** 메서드 이름 바로 앞 낱말이 반환형의 끝인가. */
