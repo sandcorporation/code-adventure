@@ -7,6 +7,29 @@
     "#S...T.E#",
     "#########"
   ],
+  "variants": [
+    {
+      "name": "문 뒤가 긴 복도",
+      "map": [
+        "##############",
+        "#S.......T..E#",
+        "##############"
+      ],
+      "turnLimit": 26
+    },
+    {
+      "name": "문 뒤에서 꺾이는 복도",
+      "map": [
+        "#########",
+        "#S......#",
+        "#######.#",
+        "#######T#",
+        "#######E#",
+        "#########"
+      ],
+      "turnLimit": 24
+    }
+  ],
   "heroDir": "E",
   "turnLimit": 20,
   "doors": [
@@ -28,7 +51,7 @@
       ]
     }
   },
-  "startCode": "public void run() {\n    hero.step(2);\n    while (hero.getTurn() % 5 != 1) {   // 문은 5턴마다 2턴 열려요\n        hero.rest(2);\n    }\n    hero.step(4);\n}",
+  "startCode": "public void run() {\n    hero.step(2);\n    while (hero.getTurn() % 5 != 1) {   // 문은 5턴마다 2턴 열려요\n        hero.rest(2);\n    }\n    while (hero.canStep()) {\n        hero.step();\n    }\n    hero.turnRight();\n    while (hero.canStep()) {\n        hero.step();\n    }\n}",
   "visible": "run",
   "api": [
     "hero.step",

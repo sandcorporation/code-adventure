@@ -10,6 +10,46 @@
     "#E....T#",
     "########"
   ],
+  "variants": [
+    {
+      "name": "큰 상자",
+      "map": [
+        "#########",
+        "#S......#",
+        "#######.#",
+        "#######.#",
+        "#######.#",
+        "#E.....T#",
+        "#########"
+      ],
+      "turnLimit": 21
+    },
+    {
+      "name": "넓고 낮은 상자",
+      "map": [
+        "##########",
+        "#S.......#",
+        "########.#",
+        "#E......T#",
+        "##########"
+      ],
+      "turnLimit": 21
+    },
+    {
+      "name": "좁고 깊은 상자",
+      "map": [
+        "#######",
+        "#S....#",
+        "#####.#",
+        "#####.#",
+        "#####.#",
+        "#####.#",
+        "#E...T#",
+        "#######"
+      ],
+      "turnLimit": 18
+    }
+  ],
   "heroDir": "E",
   "turnLimit": 18,
   "stars": {
@@ -21,7 +61,7 @@
       ]
     }
   },
-  "startCode": "public void run() {\n    int far = 0;   // 가로로 몇 칸?\n    int deep = 0;  // 세로로 몇 칸?\n    hero.step(far);\n    hero.turn(Direction.RIGHT);\n    hero.step(deep);\n    hero.turn(Direction.RIGHT);\n    hero.step(far);\n}",
+  "startCode": "public void run() {\n    int far = 0;   // 가로로 걸은 칸 수\n    while (hero.canStep()) {\n        hero.step();\n        // far 를 1 늘려요\n    }\n    hero.turn(Direction.RIGHT);\n    int deep = 0;  // 세로로 걸은 칸 수\n    // deep 도 같은 방법으로 세어 보세요\n    hero.turn(Direction.RIGHT);\n    hero.step(far);\n}",
   "visible": "run",
   "api": [
     "hero.step",
@@ -42,10 +82,11 @@
     "nested",
     "break",
     "continue",
-    "variable"
+    "variable",
+    "operator"
   ],
   "hints": {
-    "line": "far 와 deep 의 0 을 지도에 맞는 칸 수로 바꿔요. far 는 두 번 쓰여요.",
-    "skeleton": "int far = ▮;\nint deep = ▮;"
+    "line": "걸을 때마다 far 를 1 늘려 칸 수를 세요. far++ 는 far 를 1 늘려요. 세 번째 길은 far 와 같아요.",
+    "skeleton": "int far = 0;\nwhile (hero.canStep()) {\n    hero.step();\n    ▮\n}"
   }
 }

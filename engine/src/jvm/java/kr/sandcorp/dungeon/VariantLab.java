@@ -72,7 +72,7 @@ public final class VariantLab {
             Path dir = Files.createTempDirectory("variants");
             Student sol = compile(dir.resolve("sol"), LEVELS.resolve(id + ".solution.java"));
             Student naive = compile(dir.resolve("naive"), LEVELS.resolve(id + ".naive.java"));
-            if (!check && !(base.get("variants") instanceof List<?> l0 && !l0.isEmpty())) {
+            if (!check && (replay || !(base.get("variants") instanceof List<?> l0 && !l0.isEmpty()))) {
                 Trace nb = Simulation.run(level(base, null), naive.factory(), naive.source());
                 if (force || nb.star(Trace.Star.TREASURE) != Trace.StarState.EARNED) {
                     System.out.println(id + ": 순진한 풀이가 기본 판에서 보물을 " + (force ? "행동 그대로 옮긴 풀이로 바꾼다 (" : "못 줍는다(") + nb.end.json + ")" + (replay ? " — 모범 답안 행동을 그대로 옮긴 풀이로 바꾼다" : ""));
@@ -205,22 +205,30 @@ public final class VariantLab {
     private static String replaySource(Level level, Student sol) {
         Trace t = Simulation.run(level, sol.factory(), sol.source());
         StringBuilder b = new StringBuilder("import kr.sandcorp.dungeon.*;\n\npublic class Naive extends Adventure {\n    @Override\n    public void run() {\n");
-        int i = 0;
-        while (i < t.turns.size()) {
-            String a = t.turns.get(i).action();
-            int j = i;
-            while (j < t.turns.size() && t.turns.get(j).action().equals(a)) j++;
-            int cnt = j - i;
-            switch (a) {
-                case "step" -> b.append("        hero.step(").append(cnt).append(");\n");
-                case "rest" -> b.append("        hero.rest(").append(cnt).append(");\n");
-                default -> {
-                    for (int k = 0; k < cnt; k++) b.append("        hero.").append(a).append("();\n");
+        // 줄 수로 코드 별을 받지 않게: 묶어 쓴 줄 수가 한도 이하면 행동마다 한 줄로 풀어 쓴다.
+        for (boolean packed : new boolean[] {true, false}) {
+            StringBuilder body = new StringBuilder();
+            int lines = 0;
+            int i = 0;
+            while (i < t.turns.size()) {
+                String a = t.turns.get(i).action();
+                int j = i;
+                while (j < t.turns.size() && t.turns.get(j).action().equals(a)) j++;
+                int cnt = j - i;
+                if (packed && (a.equals("step") || a.equals("rest"))) {
+                    body.append("        hero.").append(a).append("(").append(cnt).append(");\n");
+                    lines++;
+                } else {
+                    for (int k = 0; k < cnt; k++) {
+                        body.append("        hero.").append(a).append("();\n");
+                        lines++;
+                    }
                 }
+                i = j;
             }
-            i = j;
+            if (!packed || level.maxLines < 0 || lines > level.maxLines) return b.append(body).append("    }\n}\n").toString();
         }
-        return b.append("    }\n}\n").toString();
+        throw new IllegalStateException("unreachable");
     }
 
     // ---- 후보 만들기 ---------------------------------------------------

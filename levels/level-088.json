@@ -10,6 +10,48 @@
     "#######E####",
     "############"
   ],
+  "variants": [
+    {
+      "name": "깊은 세로 복도",
+      "map": [
+        "############",
+        "#S.........#",
+        "#######.####",
+        "#######.####",
+        "#######.####",
+        "#######T####",
+        "#######E####",
+        "############"
+      ],
+      "turnLimit": 14
+    },
+    {
+      "name": "짧게 시작하는 판",
+      "map": [
+        "############",
+        "#####S.....#",
+        "#######.####",
+        "#######T####",
+        "#######E####",
+        "############"
+      ],
+      "turnLimit": 14
+    },
+    {
+      "name": "한 칸 앞에서 시작하는 판",
+      "map": [
+        "############",
+        "##S........#",
+        "#######.####",
+        "#######T####",
+        "#######.####",
+        "#######.####",
+        "#######E####",
+        "############"
+      ],
+      "turnLimit": 16
+    }
+  ],
   "heroDir": "E",
   "turnLimit": 14,
   "stars": {
@@ -21,7 +63,7 @@
       ]
     }
   },
-  "startCode": "public void run() {\n    while (hero.getX() > 7) {\n        hero.step();\n    }\n    hero.turn(Direction.RIGHT);\n    hero.step(3);\n}",
+  "startCode": "public void run() {\n    while (hero.getX() > 7) {\n        hero.step();\n    }\n    hero.turn(Direction.RIGHT);\n    while (hero.canStep()) {\n        hero.step();\n    }\n}",
   "visible": "run",
   "api": [
     "hero.step",

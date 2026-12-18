@@ -7,6 +7,12 @@ public class Solution extends Adventure {
         while (hero.getTurn() % 5 != 0) {
             hero.rest(2);
         }
-        hero.step(4);
+        while (hero.canStep()) {
+            hero.step();
+        }
+        hero.turnRight();
+        while (hero.canStep()) {
+            hero.step();
+        }
     }
 }

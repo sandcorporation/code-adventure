@@ -4,7 +4,7 @@ public class Solution extends Adventure {
     @Override
     public void run() {
         int n = 1;
-        for (int i = 0; i < 4; i++) {
+        for (int i = 0; i < 8; i++) {
             hero.step(n);
             hero.turn(Direction.RIGHT);
             n++;

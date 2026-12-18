@@ -6,6 +6,8 @@ public class Solution extends Adventure {
         while (hero.getFacing() != Compass.NORTH) {
             hero.turnRight();
         }
-        hero.step(5);
+        while (hero.canStep()) {
+            hero.step();
+        }
     }
 }

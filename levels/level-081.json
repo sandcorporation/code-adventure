@@ -11,6 +11,53 @@
     "#####E#",
     "#######"
   ],
+  "variants": [
+    {
+      "name": "긴 상자",
+      "map": [
+        "#########",
+        "#S.....T#",
+        "#######.#",
+        "#######.#",
+        "#######.#",
+        "#######.#",
+        "#######.#",
+        "#######E#",
+        "#########"
+      ],
+      "turnLimit": 16
+    },
+    {
+      "name": "조금 더 큰 상자",
+      "map": [
+        "########",
+        "#S....T#",
+        "######.#",
+        "######.#",
+        "######.#",
+        "######.#",
+        "######E#",
+        "########"
+      ],
+      "turnLimit": 14
+    },
+    {
+      "name": "아주 큰 상자",
+      "map": [
+        "##########",
+        "#S......T#",
+        "########.#",
+        "########.#",
+        "########.#",
+        "########.#",
+        "########.#",
+        "########.#",
+        "########E#",
+        "##########"
+      ],
+      "turnLimit": 18
+    }
+  ],
   "heroDir": "E",
   "turnLimit": 12,
   "stars": {
@@ -22,7 +69,7 @@
       ]
     }
   },
-  "startCode": "public void run() {\n    int n = 2;\n    hero.step(n);\n    hero.turn(Direction.RIGHT);\n    hero.step(n);\n}",
+  "startCode": "public void run() {\n    int n = 0;   // 걸은 칸 수\n    while (hero.canStep()) {\n        hero.step();\n        n++;\n    }\n    hero.turn(Direction.RIGHT);\n    hero.step(n);\n}",
   "visible": "run",
   "api": [
     "hero.step",
@@ -43,7 +90,8 @@
     "nested",
     "break",
     "continue",
-    "variable"
+    "variable",
+    "operator"
   ],
   "newApi": [
     "variable"

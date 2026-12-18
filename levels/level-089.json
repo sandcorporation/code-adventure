@@ -11,6 +11,48 @@
     "#.#######",
     "#########"
   ],
+  "variants": [
+    {
+      "name": "긴 가로 복도",
+      "map": [
+        "#############",
+        "#S###########",
+        "#.###########",
+        "#.......T..E#",
+        "#.###########",
+        "#.###########",
+        "#############"
+      ],
+      "turnLimit": 18
+    },
+    {
+      "name": "한 칸 위에서 시작하는 판",
+      "map": [
+        "#S#######",
+        "#.#######",
+        "#.#######",
+        "#...T..E#",
+        "#.#######",
+        "#.#######",
+        "#########"
+      ],
+      "turnLimit": 16
+    },
+    {
+      "name": "가로 복도가 더 긴 판",
+      "map": [
+        "###########",
+        "#S#########",
+        "#.#########",
+        "#.......T.E",
+        "#.#########",
+        "#.#########",
+        "#.#########",
+        "###########"
+      ],
+      "turnLimit": 18
+    }
+  ],
   "heroDir": "E",
   "turnLimit": 14,
   "stars": {
@@ -22,7 +64,7 @@
       ]
     }
   },
-  "startCode": "public void run() {\n    hero.turn(Direction.RIGHT);\n    while (hero.getY() != 0) {   // 몇 번째 줄에서 멈출까요?\n        hero.step();\n    }\n    hero.turn(Direction.LEFT);\n    hero.step(5);\n}",
+  "startCode": "public void run() {\n    hero.turn(Direction.RIGHT);\n    while (hero.getY() != 0) {   // 몇 번째 줄에서 멈출까요?\n        hero.step();\n    }\n    hero.turn(Direction.LEFT);\n    while (hero.canStep()) {\n        hero.step();\n    }\n}",
   "visible": "run",
   "api": [
     "hero.step",
@@ -53,7 +95,7 @@
     "hero.getY"
   ],
   "hints": {
-    "line": "가로 복도는 위에서 4번째 줄이에요. 줄 번호는 0 부터 세요. 복도 길이도 다시 세어 보세요.",
+    "line": "가로 복도는 위에서 4번째 줄이에요. 줄 번호는 0 부터 세요. 가로 복도 끝까지는 canStep 으로 걸어요.",
     "skeleton": "while (hero.getY() != ▮) {\n    hero.step();\n}"
   }
 }

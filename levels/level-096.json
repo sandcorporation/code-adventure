@@ -12,6 +12,40 @@
     "#S###",
     "#####"
   ],
+  "variants": [
+    {
+      "name": "동쪽을 보고 시작하는 판",
+      "map": [
+        "#####",
+        "#E###",
+        "#.###",
+        "#T###",
+        "#.###",
+        "#.###",
+        "#S###",
+        "#####"
+      ],
+      "turnLimit": 12,
+      "heroDir": "E"
+    },
+    {
+      "name": "서쪽을 보고 시작하는 긴 복도",
+      "map": [
+        "#####",
+        "#E###",
+        "#.###",
+        "#.###",
+        "#.###",
+        "#.###",
+        "#T###",
+        "#.###",
+        "#S###",
+        "#####"
+      ],
+      "turnLimit": 14,
+      "heroDir": "W"
+    }
+  ],
   "heroDir": "S",
   "turnLimit": 12,
   "stars": {
@@ -23,7 +57,7 @@
       ]
     }
   },
-  "startCode": "public void run() {\n    while (hero.getFacing() == Compass.NORTH) {\n        hero.turnRight();\n    }\n    hero.step(5);\n}",
+  "startCode": "public void run() {\n    while (hero.getFacing() == Compass.NORTH) {\n        hero.turnRight();\n    }\n    while (hero.canStep()) {\n        hero.step();\n    }\n}",
   "visible": "run",
   "api": [
     "hero.step",

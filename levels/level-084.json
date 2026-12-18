@@ -10,6 +10,44 @@
     "####E.T#",
     "########"
   ],
+  "variants": [
+    {
+      "name": "긴 길",
+      "map": [
+        "##########",
+        "#S.......#",
+        "########.#",
+        "########.#",
+        "########.#",
+        "#####E..T#",
+        "##########"
+      ],
+      "turnLimit": 19
+    },
+    {
+      "name": "짧은 가로, 낮은 세로",
+      "map": [
+        "#########",
+        "#S......#",
+        "#######.#",
+        "###E...T#",
+        "#########"
+      ],
+      "turnLimit": 17
+    },
+    {
+      "name": "아주 긴 길",
+      "map": [
+        "###########",
+        "#S........#",
+        "#########.#",
+        "#########.#",
+        "####E....T#",
+        "###########"
+      ],
+      "turnLimit": 21
+    }
+  ],
   "heroDir": "E",
   "turnLimit": 16,
   "stars": {
@@ -21,7 +59,7 @@
       ]
     }
   },
-  "startCode": "public void run() {\n    int a = 3;\n    int b = 2;\n    hero.step(a - b);\n    hero.turn(Direction.RIGHT);\n    hero.step(a);\n    hero.turn(Direction.RIGHT);\n    hero.step(b);\n}",
+  "startCode": "public void run() {\n    int total = 0;   // 첫 길의 칸 수 (a + b)\n    while (hero.canStep()) {\n        hero.step();\n        total++;\n    }\n    hero.turn(Direction.RIGHT);\n    int a = 0;       // 둘째 길의 칸 수\n    while (hero.canStep()) {\n        hero.step();\n        a++;\n    }\n    hero.turn(Direction.RIGHT);\n    hero.step(total - a);   // 셋째 길 b = total - a\n}",
   "visible": "run",
   "api": [
     "hero.step",
@@ -49,7 +87,7 @@
     "operator"
   ],
   "hints": {
-    "line": "첫 번째 hero.step 안의 계산을 보세요. 빼기가 맞나요?",
-    "skeleton": "hero.step(a ▮ b);"
+    "line": "셋째 길은 첫 길(a + b)에서 둘째 길(a)을 뺀 b 예요. 빼기는 - 예요.",
+    "skeleton": "hero.step(total ▮ a);"
   }
 }
