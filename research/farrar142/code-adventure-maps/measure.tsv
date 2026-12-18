@@ -1,0 +1,211 @@
+id	solTurns	solEnd	stars	concepts	lines	naiveTurns
+level-001	6	escaped	3		3	8
+level-002	7	escaped	3		3	7
+level-003	8	escaped	3		3	8
+level-004	11	escaped	3		5	11
+level-005	12	escaped	3		6	12
+level-006	14	escaped	3		9	14
+level-007	14	escaped	3		8	14
+level-008	11	escaped	3		5	11
+level-009	20	escaped	3		11	20
+level-010	26	escaped	3		9	26
+level-011	10	escaped	3		6	10
+level-012	11	escaped	3		1	11
+level-013	13	escaped	3		5	13
+level-014	19	escaped	3		7	19
+level-015	13	escaped	3		4	13
+level-016	17	escaped	3		8	17
+level-017	10	escaped	3		2	10
+level-018	18	escaped	3		6	18
+level-019	29	escaped	3		16	29
+level-020	44	escaped	3		19	44
+level-021	16	escaped	3	for,variable	6	16
+level-022	18	escaped	3	for,variable	6	18
+level-023	31	escaped	3	for,variable	11	31
+level-024	17	escaped	3	for,variable	5	17
+level-025	24	escaped	3	for,variable	6	24
+level-026	26	escaped	3	for,variable	11	26
+level-027	24	escaped	3	for,variable	4	24
+level-028	20	escaped	3	for,variable	4	20
+level-029	18	escaped	3	for,variable	4	18
+level-030	20	escaped	3	for,variable	10	20
+level-031	24	escaped	3	for,variable	7	24
+level-032	25	escaped	3	for,variable	7	25
+level-033	35	escaped	3	for,variable	12	35
+level-034	27	escaped	3	for,variable	4	27
+level-035	30	escaped	3	for,variable	7	30
+level-036	20	escaped	3	for,variable	8	20
+level-037	26	escaped	3	for,variable	7	26
+level-038	51	escaped	3	for,variable	12	51
+level-039	40	escaped	3	for,variable	14	40
+level-040	45	escaped	3	for,variable	16	45
+level-041	9	escaped	3	for,if,variable	6	9
+level-042	18	escaped	3	else,for,if,variable	7	18
+level-043	26	escaped	3	else,for,if,variable	7	26
+level-044	18	escaped	3	else,for,if,variable	7	18
+level-045	44	escaped	3	else,for,if,variable	11	32
+level-046	63	escaped	3	else,for,if,variable	11	51
+level-047	9	escaped	3	else,for,if,variable	7	9
+level-048	11	escaped	3	else,for,if,variable	9	11
+level-049	17	escaped	3	else,for,if,variable	9	17
+level-050	12	escaped	3	else,for,if,variable	9	12
+level-051	17	escaped	3	else,for,if,variable	11	17
+level-052	10	escaped	3	else,for,if,variable	7	10
+level-053	19	escaped	3	else,for,if,variable	9	19
+level-054	28	escaped	3	else,for,if,variable	13	28
+level-055	18	escaped	3	else,for,if,variable	11	18
+level-056	29	escaped	3	else,for,if,variable	13	29
+level-057	22	escaped	3	else,for,if,variable	13	22
+level-058	31	escaped	3	else,for,if,variable	15	31
+level-059	82	escaped	3	else,for,if,variable	19	82
+level-060	43	escaped	3	else,for,if,variable	15	43
+level-061	8	escaped	3	while	3	8
+level-062	8	escaped	3	while	7	8
+level-063	11	escaped	3	while	11	11
+level-064	14	escaped	3	while	15	14
+level-065	8	escaped	3	while	12	8
+level-066	15	escaped	3	while	8	15
+level-067	9	escaped	3	do	7	9
+level-068	10	escaped	3	while	5	10
+level-069	14	escaped	3	if,while	14	14
+level-070	11	escaped	3	else,if,while	7	11
+level-071	13	escaped	3	for,variable,while	6	13
+level-072	36	escaped	3	for,variable,while	6	36
+level-073	33	escaped	3	for,variable	9	33
+level-074	32	escaped	3	for,variable,while	14	32
+level-075	56	escaped	3	while	6	56
+level-076	18	escaped	3	else,for,if,variable,while	10	18
+level-077	18	escaped	3	if,while	7	18
+level-078	38	escaped	3	else,for,if,variable,while	26	38
+level-079	40	escaped	3	else,for,if,variable,while	12	40
+level-080	70	escaped	3	else,if,while	12	70
+level-081	9	escaped	3	variable,while	7	9
+level-082	15	escaped	3	variable,while	13	15
+level-083	17	escaped	3	variable,while	9	17
+level-084	12	escaped	3	variable,while	13	12
+level-085	14	escaped	3	variable,while	10	14
+level-086	13	escaped	3	for,variable	6	13
+level-087	19	escaped	3	for,variable	6	19
+level-088	10	escaped	3	while	7	10
+level-089	10	escaped	3	while	8	10
+level-090	20	escaped	3	while	11	20
+level-091	14	escaped	3	while	11	14
+level-092	13	escaped	3	else,if,while	7	13
+level-093	9	escaped	3	while	7	9
+level-094	44	escaped	3	else,for,if,variable,while	14	44
+level-095	17	escaped	3	else,if,while	7	17
+level-096	7	escaped	3	while	6	7
+level-097	17	escaped	3	for,switch,variable,while	16	17
+level-098	17	escaped	3	else,for,if,switch,variable	20	17
+level-099	15	escaped	3	else,if,variable,while	11	15
+level-100	29	escaped	3	else,for,if,variable,while	17	29
+level-101	10	escaped	3	for,method,variable	5	10
+level-102	15	escaped	3	for,method,variable	7	15
+level-103	18	escaped	3	method,while	7	18
+level-104	12	escaped	3	method,while	7	12
+level-105	16	escaped	3	method,while	15	16
+level-106	24	escaped	3	method,while	11	24
+level-107	13	escaped	3	for,method,variable	3	13
+level-108	19	escaped	3	for,method,variable,while	3	19
+level-109	19	escaped	3	for,method,variable	3	19
+level-110	20	escaped	3	for,method,variable	6	20
+level-111	16	escaped	3	for,method,variable	5	16
+level-112	18	escaped	3	for,method,variable	5	18
+level-113	17	escaped	3	for,method,variable	4	17
+level-114	21	escaped	3	for,method,variable	3	21
+level-115	14	escaped	3	for,method,variable	3	14
+level-116	25	escaped	3	for,method,variable	5	25
+level-117	10	escaped	3	for,method,variable,while	3	10
+level-118	18	escaped	3	for,method,variable,while	5	18
+level-119	14	escaped	3	for,method,variable,while	3	14
+level-120	31	escaped	3	for,method,variable,while	5	31
+level-121	9	escaped	3	method,return,variable,while	3	9
+level-122	14	escaped	3	method,return,variable,while	5	14
+level-123	14	escaped	3	method,return,variable,while	5	14
+level-124	17	escaped	3	method,return,variable,while	6	17
+level-125	17	escaped	3	method,return,variable,while	6	17
+level-126	18	escaped	3	method,return,variable,while	6	18
+level-127	7	escaped	3	method,return,while	6	8
+level-128	9	escaped	3	method,return,while	6	12
+level-129	9	escaped	3	method,return,while	6	9
+level-130	12	escaped	3	method,return,while	6	10
+level-131	14	escaped	3	method,return,while	11	14
+level-132	20	escaped	3	method,return,while	15	20
+level-133	13	escaped	3	method,return	5	13
+level-134	16	escaped	3	method,return	7	16
+level-135	19	escaped	3	if,method,return	7	19
+level-136	56	escaped	3	for,method,return,variable,while	12	56
+level-137	44	escaped	3	if,method,return,variable,while	20	16
+level-138	36	escaped	3	method,return,variable,while	7	36
+level-139	15	escaped	3	method,return,while	6	15
+level-140	45	escaped	3	if,method,return,while	7	45
+level-141	10	escaped	3	array,for,if,variable,while	11	10
+level-142	14	escaped	3	array,for,if,variable,while	11	14
+level-143	33	escaped	3	while	6	33
+level-144	29	escaped	3	while	6	29
+level-145	33	escaped	3	array,foreach,variable,while	10	33
+level-146	24	escaped	3	array,foreach,variable,while	10	24
+level-147	29	escaped	3	array,for,method,variable,while	6	29
+level-148	10	escaped	3	array,foreach,variable,while	13	10
+level-149	11	escaped	3	array,foreach,variable,while	13	11
+level-150	13	escaped	3	array,foreach,variable,while	11	13
+level-151	11	escaped	3	foreach,if,variable,while	17	11
+level-152	17	escaped	3	array,for,foreach,if,method,variable,while	9	17
+level-153	9	escaped	3	array,foreach,variable,while	14	9
+level-154	16	escaped	3	array,foreach,variable,while	21	16
+level-155	18	escaped	3	array,for,foreach,if,variable,while	22	18
+level-156	12	escaped	3	for,if,method,return,variable,while	10	12
+level-157	10	escaped	3	else,for,foreach,if,method,return,variable,while	22	10
+level-158	13	escaped	3	array,foreach,if,variable,while	27	13
+level-159	31	escaped	3	array,for,method,variable,while	6	31
+level-160	14	escaped	3	else,for,foreach,if,method,return,variable,while	24	14
+level-161	30	escaped	3	method	1	26
+level-162	30	escaped	3	method	1	26
+level-163	50	escaped	3	method	1	44
+level-164	34	escaped	3	if,method	1	25
+level-165	26	escaped	3	else,if,method	1	20
+level-166	17	escaped	3	method	1	17
+level-167	16	escaped	3	method	1	15
+level-168	27	escaped	3	method	1	25
+level-169	12	escaped	3	method	1	12
+level-170	15	escaped	3	method	1	14
+level-171	18	escaped	3	method	1	18
+level-172	19	escaped	3	for,method,variable	1	18
+level-173	34	escaped	3	method	1	34
+level-174	26	escaped	3	for,method,variable	1	13
+level-175	20	escaped	3	else,if,method	1	20
+level-176	67	escaped	3	else,if,method	1	59
+level-177	35	escaped	3	method	1	35
+level-178	42	escaped	3	else,if,method	1	22
+level-179	101	escaped	3	else,if,method	1	101
+level-180	101	escaped	3	if,method	1	57
+level-181	9	escaped	3	class,method,variable,while	4	9
+level-182	12	escaped	3	class,method,variable,while	6	12
+level-183	14	escaped	3	class,method,variable,while	8	14
+level-184	17	escaped	3	array,class,foreach,method,variable,while	10	17
+level-185	10	escaped	3	class,method,variable,while	5	10
+level-186	18	escaped	3	class,method,variable,while	8	18
+level-187	10	escaped	3	class,method,variable,while	4	10
+level-188	9	escaped	3	class,method,variable,while	4	9
+level-189	19	escaped	3	array,class,foreach,method,variable,while	6	19
+level-190	15	escaped	3	class,method,variable,while	8	15
+level-191	7	escaped	3	else,for,if,variable,while	11	7
+level-192	13	escaped	3	else,for,if,variable,while	13	13
+level-193	15	escaped	3	array,else,foreach,if,variable,while	14	15
+level-194	8	escaped	3	else,foreach,if,variable,while	15	8
+level-195	10	escaped	3	array,foreach,variable,while	13	10
+level-196	17	escaped	3	array,class,foreach,method,variable,while	8	17
+level-197	13	escaped	3	variable,while	9	11
+level-198	15	escaped	3	array,foreach,lambda,variable,while	11	15
+level-199	14	escaped	3	array,foreach,lambda,variable,while	15	14
+level-200	38	escaped	3	array,class,else,foreach,if,lambda,method,variable,while	8	26
+level-901	36	escaped	3		13	36
+level-902	46	escaped	3	for,variable	17	46
+level-903	64	escaped	3	else,for,if,variable	15	2
+level-904	51	escaped	3	else,for,if,variable,while	38	51
+level-905	39	escaped	3	else,for,if,variable,while	26	17
+level-906	40	escaped	3	for,method,variable,while	7	19
+level-907	58	escaped	3	for,method,return,variable,while	12	58
+level-908	35	escaped	3	array,else,for,foreach,if,method,return,variable,while	31	27
+level-909	87	escaped	3	for,if,method,variable	1	4
+level-910	23	escaped	3	array,class,else,foreach,if,lambda,method,variable,while	11	11
