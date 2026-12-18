@@ -25,6 +25,8 @@ export class Editor {
   private readonly back: HTMLPreElement;
   private readonly gutter: HTMLPreElement;
   private readonly popup: HTMLUListElement;
+  private readonly mark: HTMLDivElement;
+  private markLine: number | null = null;
   private readonly prefix: string;
   private readonly suffix: string;
   private editable: Range[];
@@ -59,7 +61,11 @@ export class Editor {
     this.popup.className = "editor-popup";
     this.popup.setAttribute("role", "listbox");
     this.popup.hidden = true;
-    this.root.append(this.gutter, this.back, this.area, this.popup);
+    this.mark = document.createElement("div");
+    this.mark.className = "editor-mark";
+    this.mark.setAttribute("aria-hidden", "true");
+    this.mark.hidden = true;
+    this.root.append(this.mark, this.gutter, this.back, this.area, this.popup);
     this.prev = this.area.value;
     // 처음 커서: 고칠 수 있는 첫 줄의 끝
     const first = this.editable[0]?.start ?? 0;
@@ -77,6 +83,7 @@ export class Editor {
       this.back.scrollTop = this.area.scrollTop;
       this.back.scrollLeft = this.area.scrollLeft;
       this.gutter.scrollTop = this.area.scrollTop;
+      this.placeMark();
     });
     this.paintBack();
   }
@@ -87,6 +94,19 @@ export class Editor {
 
   blur(): void {
     this.area.blur();
+  }
+
+  /** 지금 실행 중인 줄(편집기 기준 1부터)을 강조한다. null 이면 끈다. */
+  highlightLine(line: number | null): void {
+    this.markLine = line !== null && line >= 1 ? line : null;
+    this.placeMark();
+  }
+
+  private placeMark(): void {
+    this.mark.hidden = this.markLine === null;
+    if (this.markLine === null) return;
+    this.mark.dataset.line = String(this.markLine);
+    this.mark.style.top = `${10 + (this.markLine - 1) * 24 - this.area.scrollTop}px`;
   }
 
   /** 실행하는 동안 글을 못 고치게 잠근다. */

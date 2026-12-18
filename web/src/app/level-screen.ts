@@ -8,6 +8,7 @@ import { Editor, RUN_EVENT, type RunDetail } from "../editor.ts";
 import { readApiTable } from "../api-table.ts";
 import { Player } from "../player.ts";
 import { Stage } from "../stage.ts";
+import { toEditorLine } from "../diagnostics-ko.ts";
 import { startPose, type Trace as ViewTrace } from "../trace.ts";
 import type { Trace } from "../runner/types.ts";
 import { el, keyHint } from "./dom.ts";
@@ -22,8 +23,8 @@ import type { AppContext, Screen } from "./screen.ts";
 /** 재생 속도(초당 턴 수). */
 const PLAYBACK_SPEED = 4;
 
-/** idle 글 쓰는 중 · busy 컴파일·실행 중 · playing 재생 중 · result 결과 화면 */
-type Phase = "idle" | "busy" | "playing" | "result";
+/** idle 글 쓰는 중 · busy 컴파일·실행 중 · playing 재생 중 · stepping 한 턴씩(F10 앞으로, F9 되감기) · result 결과 화면 */
+type Phase = "idle" | "busy" | "playing" | "stepping" | "result";
 
 export interface ReplayOptions {
   /** 시험용: 실행 없이 이 Trace 를 바로 재생한다(진도·결과 화면 없음) */
@@ -155,7 +156,7 @@ export class LevelScreen implements Screen {
 
   private runBar(): HTMLElement {
     const bar = el("div", "runbar");
-    bar.append(keyHint(["Tab"], "자동완성"), keyHint(["Esc"], "단계 지도"));
+    bar.append(keyHint(["Tab"], "자동완성"), keyHint(["F10"], "한 턴"), keyHint(["F9"], "되감기"), keyHint(["Esc"], "단계 지도"));
     bar.append(el("div", "grow"));
     this.runButton.type = "button";
     this.runButton.append("실행 ", el("kbd", "", "Ctrl"), "+", el("kbd", "", "Enter"));
@@ -185,7 +186,7 @@ export class LevelScreen implements Screen {
     this.diag.hidden = lines.length === 0;
   }
 
-  private async run(source: string): Promise<void> {
+  private async run(source: string, step = false): Promise<void> {
     if (this.disposed || this.phase === "busy" || this.phase === "result") return;
     if (!this.level.map) return;
     this.cancelPlayback();
@@ -202,7 +203,7 @@ export class LevelScreen implements Screen {
         this.backToEditing();
         return;
       }
-      await this.finishRun(out.trace);
+      await this.finishRun(out.trace, step);
     } catch (err) {
       if (this.disposed) return;
       this.showDiag([{ text: `실행하지 못했어요: ${err instanceof Error ? err.message : String(err)}` }]);
@@ -211,16 +212,26 @@ export class LevelScreen implements Screen {
     }
   }
 
-  private async finishRun(trace: Trace): Promise<void> {
+  private async finishRun(trace: Trace, step: boolean): Promise<void> {
     const stars: Partial<Record<StarKind, "earned" | "missed" | "pending">> = {};
     for (const k of ["escape", "treasure", "code"] as const) stars[k] = trace.stars[k];
     await this.ctx.record({ levelId: this.level.id, stars });
     if (this.disposed) return;
     this.runButton.disabled = false;
-    this.startPlayback(trace as unknown as ViewTrace);
+    if (step) this.startStepping(trace as unknown as ViewTrace);
+    else this.startPlayback(trace as unknown as ViewTrace);
   }
 
-  private startPlayback(trace: ViewTrace): void {
+  /** 한 턴씩 보기: 처음(0턴)에 서서 F10 을 기다린다. 실행기를 다시 부르지 않는다. */
+  private startStepping(trace: ViewTrace): void {
+    this.installPlayer(trace);
+    this.phase = "stepping";
+    this.editor.blur();
+    this.setStatus("한 턴씩 · F10 앞으로 · F9 되감기");
+    this.stepForward();
+  }
+
+  private installPlayer(trace: ViewTrace): void {
     const hasMap = !!this.level.map && this.level.map.length > 0;
     this.player = new Player(trace, hasMap ? startPose(toLevelData(this.level)) : { x: 0, y: 0, dir: "E" });
     this.player.setSpeed(PLAYBACK_SPEED);
@@ -228,6 +239,28 @@ export class LevelScreen implements Screen {
     this.stage?.setPlayer(this.player);
     this.seek.max = String(this.player.total);
     this.scrub.hidden = false;
+    this.syncTurn();
+  }
+
+  /** F10: 다음 턴으로. 가는 도중이면 그 턴에 닿은 것으로 치고 한 턴 더. 끝까지 왔으면 결과 화면. */
+  private stepForward(): void {
+    const s = this.player.state();
+    const base = s.playing ? Math.ceil(s.position) : Math.floor(s.position);
+    this.player.goTo(base);
+    if (base >= this.player.total) {
+      this.showResult(this.player.trace as unknown as Trace);
+      return;
+    }
+    this.player.stepOnce();
+  }
+
+  /** F9: 앞 턴으로. 0턴이 끝. */
+  private stepBackward(): void {
+    this.player.stepBack();
+  }
+
+  private startPlayback(trace: ViewTrace): void {
+    this.installPlayer(trace);
     this.phase = this.replay ? "idle" : "playing";
     this.editor.blur();
     this.setStatus(this.replay ? "" : "재생 중");
@@ -311,6 +344,14 @@ export class LevelScreen implements Screen {
     this.root.dataset.total = String(s.total);
     this.root.dataset.finished = String(ran && s.finished);
     this.root.dataset.playing = String(s.playing);
+    this.syncMark(s.turn);
+  }
+
+  /** 지금 턴을 일으킨 소스 줄을 편집기에서 강조한다(보이는 범위 밖·모르는 줄·0턴은 끈다). */
+  private syncMark(turn: number): void {
+    const t = turn >= 1 && this.phase !== "idle" && this.phase !== "busy" ? this.player.trace.turns[turn - 1] : undefined;
+    const line = t ? toEditorLine(t.line, this.editor.source(), this.editor.shownRange()) : -1;
+    this.editor.highlightLine(line > 0 ? line : null);
   }
 
   // ── 키 ────────────────────────────────────────────────
@@ -335,7 +376,28 @@ export class LevelScreen implements Screen {
       }
       return;
     }
+    if (this.phase === "stepping") {
+      if (e.key === "F10") {
+        e.preventDefault();
+        this.stepForward();
+      } else if (e.key === "F9") {
+        e.preventDefault();
+        this.stepBackward();
+      } else if (e.key === "Escape") {
+        e.preventDefault();
+        this.cancelPlayback();
+        this.backToEditing();
+        this.setStatus("");
+      }
+      return;
+    }
     if (this.phase === "busy") return;
+    if (e.key === "F10") {
+      e.preventDefault();
+      if (this.replay) this.startStepping(this.replay.trace as ViewTrace);
+      else void this.run(this.editor.source(), true);
+      return;
+    }
     if (e.key === "Escape" && !e.ctrlKey && !e.altKey && !e.metaKey) {
       e.preventDefault();
       const n = levelNumber(this.level.id);

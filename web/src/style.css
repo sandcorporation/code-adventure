@@ -38,6 +38,17 @@
   user-select: none;
   pointer-events: none;
 }
+.editor-mark {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 24px;
+  background: var(--acc-soft);
+  border-left: 3px solid var(--acc);
+  box-sizing: border-box;
+  pointer-events: none;
+}
+.editor-mark[hidden] { display: none; }
 .editor-back { color: var(--ink); pointer-events: none; }
 .editor-back .lock { color: var(--dim); }
 .editor-area {
