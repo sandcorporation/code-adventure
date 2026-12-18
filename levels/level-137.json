@@ -1,0 +1,59 @@
+{
+  "schema": 1,
+  "id": "level-137",
+  "title": "정찰",
+  "map": [
+    "###########",
+    "#####.#####",
+    "#####.#.###",
+    "###.#T#.###",
+    "###.#.#.###",
+    "#S.......E#",
+    "###########"
+  ],
+  "heroDir": "E",
+  "turnLimit": 60,
+  "stars": {
+    "escape": true,
+    "treasure": true,
+    "code": {
+      "uses": [
+        "return"
+      ]
+    }
+  },
+  "startCode": "// int scout() 메서드를 만드세요:\n//   벽까지 걸어가서 걸음 수를 세고, 제자리·같은 방향으로 돌아온 뒤 그 수를 돌려줍니다.\n// 세 갈래(a, b, c)를 차례로 정찰한 뒤, 세 길이 가운데 가장 짧은 길이만큼 큰길을 더 가면 출구예요.\npublic void run() {\n\n}",
+  "visible": "method",
+  "api": [
+    "hero.step",
+    "hero.turn",
+    "hero.turnLeft",
+    "hero.turnRight",
+    "Direction",
+    "for",
+    "if",
+    "else",
+    "hero.isBlocked",
+    "hero.canStep",
+    "hero.isTrapAhead",
+    "hero.isEnemyAhead",
+    "while",
+    "do",
+    "nested",
+    "break",
+    "continue",
+    "variable",
+    "operator",
+    "compare",
+    "logic",
+    "switch",
+    "hero.getX",
+    "hero.getY",
+    "hero.getFacing",
+    "hero.getTurn",
+    "Compass",
+    "method",
+    "params",
+    "return"
+  ]
+}

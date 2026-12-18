@@ -1,0 +1,63 @@
+{
+  "schema": 1,
+  "id": "level-136",
+  "title": "나선 복도",
+  "map": [
+    "###########",
+    "#S........#",
+    "#########.#",
+    "#.......#.#",
+    "#.#####.#.#",
+    "#.#..E#.#T#",
+    "#.#.###.#.#",
+    "#.#.....#.#",
+    "#.#######.#",
+    "#.........#",
+    "###########"
+  ],
+  "heroDir": "E",
+  "turnLimit": 60,
+  "stars": {
+    "escape": true,
+    "treasure": true,
+    "code": {
+      "uses": [
+        "return"
+      ]
+    }
+  },
+  "startCode": "// int walkToWall() 메서드를 만들어 첫 복도의 길이를 재고, 그 길이로 나선을 따라가세요\npublic void run() {\n    \n}",
+  "visible": "method",
+  "api": [
+    "hero.step",
+    "hero.turn",
+    "hero.turnLeft",
+    "hero.turnRight",
+    "Direction",
+    "for",
+    "if",
+    "else",
+    "hero.isBlocked",
+    "hero.canStep",
+    "hero.isTrapAhead",
+    "hero.isEnemyAhead",
+    "while",
+    "do",
+    "nested",
+    "break",
+    "continue",
+    "variable",
+    "operator",
+    "compare",
+    "logic",
+    "switch",
+    "hero.getX",
+    "hero.getY",
+    "hero.getFacing",
+    "hero.getTurn",
+    "Compass",
+    "method",
+    "params",
+    "return"
+  ]
+}

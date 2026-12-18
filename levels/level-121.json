@@ -1,0 +1,62 @@
+{
+  "schema": 1,
+  "id": "level-121",
+  "title": "거리 재기",
+  "map": [
+    "#######",
+    "#S....#",
+    "#####.#",
+    "#####T#",
+    "#####.#",
+    "#####E#",
+    "#######"
+  ],
+  "heroDir": "E",
+  "turnLimit": 12,
+  "stars": {
+    "escape": true,
+    "treasure": true,
+    "code": {
+      "uses": [
+        "return"
+      ]
+    }
+  },
+  "startCode": "int len() {\n    return 2;\n}\n\npublic void run() {\n    hero.step(len());\n    hero.turn(Direction.RIGHT);\n    hero.step(len());\n}",
+  "visible": "method",
+  "api": [
+    "hero.step",
+    "hero.turn",
+    "hero.turnLeft",
+    "hero.turnRight",
+    "Direction",
+    "for",
+    "if",
+    "else",
+    "hero.isBlocked",
+    "hero.canStep",
+    "hero.isTrapAhead",
+    "hero.isEnemyAhead",
+    "while",
+    "do",
+    "nested",
+    "break",
+    "continue",
+    "variable",
+    "operator",
+    "compare",
+    "logic",
+    "switch",
+    "hero.getX",
+    "hero.getY",
+    "hero.getFacing",
+    "hero.getTurn",
+    "Compass",
+    "method",
+    "params",
+    "return"
+  ],
+  "newApi": [
+    "return"
+  ]
+}

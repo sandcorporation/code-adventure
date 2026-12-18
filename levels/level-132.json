@@ -1,0 +1,81 @@
+{
+  "schema": 1,
+  "id": "level-132",
+  "title": "문 셋",
+  "map": [
+    "#################",
+    "#S.....T.......E#",
+    "#################"
+  ],
+  "heroDir": "E",
+  "turnLimit": 24,
+  "doors": [
+    {
+      "id": "d1",
+      "x": 4,
+      "y": 1,
+      "open": 3,
+      "closed": 1,
+      "phase": 0
+    },
+    {
+      "id": "d2",
+      "x": 8,
+      "y": 1,
+      "open": 3,
+      "closed": 1,
+      "phase": 2
+    },
+    {
+      "id": "d3",
+      "x": 12,
+      "y": 1,
+      "open": 3,
+      "closed": 1,
+      "phase": 0
+    }
+  ],
+  "stars": {
+    "escape": true,
+    "treasure": true,
+    "code": {
+      "uses": [
+        "return"
+      ]
+    }
+  },
+  "startCode": "// boolean doorSafe(int phase) 메서드를 만들어 지금 들어가도 안전하면 true 를 돌려주세요\n// (문은 4턴 주기: 3턴 열리고 1턴 닫혀요)\n\npublic void run() {\n    hero.step(2);\n    while (!doorSafe(0)) {\n        hero.turnLeft();\n        hero.turnRight();\n    }\n    hero.step(4);\n    while (!doorSafe(2)) {\n        hero.turnLeft();\n        hero.turnRight();\n    }\n    hero.step(4);\n    while (!doorSafe(0)) {\n        hero.turnLeft();\n        hero.turnRight();\n    }\n    hero.step(4);\n}",
+  "visible": "method",
+  "api": [
+    "hero.step",
+    "hero.turn",
+    "hero.turnLeft",
+    "hero.turnRight",
+    "Direction",
+    "for",
+    "if",
+    "else",
+    "hero.isBlocked",
+    "hero.canStep",
+    "hero.isTrapAhead",
+    "hero.isEnemyAhead",
+    "while",
+    "do",
+    "nested",
+    "break",
+    "continue",
+    "variable",
+    "operator",
+    "compare",
+    "logic",
+    "switch",
+    "hero.getX",
+    "hero.getY",
+    "hero.getFacing",
+    "hero.getTurn",
+    "Compass",
+    "method",
+    "params",
+    "return"
+  ]
+}

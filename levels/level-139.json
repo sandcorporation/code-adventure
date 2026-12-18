@@ -1,0 +1,83 @@
+{
+  "schema": 1,
+  "id": "level-139",
+  "title": "함정과 문",
+  "map": [
+    "###############",
+    "#S...T.......E#",
+    "###############"
+  ],
+  "heroDir": "E",
+  "turnLimit": 40,
+  "doors": [
+    {
+      "id": "d1",
+      "x": 7,
+      "y": 1,
+      "open": 3,
+      "closed": 1,
+      "phase": 0
+    }
+  ],
+  "traps": [
+    {
+      "id": "t1",
+      "x": 3,
+      "y": 1,
+      "on": 2,
+      "off": 2,
+      "phase": 2
+    },
+    {
+      "id": "t2",
+      "x": 11,
+      "y": 1,
+      "on": 1,
+      "off": 2,
+      "phase": 0
+    }
+  ],
+  "stars": {
+    "escape": true,
+    "treasure": true,
+    "code": {
+      "uses": [
+        "return"
+      ]
+    }
+  },
+  "startCode": "// trapSafe(): 앞으로 갈 수 있고 앞에 함정이 없으면 true\n// doorSafe(): 문이 닫히는 때(턴 수 % 4 가 2)가 아니면 true  (문은 3턴 열리고 1턴 닫혀요)\n// 두 메서드를 만들어, 7번째 걸음(i == 5)에서 들어가는 문까지 안전하게 12칸을 가세요.\npublic void run() {\n    for (int i = 0; i < 12; i++) {\n        hero.step();\n    }\n}",
+  "visible": "method",
+  "api": [
+    "hero.step",
+    "hero.turn",
+    "hero.turnLeft",
+    "hero.turnRight",
+    "Direction",
+    "for",
+    "if",
+    "else",
+    "hero.isBlocked",
+    "hero.canStep",
+    "hero.isTrapAhead",
+    "hero.isEnemyAhead",
+    "while",
+    "do",
+    "nested",
+    "break",
+    "continue",
+    "variable",
+    "operator",
+    "compare",
+    "logic",
+    "switch",
+    "hero.getX",
+    "hero.getY",
+    "hero.getFacing",
+    "hero.getTurn",
+    "Compass",
+    "method",
+    "params",
+    "return"
+  ]
+}

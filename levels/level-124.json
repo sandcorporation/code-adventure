@@ -1,0 +1,57 @@
+{
+  "schema": 1,
+  "id": "level-124",
+  "title": "걸어서 재기",
+  "map": [
+    "###########",
+    "#S.......T#",
+    "#####.#####",
+    "#####E#####",
+    "###########"
+  ],
+  "heroDir": "E",
+  "turnLimit": 20,
+  "stars": {
+    "escape": true,
+    "treasure": true,
+    "code": {
+      "uses": [
+        "return"
+      ]
+    }
+  },
+  "startCode": "int walkToWall() {\n    int n = 0;\n    while (hero.canStep()) {\n        hero.step();\n        n++;\n    }\n}\n\npublic void run() {\n    int n = walkToWall();\n    hero.turn(Direction.LEFT);\n    hero.turn(Direction.LEFT);\n    hero.step(n / 2);\n    hero.turn(Direction.LEFT);\n    hero.step(2);\n}",
+  "visible": "method",
+  "api": [
+    "hero.step",
+    "hero.turn",
+    "hero.turnLeft",
+    "hero.turnRight",
+    "Direction",
+    "for",
+    "if",
+    "else",
+    "hero.isBlocked",
+    "hero.canStep",
+    "hero.isTrapAhead",
+    "hero.isEnemyAhead",
+    "while",
+    "do",
+    "nested",
+    "break",
+    "continue",
+    "variable",
+    "operator",
+    "compare",
+    "logic",
+    "switch",
+    "hero.getX",
+    "hero.getY",
+    "hero.getFacing",
+    "hero.getTurn",
+    "Compass",
+    "method",
+    "params",
+    "return"
+  ]
+}

@@ -1,0 +1,58 @@
+{
+  "schema": 1,
+  "id": "level-133",
+  "title": "좌표로 가기",
+  "map": [
+    "###########",
+    "#S.....####",
+    "######.####",
+    "######T####",
+    "######...E#",
+    "###########"
+  ],
+  "heroDir": "E",
+  "turnLimit": 16,
+  "stars": {
+    "escape": true,
+    "treasure": true,
+    "code": {
+      "uses": [
+        "return"
+      ]
+    }
+  },
+  "startCode": "int toX(int x) {\n    return hero.getX() - x;\n}\n\nint toY(int y) {\n    return y - hero.getY();\n}\n\npublic void run() {\n    hero.step(toX(6));\n    hero.turn(Direction.RIGHT);\n    hero.step(toY(4));\n    hero.turn(Direction.LEFT);\n    hero.step(toX(9));\n}",
+  "visible": "method",
+  "api": [
+    "hero.step",
+    "hero.turn",
+    "hero.turnLeft",
+    "hero.turnRight",
+    "Direction",
+    "for",
+    "if",
+    "else",
+    "hero.isBlocked",
+    "hero.canStep",
+    "hero.isTrapAhead",
+    "hero.isEnemyAhead",
+    "while",
+    "do",
+    "nested",
+    "break",
+    "continue",
+    "variable",
+    "operator",
+    "compare",
+    "logic",
+    "switch",
+    "hero.getX",
+    "hero.getY",
+    "hero.getFacing",
+    "hero.getTurn",
+    "Compass",
+    "method",
+    "params",
+    "return"
+  ]
+}

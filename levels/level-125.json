@@ -1,0 +1,62 @@
+{
+  "schema": 1,
+  "id": "level-125",
+  "title": "걸음 세기",
+  "map": [
+    "######",
+    "#.####",
+    "#.####",
+    "#T####",
+    "#.####",
+    "#...E#",
+    "#.####",
+    "#.####",
+    "#S####",
+    "######"
+  ],
+  "heroDir": "N",
+  "turnLimit": 20,
+  "stars": {
+    "escape": true,
+    "treasure": true,
+    "code": {
+      "uses": [
+        "return"
+      ]
+    }
+  },
+  "startCode": "int walkToWall() {\n    int n = 0;\n    while (hero.canStep()) {\n        hero.step();\n        // n 을 하나 늘리세요\n    }\n    return 0;   // 걸은 걸음 수를 돌려주세요\n}\n\npublic void run() {\n    int n = walkToWall();\n    hero.turn(Direction.LEFT);\n    hero.turn(Direction.LEFT);\n    hero.step(n - 3);\n    hero.turn(Direction.LEFT);\n    hero.step(3);\n}",
+  "visible": "method",
+  "api": [
+    "hero.step",
+    "hero.turn",
+    "hero.turnLeft",
+    "hero.turnRight",
+    "Direction",
+    "for",
+    "if",
+    "else",
+    "hero.isBlocked",
+    "hero.canStep",
+    "hero.isTrapAhead",
+    "hero.isEnemyAhead",
+    "while",
+    "do",
+    "nested",
+    "break",
+    "continue",
+    "variable",
+    "operator",
+    "compare",
+    "logic",
+    "switch",
+    "hero.getX",
+    "hero.getY",
+    "hero.getFacing",
+    "hero.getTurn",
+    "Compass",
+    "method",
+    "params",
+    "return"
+  ]
+}

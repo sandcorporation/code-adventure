@@ -1,0 +1,59 @@
+{
+  "schema": 1,
+  "id": "level-138",
+  "title": "지그재그",
+  "map": [
+    "#########",
+    "#S......#",
+    "#######.#",
+    "#.......#",
+    "#.#######",
+    "#...T...#",
+    "#######.#",
+    "#E......#",
+    "#########"
+  ],
+  "heroDir": "E",
+  "turnLimit": 40,
+  "stars": {
+    "escape": true,
+    "treasure": true,
+    "code": {
+      "maxLines": 8
+    }
+  },
+  "startCode": "int walkToWall() {\n    int n = 0;\n    while (hero.canStep()) {\n        hero.step();\n        n++;\n    }\n    return n;\n}\n\n// void bend(Direction d) 메서드를 만드세요: d 쪽으로 돌고, 두 칸 가고, 다시 d 쪽으로 돕니다.\npublic void run() {\n    int n = walkToWall();\n    bend(Direction.RIGHT);\n    hero.step(n);\n    // 이어서 지그재그 복도를 끝까지 가 보세요\n}",
+  "visible": "method",
+  "api": [
+    "hero.step",
+    "hero.turn",
+    "hero.turnLeft",
+    "hero.turnRight",
+    "Direction",
+    "for",
+    "if",
+    "else",
+    "hero.isBlocked",
+    "hero.canStep",
+    "hero.isTrapAhead",
+    "hero.isEnemyAhead",
+    "while",
+    "do",
+    "nested",
+    "break",
+    "continue",
+    "variable",
+    "operator",
+    "compare",
+    "logic",
+    "switch",
+    "hero.getX",
+    "hero.getY",
+    "hero.getFacing",
+    "hero.getTurn",
+    "Compass",
+    "method",
+    "params",
+    "return"
+  ]
+}

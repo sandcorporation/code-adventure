@@ -1,0 +1,58 @@
+{
+  "schema": 1,
+  "id": "level-126",
+  "title": "복도 길이",
+  "map": [
+    "############",
+    "#S........T#",
+    "#######.####",
+    "#######.####",
+    "#######E####",
+    "############"
+  ],
+  "heroDir": "E",
+  "turnLimit": 21,
+  "stars": {
+    "escape": true,
+    "treasure": true,
+    "code": {
+      "uses": [
+        "return"
+      ]
+    }
+  },
+  "startCode": "// int measure() 메서드를 만들어 벽까지 걸어가며 걸음 수를 돌려주세요\n\npublic void run() {\n    int n = measure();\n    hero.turn(Direction.LEFT);\n    hero.turn(Direction.LEFT);\n    hero.step(n / 3);\n    hero.turn(Direction.LEFT);\n    hero.step(3);\n}",
+  "visible": "method",
+  "api": [
+    "hero.step",
+    "hero.turn",
+    "hero.turnLeft",
+    "hero.turnRight",
+    "Direction",
+    "for",
+    "if",
+    "else",
+    "hero.isBlocked",
+    "hero.canStep",
+    "hero.isTrapAhead",
+    "hero.isEnemyAhead",
+    "while",
+    "do",
+    "nested",
+    "break",
+    "continue",
+    "variable",
+    "operator",
+    "compare",
+    "logic",
+    "switch",
+    "hero.getX",
+    "hero.getY",
+    "hero.getFacing",
+    "hero.getTurn",
+    "Compass",
+    "method",
+    "params",
+    "return"
+  ]
+}

@@ -1,0 +1,73 @@
+{
+  "schema": 1,
+  "id": "level-131",
+  "title": "문 두 개",
+  "map": [
+    "#############",
+    "#S....T....E#",
+    "#############"
+  ],
+  "heroDir": "E",
+  "turnLimit": 17,
+  "doors": [
+    {
+      "id": "d1",
+      "x": 4,
+      "y": 1,
+      "open": 3,
+      "closed": 1,
+      "phase": 0
+    },
+    {
+      "id": "d2",
+      "x": 8,
+      "y": 1,
+      "open": 3,
+      "closed": 1,
+      "phase": 2
+    }
+  ],
+  "stars": {
+    "escape": true,
+    "treasure": true,
+    "code": {
+      "uses": [
+        "return"
+      ]
+    }
+  },
+  "startCode": "// 문마다 시작 시각(phase)이 달라요. 그만큼 더해서 따져 보세요.\nboolean doorSafe(int phase) {\n    return (hero.getTurn() + 0) % 4 != 2;\n}\n\npublic void run() {\n    hero.step(2);\n    while (!doorSafe(0)) {\n        hero.turnLeft();\n        hero.turnRight();\n    }\n    hero.step(4);\n    while (!doorSafe(2)) {\n        hero.turnLeft();\n        hero.turnRight();\n    }\n    hero.step(4);\n}",
+  "visible": "method",
+  "api": [
+    "hero.step",
+    "hero.turn",
+    "hero.turnLeft",
+    "hero.turnRight",
+    "Direction",
+    "for",
+    "if",
+    "else",
+    "hero.isBlocked",
+    "hero.canStep",
+    "hero.isTrapAhead",
+    "hero.isEnemyAhead",
+    "while",
+    "do",
+    "nested",
+    "break",
+    "continue",
+    "variable",
+    "operator",
+    "compare",
+    "logic",
+    "switch",
+    "hero.getX",
+    "hero.getY",
+    "hero.getFacing",
+    "hero.getTurn",
+    "Compass",
+    "method",
+    "params",
+    "return"
+  ]
+}

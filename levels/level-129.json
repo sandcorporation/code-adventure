@@ -1,0 +1,81 @@
+{
+  "schema": 1,
+  "id": "level-129",
+  "title": "내가 만드는 안전 검사",
+  "map": [
+    "############",
+    "#S....T...E#",
+    "############"
+  ],
+  "heroDir": "E",
+  "turnLimit": 24,
+  "traps": [
+    {
+      "id": "t1",
+      "x": 3,
+      "y": 1,
+      "on": 2,
+      "off": 2,
+      "phase": 0
+    },
+    {
+      "id": "t2",
+      "x": 6,
+      "y": 1,
+      "on": 1,
+      "off": 2,
+      "phase": 0
+    },
+    {
+      "id": "t3",
+      "x": 9,
+      "y": 1,
+      "on": 2,
+      "off": 3,
+      "phase": 0
+    }
+  ],
+  "stars": {
+    "escape": true,
+    "treasure": true,
+    "code": {
+      "uses": [
+        "return"
+      ]
+    }
+  },
+  "startCode": "// boolean safe() 메서드를 만들어 한 칸 앞으로 가도 되면 true 를 돌려주세요\n\npublic void run() {\n    for (int i = 0; i < 9; i++) {\n        while (!safe()) {\n            hero.turnLeft();\n            hero.turnRight();\n        }\n        hero.step();\n    }\n}",
+  "visible": "method",
+  "api": [
+    "hero.step",
+    "hero.turn",
+    "hero.turnLeft",
+    "hero.turnRight",
+    "Direction",
+    "for",
+    "if",
+    "else",
+    "hero.isBlocked",
+    "hero.canStep",
+    "hero.isTrapAhead",
+    "hero.isEnemyAhead",
+    "while",
+    "do",
+    "nested",
+    "break",
+    "continue",
+    "variable",
+    "operator",
+    "compare",
+    "logic",
+    "switch",
+    "hero.getX",
+    "hero.getY",
+    "hero.getFacing",
+    "hero.getTurn",
+    "Compass",
+    "method",
+    "params",
+    "return"
+  ]
+}
