@@ -164,9 +164,59 @@ jobs:
       - run: ./gradlew runtimeDeps --console=plain
       - run: node --test scripts/install/third-party.test.mjs
 
+  # 설치본 길: 설치 묶음만으로 Docker 에 띄워 학생(1단계·F10·힌트)·강사(반 진도·호출)를 브라우저로 끝까지 누른다.
+  install:
+    needs: gate
+    if: needs.gate.outputs.run == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: main }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21, cache: gradle }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: web/package-lock.json }
+      - uses: docker/setup-buildx-action@v3
+      # release.yml 의 이미지 잡과 같은 캐시를 쓴다
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          load: true
+          tags: dungeon-install-e2e:0.0.0-e2e
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+      - run: ./gradlew runtimeDeps --console=plain
+      - run: npm ci
+        working-directory: web
+      - id: pw
+        run: echo "v=$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
+        working-directory: web
+      - uses: actions/cache@v4
+        id: pwcache
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.pw.outputs.v }}
+      - run: npx playwright install --with-deps chromium
+        if: steps.pwcache.outputs.cache-hit != 'true'
+        working-directory: web
+      - run: npx playwright install-deps chromium
+        if: steps.pwcache.outputs.cache-hit == 'true'
+        working-directory: web
+      - run: scripts/install/e2e.sh dungeon-install-e2e 0.0.0-e2e
+        env:
+          SHOTS_DIR: ${{ runner.temp }}/install-shots
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: install-shots
+          path: ${{ runner.temp }}/install-shots
+          if-no-files-found: ignore
+          retention-days: 7
+
   # 이 잡이 초록인 run 만 「마지막 초록」으로 센다(scripts/ci/last-green.sh). 건너뛴 run 에선 skipped.
   full-check:
-    needs: [gate, engine, backend, web, assets, runner, repo-rules]
+    needs: [gate, engine, backend, web, assets, runner, repo-rules, install]
     if: always() && needs.gate.outputs.run == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
