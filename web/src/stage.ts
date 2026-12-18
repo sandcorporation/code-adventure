@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { createModel, type Action, type AssetId, type Model } from "./assets";
 import { fitCamera } from "./camera-fit";
 import { placeAt, type Player } from "./player";
+import { regionOf, regionPalette, type Region } from "./regions";
 import { onThemeChange, palette, type Palette } from "./theme";
 import type { LevelData } from "./trace";
 import { World } from "./world";
@@ -40,31 +41,35 @@ export class Stage {
   private world: World;
   private readonly tracked: Record<string, Model> = {};
   private lastTime = performance.now();
+  private readonly region: Region;
   private readonly offTheme: () => void;
   private readonly resizer: ResizeObserver;
 
   constructor(private readonly host: HTMLElement, private readonly level: LevelData, private player: Player) {
     this.world = new World(player.trace);
+    this.region = regionOf(level.id);
     // 그림자는 어디서도 쓰지 않는다(벽이 그림자를 드리우지 않는다).
     this.renderer.shadowMap.enabled = false;
     this.renderer.setPixelRatio(window.devicePixelRatio);
     host.prepend(this.renderer.domElement);
     this.renderer.domElement.dataset.role = "stage";
 
-    this.scene.add(new THREE.AmbientLight(undefined, 2.2));
-    const sun = new THREE.DirectionalLight(undefined, 1.4);
-    sun.position.set(4, 10, 6);
+    const { light, fog } = this.region;
+    this.scene.add(new THREE.AmbientLight(light.ambient.color, light.ambient.intensity));
+    const sun = new THREE.DirectionalLight(light.sun.color, light.sun.intensity);
+    sun.position.set(...light.sun.position);
     sun.castShadow = false;
     this.scene.add(sun);
+    if (fog) this.scene.fog = new THREE.Fog(fog.color, fog.near, fog.far);
 
     const doorCells = new Map([...this.world.doorCells].map(([id, c]) => [`${c.x},${c.y}`, id]));
     const trapCells = new Map([...this.world.trapCells].map(([id, c]) => [`${c.x},${c.y}`, id]));
     level.map.forEach((row, y) => {
       [...row].forEach((ch, x) => {
-        const floor = this.place("floor", x, y, (x + y) % 2 === 1);
+        const floor = this.place(this.region.models.floor, x, y, (x + y) % 2 === 1);
         this.tracked[(x + y) % 2 === 1 ? "floorAlt" : "floor"] ??= floor;
         if (ch === "#") {
-          const w = this.place("wall", x, y);
+          const w = this.place(this.region.models.wall, x, y);
           this.walls.push(w);
           this.tracked.wall ??= w;
         }
@@ -167,7 +172,8 @@ export class Stage {
     this.fixtures.push({ model: this.place("spikes", x, y), kind: "trap", id });
   }
 
-  private paint(p: Palette): void {
+  private paint(theme: Palette): void {
+    const p = regionPalette(this.region, theme);
     this.scene.background = new THREE.Color(p["scene-bg"]);
     this.models.forEach((m) => m.paint(p));
   }

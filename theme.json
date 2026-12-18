@@ -68,9 +68,9 @@
       "code-bg": "#1a1d23",
       "scrim": "rgba(0,0,0,.5)",
       "scene-bg": "#14161b",
-      "floor": "#2b2f38",
-      "floor2": "#262a32",
-      "wall": "#4a5160",
+      "floor": "#566071",
+      "floor2": "#4d5667",
+      "wall": "#15171c",
       "hero": "#4f86e8"
     }
   }

@@ -1,0 +1,28 @@
+{
+  "fallback": "ruined-entrance",
+  "chapters": [
+    "ruined-entrance",
+    "echo-cave",
+    "ruined-entrance",
+    "ruined-entrance",
+    "ruined-entrance",
+    "ruined-entrance",
+    "ruined-entrance",
+    "ruined-entrance",
+    "ruined-entrance",
+    "ruined-entrance"
+  ],
+  "default": {
+    "models": { "floor": "floor", "wall": "wall" },
+    "palette": {},
+    "light": {
+      "ambient": { "color": "#ffffff", "intensity": 2.2 },
+      "sun": { "color": "#ffffff", "intensity": 1.4, "position": [4, 10, 6] }
+    },
+    "fog": null
+  },
+  "regions": {
+    "ruined-entrance": { "name": "무너진 입구" },
+    "echo-cave": { "name": "메아리 동굴" }
+  }
+}
