@@ -118,6 +118,25 @@ jobs:
       - run: npm test && npm run check
         working-directory: assets
 
+  runner:
+    needs: gate
+    if: needs.gate.outputs.run == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: main }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21, cache: gradle }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: web/package-lock.json }
+      - run: ./gradlew :engine:testClasses --console=plain
+      - run: npm ci
+        working-directory: web
+      # 실행기 계약 시험: TeaVM 구현의 Trace == JVM 직접 실행의 Trace
+      - run: npm run test:runner
+        working-directory: web
+
   repo-rules:
     needs: gate
     if: needs.gate.outputs.run == 'true'
@@ -132,7 +151,7 @@ jobs:
 
   # 이 잡이 초록인 run 만 「마지막 초록」으로 센다(scripts/ci/last-green.sh). 건너뛴 run 에선 skipped.
   full-check:
-    needs: [gate, engine, backend, web, assets, repo-rules]
+    needs: [gate, engine, backend, web, assets, runner, repo-rules]
     if: always() && needs.gate.outputs.run == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10

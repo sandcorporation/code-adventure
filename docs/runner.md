@@ -1,0 +1,32 @@
+# 실행기
+
+`web/src/runner/types.ts` 의 `Runner` 계약. 구현은 갈아 끼운다.
+
+```ts
+compile(source, level) → { diagnostics, compiled? }   // 오류가 있으면 compiled 없음
+run(compiled, level, { wallMs }) → Trace               // wallMs 를 넘기면 끊고 end.reason = "timeout"
+warmUp?()                                              // 화면이 뜨는 동안 빈 코드를 한 번 컴파일
+```
+
+| 구현 | 어디서 | 시간 한도 |
+|---|---|---|
+| `TeaVmRunner` (`teavm-runner.ts`) | 브라우저. 컴파일 Worker(javac+TeaVM, 계속 떠 있음) + 실행마다 새 Worker | 실행 Worker 를 `terminate()` |
+| `JvmRunner` (`node/jvm-runner.ts`) | Node. `javac` + `java`(엔진 클래스 폴더 필요) — 계약 시험의 기준 | 프로세스를 죽임 |
+| `NodeTeaVmRunner` (`node/node-teavm.ts`) | Node. Worker 없이 같은 TeaVM 도구 | 못 건다 |
+
+## TeaVM 구현의 속
+
+- 자산 `web/public/teavm/`(gitignore): `npm run prepare:runner` 가 teavm-javac 산출물을 받아 SHA-256 으로 확인하고(`scripts/prepare-runner.mjs`에 고정), 엔진 소스 묶음 `engine-sources.json` 을 만든다. `npm run build` 앞에서 저절로 돈다.
+- 컴파일마다 엔진 소스 + 학생 소스 + 진입점(`RunnerMain`, 단계 JSON 이 문자열로 박힘)을 javac 로 컴파일하고 TeaVM 으로 wasm 을 만든다. wasm 의 stdout 한 줄이 Trace JSON 이다.
+- 엔진 소스 중 브라우저에 없는 것은 `engine/src/browser/java/` 의 대역이 같은 경로를 덮는다: `JvmLines`(호출 스택 줄 번호 → 늘 -1), `Concepts`(JavaParser 가 브라우저에 없다).
+- 브라우저는 `Simulation.runInline`(스레드 없음, 소스 없음)을 부른다. 그래서 Trace 의 `turns[].line` 은 -1, 코드 별은 `pending` 이다.
+
+## 계약 시험
+
+`npm run test:runner`(`web/test/runner-contract.test.ts`, 먼저 `./gradlew :engine:testClasses`): `levels/` 의 모든 단계의 모범 답안·순진한 풀이에서 TeaVM 의 Trace 가 JVM 의 Trace 와 같다(줄 번호만 뺀다). 끝난 이유 넷(탈출·미도달·턴 한도·예외)과 컴파일 오류 줄도 비교한다. 새 실행기는 같은 시험을 통과해야 한다.
+
+`web/e2e/runner.spec.ts`(Playwright): `while(true)` 가 주 스레드를 멈추지 않고 한도 안에 시간 초과로 돌아온다.
+
+## 재측정
+
+`node web/scripts/measure-warm.mjs` — 주 스레드에서 CPU 4배 감속(CDP 감속은 Worker 에 안 걸린다), 새 컨텍스트마다 3회.

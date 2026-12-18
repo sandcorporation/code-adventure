@@ -8,7 +8,12 @@ public final class Simulation {
     /** 실행을 끝내려고 학생 코드 밖으로 빠져나가는 신호. 학생이 catch(Exception) 로 못 잡게 Error 로 둔다. */
     private static final class Stop extends Error {
         Stop() {
-            super(null, null, false, false);
+            super();
+        }
+
+        @Override
+        public synchronized Throwable fillInStackTrace() {
+            return this; // 스택을 안 채운다(던질 때마다 비싸다). TeaVM 에 없는 protected 생성자 대신 이 길로.
         }
     }
 
@@ -76,19 +81,9 @@ public final class Simulation {
     public static Trace run(Level level, Adventure student, String source) {
         Simulation sim = new Simulation(level);
         student.attach(new Hero(sim));
-        Thread t = new Thread(() -> {
-            try {
-                student.run();
-                sim.finishIfOpen(Trace.End.FAILED, "출구에 닿기 전에 코드가 끝났다");
-            } catch (Stop stop) {
-                // 탈출 또는 턴 한도로 끝남. 이유는 이미 기록됨
-            } catch (Throwable e) {
-                sim.finishIfOpen(Trace.End.EXCEPTION,
-                        e.getClass().getSimpleName() + (e.getMessage() == null ? "" : ": " + e.getMessage()));
-            }
-        }, "student-code");
+        Thread t = new Thread(() -> sim.execute(student), "student-code");
         t.setDaemon(true);
-        t.setPriority(Thread.MIN_PRIORITY);
+        t.setPriority(1); // Thread.MIN_PRIORITY (TeaVM 의 Thread 에는 상수가 없다)
         t.start();
         try {
             t.join(level.timeLimitMs);
@@ -97,6 +92,30 @@ public final class Simulation {
         }
         sim.finishIfOpen(Trace.End.TIMEOUT, "너무 오래 걸렸다 (실행 시간 " + level.timeLimitMs + "ms 초과)");
         return sim.judge(source);
+    }
+
+    /** 학생 코드를 이 스레드에서 끝까지 돌리고 끝난 이유를 기록한다. */
+    private void execute(Adventure student) {
+        try {
+            student.run();
+            finishIfOpen(Trace.End.FAILED, "출구에 닿기 전에 코드가 끝났다");
+        } catch (Stop stop) {
+            // 탈출 또는 턴 한도로 끝남. 이유는 이미 기록됨
+        } catch (Throwable e) {
+            finishIfOpen(Trace.End.EXCEPTION,
+                    e.getClass().getSimpleName() + (e.getMessage() == null ? "" : ": " + e.getMessage()));
+        }
+    }
+
+    /**
+     * 스레드 없이 호출한 스레드에서 돌린다 — 스레드가 없는 브라우저(TeaVM)용. 시간 한도는 실행기가 Worker 를 끊어 지킨다.
+     * 코드 별 판정에 쓰는 구문 분석기(JavaParser)는 브라우저에 없어서 소스를 받지 않는다(코드 별은 pending).
+     */
+    public static Trace runInline(Level level, Adventure student) {
+        Simulation sim = new Simulation(level);
+        student.attach(new Hero(sim));
+        sim.execute(student);
+        return sim.judge(null);
     }
 
     synchronized void act(String action, int line) {

@@ -1,0 +1,98 @@
+// 실행기 계약 시험: 같은 단계·같은 학생 코드에서 TeaVM 구현의 Trace 가 JVM 직접 실행의 Trace 와 같다.
+// 새 실행기를 붙일 때도 이 시험을 통과해야 한다(목록 `runners` 에 더한다).
+import assert from "node:assert/strict";
+import { readFileSync, readdirSync } from "node:fs";
+import { dirname, join, resolve } from "node:path";
+import { after, before, describe, test } from "node:test";
+import { fileURLToPath } from "node:url";
+import { NodeTeaVmRunner } from "../src/runner/node/node-teavm.ts";
+import { JvmRunner } from "../src/runner/node/jvm-runner.ts";
+import type { LevelSource, Runner, Trace } from "../src/runner/types.ts";
+
+const here = dirname(fileURLToPath(import.meta.url));
+const root = resolve(here, "..", "..");
+const levelsDir = join(root, "levels");
+const LIMITS = { wallMs: 20_000 };
+
+const jvm = new JvmRunner({
+  classpath: [join(root, "engine/build/classes/java/main"), join(root, "engine/build/classes/java/test")],
+});
+const teavm = new NodeTeaVmRunner(join(here, "..", "public", "teavm"));
+
+/** TeaVM 은 호출 스택의 줄 번호를 못 읽어 line 이 늘 -1 이다(docs/trace-format.md). 줄 번호만 빼고 모두 같아야 한다. */
+function withoutLines(t: Trace): Trace {
+  return { ...t, turns: t.turns.map((x) => ({ ...x, line: -1 })) };
+}
+
+async function traceOf(r: Runner, source: string, level: LevelSource): Promise<Trace> {
+  const c = await r.compile(source, level);
+  assert.deepEqual(c.diagnostics.filter((d) => d.severity === "error"), [], `${r.name} 컴파일 진단`);
+  assert.ok(c.compiled, `${r.name} 가 결과물을 안 돌려줬다`);
+  return r.run(c.compiled, level, LIMITS);
+}
+
+function levelOf(id: string): LevelSource {
+  return { id, json: readFileSync(join(levelsDir, `${id}.json`), "utf8") };
+}
+
+const ids = readdirSync(levelsDir)
+  .filter((n) => /^level-\d{3}\.json$/.test(n))
+  .map((n) => n.replace(/\.json$/, ""))
+  .sort();
+
+before(async () => {
+  await teavm.warmUp();
+});
+after(() => {
+  jvm.dispose();
+  teavm.dispose();
+});
+
+describe("실행기 계약: TeaVM == JVM", () => {
+  assert.ok(ids.length > 0, "levels/ 에 단계가 없다");
+  for (const id of ids) {
+    for (const kind of ["solution", "naive"]) {
+      test(`${id} ${kind}`, async () => {
+        const level = levelOf(id);
+        const source = readFileSync(join(levelsDir, `${id}.${kind}.java`), "utf8");
+        const expected = await traceOf(jvm, source, level);
+        const actual = await traceOf(teavm, source, level);
+        assert.deepEqual(actual, withoutLines(expected));
+        // JVM 쪽은 줄 번호가 실제로 채워진다(되감기·한 턴 실행이 쓴다).
+        assert.ok(expected.turns.every((t) => t.line >= 1), "JVM Trace 에 줄 번호가 빠졌다");
+      });
+    }
+  }
+
+  const level = levelOf(ids[0]);
+  const wrap = (body: string) => `import kr.sandcorp.dungeon.Adventure;\npublic class Student extends Adventure {\n    public void run() {\n${body}\n    }\n}\n`;
+
+  test("코드가 출구 전에 끝나면 failed", async () => {
+    const src = wrap("        hero.step();");
+    assert.deepEqual((await traceOf(teavm, src, level)).end, (await traceOf(jvm, src, level)).end);
+  });
+
+  test("hero 를 부르는 무한 루프는 턴 한도로 timeout", async () => {
+    const src = wrap("        while (true) { hero.turnLeft(); }");
+    const a = await traceOf(teavm, src, level);
+    assert.equal(a.end.reason, "timeout");
+    assert.deepEqual(a, withoutLines(await traceOf(jvm, src, level)));
+  });
+
+  test("학생 코드 예외는 exception", async () => {
+    const src = wrap("        int[] a = new int[1];\n        a[2] = 1;");
+    const a = await traceOf(teavm, src, level);
+    assert.equal(a.end.reason, "exception");
+    assert.equal((await traceOf(jvm, src, level)).end.reason, "exception");
+  });
+
+  test("컴파일 오류는 두 구현이 같은 줄을 가리킨다", async () => {
+    const src = wrap("        hero.step()\n        hero.step();");
+    const [j, t] = await Promise.all([jvm.compile(src, level), teavm.compile(src, level)]);
+    assert.equal(j.compiled, undefined);
+    assert.equal(t.compiled, undefined);
+    const lines = (ds: typeof j.diagnostics) => ds.filter((d) => d.severity === "error").map((d) => d.line);
+    assert.deepEqual(lines(t.diagnostics), lines(j.diagnostics));
+    assert.deepEqual(lines(t.diagnostics), [4]);
+  });
+});

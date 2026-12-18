@@ -1,5 +1,6 @@
 import "./style.css";
 import { Editor, RUN_EVENT, type EditorLevel, type RunDetail } from "./editor";
+import { TeaVmRunner } from "./runner/teavm-runner";
 
 interface LevelJson extends EditorLevel {
   id: string;
@@ -29,3 +30,8 @@ if (app) {
     (window as unknown as { __lastRun?: RunDetail }).__lastRun = (e as CustomEvent<RunDetail>).detail;
   });
 }
+
+// 실행기: 화면이 뜨는 동안 Worker 에서 javac·TeaVM 을 올리고 빈 코드를 한 번 컴파일해 데운다(학생의 첫 실행이 느리지 않게).
+const runner = new TeaVmRunner();
+void runner.warmUp().catch((e) => console.error("실행기 데우기 실패", e));
+if (import.meta.env.DEV) (window as unknown as { __runner?: TeaVmRunner }).__runner = runner;
