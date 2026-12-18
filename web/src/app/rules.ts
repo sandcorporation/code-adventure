@@ -70,10 +70,16 @@ export function isHiddenOpen(catalog: Catalog, p: Progress, id: string): boolean
   return c !== null && catalog.get(id) !== undefined && chapterComplete(catalog, p, c);
 }
 
-/** 단계 id 를 지금 열 수 있는가: 숨은 던전은 열쇠가 필요하고, 그 밖(챕터 단계·시험용)은 막지 않는다. */
+/**
+ * 단계 id 를 지금 열 수 있는가(서버가 제출을 받아 주는가도 같은 판정이다 — 같은 표 `levels/unlock-cases.json` 을 양쪽 시험이 돈다).
+ * 숨은 던전은 열쇠(챕터 완주), 보스방은 챕터 별 관문이 필요하다. 그 밖(앞 단계를 풀어야 열리는 일반 단계·시험용)은 막지 않는다.
+ */
 export function canEnter(catalog: Catalog, p: Progress, id: string): boolean {
   const n = levelNumber(id);
-  return n !== null && hiddenChapterOf(n) !== null ? isHiddenOpen(catalog, p, id) : true;
+  if (n === null) return true;
+  if (hiddenChapterOf(n) !== null) return isHiddenOpen(catalog, p, id);
+  if (chapterOf(n) !== null && isBossNumber(n)) return isOpen(catalog, p, n);
+  return true;
 }
 
 /** 진도 → 열림 상태 전부. 서버 재판정은 이 값을 저장된 것과 견준다. */

@@ -26,6 +26,7 @@ COPY --from=web /src/web/dist backend/src/main/resources/static
 RUN ./gradlew --no-daemon :backend:bootJar -x test --console=plain \
  && cp backend/build/libs/*.jar /app.jar
 
+# 설치본 compose 는 파일 시스템을 읽기 전용(/tmp 는 exec 금지 메모리 디스크)으로 열어서, SQLite 네이티브 라이브러리는 /data 볼륨에 푼다.
 # 서버가 제출 코드를 다시 컴파일해 별을 재판정한다(javac 가 필요해서 JRE 가 아니라 JDK).
 FROM eclipse-temurin:21-jdk
 RUN useradd --system --uid 10001 --home-dir /data dungeon && mkdir -p /data && chown dungeon /data
@@ -35,7 +36,7 @@ ENV DUNGEON_DATA_DIR=/data \
     SERVER_PORT=8080 \
     SERVER_COMPRESSION_ENABLED=true \
     SERVER_COMPRESSION_MIME_TYPES=text/html,text/css,application/javascript,text/javascript,application/json,application/wasm,application/octet-stream,model/gltf-binary \
-    JAVA_TOOL_OPTIONS="-XX:MaxRAMPercentage=70"
+    JAVA_TOOL_OPTIONS="-XX:MaxRAMPercentage=70 -Dorg.sqlite.tmpdir=/data"
 VOLUME /data
 EXPOSE 8080
 ENTRYPOINT ["java", "-jar", "/app/app.jar"]

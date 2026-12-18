@@ -2,6 +2,20 @@ services:
   dungeon:
     image: ${DUNGEON_IMAGE:-ghcr.io/sandcorporation/dungeon:latest}
     restart: unless-stopped
+    # 학생 코드를 판정하는 서버라서 컨테이너를 좁게 연다: 비루트, 읽기 전용 파일 시스템(쓰는 곳은 /data 볼륨과 /tmp 메모리 디스크뿐),
+    # 권한 없음, 메모리·CPU·프로세스 수 상한. 판정 JVM 은 이 안에서 한 번 더 보안 관리자로 파일·네트워크·프로세스를 막는다(docs/progress.md).
+    user: "10001:10001"
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,size=128m
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    init: true
+    mem_limit: ${DUNGEON_MEMORY:-2g}
+    memswap_limit: ${DUNGEON_MEMORY:-2g}
+    cpus: ${DUNGEON_CPUS:-2}
+    pids_limit: ${DUNGEON_PIDS:-512}
     ports:
       - "${DUNGEON_PORT:-8080}:8080"
     environment:

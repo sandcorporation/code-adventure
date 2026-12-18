@@ -22,7 +22,7 @@ import org.springframework.stereotype.Component;
 /**
  * 제출 코드를 규칙 엔진으로 다시 돌려 별을 판정한다. 학생 코드는 서버 프로세스 안에서 돌리지 않는다:
  * 컴파일·허용 목록 검사·실행을 모두 따로 띄운 JVM({@code kr.sandcorp.dungeon.JudgeCli})이 하고, 이 쪽은 결과 파일만 읽는다.
- * 그 JVM 은 힙이 작고 환경 변수가 비어 있고 시간 안에 안 끝나면 죽인다. 한꺼번에 도는 수는 {@code dungeon.judge.concurrency} 로 막는다.
+ * 그 JVM 은 힙이 작고 환경 변수가 비어 있고 보안 관리자가 학생 코드의 파일·네트워크·프로세스 접근을 막고 시간 안에 안 끝나면 죽인다. 한꺼번에 도는 수는 {@code dungeon.judge.concurrency} 로 막는다.
  */
 @Component
 public class JudgeRunner {
@@ -75,10 +75,12 @@ public class JudgeRunner {
             Files.writeString(level, levelJson, StandardCharsets.UTF_8);
             Files.writeString(src, source, StandardCharsets.UTF_8);
 
-            List<String> cmd = new ArrayList<>(List.of(
-                    Path.of(System.getProperty("java.home"), "bin", "java").toString(),
-                    "-Xmx" + maxHeap, "-Xss1m", "-XX:+UseSerialGC", "-XX:TieredStopAtLevel=1", "-Xshare:auto",
-                    "-Djava.io.tmpdir=" + dir,
+            Path policy = dir.resolve("judge.policy");
+            Files.writeString(policy, policyFor(classpath), StandardCharsets.UTF_8);
+            List<String> cmd = new ArrayList<>();
+            cmd.add(Path.of(System.getProperty("java.home"), "bin", "java").toString());
+            cmd.addAll(hardenedJvmArgs(maxHeap, dir, policy));
+            cmd.addAll(List.of(
                     "-cp", String.join(File.pathSeparator, classpath.stream().map(Path::toString).toList()),
                     "kr.sandcorp.dungeon.JudgeCli", level.toString(), src.toString(), out.toString()));
             ProcessBuilder pb = new ProcessBuilder(cmd).directory(dir.toFile());
@@ -105,6 +107,36 @@ public class JudgeRunner {
         } finally {
             if (dir != null) delete(dir);
         }
+    }
+
+    /**
+     * 판정 JVM 실행 인자. 컨테이너가 파일 시스템·사용자·메모리·프로세스 수를 막는 위에, JVM 안에서도 학생 코드가 닿는 것을 닫는다:
+     * 보안 관리자를 켜고 정책 파일은 엔진·구문 분석기 클래스 경로에만 모든 권한을 준다. 학생 클래스는 아무 권한이 없어서
+     * 파일 읽기·쓰기, 소켓 접속·이름 풀이, 프로세스 띄우기, 시스템 속성·환경 변수 읽기, JVM 끝내기가 모두 SecurityException 이다
+     * (클래스 허용 목록이 먼저 막고, 이것이 한 겹 더). JDK 21 까지 쓸 수 있는 방식이라 JDK 를 올릴 때 이 시험({@code JudgeSandboxTest})이 먼저 깨진다.
+     */
+    static List<String> hardenedJvmArgs(String maxHeap, Path tmpDir, Path policy) {
+        return List.of(
+                "-Xmx" + maxHeap, "-Xss1m", "-XX:+UseSerialGC", "-XX:TieredStopAtLevel=1", "-Xshare:auto",
+                "-XX:MaxMetaspaceSize=128m", "-XX:MaxDirectMemorySize=32m", "-XX:-UsePerfData",
+                "-Djava.io.tmpdir=" + tmpDir,
+                "-Djava.security.manager",
+                "-Djava.security.policy=" + policy);
+    }
+
+    /** 클래스 경로의 jar·폴더(엔진 쪽 코드)에만 모든 권한을 주는 정책 글. 그 밖(학생 클래스)은 권한이 없다. */
+    static String policyFor(List<Path> trusted) {
+        StringBuilder b = new StringBuilder();
+        // 컴파일러 모듈은 이 JDK 의 기본 정책에 권한이 없다. 학생 클래스가 스택에 있으면 어차피 학생 쪽 권한(없음)으로 줄어든다.
+        for (String module : new String[] {"jdk.compiler", "java.compiler"}) {
+            b.append("grant codeBase \"jrt:/").append(module).append("\" { permission java.security.AllPermission; };\n");
+        }
+        for (Path p : trusted) {
+            String url = p.toAbsolutePath().toUri().toString().replaceFirst("^file:///", "file:/");
+            if (Files.isDirectory(p)) url = (url.endsWith("/") ? url : url + "/") + "-";
+            b.append("grant codeBase \"").append(url).append("\" { permission java.security.AllPermission; };\n");
+        }
+        return b.toString();
     }
 
     @SuppressWarnings("unchecked")

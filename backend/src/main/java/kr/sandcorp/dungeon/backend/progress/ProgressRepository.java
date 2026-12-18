@@ -46,6 +46,16 @@ public class ProgressRepository {
                 .list();
     }
 
+    /** 단계 id → 받은 별(열림 판정용). */
+    public Map<String, Stars> starsFor(long userId) {
+        Map<String, Stars> out = new LinkedHashMap<>();
+        jdbc.sql("SELECT level_id, star_escape, star_treasure, star_code FROM level_progress WHERE user_id = :u")
+                .param("u", userId)
+                .query((rs, n) -> out.put(rs.getString("level_id"), new Stars(rs.getInt("star_escape") == 1, rs.getInt("star_treasure") == 1, rs.getInt("star_code") == 1)))
+                .list();
+        return out;
+    }
+
     public Optional<LevelProgress> find(long userId, String levelId) {
         List<String> hints = jdbc.sql("SELECT stage FROM hint_use WHERE user_id = :u AND level_id = :l ORDER BY used_at, rowid")
                 .param("u", userId)

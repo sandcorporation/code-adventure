@@ -96,7 +96,7 @@ public class Solution extends Adventure {
 
 ## 진행 규칙
 
-`web/src/app/rules.ts`(순수 함수, 진도 → 열림 상태)가 정본이다.
+`web/src/app/rules.ts`(순수 함수, 진도 → 열림 상태)가 정본이다. 서버(`UnlockRules`)가 같은 열림 규칙으로 잠긴 단계 제출을 거절하며(`docs/progress.md`), 둘은 같은 표 `levels/unlock-cases.json` 을 시험으로 돈다 — 규칙을 바꾸면 표부터 고친다.
 
 - 보스방(챕터 20번째): 챕터 별이 60%(36개)에 닿으면 열린다.
 - 숨은 던전: 챕터 20단계를 모두 3별로 끝내면 `level-(900+챕터)`(챕터 1 = `level-901`)가 열리고, 같은 조건으로 챕터 완주 배지를 받는다. 챕터 목록 화면에는 두지 않고 결과 화면(열림 알림, `D` 키)에서만 들어간다.
