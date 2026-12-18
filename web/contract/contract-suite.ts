@@ -137,6 +137,73 @@ export function defineContract(shard: number, shards: number): void {
       assert.deepEqual(t, j);
     });
 
+    // 5·7층 새 API: 실제 5·7층 단계는 뒤 티켓이 만든다. 단계 데이터를 시험 안에서 만들어 두 구현이 같은 Trace·같은 별을 내는지 본다(변형 판 포함).
+    extra("5층 외친 수: 두 구현이 같고, 외친 수를 읽는 풀이만 모든 판의 보물을 줍는다", async () => {
+      const corridor = `#S${".".repeat(8)}E#`;
+      const wall = "#".repeat(corridor.length);
+      const mapOf = (shout: number) => [wall, corridor, [...corridor].map((_, x) => (x === 1 + shout ? "T" : "#")).join(""), wall];
+      const lv: LevelSource = {
+        id: "level-901",
+        json: JSON.stringify({
+          id: "level-901", map: mapOf(3), turnLimit: 80, shout: 3,
+          variants: [
+            { name: "한 마디", map: mapOf(1), shout: 1 },
+            { name: "다섯 마디", map: mapOf(5), shout: 5 },
+          ],
+        }),
+      };
+      const fetch = (n: string) =>
+        `        hero.step(${n});\n        hero.turnRight();\n        hero.step();\n        hero.turnRight();\n        hero.turnRight();\n        hero.step();\n        hero.turnRight();\n        while (hero.canStep()) { hero.step(); }`;
+      for (const [name, body, treasure] of [
+        ["외친 수", fetch("hero.getShout()"), "earned"],
+        ["굳은 수", fetch("3"), "missed"],
+      ] as const) {
+        const src = wrap(body);
+        const [j, t] = await Promise.all([traceOf(jvm, src, lv), traceOf(teavm, src, lv)]);
+        assert.equal(j.stars.treasure, treasure, name);
+        assert.deepEqual(t, j, name);
+      }
+    });
+
+    extra("5층 두 문 상태: 두 구현이 같고, 없는 문 번호는 exception", async () => {
+      const lv: LevelSource = {
+        id: "level-902",
+        json: JSON.stringify({
+          id: "level-902", map: ["#######", "#S..#E#", "#######"], turnLimit: 40,
+          doors: [{ id: "A", x: 2, y: 1, open: 1, closed: 1 }, { id: "B", x: 3, y: 1, open: 1, closed: 2 }],
+        }),
+      };
+      const wait = wrap("        hero.rest();\n        while (!(hero.isDoorOpen(1) && hero.isDoorOpen(2))) { hero.rest(); }\n        hero.turnLeft();");
+      const [j, t] = await Promise.all([traceOf(jvm, wait, lv), traceOf(teavm, wait, lv)]);
+      assert.equal(j.turns.length, 7); // 둘 다 열린 다음 턴(6) 까지 쉬고 돈다
+      assert.deepEqual(t, j);
+      const bad = wrap("        hero.isDoorOpen(3);");
+      const [bj, bt] = await Promise.all([traceOf(jvm, bad, lv), traceOf(teavm, bad, lv)]);
+      assert.equal(bj.end.reason, "exception");
+      assert.deepEqual(bt, bj);
+    });
+
+    extra("7층 ask()·answer(): 두 구현이 같은 Trace·별을 낸다(맞는 답이면 출구가 열린다)", async () => {
+      const map = ["#######", "#S.T.E#", "#######"];
+      const json = JSON.stringify({
+        id: "level-903", map, turnLimit: 40, ask: { question: 6, answer: 36 },
+        variants: [{ name: "작은 수", map, ask: { question: 3, answer: 9 } }],
+      });
+      const lv: LevelSource = { id: "level-903", json };
+      const mine = `import kr.sandcorp.dungeon.*;\npublic class Student extends Adventure {\n    int square(int n) { return n * n; }\n    public void run() {\n        hero.answer(square(hero.ask()));\n        hero.step(4);\n    }\n}\n`;
+      const retry = wrap("        hero.step(3);\n        hero.answer(7);\n        hero.answer(36);\n        hero.step();");
+      const none = wrap("        hero.step(4);");
+      for (const [name, src, end] of [["내 메서드", mine, "escaped"], ["틀리고 다시", retry, "escaped"], ["답 없이", none, "failed"]] as const) {
+        const [j, t] = await Promise.all([traceOf(jvm, src, lv), traceOf(teavm, src, lv)]);
+        assert.equal(j.end.reason, end, name);
+        assert.deepEqual(t, j, name);
+      }
+      const [j, t] = await Promise.all([traceOf(jvm, mine, lv), traceOf(teavm, mine, lv)]);
+      assert.equal(t.turns[0].action, "answer");
+      assert.deepEqual(t.turns[0].changes[0], j.turns[0].changes[0]);
+      assert.equal(t.turns[0].line, 5); // 줄 번호도 답하기 줄을 가리킨다
+    });
+
     extra("학생 코드 예외는 exception", async () => {
       const src = wrap("        int[] a = new int[1];\n        a[2] = 1;");
       const a = await traceOf(teavm, src, level);

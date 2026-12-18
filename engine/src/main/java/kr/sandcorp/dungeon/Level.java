@@ -30,10 +30,17 @@ public final class Level {
     public final List<Level> variants;
     /** 변형 판의 이름(결과에 「놓친 판」으로 보인다). 기본 판은 null. */
     public final String variantName;
+    /** 5층 연금술사가 외친 수(`hero.getShout()`). 외치는 이가 없으면 null. 변형 판마다 다른 수를 적는다 — 실행마다 같은 고정값이다(난수 없음). */
+    public final Integer shout;
+    /** 7층 대장장이의 물음과 맞는 답(`hero.ask()`·`hero.answer(v)`). 없으면 null. 있으면 맞는 답을 하기 전까지 출구가 닫혀 있다. */
+    public final Ask ask;
+
+    /** 물음 {@code question} 에 맞는 답은 {@code answer}. 변형 판마다 다른 값을 적는다. */
+    public record Ask(int question, int answer) {}
 
     private Level(String id, String title, boolean[][] wall, Pos start, Dir startDir, Pos exit, int turnLimit,
             World world, Pos treasure, long timeLimitMs, int maxLines, List<String> usesConcepts, int sight,
-            List<String> api, List<Level> variants, String variantName) {
+            List<String> api, List<Level> variants, String variantName, Integer shout, Ask ask) {
         this.id = id;
         this.title = title;
         this.height = wall.length;
@@ -52,6 +59,8 @@ public final class Level {
         this.api = api;
         this.variants = variants;
         this.variantName = variantName;
+        this.shout = shout;
+        this.ask = ask;
     }
 
     public boolean hasCodeStar() {
@@ -65,7 +74,7 @@ public final class Level {
     }
 
     /** 변형 칸이 기본 판 위에 덮어쓸 수 있는 칸. 그 밖의 칸(별 조건·api·시작 코드 …)은 단계 하나에 하나뿐이다. */
-    private static final List<String> VARIANT_KEYS = List.of("map", "heroDir", "turnLimit", "monsters", "doors", "traps");
+    private static final List<String> VARIANT_KEYS = List.of("map", "heroDir", "turnLimit", "monsters", "doors", "traps", "shout", "ask");
 
     @SuppressWarnings("unchecked")
     public static Level parse(String json) {
@@ -114,6 +123,18 @@ public final class Level {
         }
         int sight = m.get("sight") instanceof Long n ? n.intValue() : 3;
         List<String> api = m.get("api") instanceof List<?> l ? l.stream().map(String::valueOf).toList() : List.of();
+        Integer shout = null;
+        if (m.containsKey("shout")) {
+            if (!(m.get("shout") instanceof Long n) || n < 0) throw new IllegalArgumentException(id + ": shout 은 0 이상의 정수");
+            shout = n.intValue();
+        }
+        Ask ask = null;
+        if (m.containsKey("ask")) {
+            if (!(m.get("ask") instanceof Map<?, ?> a) || !(a.get("question") instanceof Long q) || !(a.get("answer") instanceof Long r)
+                    || a.size() != 2)
+                throw new IllegalArgumentException(id + ": ask 는 {\"question\": 정수, \"answer\": 정수}");
+            ask = new Ask(q.intValue(), r.intValue());
+        }
         List<Level> variants = List.of();
         if (withVariants && m.get("variants") instanceof List<?> raw && !raw.isEmpty()) {
             if (treasure == null) throw new IllegalArgumentException(id + ": variants 가 있으면 기본 판 map 에 보물 T 가 있어야 한다");
@@ -137,12 +158,12 @@ public final class Level {
             }
             variants = java.util.Collections.unmodifiableList(built);
         }
-        return new Level(id, title, wall, start, dir, exit, limit, world, treasure, timeMs, maxLines, uses, sight, api, variants, null);
+        return new Level(id, title, wall, start, dir, exit, limit, world, treasure, timeMs, maxLines, uses, sight, api, variants, null, shout, ask);
     }
 
     private Level named(String name) {
         return new Level(id, title, wall, start, startDir, exit, turnLimit, world, treasure, timeLimitMs, maxLines, usesConcepts, sight,
-                api, List.of(), name);
+                api, List.of(), name, shout, ask);
     }
 
     private static Pos unique(String id, Pos old, Pos now, String ch) {

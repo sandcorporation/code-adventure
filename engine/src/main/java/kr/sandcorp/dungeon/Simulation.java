@@ -26,6 +26,8 @@ public final class Simulation {
     private Dir dir;
     private boolean over;
     private boolean gotTreasure;
+    /** 대장장이의 물음에 맞게 답했나(한 번 맞으면 그대로). */
+    private boolean answered;
     private Adventure student;
     private boolean inHandler;
     /** 지금 시야에 있는 것으로 이미 알린 몬스터 id. 시야를 벗어나면 빠지고, 다시 들어오면 또 알린다. */
@@ -93,6 +95,32 @@ public final class Simulation {
         return false;
     }
 
+    boolean doorOpen(int n) {
+        if (over) throw new Stop();
+        List<World.Cycle> doors = level.world.doors;
+        if (n < 1 || n > doors.size())
+            throw new IllegalArgumentException(doors.isEmpty() ? "이 판에는 문이 없다" : "isDoorOpen 에는 1 이상 " + doors.size() + " 이하의 문 번호를 넣는다: " + n);
+        return doors.get(n - 1).isOn(trace.turns.size());
+    }
+
+    int shout() {
+        if (over) throw new Stop();
+        return level.shout == null ? 0 : level.shout;
+    }
+
+    int ask() {
+        if (over) throw new Stop();
+        return level.ask == null ? 0 : level.ask.question();
+    }
+
+    /** 답하기: 한 턴을 쓴다. 대장장이가 없으면 턴을 쓰기 전에 예외. */
+    void answer(int value, int line) {
+        if (over) throw new Stop();
+        if (level.ask == null) throw new IllegalStateException("answer 에 답할 물음이 없다 — 이 판에는 묻는 이가 없다");
+        int events = actLocked("answer", line, value);
+        dispatchEvents((events & 1) != 0, (events & 2) != 0);
+    }
+
     Pos heroPos() {
         return pos;
     }
@@ -143,8 +171,9 @@ public final class Simulation {
         }
     }
 
+    /** 벽·닫힌 문, 그리고 물음에 맞게 답하기 전의 출구(물음이 있는 판). */
     private boolean blockedAt(Pos p, int t) {
-        return level.isWall(p) || level.world.isClosedDoor(p, t);
+        return level.isWall(p) || level.world.isClosedDoor(p, t) || (level.ask != null && !answered && p.equals(level.exit));
     }
 
     /** 소스를 모르면 코드 별은 판정하지 않는다(pending). */
@@ -236,12 +265,12 @@ public final class Simulation {
 
     /** 행동 하나. 잠금 안에서 세계를 나아가게 하고, 잠금 밖에서 이벤트 핸들러를 부른다(핸들러가 멈추지 않아도 시간 한도가 끊을 수 있게). */
     void act(String action, int line) {
-        int events = actLocked(action, line);
+        int events = actLocked(action, line, 0);
         dispatchEvents((events & 1) != 0, (events & 2) != 0);
     }
 
     /** 1 = 막힘, 2 = 보물을 처음 밟음. */
-    private synchronized int actLocked(String action, int line) {
+    private synchronized int actLocked(String action, int line, int arg) {
         if (over) throw new Stop();
         if (trace.turns.size() >= level.turnLimit) {
             finish(Trace.End.TIMEOUT, "너무 오래 걸렸다 (턴 한도 " + level.turnLimit + " 초과)");
@@ -263,6 +292,11 @@ public final class Simulation {
             case "turnLeft" -> changes = turn(dir.left());
             case "turnRight" -> changes = turn(dir.right());
             case "rest" -> changes = List.of();
+            case "answer" -> {
+                boolean right = arg == level.ask.answer();
+                if (right) answered = true;
+                changes = List.of(new Trace.Change("answer", null, null, null, null, null, right ? "right" : "wrong", arg));
+            }
             default -> throw new IllegalStateException(action);
         }
         changes = new ArrayList<>(changes);

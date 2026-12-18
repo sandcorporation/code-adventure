@@ -43,7 +43,7 @@
 | `initial` | 첫 턴 전 몬스터(칸)·문·함정(칸, `state`: 문 `open`·`closed`, 함정 `on`·`off`). 없는 것은 빈 목록 |
 | `turns[].n` | 턴 번호, 1부터 |
 | `turns[].line` | 이 턴을 일으킨 학생 소스 줄 번호(1부터). 모르면 `-1` |
-| `turns[].action` | `step` · `turnLeft` · `turnRight` · `rest`(제자리에서 한 턴, 모험가 변화 없음) |
+| `turns[].action` | `step` · `turnLeft` · `turnRight` · `rest`(제자리에서 한 턴, 모험가 변화 없음) · `answer`(7층 `hero.answer(v)`, 제자리에서 한 턴) |
 | `turns[].hero` | 이 턴이 끝난 뒤 모험가의 칸 `x`(오른쪽 +)·`y`(아래쪽 +)와 방향 `N`·`E`·`S`·`W` |
 | `turns[].changes[]` | 세계 변화. `type` 별 칸이 다르다 |
 | `end.reason` | `escaped` 탈출 · `failed` 출구에 못 닿고 코드가 끝남 또는 몬스터·함정·문에 닿음(`message` 에 이유) · `timeout` 턴 한도 또는 실행 시간 한도 초과 · `exception` 학생 코드 예외 |
@@ -64,6 +64,7 @@
 | `door` | `id`, `to`(문 칸), `state`(`open`·`closed`). 상태가 바뀐 턴에만 |
 | `trap` | `id`, `to`(함정 칸), `state`(`on`·`off`). 상태가 바뀐 턴에만 |
 | `collision` | `id`(부딪힌 몬스터·함정·문), `to`(모험가 칸). 이 턴에 `failed` 로 끝난다 |
+| `answer` | `state`(`right`·`wrong`), `value`(학생이 답한 수). `answer` 턴에만. `right` 이면 이 판의 출구가 열린다 |
 
 세계 변화는 모험가 자신의 변화(`move`·`blocked`·`turn`) 뒤에 이어 담긴다.
 

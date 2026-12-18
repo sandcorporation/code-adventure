@@ -17,7 +17,8 @@ export type TraceChange =
   | { type: "monster"; id: string; from: Cell; to: Cell }
   | { type: "door"; id: string; to: Cell; state: "open" | "closed" }
   | { type: "trap"; id: string; to: Cell; state: "on" | "off" }
-  | { type: "collision"; id: string; to: Cell };
+  | { type: "collision"; id: string; to: Cell }
+  | { type: "answer"; state: "right" | "wrong"; value: number };
 
 export interface TraceInitial {
   monsters: (Cell & { id: string })[];

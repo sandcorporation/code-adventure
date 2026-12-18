@@ -2,7 +2,7 @@
 // `hero.step()` → `Hero.at(7, hero).step()`(받는 쪽 이름이 hero 가 아니어도 같다). 줄바꿈을 더하지 않아서 javac 진단의 줄 번호는 그대로이고,
 // 줄 번호는 넘겨받은 소스의 줄(첫 줄 = 1) 기준이다. 이벤트 핸들러·메서드 안의 호출도 같다.
 
-const ACTIONS = new Set(["step", "turn", "turnLeft", "turnRight", "rest"]);
+const ACTIONS = new Set(["step", "turn", "turnLeft", "turnRight", "rest", "answer"]);
 const IDENT_START = /[A-Za-z_$]/;
 const IDENT_PART = /[A-Za-z0-9_$]/;
 const CALL = /^([A-Za-z_$][\w$]*(?:\s*\.\s*[A-Za-z_$][\w$]*)*?)(\s*)\.(\s*)()([A-Za-z_$][\w$]*)(\s*)\(/;

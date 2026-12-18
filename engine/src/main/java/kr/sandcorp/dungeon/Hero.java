@@ -124,4 +124,27 @@ public final class Hero {
         for (Enemy e : sim.visibleEnemies()) m.put(e.getId(), e);
         return m;
     }
+
+    /**
+     * n번째 문(1부터, 단계 데이터 {@code doors} 의 순서)이 지금 열려 있으면 true. 턴을 쓰지 않는다.
+     * 「지금」은 행동 전 상태({@link #isBlocked()} 와 같다): 지금까지 쓴 턴 수 t 에서 열려 있나를 본다. 없는 번호면 예외.
+     */
+    public boolean isDoorOpen(int n) {
+        return sim.doorOpen(n);
+    }
+
+    /** 연금술사가 외친 수. 판마다 다르다. 외치는 이가 없는 판은 0. 턴을 쓰지 않는다. */
+    public int getShout() {
+        return sim.shout();
+    }
+
+    /** 대장장이가 낸 물음(수). 판마다 다르다. 묻는 이가 없는 판은 0. 턴을 쓰지 않는다. */
+    public int ask() {
+        return sim.ask();
+    }
+
+    /** 물음에 value 로 답한다. 한 턴을 쓴다(제자리에서 쉬는 것과 같다). 맞으면 출구가 열린다. 틀리면 턴만 쓰고 다시 답할 수 있다. 묻는 이가 없는 판은 예외. */
+    public void answer(int value) {
+        sim.answer(value, line());
+    }
 }

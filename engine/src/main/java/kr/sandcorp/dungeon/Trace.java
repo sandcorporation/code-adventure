@@ -30,10 +30,14 @@ public final class Trace {
         EARNED, MISSED, PENDING
     }
 
-    /** id·state 는 몬스터·문·함정 변화에만 쓴다(없으면 null). */
-    public record Change(String type, Pos from, Pos to, Dir fromDir, Dir toDir, String id, String state) {
+    /** id·state 는 몬스터·문·함정 변화에만, value 는 답한 수({@code answer})에만 쓴다(없으면 null). */
+    public record Change(String type, Pos from, Pos to, Dir fromDir, Dir toDir, String id, String state, Integer value) {
         public Change(String type, Pos from, Pos to, Dir fromDir, Dir toDir) {
-            this(type, from, to, fromDir, toDir, null, null);
+            this(type, from, to, fromDir, toDir, null, null, null);
+        }
+
+        public Change(String type, Pos from, Pos to, Dir fromDir, Dir toDir, String id, String state) {
+            this(type, from, to, fromDir, toDir, id, state, null);
         }
 
         String json() {
@@ -44,6 +48,7 @@ public final class Trace {
             if (to != null) b.append(",\"to\":").append(pos(to));
             if (fromDir != null) b.append(",\"fromDir\":").append(Json.quote(fromDir.name()));
             if (toDir != null) b.append(",\"toDir\":").append(Json.quote(toDir.name()));
+            if (value != null) b.append(",\"value\":").append(value);
             return b.append('}').toString();
         }
     }

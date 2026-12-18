@@ -49,6 +49,8 @@
   - **`isBlocked()`·`canStep()` 과 `step()` 의 막힘**은 `t`(행동 **전**, 지금) 상태의 닫힌 문·벽으로 본다. 막히면 그 `step` 은 제자리에서 한 턴을 쓴다(`blocked`).
   - **실패 판정**은 행동 뒤 `t + 1` 상태에서 모험가가 선 칸이 켜진 함정·닫힌 문·몬스터면 `failed` 다. 그래서 서 있는 칸 위에서 쉬어도(`rest`·`turn`) 그 칸이 다음 턴에 켜지면 걸린다.
 - **기다리기 `rest()`·`rest(int n)`(챕터 1 의 15단계부터)**: 제자리에서 한 턴(`rest(n)` 은 n턴) 쉰다. 모험가의 칸·방향은 그대로이고 세계(몬스터·문·함정)만 한 턴씩 나아간다. 한 번에 한 턴이라 `rest(2)` 는 `rest(); rest();` 와 같다. `n` 이 0 이면 아무 일 없고 음수면 예외. 돌기 두 번(`turnLeft(); turnRight();`)으로 시간을 벌던 꼼수는 `rest(2)` 로 쓴다.
+- **5층의 두 문과 외친 수(81단계부터)**: `hero.isDoorOpen(int n)` 은 단계 데이터 `doors` 의 n번째 문(1부터, 목록 순서)이 **지금** 열려 있으면 `true` 다. 「지금」은 `isBlocked()` 와 같은 때 — 행동 전, 지금까지 쓴 턴 수 `t` 에서 열림 구간(`(t + phase) % 주기 < 열림`)이면 열린 것이다. 턴을 쓰지 않는다. 그 번호의 문이 없으면 예외(`exception`). 함께 열려야 지나는 두 문은 `if (hero.isDoorOpen(1) && hero.isDoorOpen(2))` 로 읽는다. `hero.getShout()` 은 연금술사가 외친 수(`int`)다. 판마다 다르고(단계 데이터 `shout`, 변형 판마다 적는다) 난수가 아니라 단계 데이터에 적힌 고정값이라 같은 판은 늘 같은 수다. 외치는 이가 없는 판은 `0`. 턴을 쓰지 않는다.
+- **7층의 `ask()`·`answer(int value)`(121단계부터)**: 대장장이는 판마다 수 하나를 묻는다(단계 데이터 `ask: { question, answer }`, 변형 판마다 적는다). `hero.ask()` 가 그 물음(`int`)을 읽고(턴을 쓰지 않는다, 묻는 이가 없으면 `0`), 학생이 자기 메서드로 구한 값을 `hero.answer(value)` 로 답한다. 답하기는 제자리에서 한 턴을 쓴다(`rest()` 처럼 세계는 한 턴 나아간다). `value` 가 맞는 답(`answer`)이면 출구가 열리고 그 뒤로는 닫히지 않는다. 틀리면 턴만 쓰고 다시 답할 수 있다. 물음이 있는 판에서는 맞는 답을 하기 전까지 출구 칸이 벽처럼 막혀(`isBlocked()` 가 `true`, 걸으면 `blocked`) 닿지 못한다. 묻는 이가 없는 판에서 `answer` 를 부르면 턴을 쓰기 전에 예외.
 - **시야**: 단계 데이터 `sight`(칸, 기본 3). 가로 칸 수 + 세로 칸 수가 `sight` 이하인 몬스터가 보인다(벽은 무시). `hero.scan()`·`scanList()`·`scanMap()` 과 `onEnemySeen` 이 같은 시야를 쓴다. 가까운 순(같으면 `id` 순).
 - **`Enemy`**: 그 순간의 모습(바뀌지 않는다). `getX()` `getY()` `getDistance()`(챕터 8), `getId()` `getKind()`(`String`, 챕터 10). 단계 데이터 몬스터의 `kind`(선택, 기본 `"monster"`) 가 `getKind()` 다.
 - **훑어보기 결과의 형**: 배열 `Enemy[] hero.scan()`(챕터 8) · `List<Enemy> hero.scanList()`(챕터 8) · `Map<String, Enemy> hero.scanMap()`(챕터 10, 키는 `id`).
@@ -127,6 +129,8 @@
 | method | `hero.getY` | `hero.getY()` | 81 | 지금 서 있는 칸의 세로 번호 (위쪽이 0) |
 | method | `hero.getFacing` | `hero.getFacing()` | 81 | 바라보는 방향 (Compass.NORTH·EAST·SOUTH·WEST) |
 | method | `hero.getTurn` | `hero.getTurn()` | 81 | 지금까지 쓴 턴 수 |
+| method | `hero.isDoorOpen` | `hero.isDoorOpen(int n)` | 81 | n번째 문이 지금 열려 있으면 true (n: 문 번호, 1부터. 턴을 쓰지 않는다) |
+| method | `hero.getShout` | `hero.getShout()` | 81 | 연금술사가 외친 수 (판마다 다르다. 턴을 쓰지 않는다) |
 | type | `Compass` | `Compass` | 81 | 바라보는 방향 (NORTH·EAST·SOUTH·WEST) |
 | constant | `Compass.NORTH` | `Compass.NORTH` | 81 | 위쪽 (형이 열리면 같이) |
 | constant | `Compass.EAST` | `Compass.EAST` | 81 | 오른쪽 (형이 열리면 같이) |
@@ -145,6 +149,8 @@
 | 종류 | id | 모양 | 단계 | 설명 |
 |---|---|---|---|---|
 | syntax | `return` | `return` | 121 | 메서드가 값을 돌려준다 (return n;) |
+| method | `hero.ask` | `hero.ask()` | 121 | 대장장이가 낸 물음의 수 (판마다 다르다. 턴을 쓰지 않는다) |
+| method | `hero.answer` | `hero.answer(int value)` | 121 | 대장장이에게 value 로 답한다 (value: 답하는 수, 한 턴을 쓴다. 맞으면 출구가 열린다) |
 
 ### 챕터 8 (141단계부터)
 

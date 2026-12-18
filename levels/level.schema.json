@@ -75,8 +75,20 @@
           "turnLimit": { "type": "integer", "minimum": 1 },
           "monsters": { "$ref": "#/properties/monsters" },
           "doors": { "$ref": "#/properties/doors" },
-          "traps": { "$ref": "#/properties/traps" }
+          "traps": { "$ref": "#/properties/traps" },
+          "shout": { "$ref": "#/properties/shout" },
+          "ask": { "$ref": "#/properties/ask" }
         }
+      }
+    },
+    "shout": { "type": "integer", "minimum": 0 },
+    "ask": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["question", "answer"],
+      "properties": {
+        "question": { "type": "integer" },
+        "answer": { "type": "integer" }
       }
     },
     "monsters": {
