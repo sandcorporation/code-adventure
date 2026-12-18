@@ -1,0 +1,48 @@
+{
+  "schema": 1,
+  "id": "level-016",
+  "title": "함정 두 개",
+  "map": [
+    "##########",
+    "#S...#####",
+    "####.#####",
+    "####.#####",
+    "####.#####",
+    "####T...E#",
+    "##########"
+  ],
+  "heroDir": "E",
+  "turnLimit": 20,
+  "traps": [
+    {
+      "x": 4,
+      "y": 3,
+      "on": 3,
+      "off": 3,
+      "phase": 2
+    },
+    {
+      "x": 6,
+      "y": 5,
+      "on": 3,
+      "off": 2,
+      "phase": 4
+    }
+  ],
+  "stars": {
+    "escape": true,
+    "treasure": null,
+    "code": {
+      "maxLines": 9
+    }
+  },
+  "startCode": "public void run() {\n    \n}",
+  "visible": "run",
+  "api": [
+    "hero.step",
+    "hero.turn",
+    "hero.turnLeft",
+    "hero.turnRight",
+    "Direction"
+  ]
+}

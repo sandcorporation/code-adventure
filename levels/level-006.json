@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "id": "level-006",
+  "title": "계단",
+  "map": [
+    "#########",
+    "#S..#####",
+    "###.#####",
+    "###..T###",
+    "#####.###",
+    "#####..E#",
+    "#########"
+  ],
+  "heroDir": "E",
+  "turnLimit": 16,
+  "stars": {
+    "escape": true,
+    "treasure": null,
+    "code": {
+      "maxLines": 9
+    }
+  },
+  "startCode": "public void run() {\n    \n}",
+  "visible": "run",
+  "api": [
+    "hero.step",
+    "hero.turn",
+    "hero.turnLeft",
+    "hero.turnRight",
+    "Direction"
+  ]
+}

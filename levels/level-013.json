@@ -1,0 +1,41 @@
+{
+  "schema": 1,
+  "id": "level-013",
+  "title": "문 앞에서",
+  "map": [
+    "#########",
+    "#S...####",
+    "####.####",
+    "####.####",
+    "####.####",
+    "####T..E#",
+    "#########"
+  ],
+  "heroDir": "E",
+  "turnLimit": 15,
+  "doors": [
+    {
+      "x": 4,
+      "y": 3,
+      "open": 2,
+      "closed": 3,
+      "phase": 4
+    }
+  ],
+  "stars": {
+    "escape": true,
+    "treasure": null,
+    "code": {
+      "maxLines": 5
+    }
+  },
+  "startCode": "public void run() {\n    hero.step(0);\n    hero.turn(Direction.RIGHT);\n    hero.step(0);\n    hero.turn(Direction.LEFT);\n    hero.step(0);\n}",
+  "visible": "run",
+  "api": [
+    "hero.step",
+    "hero.turn",
+    "hero.turnLeft",
+    "hero.turnRight",
+    "Direction"
+  ]
+}

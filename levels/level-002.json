@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "id": "level-002",
+  "title": "모퉁이",
+  "map": [
+    "#######",
+    "#T...E#",
+    "#.#####",
+    "#S#####",
+    "#######"
+  ],
+  "heroDir": "N",
+  "turnLimit": 9,
+  "stars": {
+    "escape": true,
+    "treasure": null,
+    "code": {
+      "maxLines": 3
+    }
+  },
+  "startCode": "public void run() {\n    hero.step(2);\n    hero.turn(Direction.LEFT);\n    hero.step(4);\n}",
+  "visible": "run",
+  "api": [
+    "hero.step",
+    "hero.turn",
+    "hero.turnLeft",
+    "hero.turnRight",
+    "Direction"
+  ]
+}

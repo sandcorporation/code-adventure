@@ -12,7 +12,7 @@
   "heroDir": "E",
   "turnLimit": 20,
   "stars": { "escape": true, "treasure": null, "code": { "maxLines": 4 } },
-  "startCode": "public void run() {\n    \n}",
+  "startCode": "public void run() {\n    hero.step(1);\n    hero.turn(Direction.RIGHT);\n    hero.step(2);\n}",
   "visible": "run",
   "api": ["hero.step", "hero.turn", "hero.turnLeft", "hero.turnRight", "Direction"],
   "newApi": ["hero.step", "hero.turn", "hero.turnLeft", "hero.turnRight", "Direction"]

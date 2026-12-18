@@ -1,0 +1,48 @@
+{
+  "schema": 1,
+  "id": "level-014",
+  "title": "문 두 개",
+  "map": [
+    "########",
+    "#S..##E#",
+    "###.##.#",
+    "###.##.#",
+    "###.##.#",
+    "###T...#",
+    "########"
+  ],
+  "heroDir": "E",
+  "turnLimit": 22,
+  "doors": [
+    {
+      "x": 3,
+      "y": 3,
+      "open": 2,
+      "closed": 2,
+      "phase": 6
+    },
+    {
+      "x": 6,
+      "y": 3,
+      "open": 4,
+      "closed": 2,
+      "phase": 2
+    }
+  ],
+  "stars": {
+    "escape": true,
+    "treasure": null,
+    "code": {
+      "maxLines": 7
+    }
+  },
+  "startCode": "public void run() {\n    \n}",
+  "visible": "run",
+  "api": [
+    "hero.step",
+    "hero.turn",
+    "hero.turnLeft",
+    "hero.turnRight",
+    "Direction"
+  ]
+}

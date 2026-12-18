@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "id": "level-004",
+  "title": "구불구불",
+  "map": [
+    "##########",
+    "#S....####",
+    "#####.####",
+    "#####T..E#",
+    "##########"
+  ],
+  "heroDir": "E",
+  "turnLimit": 13,
+  "stars": {
+    "escape": true,
+    "treasure": null,
+    "code": {
+      "maxLines": 5
+    }
+  },
+  "startCode": "public void run() {\n    \n}",
+  "visible": "run",
+  "api": [
+    "hero.step",
+    "hero.turn",
+    "hero.turnLeft",
+    "hero.turnRight",
+    "Direction"
+  ]
+}

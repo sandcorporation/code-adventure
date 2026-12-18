@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "id": "level-008",
+  "title": "거꾸로 시작",
+  "map": [
+    "######",
+    "#...S#",
+    "#.####",
+    "#.####",
+    "#T..E#",
+    "######"
+  ],
+  "heroDir": "W",
+  "turnLimit": 13,
+  "stars": {
+    "escape": true,
+    "treasure": null,
+    "code": {
+      "maxLines": 5
+    }
+  },
+  "startCode": "public void run() {\n    \n}",
+  "visible": "run",
+  "api": [
+    "hero.step",
+    "hero.turn",
+    "hero.turnLeft",
+    "hero.turnRight",
+    "Direction"
+  ]
+}

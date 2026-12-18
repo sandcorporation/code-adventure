@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "id": "level-005",
+  "title": "돌아서기",
+  "map": [
+    "#######",
+    "#S...T#",
+    "#E#####",
+    "#######"
+  ],
+  "heroDir": "E",
+  "turnLimit": 14,
+  "stars": {
+    "escape": true,
+    "treasure": null,
+    "code": {
+      "maxLines": 6
+    }
+  },
+  "startCode": "public void run() {\n    \n}",
+  "visible": "run",
+  "api": [
+    "hero.step",
+    "hero.turn",
+    "hero.turnLeft",
+    "hero.turnRight",
+    "Direction"
+  ]
+}

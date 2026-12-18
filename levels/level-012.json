@@ -1,0 +1,37 @@
+{
+  "schema": 1,
+  "id": "level-012",
+  "title": "깜박이는 문",
+  "map": [
+    "############",
+    "#S.T......E#",
+    "############"
+  ],
+  "heroDir": "E",
+  "turnLimit": 13,
+  "doors": [
+    {
+      "x": 5,
+      "y": 1,
+      "open": 3,
+      "closed": 2,
+      "phase": 0
+    }
+  ],
+  "stars": {
+    "escape": true,
+    "treasure": null,
+    "code": {
+      "maxLines": 1
+    }
+  },
+  "startCode": "public void run() {\n    hero.step(9);\n}",
+  "visible": "run",
+  "api": [
+    "hero.step",
+    "hero.turn",
+    "hero.turnLeft",
+    "hero.turnRight",
+    "Direction"
+  ]
+}

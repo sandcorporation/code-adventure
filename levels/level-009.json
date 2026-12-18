@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "id": "level-009",
+  "title": "긴 복도",
+  "map": [
+    "############",
+    "#....##...E#",
+    "#.##.##.####",
+    "#S##T...####",
+    "############"
+  ],
+  "heroDir": "N",
+  "turnLimit": 22,
+  "stars": {
+    "escape": true,
+    "treasure": null,
+    "code": {
+      "maxLines": 11
+    }
+  },
+  "startCode": "public void run() {\n    \n}",
+  "visible": "run",
+  "api": [
+    "hero.step",
+    "hero.turn",
+    "hero.turnLeft",
+    "hero.turnRight",
+    "Direction"
+  ]
+}

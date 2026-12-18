@@ -1,0 +1,78 @@
+{
+  "schema": 1,
+  "id": "level-018",
+  "title": "몬스터 두 마리",
+  "map": [
+    "############",
+    "#S...#######",
+    "####.#######",
+    "##.....#####",
+    "####.#######",
+    "####.#.#####",
+    "####T.....E#",
+    "######.#####",
+    "############"
+  ],
+  "heroDir": "E",
+  "turnLimit": 21,
+  "monsters": [
+    {
+      "path": [
+        [
+          6,
+          3
+        ],
+        [
+          5,
+          3
+        ],
+        [
+          4,
+          3
+        ],
+        [
+          3,
+          3
+        ],
+        [
+          2,
+          3
+        ]
+      ],
+      "mode": "pingpong"
+    },
+    {
+      "path": [
+        [
+          6,
+          5
+        ],
+        [
+          6,
+          6
+        ],
+        [
+          6,
+          7
+        ]
+      ],
+      "mode": "pingpong"
+    }
+  ],
+  "stars": {
+    "escape": true,
+    "treasure": null,
+    "code": {
+      "maxLines": 7
+    }
+  },
+  "startCode": "public void run() {\n    \n}",
+  "visible": "run",
+  "api": [
+    "hero.step",
+    "hero.turn",
+    "hero.turnLeft",
+    "hero.turnRight",
+    "Direction"
+  ]
+}

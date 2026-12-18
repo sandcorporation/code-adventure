@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "id": "level-007",
+  "title": "보물 우회",
+  "map": [
+    "#########",
+    "####T####",
+    "####.####",
+    "#S.....E#",
+    "#########"
+  ],
+  "heroDir": "E",
+  "turnLimit": 16,
+  "stars": {
+    "escape": true,
+    "treasure": null,
+    "code": {
+      "maxLines": 8
+    }
+  },
+  "startCode": "public void run() {\n    \n}",
+  "visible": "run",
+  "api": [
+    "hero.step",
+    "hero.turn",
+    "hero.turnLeft",
+    "hero.turnRight",
+    "Direction"
+  ]
+}

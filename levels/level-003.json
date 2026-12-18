@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "id": "level-003",
+  "title": "빈칸 채우기",
+  "map": [
+    "#######",
+    "#####E#",
+    "#####.#",
+    "#####.#",
+    "#S...T#",
+    "#######"
+  ],
+  "heroDir": "E",
+  "turnLimit": 10,
+  "stars": {
+    "escape": true,
+    "treasure": null,
+    "code": {
+      "maxLines": 3
+    }
+  },
+  "startCode": "public void run() {\n    hero.step(0);\n    hero.turn(Direction.LEFT);\n    hero.step(0);\n}",
+  "visible": "run",
+  "api": [
+    "hero.step",
+    "hero.turn",
+    "hero.turnLeft",
+    "hero.turnRight",
+    "Direction"
+  ]
+}

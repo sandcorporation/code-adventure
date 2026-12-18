@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "id": "level-011",
+  "title": "넓은 방",
+  "map": [
+    "########",
+    "#S.....#",
+    "#......#",
+    "#..T...#",
+    "#.....E#",
+    "########"
+  ],
+  "heroDir": "E",
+  "turnLimit": 11,
+  "stars": {
+    "escape": true,
+    "treasure": null,
+    "code": {
+      "maxLines": 6
+    }
+  },
+  "startCode": "public void run() {\n    \n}",
+  "visible": "run",
+  "api": [
+    "hero.step",
+    "hero.turn",
+    "hero.turnLeft",
+    "hero.turnRight",
+    "Direction"
+  ]
+}
