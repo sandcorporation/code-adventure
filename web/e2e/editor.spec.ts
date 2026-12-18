@@ -81,12 +81,21 @@ test("보이는 범위 밖 입력은 무시된다 (class)", async ({ page }) => 
 test("file: import 줄은 잠기고 run 안쪽은 고쳐진다", async ({ page }) => {
   await open(page, "e2e-file");
   const before = await area(page).inputValue();
+  // 숨은 머리의 import 줄은 몇 줄이든(kr.sandcorp.dungeon.*, java.util.* …) 모두 잠긴다
+  const imports = before.split("\n").filter((l) => l.startsWith("import ")).length;
+  expect(imports).toBeGreaterThanOrEqual(2);
   await page.keyboard.press("Control+Home");
-  await page.keyboard.press("End");
-  await page.keyboard.type("q");
-  expect(await area(page).inputValue()).toBe(before);
-  await page.keyboard.press("Control+Home");
-  await page.keyboard.press("ArrowDown");
+  for (let i = 0; i < imports; i++) {
+    await page.keyboard.press("End");
+    await page.keyboard.type("q");
+    expect(await area(page).inputValue()).toBe(before);
+    await page.keyboard.press("ArrowDown");
+  }
+  // run 안쪽(끝에서 세 번째 줄 = 빈 본문 줄)은 된다. 머리가 몇 줄이든 같은 자리다.
+  await page.keyboard.press("Control+End");
+  await page.keyboard.press("ArrowUp");
+  await page.keyboard.press("ArrowUp");
+  await page.keyboard.press("ArrowUp");
   await page.keyboard.type("// 메모\n");
   expect(await area(page).inputValue()).toContain("// 메모");
 });
