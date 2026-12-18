@@ -77,3 +77,16 @@ public class Solution extends Adventure {
 ## 코드 별의 개념 이름
 
 `for` `foreach` `while` `do` `if` `else` `switch` `method`(run 밖 메서드 정의) `variable`(지역 변수) `array` `return`(값 반환) `lambda` `class`(클래스 추가). 소스를 구문 분석해 판정하므로 주석·문자열 속 낱말은 세지 않는다. 줄 수는 빈 줄·주석만 있는 줄·`run()` 바깥 `{ }` 를 뺀 코드 줄이다.
+
+`hero` 의 메서드: `step()` 한 칸 앞(벽이면 제자리에서 한 턴) · `turnLeft()` · `turnRight()`. 한 번 부르면 한 턴이다.
+
+## 편집기 칸
+
+| 칸 | 뜻 |
+|---|---|
+| `visible` | 보이는 범위. `run`(run() 안쪽만) · `method`(메서드 정의들) · `class`(클래스 전체) · `file`(파일 전체). 보이는 글 가운데 클래스 머리·`run()` 머리·`import kr.sandcorp.dungeon.Adventure;` 줄은 잠겨 고칠 수 없다 |
+| `api` | 열린 API. 멤버는 `hero.step`, 뼈대 항목은 `for` 처럼 적는다. 자동완성 목록은 이 가운데 학생 API 표에 있는 것만 보인다 |
+| `newApi` | (선택) `api` 중 이 단계에서 새로 열린 것. 목록에서 ✨ 로 위에 보인다 |
+| `startCode` | `run()` 메서드 글. 편집기가 학생 파일 틀(import·클래스)을 씌운다 |
+
+편집기 시험: `cd web && npm run e2e` (Playwright, 키 입력만). 시험용 단계는 `web/e2e/fixtures/`.

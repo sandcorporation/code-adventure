@@ -1,0 +1,52 @@
+/* 색은 테마 변수(--ink --code-bg --dim --line --acc-soft)에서만 읽는다. */
+.editor {
+  position: relative;
+  flex: 1;
+  min-height: 12em;
+  background: var(--code-bg);
+  border: 1px solid var(--line);
+  font: 14px/24px ui-monospace, Consolas, monospace;
+}
+.editor-back,
+.editor-area {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 10px 12px;
+  border: 0;
+  font: inherit;
+  letter-spacing: 0;
+  tab-size: 4;
+  white-space: pre;
+  overflow: auto;
+  box-sizing: border-box;
+}
+.editor-back { color: var(--ink); pointer-events: none; }
+.editor-back .lock { color: var(--dim); }
+.editor-area {
+  background: transparent;
+  color: transparent;
+  caret-color: var(--ink);
+  resize: none;
+  outline: none;
+}
+.editor-area::selection { background: var(--acc-soft); }
+.editor:focus-within { border-color: var(--acc); }
+.editor-popup {
+  position: absolute;
+  z-index: 1;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  min-width: 260px;
+  background: var(--code-bg);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font-size: 13px;
+  overflow: hidden;
+}
+.editor-popup[hidden] { display: none; }
+.editor-popup li { display: flex; justify-content: space-between; gap: 16px; padding: 3px 10px; }
+.editor-popup li[aria-selected="true"] { background: var(--acc-soft); }
+.editor-popup li[data-new="true"] { color: var(--acc); font-weight: 600; }
+.editor-popup .detail { color: var(--dim); font-weight: 400; }

@@ -1,0 +1,3 @@
+{ "id": "e2e-method", "title": "메서드 정의", "visible": "method",
+  "startCode": "public void run() {\n    \n}",
+  "api": ["hero.step"] }

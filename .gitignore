@@ -6,3 +6,5 @@ web/dist/
 .idea/
 .DS_Store
 .env
+web/test-results/
+web/playwright-report/

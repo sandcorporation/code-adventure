@@ -1,0 +1,145 @@
+// 단계 데이터의 「보이는 범위」(visible)대로 편집기가 보여 줄 글과 고칠 수 있는 구간을 정한다.
+// 순수 함수만 둔다(DOM 없음).
+
+export type Visible = "run" | "method" | "class" | "file";
+
+export interface Range {
+  start: number;
+  end: number;
+}
+
+export interface Layout {
+  /** 전체 파일 글 */
+  full: string;
+  /** 편집기에 보이는 글 조각(full 안의 구간) */
+  shown: Range;
+  /** 고칠 수 있는 구간(full 좌표, shown 안쪽) */
+  editable: Range[];
+}
+
+/** 문자열·문자·주석을 건너뛰며 `open` 위치의 `{` 에 짝이 되는 `}` 위치를 찾는다. 없으면 -1. */
+export function matchBrace(src: string, open: number): number {
+  let depth = 0;
+  for (let i = open; i < src.length; i++) {
+    const c = src[i];
+    if (c === "/" && src[i + 1] === "/") {
+      while (i < src.length && src[i] !== "\n") i++;
+    } else if (c === "/" && src[i + 1] === "*") {
+      const e = src.indexOf("*/", i + 2);
+      if (e < 0) return -1;
+      i = e + 1;
+    } else if (c === '"' || c === "'") {
+      for (i++; i < src.length && src[i] !== c; i++) if (src[i] === "\\") i++;
+    } else if (c === "{") {
+      depth++;
+    } else if (c === "}") {
+      depth--;
+      if (depth === 0) return i;
+    }
+  }
+  return -1;
+}
+
+const CLASS_HEADER = /\bclass\s+\w+[^{]*\{/;
+const RUN_HEADER = /(?:@Override\s*)?public\s+void\s+run\s*\(\s*\)\s*\{/;
+
+function lineStart(src: string, i: number): number {
+  return src.lastIndexOf("\n", i - 1) + 1;
+}
+
+/** a..b 가 걸친 줄 전체(끝 줄바꿈 포함)를 잠글 구간으로 만든다. */
+function lockLines(src: string, a: number, b: number): Range {
+  return { start: lineStart(src, a), end: Math.min(lineEnd(src, b) + 1, src.length) };
+}
+
+function lineEnd(src: string, i: number): number {
+  const e = src.indexOf("\n", i);
+  return e < 0 ? src.length : e;
+}
+
+/** 단계의 startCode 로 학생 파일 전체 글을 만든다. startCode 가 클래스·파일이면 그대로, run 메서드만이면 틀을 씌운다. */
+export function buildSource(startCode: string): string {
+  if (CLASS_HEADER.test(startCode)) return startCode;
+  const body = startCode
+    .split("\n")
+    .map((l) => (l ? "    " + l : l))
+    .join("\n");
+  return (
+    "import kr.sandcorp.dungeon.Adventure;\n\n" +
+    "public class Solution extends Adventure {\n" +
+    "    @Override\n" +
+    body +
+    "\n}\n"
+  );
+}
+
+export function computeLayout(full: string, visible: Visible): Layout {
+  const cls = CLASS_HEADER.exec(full);
+  const run = RUN_HEADER.exec(full);
+  const whole: Layout = { full, shown: { start: 0, end: full.length }, editable: [{ start: 0, end: full.length }] };
+  if (!cls || !run) return whole;
+
+  const clsOpen = cls.index + cls[0].length - 1;
+  const clsClose = matchBrace(full, clsOpen);
+  const runOpen = run.index + run[0].length - 1;
+  const runClose = matchBrace(full, runOpen);
+  if (clsClose < 0 || runClose < 0) return whole;
+
+  if (visible === "run") {
+    // `{` 줄바꿈 바로 뒤부터 `}` 줄 앞까지(중괄호 줄은 보이지 않는다)
+    const nl = /^[ \t]*\n/.exec(full.slice(runOpen + 1));
+    const start = nl ? runOpen + 1 + nl[0].length : runOpen + 1;
+    const end = /^[ \t]*$/.test(full.slice(lineStart(full, runClose), runClose)) ? lineStart(full, runClose) : runClose;
+    const r = { start, end: Math.max(start, end) };
+    return { full, shown: r, editable: [r] };
+  }
+
+  // 클래스 머리·run 머리 같은 잠글 줄들을 빼고 남는 구간을 고칠 수 있다.
+  const locks: Range[] = [];
+  let shown: Range;
+  if (visible === "method") {
+    shown = { start: lineEnd(full, clsOpen) + 1, end: lineStart(full, clsClose) };
+    locks.push(lockLines(full, run.index, runOpen));
+  } else if (visible === "class") {
+    shown = { start: lineStart(full, cls.index), end: lineEnd(full, clsClose) };
+    locks.push(lockLines(full, cls.index, clsOpen));
+    locks.push({ start: lineStart(full, clsClose), end: shown.end });
+    locks.push(lockLines(full, run.index, runOpen));
+  } else {
+    shown = { start: 0, end: full.length };
+    const imp = /^import\s+kr\.sandcorp\.dungeon\.Adventure;[ \t]*$/m.exec(full);
+    if (imp) locks.push(lockLines(full, imp.index, imp.index));
+    locks.push(lockLines(full, cls.index, clsOpen));
+    locks.push(lockLines(full, run.index, runOpen));
+  }
+  return { full, shown, editable: subtract(shown, locks) };
+}
+
+function subtract(range: Range, locks: Range[]): Range[] {
+  const sorted = locks
+    .filter((l) => l.end > range.start && l.start < range.end)
+    .sort((a, b) => a.start - b.start);
+  const out: Range[] = [];
+  let cur = range.start;
+  for (const l of sorted) {
+    if (l.start > cur) out.push({ start: cur, end: l.start });
+    cur = Math.max(cur, l.end);
+  }
+  if (cur <= range.end) out.push({ start: cur, end: range.end });
+  return out;
+}
+
+/** 글 구간 [p, p+del) 을 바꾸는 일이 한 편집 구간 안에서만 일어나는가. */
+export function canEdit(editable: Range[], p: number, del: number): boolean {
+  return editable.some((r) => r.start <= p && p + del <= r.end);
+}
+
+/** 편집 [p, p+del) → ins 글자 뒤 구간 좌표를 다시 맞춘다. 편집이 들어간 구간은 늘거나 줄고 뒤 구간은 밀린다. */
+export function shiftRanges(ranges: Range[], p: number, del: number, ins: number): Range[] {
+  const delta = ins - del;
+  return ranges.map((r) => {
+    if (r.start <= p && p + del <= r.end) return { start: r.start, end: r.end + delta };
+    if (r.start >= p + del) return { start: r.start + delta, end: r.end + delta };
+    return r;
+  });
+}
