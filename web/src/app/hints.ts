@@ -2,7 +2,7 @@
 import type { LevelJson } from "./levels.ts";
 import { HINT_STEPS, type HintStep } from "./rules.ts";
 
-/** 강사 호출이 내는 사건 이름(document). detail = TeacherCall. 받는 쪽은 강사 화면 티켓이 잇는다. */
+/** 강사 호출이 내는 사건 이름(document). detail = TeacherCall. 로그인한 학생의 호출은 힌트 단계를 서버에 적을 때 서버가 함께 열어 강사 화면에 뜬다. */
 export const TEACHER_CALL_EVENT = "dungeon:teacher-call";
 
 export interface TeacherCall {

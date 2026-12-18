@@ -4,6 +4,8 @@ import { applyTheme, currentTheme, nextTheme, themeKeys, themeName } from "../th
 import type { Runner } from "../runner/types.ts";
 import { el, isTyping } from "./dom.ts";
 import { offHintProvider, type HintProvider } from "./hints.ts";
+import type { ClassPort } from "./class-progress.ts";
+import { ClassScreen } from "./class-screen.ts";
 import { LevelScreen } from "./level-screen.ts";
 import type { Catalog, LevelJson } from "./levels.ts";
 import type { Trace as ViewTrace } from "../trace.ts";
@@ -22,6 +24,8 @@ export interface AuthPort {
   logout(): Promise<void>;
   /** 로그인한 사람의 서버 진도 저장소(로그인마다 새로) */
   store(): ProgressStore;
+  /** 강사 화면이 반 진도를 읽는 통로(없으면 강사 화면이 없다) */
+  classes?: ClassPort;
 }
 
 export interface AppDeps {
@@ -64,6 +68,9 @@ export class App implements AppContext {
   account = (): Account | null => this.me;
 
   canLogin = (): boolean => !!this.auth;
+
+  /** 반 진도를 볼 수 있는 계정(강사·관리자)일 때만. */
+  classes = (): ClassPort | undefined => (this.me && this.me.role !== "STUDENT" ? this.auth?.classes : undefined);
 
   login = async (username: string, password: string): Promise<void> => {
     if (!this.auth) return;
@@ -112,6 +119,13 @@ export class App implements AppContext {
     if (this.me) {
       const name = el("span", "who-name", this.me.displayName);
       name.dataset.role = "account-name";
+      if (this.classes()) {
+        const mine = el("button", "btn", "반 진도");
+        mine.type = "button";
+        mine.dataset.role = "class-link";
+        mine.onclick = () => this.go({ name: "class" });
+        this.who.append(mine);
+      }
       const out = el("button", "btn", "로그아웃");
       out.type = "button";
       out.dataset.role = "logout";
@@ -206,7 +220,13 @@ export class App implements AppContext {
       return;
     }
     let screen: Screen;
-    if (route.name === "level" && level) screen = new LevelScreen(this, level);
+    const classes = this.classes();
+    if (route.name === "class" && !classes) {
+      this.go({ name: "start" });
+      return;
+    }
+    if (route.name === "class" && classes) screen = new ClassScreen(this, classes, route.id);
+    else if (route.name === "level" && level) screen = new LevelScreen(this, level);
     else if (route.name === "map" || route.name === "level") screen = new MapScreen(this, route.name === "map" ? route.chapter : undefined, route.name === "level" ? route.id : undefined);
     else if (route.name === "login") screen = new LoginScreen(this);
     else screen = new StartScreen(this);

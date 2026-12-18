@@ -27,6 +27,8 @@
 | `GET /api/me` · `GET /api/academy` | 로그인 | 자기 계정 · 자기 학원 |
 | `GET /api/classrooms` | 로그인 | 관리자는 학원의 모든 반, 강사·학생은 자기가 속한 반 |
 | `GET /api/classrooms/{id}/members` | 관리자·강사(자기 반만) | 구성원 목록. 학생은 403 |
+| `GET /api/classrooms/{id}/progress` | 관리자·강사(자기 반만) | 반 진도: [teacher.md](teacher.md) |
+| `DELETE /api/classrooms/{id}/students/{userId}/call` | 관리자·강사(자기 반만) | 학생의 열린 강사 호출 끝내기(204, 열린 호출이 없으면 404) |
 | `POST /api/classrooms` `{name}` | 관리자 | 반 만들기(이름 중복 409) |
 | `PUT·DELETE /api/classrooms/{id}/members/{userId}` | 관리자 | 반에 넣기·빼기 |
 | `GET /api/accounts[?role=]` · `GET /api/accounts/{id}` | 관리자 | 학원의 계정(`locked`: 로그인 시도 제한으로 잠김) |
@@ -51,6 +53,10 @@
 ## 진도
 
 학생 진도(별·제출 횟수·힌트·마지막 코드)는 `/api/progress/**` 가 맡는다: [progress.md](progress.md).
+
+## 강사 화면
+
+강사·관리자는 앱(`/`)에서 로그인하면 위 막대에 「반 진도」가 생긴다(`#/class`). 강사는 로그인하면 바로 자기 반 진도로 간다: [teacher.md](teacher.md).
 
 ## 관리자 화면
 

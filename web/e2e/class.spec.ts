@@ -1,0 +1,92 @@
+import { expect, test, type Browser, type Page } from "@playwright/test";
+
+// 강사 화면(#18): 자기 반 학생만 보이고, 학생이 강사를 부르면 강사 화면에 새로고침 없이 손든 표시가 뜬다.
+const FAIL_CODE = "import kr.sandcorp.dungeon.Adventure;\n\npublic class Fail extends Adventure {\n    @Override\n    public void run() {\n        hero.step();\n    }\n}\n";
+
+/** 같은 출처에서 API 를 부른다(XSRF 머리글 포함). */
+async function api(page: Page, method: string, path: string, body?: unknown): Promise<unknown> {
+  return page.evaluate(
+    async ([m, p, b]) => {
+      const xsrf = () => decodeURIComponent(document.cookie.match(/XSRF-TOKEN=([^;]*)/)?.[1] ?? "");
+      if (!xsrf()) await fetch("/api/me");
+      const res = await fetch(p as string, { method: m as string, headers: { "Content-Type": "application/json", "X-XSRF-TOKEN": xsrf() }, body: b === undefined ? undefined : JSON.stringify(b) });
+      if (!res.ok) throw new Error(`${p} ${res.status}`);
+      return res.status === 204 ? null : res.json();
+    },
+    [method, path, body] as const,
+  );
+}
+
+async function setup(browser: Browser, baseURL: string | undefined) {
+  const ctx = await browser.newContext({ baseURL });
+  const page = await ctx.newPage();
+  await page.goto("/");
+  await api(page, "POST", "/api/auth/login", { username: "owner", password: "owner-pass-1" });
+  const mine = (await api(page, "POST", "/api/classrooms", { name: "호출반" })) as { id: number };
+  const other = (await api(page, "POST", "/api/classrooms", { name: "다른반" })) as { id: number };
+  const make = (username: string, displayName: string, role: string, classroomIds: number[]) =>
+    api(page, "POST", "/api/accounts", { username, password: "password1", displayName, role, classroomIds });
+  await make("call-teacher", "한강사", "INSTRUCTOR", [mine.id]);
+  await make("call-student", "손든학생", "STUDENT", [mine.id]);
+  await make("other-student", "남의반학생", "STUDENT", [other.id]);
+  await ctx.close();
+  return mine.id;
+}
+
+async function signIn(page: Page, username: string) {
+  await page.goto("/");
+  await page.locator("[data-role=login]").click();
+  await page.getByLabel("아이디").fill(username);
+  await page.getByLabel("비밀번호").fill("password1");
+  await page.keyboard.press("Enter");
+  await expect(page.locator("[data-role=account-name]")).toBeVisible();
+}
+
+test("학생 문맥에서 강사를 부르면 강사 문맥에 손든 표시가 새로고침 없이 뜨고, 다른 반 학생은 보이지 않는다", async ({ browser, baseURL }) => {
+  test.setTimeout(120_000);
+  await setup(browser, baseURL);
+
+  // 강사: 로그인하면 자기 반 진도가 바로 열린다
+  const teacherCtx = await browser.newContext({ baseURL });
+  const t = await teacherCtx.newPage();
+  await signIn(t, "call-teacher");
+  await expect(t).toHaveURL(/#\/class$/);
+  await expect(t.locator(".eyebrow")).toContainText("호출반 · 학생 1명");
+  const mineRow = t.locator("[data-student]", { hasText: "손든학생" });
+  await expect(mineRow).toBeVisible();
+  await expect(t.getByText("남의반학생")).toHaveCount(0);
+  await expect(t.locator("[data-role=call-pill]")).toHaveCount(0);
+  await expect(t.locator('[data-kpi="calls"] b')).toHaveText("0");
+
+  // 학생: 3번 실패한 뒤 힌트를 끝 단계(강사 호출)까지 연다
+  const studentCtx = await browser.newContext({ baseURL });
+  const s = await studentCtx.newPage();
+  await signIn(s, "call-student");
+  for (let i = 0; i < 3; i++) await api(s, "POST", "/api/progress/levels/level-001/submissions", { code: FAIL_CODE });
+  await s.goto("/#/level/level-001");
+  await s.reload();
+  await expect(s.locator(".editor-area")).toBeFocused();
+  await s.keyboard.press("Alt+h");
+  const hint = s.locator("[data-screen=hint]");
+  await expect(hint.locator('[data-hint="line"]')).not.toHaveClass(/lock/);
+  await s.keyboard.press("h");
+  await expect(hint.locator('[data-hint="skeleton"]')).not.toHaveClass(/lock/);
+  await s.keyboard.press("h");
+  await expect(hint.locator('[data-hint="teacher"]')).not.toHaveClass(/lock/);
+
+  // 강사 화면은 새로고침 없이 다시 읽어 손든 표시를 띄운다
+  const pill = mineRow.locator("[data-role=call-pill]");
+  await expect(pill).toBeVisible({ timeout: 15_000 });
+  await expect(pill).toContainText("호출");
+  await expect(mineRow).toHaveClass(/raise/);
+  await expect(mineRow.locator("[data-role=current]")).toContainText("1-1");
+  await expect(t.locator('[data-kpi="calls"] b')).toHaveText("1");
+
+  // 호출 끝내기
+  await mineRow.locator("[data-role=end-call]").click();
+  await expect(t.locator("[data-role=call-pill]")).toHaveCount(0);
+  await expect(t.locator('[data-kpi="calls"] b')).toHaveText("0");
+
+  await teacherCtx.close();
+  await studentCtx.close();
+});
