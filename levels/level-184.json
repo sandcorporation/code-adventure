@@ -70,6 +70,7 @@
     }
   },
   "startCode": "import kr.sandcorp.dungeon.*;\nimport java.util.*;\n\npublic class Solution extends Adventure {\n    @Override\n    public void run() {\n        Leg[] route = {\n            // 토막마다 벽에서 돌 방향을 담아 길을 만든다\n        };\n        for (Leg leg : route) {\n            leg.walk(hero);\n        }\n    }\n}\n\nclass Leg {\n    // 돌 방향을 보관하는 필드와 생성자, 벽까지 걷고 도는 walk(Hero hero) 메서드\n}",
+  "startCodeBroken": true,
   "visible": "file",
   "api": [
     "hero.step",

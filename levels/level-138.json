@@ -73,6 +73,7 @@
     }
   },
   "startCode": "int walkToWall() {\n    int n = 0;\n    while (hero.canStep()) {\n        hero.step();\n        n++;\n    }\n    return n;\n}\n\n// void bend(Direction d) 메서드를 만드세요: d 쪽으로 돌고, 두 칸 가고, 다시 d 쪽으로 돕니다.\npublic void run() {\n    int n = walkToWall();\n    bend(Direction.RIGHT);\n    hero.step(n);\n    // 이어서 지그재그 복도를 끝까지 가 보세요\n}",
+  "startCodeBroken": true,
   "visible": "method",
   "api": [
     "hero.step",

@@ -26,6 +26,7 @@
     }
   },
   "startCode": "public void run() {\n    for (int i = 0; i < ____; i++) {\n        ____\n        hero.step(2);\n        hero.turnLeft();\n        hero.step(2);\n    }\n}",
+  "startCodeBroken": true,
   "visible": "run",
   "api": [
     "hero.step",

@@ -1,5 +1,6 @@
 // 단계 데이터의 「보이는 범위」(visible)대로 편집기가 보여 줄 글과 고칠 수 있는 구간을 정한다.
-// 순수 함수만 둔다(DOM 없음).
+// 순수 함수만 둔다(DOM 없음). 숨은 머리(import·클래스 머리)의 정본은 엔진의 student-source.json 하나이고 엔진 StudentSource 도 같은 JSON 을 읽는다.
+import source from "../../engine/src/main/resources/kr/sandcorp/dungeon/student-source.json" with { type: "json" };
 
 export type Visible = "run" | "method" | "class" | "file";
 
@@ -57,20 +58,26 @@ function lineEnd(src: string, i: number): number {
   return e < 0 ? src.length : e;
 }
 
-/** 단계의 startCode 로 학생 파일 전체 글을 만든다. startCode 가 클래스·파일이면 그대로, run 메서드만이면 틀을 씌운다. */
+/** 숨은 머리의 `import a.b.*;\n` 줄들. */
+export function sourceHeader(): string {
+  return source.imports.map((i) => `import ${i};\n`).join("");
+}
+
+/** `run()` 앞에만 `@Override` 를 붙인다(보조 메서드에 붙으면 컴파일이 안 된다). 이미 붙어 있으면 하나 더 붙이지 않는다. */
+function withRunOverride(code: string): string {
+  const m = /^public\s+void\s+run\s*\(/m.exec(code);
+  if (!m || code.slice(0, m.index).trimEnd().endsWith("@Override")) return code;
+  return code.slice(0, m.index) + "@Override\n" + code.slice(m.index);
+}
+
+/** 단계의 startCode 로 학생 파일 전체 글을 만든다. startCode 가 클래스·파일이면 그대로, 멤버뿐이면 틀을 씌운다. */
 export function buildSource(startCode: string): string {
   if (CLASS_HEADER.test(startCode)) return startCode;
-  const body = startCode
+  const body = withRunOverride(startCode)
     .split("\n")
     .map((l) => (l ? "    " + l : l))
     .join("\n");
-  return (
-    "import kr.sandcorp.dungeon.*;\n\n" +
-    "public class Solution extends Adventure {\n" +
-    "    @Override\n" +
-    body +
-    "\n}\n"
-  );
+  return `${sourceHeader()}\npublic class ${source.className} extends ${source.superclass} {\n${body}\n}\n`;
 }
 
 export function computeLayout(full: string, visible: Visible): Layout {
@@ -107,8 +114,10 @@ export function computeLayout(full: string, visible: Visible): Layout {
     locks.push(lockLines(full, run.index, runOpen));
   } else {
     shown = { start: 0, end: full.length };
-    const imp = /^import\s+kr\.sandcorp\.dungeon\.(?:Adventure|\*);[ \t]*$/m.exec(full);
-    if (imp) locks.push(lockLines(full, imp.index, imp.index));
+    // 숨은 머리의 import 줄(과 Adventure 하나만 가져오는 줄)은 잠근다.
+    const imports = [...source.imports, "kr.sandcorp.dungeon.Adventure"].map((i) => i.replace(/[.*]/g, "\\$&"));
+    const imp = new RegExp(`^import\\s+(?:${imports.join("|")});[ \\t]*$`, "gm");
+    for (const m of full.matchAll(imp)) locks.push(lockLines(full, m.index, m.index));
     locks.push(lockLines(full, cls.index, clsOpen));
     locks.push(lockLines(full, run.index, runOpen));
   }

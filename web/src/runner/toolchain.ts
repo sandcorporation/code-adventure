@@ -57,8 +57,8 @@ export class Toolchain {
     return t;
   }
 
-  /** 소스 → javac 진단(+ 오류 없으면 wasm). levelJson 은 엔진에 넘길 단계 원문. */
-  async build(source: string, levelJson: string): Promise<BuildResult> {
+  /** 소스 → javac 진단(+ 오류 없으면 wasm). levelJson 은 엔진에 넘길 단계 원문. `diagnosticsOnly` 면 진단만 받고 wasm 은 만들지 않는다(컴파일이 되는지만 볼 때). */
+  async build(source: string, levelJson: string, diagnosticsOnly = false): Promise<BuildResult> {
     const m = STUDENT_CLASS.exec(source);
     if (!m) {
       return { diagnostics: [{ severity: "error", line: -1, column: -1, message: "public class 선언이 없다" }] };
@@ -82,6 +82,7 @@ export class Toolchain {
       }
       return { diagnostics };
     }
+    if (diagnosticsOnly) return { diagnostics };
     if (!this.teavmClasslib) {
       c.setTeaVMClasslib(asInt8(await this.assets("runtime-classlib-teavm.bin")));
       this.teavmClasslib = true;

@@ -179,6 +179,7 @@
     }
   },
   "startCode": "import kr.sandcorp.dungeon.*;\nimport java.util.*;\n\npublic class Solution extends Adventure {\n    @Override\n    public void run() {\n        Strategy patient = new Patient();\n        while (hero.canStep()) {\n            patient.act(hero);\n        }\n        hero.turn(Direction.RIGHT);\n        while (hero.canStep()) {\n            patient.act(hero);\n        }\n    }\n}\n\nclass Patient implements Strategy {\n    // act(Hero hero): 함정이 앞에 있는 동안 두 턴씩 쉬고(turnLeft, turnRight) 한 칸 간다\n}\n",
+  "startCodeBroken": true,
   "visible": "file",
   "api": [
     "hero.step",

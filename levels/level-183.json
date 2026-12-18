@@ -81,6 +81,7 @@
     }
   },
   "startCode": "import kr.sandcorp.dungeon.*;\nimport java.util.*;\n\npublic class Solution extends Adventure {\n    @Override\n    public void run() {\n        Walker a = new Walker(Direction.RIGHT);\n        Walker b = new Walker(Direction.LEFT);\n        Walker c = new Walker(Direction.RIGHT);\n        Walker d = new Walker(Direction.RIGHT);\n        a.go(hero);\n        b.go(hero);\n        c.go(hero);\n        d.go(hero);\n    }\n}\n\nclass Walker {\n    // 돌아설 방향을 보관하는 필드와 생성자, 벽까지 걷고 그 방향으로 도는 go(Hero hero) 메서드를 만든다\n}",
+  "startCodeBroken": true,
   "visible": "file",
   "api": [
     "hero.step",

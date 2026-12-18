@@ -132,11 +132,12 @@ public class Solution extends Adventure {
 
 | 칸 | 뜻 |
 |---|---|
-| `visible` | 보이는 범위. `run`(run() 안쪽만) · `method`(메서드 정의들) · `class`(클래스 전체) · `file`(파일 전체). 보이는 글 가운데 클래스 머리·`run()` 머리·`import kr.sandcorp.dungeon.*;`(141단계부터 `import java.util.*;` 도) 줄은 잠겨 고칠 수 없다 |
+| `visible` | 보이는 범위. `run`(run() 안쪽만) · `method`(메서드 정의들) · `class`(클래스 전체) · `file`(파일 전체). 보이는 글 가운데 클래스 머리·`run()` 머리·`import` 줄(숨은 머리의 `import kr.sandcorp.dungeon.*;`·`import java.util.*;`)은 잠겨 고칠 수 없다 |
 | `api` | 열린 API. 멤버는 `hero.step`, 뼈대 항목은 `for` 처럼 적는다. 자동완성 목록은 이 가운데 학생 API 표(`student-api.json`)에 snippet 이 있는 것만 보인다 |
 | `newApi` | (선택) `api` 중 이 단계에서 새로 열린 것. 목록에서 ✨ 로 위에 보인다 |
 | `hints` | (선택) `{ line, skeleton }`. `line` 은 힌트 1단계(줄 짚기)에 막힌 줄과 함께 보이는 설명, `skeleton` 은 힌트 2단계(답안 뼈대) 글(▮ 가 빈칸). 챕터 1–3(1–60단계)은 모두 `skeleton` 이 있다 |
 | `startCode` | 시작 코드. 담는 법은 `visible` 별로 아래 표 |
+| `startCodeBroken` | (선택, `true` 만) 시작 코드가 일부러 컴파일되지 않는 단계(빈칸·고칠 곳·아직 없는 메서드를 부르는 곳). 없으면 시작 코드는 아무것도 안 고치고 실행해도 컴파일돼야 한다 — `StartCodeCompilesTest`(엔진)·`start-code.test.ts`(브라우저 TeaVM)가 본다. 표시된 단계는 컴파일 오류가 한국어 문구로 나오는지만 본다 |
 
 `startCode` 를 담는 법(`LevelSchemaTest` 가 본다. 편집기 `buildSource` 가 틀을 씌운다):
 
@@ -147,6 +148,8 @@ public class Solution extends Adventure {
 | `file` | 파일 전체 — `import kr.sandcorp.dungeon.*;` 로 시작해 클래스 머리까지(클래스를 더 둘 수 있다) |
 
 모든 `startCode` 에 `void run()` 이 있다.
+
+숨은 머리(`run`·`method`·`class` 시작 코드에 씌우는 `import`·클래스 머리)의 정본은 `engine/src/main/resources/kr/sandcorp/dungeon/student-source.json` 한 곳이다. 편집기 `buildSource`(`web/src/layout.ts`)와 엔진 `StudentSource.wrap` 이 같은 JSON 을 읽고, `engine/src/test/resources/kr/sandcorp/dungeon/wrap-cases.json` 의 같은 입력·기대 글로 두 구현이 같은 글을 만드는지 단언한다. `@Override` 는 `run()` 앞에만 붙고, 이미 붙어 있으면 하나 더 붙이지 않는다.
 
 ### 힌트 단계 `hints`
 

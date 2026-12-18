@@ -155,6 +155,7 @@
     }
   },
   "startCode": "// boolean doorSafe(int phase) 메서드를 만들어 지금 들어가도 안전하면 true 를 돌려주세요\n// (문은 4턴 주기: 3턴 열리고 1턴 닫혀요)\n\npublic void run() {\n    hero.step(2);\n    while (!doorSafe(0)) {\n        hero.rest(2);\n    }\n    hero.step(4);\n    while (!doorSafe(2)) {\n        hero.rest(2);\n    }\n    hero.step(4);\n    while (!doorSafe(0)) {\n        hero.rest(2);\n    }\n    // 마지막 구간은 출구까지 이어서 가세요\n}",
+  "startCodeBroken": true,
   "visible": "method",
   "api": [
     "hero.step",

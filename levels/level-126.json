@@ -63,6 +63,7 @@
     }
   },
   "startCode": "// int measure() 메서드를 만들어 벽까지 걸어가며 걸음 수를 돌려주세요\n\npublic void run() {\n    int n = measure();\n    hero.turn(Direction.LEFT);\n    hero.turn(Direction.LEFT);\n    hero.step(n / 3);\n    hero.turn(Direction.LEFT);\n    hero.step(3);\n}",
+  "startCodeBroken": true,
   "visible": "method",
   "api": [
     "hero.step",

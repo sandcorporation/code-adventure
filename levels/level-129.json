@@ -139,6 +139,7 @@
     }
   },
   "startCode": "// boolean safe() 메서드를 만들어 한 칸 앞으로 가도 되면 true 를 돌려주세요\n\npublic void run() {\n    while (hero.canStep()) {\n        while (!safe()) {\n            hero.rest();\n        }\n        hero.step();\n    }\n}",
+  "startCodeBroken": true,
   "visible": "method",
   "api": [
     "hero.step",

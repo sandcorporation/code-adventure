@@ -2,7 +2,7 @@
 import { readFile } from "node:fs/promises";
 import { pathToFileURL } from "node:url";
 import { join } from "node:path";
-import type { CompileResult, Compiled, LevelSource, RunLimits, Runner, Trace } from "../types.ts";
+import type { CompileResult, Compiled, Diagnostic, LevelSource, RunLimits, Runner, Trace } from "../types.ts";
 import { Toolchain, runWasm, type TeaVmRuntime } from "../toolchain.ts";
 
 class NodeCompiled implements Compiled {
@@ -42,6 +42,12 @@ export class NodeTeaVmRunner implements Runner {
     const { tc } = await this.start();
     const r = await tc.build(source, level.json);
     return r.wasm ? { diagnostics: r.diagnostics, compiled: new NodeCompiled(level.id, r.wasm) } : { diagnostics: r.diagnostics };
+  }
+
+  /** 컴파일 진단만(wasm 은 만들지 않는다). */
+  async check(source: string, level: LevelSource): Promise<Diagnostic[]> {
+    const { tc } = await this.start();
+    return (await tc.build(source, level.json, true)).diagnostics;
   }
 
   async run(compiled: Compiled, _level: LevelSource, _limits: RunLimits): Promise<Trace> {

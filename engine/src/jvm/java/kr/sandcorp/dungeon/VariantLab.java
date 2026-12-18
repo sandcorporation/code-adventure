@@ -204,7 +204,7 @@ public final class VariantLab {
     /** 모범 답안이 기본 판에서 한 행동을 그대로 옮긴 순진한 풀이(걸음 수·쉬는 턴을 박은 것). */
     private static String replaySource(Level level, Student sol) {
         Trace t = Simulation.run(level, sol.factory(), sol.source());
-        StringBuilder b = new StringBuilder("import kr.sandcorp.dungeon.*;\n\npublic class Naive extends Adventure {\n    @Override\n    public void run() {\n");
+        StringBuilder b = new StringBuilder(StudentSource.load().header() + "\npublic class Naive extends Adventure {\n    @Override\n    public void run() {\n");
         // 줄 수로 코드 별을 받지 않게: 묶어 쓴 줄 수가 한도 이하면 행동마다 한 줄로 풀어 쓴다.
         for (boolean packed : new boolean[] {true, false}) {
             StringBuilder body = new StringBuilder();

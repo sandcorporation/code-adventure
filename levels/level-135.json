@@ -67,6 +67,7 @@
     }
   },
   "startCode": "// int dist(int a, int b) 메서드를 만들어 두 수의 차이(큰 쪽 - 작은 쪽)를 돌려주세요\n\npublic void run() {\n    hero.step(dist(hero.getX(), 7));\n    hero.turn(Direction.RIGHT);\n    hero.step(dist(hero.getY(), 5));\n    hero.turn(Direction.RIGHT);\n    hero.step(dist(hero.getX(), 3));\n    hero.turn(Direction.RIGHT);\n    hero.step(dist(hero.getY(), 3));\n}",
+  "startCodeBroken": true,
   "visible": "method",
   "api": [
     "hero.step",

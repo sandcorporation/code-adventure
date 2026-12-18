@@ -1,0 +1,22 @@
+[
+  {
+    "name": "run 메서드만",
+    "startCode": "public void run() {\n    hero.step();\n}",
+    "expected": "${header}\npublic class Solution extends Adventure {\n    @Override\n    public void run() {\n        hero.step();\n    }\n}\n"
+  },
+  {
+    "name": "이미 @Override 로 시작",
+    "startCode": "@Override\npublic void run() {\n    hero.step(120);\n}",
+    "expected": "${header}\npublic class Solution extends Adventure {\n    @Override\n    public void run() {\n        hero.step(120);\n    }\n}\n"
+  },
+  {
+    "name": "보조 메서드 뒤에 run",
+    "startCode": "void walk(int n) {\n    hero.step(n);\n}\n\npublic void run() {\n    walk(2);\n}",
+    "expected": "${header}\npublic class Solution extends Adventure {\n    void walk(int n) {\n        hero.step(n);\n    }\n\n    @Override\n    public void run() {\n        walk(2);\n    }\n}\n"
+  },
+  {
+    "name": "파일 전체는 그대로",
+    "startCode": "import kr.sandcorp.dungeon.*;\n\npublic class Solution extends Adventure {\n    @Override\n    public void run() { }\n}\n",
+    "expected": "import kr.sandcorp.dungeon.*;\n\npublic class Solution extends Adventure {\n    @Override\n    public void run() { }\n}\n"
+  }
+]

@@ -31,6 +31,8 @@ const TABLE: Array<[string, string]> = [
   ["bad operand types for binary operator '&&'", "'&&' 로 계산할 수 없는 값이에요. 양쪽 값의 형을 확인해 보세요"],
   ["int cannot be dereferenced", "int 값에는 . 으로 부를 명령이 없어요"],
   ["array required, but int found", "[ ] 는 배열에만 쓸 수 있어요. int 값이에요"],
+  ["array required, but List<Enemy> found", "[ ] 는 배열에만 쓸 수 있어요. List<Enemy> 값이에요"],
+  ["Careful is not abstract and does not override abstract method act(Hero) in Strategy", "Careful 에 Strategy 이 약속한 act 메서드가 없어요. 채워 넣어 주세요"],
   ["method turn in class Adventure cannot be applied to given types;\n  required: no arguments\n  found:    int", "turn 에 넣은 값의 개수나 형이 맞지 않아요"],
   ["unreported exception InterruptedException; must be caught or declared to be thrown", "InterruptedException 예외를 처리하지 않았어요. try-catch 로 감싸 보세요"],
 ];
@@ -50,12 +52,12 @@ test("모르는 오류는 원문을 짧게", () => {
 test("보이는 범위가 run() 안쪽일 때 줄 번호가 편집기 줄과 맞는다", () => {
   const full = buildSource("public void run() {\n    hero.step()\n    hero.step();\n}\n");
   const lay = computeLayout(full, "run");
-  assert.equal(full.split("\n")[5].trim(), "hero.step()"); // 전체 6째 줄
-  assert.equal(toEditorLine(6, full, lay.shown), 1); // 편집기 1째 줄
-  assert.equal(toEditorLine(7, full, lay.shown), 2);
+  assert.equal(full.split("\n")[6].trim(), "hero.step()"); // 전체 7째 줄(import 둘 · 빈 줄 · 클래스 머리 · @Override · run 머리)
+  assert.equal(toEditorLine(7, full, lay.shown), 1); // 편집기 1째 줄
+  assert.equal(toEditorLine(8, full, lay.shown), 2);
   assert.equal(toEditorLine(1, full, lay.shown), -1); // import — 감춘 줄
-  assert.equal(toEditorLine(8, full, lay.shown), -1); // run 의 닫는 중괄호
-  const [d] = explainDiagnostics([{ severity: "error", line: 6, column: -1, message: "';' expected" }], full, lay.shown);
+  assert.equal(toEditorLine(9, full, lay.shown), -1); // run 의 닫는 중괄호
+  const [d] = explainDiagnostics([{ severity: "error", line: 7, column: -1, message: "';' expected" }], full, lay.shown);
   assert.deepEqual([d.line, d.text], [1, "1번째 줄: 줄 끝에 ; 가 빠졌어요"]);
 });
 
