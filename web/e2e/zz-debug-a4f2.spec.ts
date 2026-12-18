@@ -3,7 +3,8 @@ import { expect, test } from "@playwright/test";
 // [DEBUG-a4f2] 임시 진단(#62): CI 에서만 DEBUG_A4F2=1 일 때 돈다. game.spec.ts:52 와 같은 몸통을 반복하며 탭이 죽는 때를 적는다.
 test.skip(!process.env.DEBUG_A4F2, "진단 전용");
 
-const N = Number(process.env.DEBUG_A4F2_N ?? 25);
+test.setTimeout(60_000);
+const N =Number(process.env.DEBUG_A4F2_N ?? 25);
 for (let i = 0; i < N; i++) {
   test(`error-path-${i}`, async ({ page }) => {
     const t0 = Date.now();
