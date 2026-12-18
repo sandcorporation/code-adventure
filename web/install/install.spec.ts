@@ -195,3 +195,9 @@ test("설치본: 학생 1단계부터 힌트까지, 강사 반 진도와 호출�
   expect(problems, "화면 오류·서버 5xx").toEqual([]);
   await studentCtx.close();
 });
+
+test("설치본: .env 에 넣은 소스 요청 연락처가 고지문에 보인다", async ({ request }) => {
+  const res = await request.get("/api/source-offer");
+  expect(res.ok()).toBe(true);
+  expect(await res.text()).toContain("e2e-owner@example.invalid");
+});

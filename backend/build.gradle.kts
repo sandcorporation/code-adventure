@@ -28,8 +28,17 @@ val bundleLevels = tasks.register<Sync>("bundleLevels") {
     from(rootProject.file("levels")) { include("level-*.json") }
     into(layout.buildDirectory.dir("generated/levels/levels"))
 }
-sourceSets.main { resources.srcDir(layout.buildDirectory.dir("generated/levels")) }
-tasks.processResources { dependsOn(bundleLevels) }
+// 소스 제공 고지문 틀과 brand.json: 서버가 설치 설정의 연락처를 채워 내준다(SourceOfferController).
+val bundleNotice = tasks.register<Sync>("bundleNotice") {
+    from(rootProject.file("docs/SOURCE-OFFER.md"))
+    from(rootProject.file("brand.json"))
+    into(layout.buildDirectory.dir("generated/notice/notice"))
+}
+sourceSets.main {
+    resources.srcDir(layout.buildDirectory.dir("generated/levels"))
+    resources.srcDir(layout.buildDirectory.dir("generated/notice"))
+}
+tasks.processResources { dependsOn(bundleLevels, bundleNotice) }
 
 tasks.test {
     useJUnitPlatform()

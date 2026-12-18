@@ -23,6 +23,8 @@ RUN ./gradlew --no-daemon -q help
 COPY engine engine
 COPY levels levels
 COPY backend backend
+COPY brand.json ./
+COPY docs/SOURCE-OFFER.md docs/SOURCE-OFFER.md
 COPY --from=web /src/web/dist backend/src/main/resources/static
 RUN ./gradlew --no-daemon :backend:bootJar -x test --console=plain \
  && cp backend/build/libs/*.jar /app.jar

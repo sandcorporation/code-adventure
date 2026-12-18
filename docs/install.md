@@ -21,6 +21,8 @@ docker compose pull && docker compose up -d
 
 특정 판으로 고정하려면 `.env` 에 `DUNGEON_IMAGE=ghcr.io/sandcorporation/dungeon:<버전>` 을 둔다. 포트는 `DUNGEON_PORT`.
 
+소스 요청 연락처는 `.env` 의 `BRAND_CONTACT_EMAIL` 에 넣는다. 서버가 고지문(`http://<서버 주소>/api/source-offer`)에 채워 내준다. 비어 있으면 서버가 시작 때 경고한다.
+
 백업은 볼륨의 `dungeon.db` 한 파일이다: `docker compose cp dungeon:/data/dungeon.db ./dungeon.db.bak`. 지우기(데이터까지): `docker compose down -v`.
 
 설치 묶음에는 제3자 구성 요소 목록(`THIRD-PARTY-LICENSES.md`), 라이선스 전문(`licenses/`), javac 고지(`javac-notice.md`), 소스 제공 안내(`SOURCE-OFFER.md`), javac 본체(OpenJDK)와 teavm-javac 소스(`source/`)가 함께 든다.
