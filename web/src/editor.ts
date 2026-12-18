@@ -1,4 +1,4 @@
-import { complete, expandSnippet, type Completion } from "./completion";
+import { complete, expandSnippet, type Completion } from "./completion.ts";
 import { buildSource, canEdit, computeLayout, restoredSource, shiftRanges, type Range, type Visible } from "./layout";
 
 export interface EditorLevel {
@@ -18,7 +18,7 @@ export interface RunDetail {
 /** Ctrl+Enter 가 내는 사건 이름. detail = RunDetail */
 export const RUN_EVENT = "dungeon:run";
 
-/** 키보드 전용 편집기. 보이는 범위 밖은 고칠 수 없고, `hero.` 뒤 자동완성을 낸다. */
+/** 키보드 전용 편집기. 보이는 범위 밖은 고칠 수 없고, `hero.` 뒤·낱말 접두어·Ctrl+Space 에 자동완성을 낸다. */
 export class Editor {
   readonly root: HTMLElement;
   private readonly area: HTMLTextAreaElement;
@@ -194,10 +194,11 @@ export class Editor {
 
   // ── 자동완성 ──────────────────────────────────────────
 
-  private updatePopup(caret: number): void {
+  private updatePopup(caret: number, force = false): void {
     const inEditable = canEdit(this.editable, caret, 0);
     const before = this.area.value.slice(0, caret);
-    this.comp = inEditable ? complete(before, this.level.api, this.level.newApi ?? []) : null;
+    const tail = this.area.value.slice(caret) + this.suffix;
+    this.comp = inEditable ? complete(before, this.level.api, this.level.newApi ?? [], { head: this.prefix, tail, force }) : null;
     this.index = 0;
     this.renderPopup();
   }
@@ -219,6 +220,7 @@ export class Editor {
       }),
     );
     this.popup.hidden = false;
+    this.popup.children[this.index]?.scrollIntoView({ block: "nearest" });
     // 커서 줄 아래에 둔다.
     const upto = this.area.value.slice(0, this.area.selectionStart).split("\n");
     this.popup.style.top = `calc(${upto.length} * 24px + 10px)`;
@@ -251,6 +253,12 @@ export class Editor {
       this.root.dispatchEvent(
         new CustomEvent<RunDetail>(RUN_EVENT, { detail: { source: this.source() }, bubbles: true }),
       );
+      return;
+    }
+    if (e.key === " " && e.ctrlKey && !e.altKey && !e.metaKey) {
+      // Ctrl+Space: 지금 쓸 수 있는 이름 전체
+      e.preventDefault();
+      this.updatePopup(this.area.selectionStart, true);
       return;
     }
     if (this.comp) {

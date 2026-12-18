@@ -1,5 +1,5 @@
 // 자동완성이 읽는 학생 API 표. 정본은 엔진의 student-api.json(docs/student-api.md) 하나이고, 읽는 자리는 readApiTable() 한 곳이다.
-import table from "../../engine/src/main/resources/kr/sandcorp/dungeon/student-api.json";
+import table from "../../engine/src/main/resources/kr/sandcorp/dungeon/student-api.json" with { type: "json" };
 
 export interface ApiEntry {
   /** 단계 데이터 `api`·`newApi` 에 적는 이름. 멤버는 `hero.step`, 키워드는 `for` */

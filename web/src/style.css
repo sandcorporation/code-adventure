@@ -71,7 +71,8 @@
   border: 1px solid var(--line);
   border-radius: 8px;
   font-size: 13px;
-  overflow: hidden;
+  max-height: 264px;
+  overflow-y: auto;
 }
 .editor-popup[hidden] { display: none; }
 .editor-popup li { display: flex; justify-content: space-between; gap: 16px; padding: 3px 10px; }
