@@ -6,7 +6,7 @@ export interface ApiEntry {
   id: string;
   /** `.` 앞 이름(멤버일 때). 키워드는 없음 */
   owner?: string;
-  /** 목록에 보이는 글 */
+  /** 목록에 보이는 글(이름과 매개변수: `step(int n)`) */
   label: string;
   detail: string;
   /** 고르면 들어가는 글. `▮` 는 커서 자리(하나) */
@@ -14,7 +14,9 @@ export interface ApiEntry {
 }
 
 const TEMP_TABLE: ApiEntry[] = [
-  { id: "hero.step", owner: "hero", label: "step()", detail: "바라보는 방향으로 한 칸 간다", snippet: "step();▮" },
+  // 인자를 받는 멤버는 괄호 안(▮)에 커서가 선다. 설명 줄에 매개변수 이름과 뜻을 둔다.
+  { id: "hero.step", owner: "hero", label: "step(int n)", detail: "n칸 앞으로", snippet: "step(▮);" },
+  { id: "hero.turn", owner: "hero", label: "turn(Direction d)", detail: "d 쪽으로 돈다 (Direction.LEFT·RIGHT)", snippet: "turn(▮);" },
   { id: "hero.turnLeft", owner: "hero", label: "turnLeft()", detail: "왼쪽으로 돈다", snippet: "turnLeft();▮" },
   { id: "hero.turnRight", owner: "hero", label: "turnRight()", detail: "오른쪽으로 돈다", snippet: "turnRight();▮" },
   { id: "for", label: "for", detail: "정해진 횟수만큼 반복", snippet: "for (int i = 0; i < ▮; i++) { }" },

@@ -11,6 +11,12 @@ export interface Completion {
   candidates: Candidate[];
 }
 
+/** 이름만(매개변수 뺀 앞부분) */
+function nameOf(e: ApiEntry): string {
+  const i = e.label.indexOf("(");
+  return i < 0 ? e.label : e.label.slice(0, i);
+}
+
 const MEMBER = /([A-Za-z_]\w*)\.(\w*)$/;
 const WORD = /(?:^|[^.\w])([A-Za-z_]\w*)$/;
 
@@ -27,13 +33,13 @@ export function complete(before: string, open: string[], fresh: string[]): Compl
   if (m) {
     const prefix = m[2];
     from = before.length - prefix.length;
-    list = table.filter((e) => e.owner === m[1] && e.label.startsWith(prefix));
+    list = table.filter((e) => e.owner === m[1] && nameOf(e).startsWith(prefix));
   } else {
     const w = WORD.exec(before);
     if (!w) return null;
     const prefix = w[1];
     from = before.length - prefix.length;
-    list = table.filter((e) => !e.owner && e.label.startsWith(prefix) && e.label !== prefix);
+    list = table.filter((e) => !e.owner && nameOf(e).startsWith(prefix) && nameOf(e) !== prefix);
   }
   if (list.length === 0) return null;
   // 새로 열린 항목을 위로

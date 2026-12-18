@@ -14,6 +14,9 @@ test("hero. → 목록 → ↓ → Tab 으로 넣는다", async ({ page }) => {
   await page.keyboard.press("End");
   await page.keyboard.type("hero.");
   await expect(items(page)).toHaveCount(3);
+  // 설명 줄에 매개변수와 뜻
+  await expect(items(page).nth(1)).toContainText("step(int n)");
+  await expect(items(page).nth(1)).toContainText("n칸 앞으로");
   // 새로 열린 항목(✨)이 위에
   await expect(items(page).first()).toContainText("✨ turnLeft()");
   await expect(items(page).first()).toHaveAttribute("data-new", "true");
@@ -23,6 +26,9 @@ test("hero. → 목록 → ↓ → Tab 으로 넣는다", async ({ page }) => {
   await expect(page.locator(".editor-popup")).toBeHidden();
   // 고른 항목은 열린 순서 2번째: turnLeft 가 ✨ 로 위에 있으므로 ↓ 한 번이면 step()
   await expect(area(page)).toHaveValue("        hero.step();\n");
+  // 인자를 받는 멤버는 괄호 안에 커서가 선다
+  await page.keyboard.type("3");
+  await expect(area(page)).toHaveValue("        hero.step(3);\n");
 });
 
 test("접두어를 치면 목록이 좁혀지고, Esc 로 닫힌다", async ({ page }) => {
