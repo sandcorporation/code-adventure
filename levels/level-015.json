@@ -25,13 +25,15 @@
       "maxLines": 6
     }
   },
-  "startCode": "public void run() {\n    hero.step(3);\n    hero.turn(Direction.LEFT);\n    hero.turn(Direction.RIGHT);\n    hero.step(6);\n}",
+  "startCode": "public void run() {\n    hero.step(3);\n    hero.rest(2);\n    hero.step(6);\n}",
   "visible": "run",
   "api": [
     "hero.step",
     "hero.turn",
     "hero.turnLeft",
     "hero.turnRight",
+    "hero.rest",
     "Direction"
-  ]
+  ],
+  "newApi": ["hero.rest"]
 }

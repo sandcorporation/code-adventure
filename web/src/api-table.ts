@@ -19,6 +19,8 @@ const TEMP_TABLE: ApiEntry[] = [
   { id: "hero.turn", owner: "hero", label: "turn(Direction d)", detail: "d 쪽으로 돈다 (Direction.LEFT·RIGHT)", snippet: "turn(▮);" },
   { id: "hero.turnLeft", owner: "hero", label: "turnLeft()", detail: "왼쪽으로 돈다", snippet: "turnLeft();▮" },
   { id: "hero.turnRight", owner: "hero", label: "turnRight()", detail: "오른쪽으로 돈다", snippet: "turnRight();▮" },
+  { id: "hero.rest", owner: "hero", label: "rest()", detail: "제자리에서 한 턴 쉰다 (rest(1) 과 같다)", snippet: "rest();▮" },
+  { id: "hero.rest", owner: "hero", label: "rest(int n)", detail: "제자리에서 n턴 쉰다 (n: 쉬는 턴 수)", snippet: "rest(▮);" },
   { id: "for", label: "for", detail: "정해진 횟수만큼 반복", snippet: "for (int i = 0; i < ▮; i++) { }" },
   { id: "while", label: "while", detail: "조건이 참인 동안 반복", snippet: "while (▮) { }" },
   { id: "if", label: "if", detail: "조건이 참이면 실행", snippet: "if (▮) { }" },

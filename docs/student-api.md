@@ -44,6 +44,11 @@
 - **매개변수를 직접 정의하는 문법은 챕터 6(101단계)부터**(`params`). 메서드 정의(`method`)도 챕터 6 이다.
 - **조건은 반대를 따로 둔다.** `!` 는 챕터 5 라서, 챕터 3–4 에서 `while (…)` 을 쓰도록 `hero.canStep()`(`isBlocked()` 의 반대)을 챕터 3 에 같이 연다.
 - **함정·몬스터 앞 검사**: `isTrapAhead()`·`isEnemyAhead()` 는 「한 칸 앞으로 가면(= 세계가 한 턴 나아간 뒤) 실패하나」를 본다. 앞이 막혀 있으면 둘 다 `false`. 닫히는 문은 보지 않는다(턴 수 `hero.getTurn()` 으로 계산하게 한다).
+- **함정·문의 시각(「지금」과 「한 턴 뒤」)**: 지금까지 쓴 턴 수를 `t`(= `hero.getTurn()`)라 하면 주기 `켜짐+꺼짐`(문은 `열림+닫힘`)에서 `(t + phase) % 주기 < 켜짐`(열림)일 때 켜진(열린) 상태다. `phase` 가 클수록 주기를 그만큼 앞서 시작한다(`phase` 0 이면 `t` 가 0 일 때 켜짐·열림 처음). 보는 시각이 둘로 갈린다.
+  - **`isTrapAhead()`** 는 `t + 1`(이 행동 뒤 세계가 한 턴 나아간 상태)의 앞 칸 함정을 본다. 지금 꺼져 있어도 다음 턴에 켜지면 `true`, 지금 켜져 있어도 다음 턴에 꺼지면 `false` 다. 앞 칸이 지금 닫힌 문·벽이면 `false`.
+  - **`isBlocked()`·`canStep()` 과 `step()` 의 막힘**은 `t`(행동 **전**, 지금) 상태의 닫힌 문·벽으로 본다. 막히면 그 `step` 은 제자리에서 한 턴을 쓴다(`blocked`).
+  - **실패 판정**은 행동 뒤 `t + 1` 상태에서 모험가가 선 칸이 켜진 함정·닫힌 문·몬스터면 `failed` 다. 그래서 서 있는 칸 위에서 쉬어도(`rest`·`turn`) 그 칸이 다음 턴에 켜지면 걸린다.
+- **기다리기 `rest()`·`rest(int n)`(챕터 1 의 15단계부터)**: 제자리에서 한 턴(`rest(n)` 은 n턴) 쉰다. 모험가의 칸·방향은 그대로이고 세계(몬스터·문·함정)만 한 턴씩 나아간다. 한 번에 한 턴이라 `rest(2)` 는 `rest(); rest();` 와 같다. `n` 이 0 이면 아무 일 없고 음수면 예외. 돌기 두 번(`turnLeft(); turnRight();`)으로 시간을 벌던 꼼수는 `rest(2)` 로 쓴다.
 - **시야**: 단계 데이터 `sight`(칸, 기본 3). 가로 칸 수 + 세로 칸 수가 `sight` 이하인 몬스터가 보인다(벽은 무시). `hero.scan()`·`scanList()`·`scanMap()` 과 `onEnemySeen` 이 같은 시야를 쓴다. 가까운 순(같으면 `id` 순).
 - **`Enemy`**: 그 순간의 모습(바뀌지 않는다). `getX()` `getY()` `getDistance()`(챕터 8), `getId()` `getKind()`(`String`, 챕터 10). 단계 데이터 몬스터의 `kind`(선택, 기본 `"monster"`) 가 `getKind()` 다.
 - **훑어보기 결과의 형**: 배열 `Enemy[] hero.scan()`(챕터 8) · `List<Enemy> hero.scanList()`(챕터 8) · `Map<String, Enemy> hero.scanMap()`(챕터 10, 키는 `id`).
@@ -76,6 +81,8 @@
 | method | `hero.turn` | `hero.turn(Direction d)` | 1 | d 쪽으로 돈다 (d: Direction.LEFT 또는 Direction.RIGHT) |
 | method | `hero.turnLeft` | `hero.turnLeft()` | 1 | 왼쪽으로 돈다 |
 | method | `hero.turnRight` | `hero.turnRight()` | 1 | 오른쪽으로 돈다 |
+| method | `hero.rest` | `hero.rest()` | 15 | 제자리에서 한 턴 쉰다 (rest(1) 과 같다). 모험가는 그대로, 세계(몬스터·문·함정)만 한 턴 나아간다 |
+| method | `hero.rest` | `hero.rest(int n)` | 15 | 제자리에서 n턴 쉰다 (n: 쉬는 턴 수, 한 턴마다 세계가 한 턴 나아간다) |
 | type | `Direction` | `Direction` | 1 | 돌 방향 (LEFT·RIGHT) |
 | constant | `Direction.LEFT` | `Direction.LEFT` | 1 | 왼쪽 (형이 열리면 같이) |
 | constant | `Direction.RIGHT` | `Direction.RIGHT` | 1 | 오른쪽 (형이 열리면 같이) |
@@ -94,7 +101,7 @@
 | syntax | `else` | `else` | 41 | if 의 조건이 거짓일 때 실행 |
 | method | `hero.isBlocked` | `hero.isBlocked()` | 41 | 앞 칸이 벽이거나 닫힌 문이면 true (턴을 쓰지 않는다) |
 | method | `hero.canStep` | `hero.canStep()` | 41 | 앞 칸으로 갈 수 있으면 true (isBlocked() 의 반대) |
-| method | `hero.isTrapAhead` | `hero.isTrapAhead()` | 41 | 한 칸 앞으로 가면 켜진 함정을 밟게 되면 true |
+| method | `hero.isTrapAhead` | `hero.isTrapAhead()` | 41 | 한 칸 앞으로 가면 켜진 함정을 밟게 되면 true (지금 상태가 아니라 한 턴 뒤 상태로 본다) |
 | method | `hero.isEnemyAhead` | `hero.isEnemyAhead()` | 41 | 한 칸 앞으로 가면 몬스터와 부딪히면 true |
 
 ### 챕터 4 (61단계부터)

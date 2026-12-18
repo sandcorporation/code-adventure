@@ -12,8 +12,7 @@ public class Solution extends Adventure {
     void walk(int n, int doorAt) {
         for (int i = 0; i < n; i++) {
             while (!safe() || (i == doorAt && !doorSafe())) {
-                hero.turnLeft();
-                hero.turnRight();
+                hero.rest(2);
             }
             hero.step();
         }

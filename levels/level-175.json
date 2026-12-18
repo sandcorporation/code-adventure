@@ -99,13 +99,14 @@
       "maxLines": 1
     }
   },
-  "startCode": "int sightings = 0;\n\n@Override\npublic void onEnemySeen(Enemy e) {\n    sightings++;\n    if (sightings == 1) {\n        hero.turnLeft();\n        hero.turnRight();\n    } else {\n        hero.turnLeft();\n        hero.turnRight();\n    }\n}\n\n@Override\npublic void run() {\n    hero.step(60);\n}",
+  "startCode": "int sightings = 0;\n\n@Override\npublic void onEnemySeen(Enemy e) {\n    sightings++;\n    if (sightings == 1) {\n        hero.rest(2);\n    } else {\n        hero.rest(2);\n    }\n}\n\n@Override\npublic void run() {\n    hero.step(60);\n}",
   "visible": "class",
   "api": [
     "hero.step",
     "hero.turn",
     "hero.turnLeft",
     "hero.turnRight",
+    "hero.rest",
     "Direction",
     "for",
     "if",

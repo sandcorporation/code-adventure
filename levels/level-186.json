@@ -48,13 +48,14 @@
       ]
     }
   },
-  "startCode": "import kr.sandcorp.dungeon.*;\nimport java.util.*;\n\npublic class Solution extends Adventure {\n    @Override\n    public void run() {\n        SafeWalker w = new SafeWalker();\n        for (int i = 0; i < 7; i++) {\n            w.advance(hero);\n        }\n        hero.turn(Direction.RIGHT);\n        for (int i = 0; i < 4; i++) {\n            w.advance(hero);\n        }\n    }\n}\n\nclass Walker {\n    void advance(Hero hero) {\n        hero.step();\n    }\n\n    void pause(Hero hero) {\n        hero.turnLeft();\n        hero.turnRight();\n    }\n}\n\nclass SafeWalker extends Walker {\n    @Override\n    void advance(Hero hero) {\n        // 함정이 앞에 있는 동안 쉬고, 그다음 부모의 advance 를 부른다\n    }\n}\n",
+  "startCode": "import kr.sandcorp.dungeon.*;\nimport java.util.*;\n\npublic class Solution extends Adventure {\n    @Override\n    public void run() {\n        SafeWalker w = new SafeWalker();\n        for (int i = 0; i < 7; i++) {\n            w.advance(hero);\n        }\n        hero.turn(Direction.RIGHT);\n        for (int i = 0; i < 4; i++) {\n            w.advance(hero);\n        }\n    }\n}\n\nclass Walker {\n    void advance(Hero hero) {\n        hero.step();\n    }\n\n    void pause(Hero hero) {\n        hero.rest(2);\n    }\n}\n\nclass SafeWalker extends Walker {\n    @Override\n    void advance(Hero hero) {\n        // 함정이 앞에 있는 동안 쉬고, 그다음 부모의 advance 를 부른다\n    }\n}\n",
   "visible": "file",
   "api": [
     "hero.step",
     "hero.turn",
     "hero.turnLeft",
     "hero.turnRight",
+    "hero.rest",
     "Direction",
     "Direction.LEFT",
     "Direction.RIGHT",

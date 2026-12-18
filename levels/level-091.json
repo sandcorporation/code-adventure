@@ -28,13 +28,14 @@
       ]
     }
   },
-  "startCode": "public void run() {\n    hero.step(2);\n    while (hero.getTurn() % 5 != 1) {   // 문은 5턴마다 2턴 열려요\n        hero.turnLeft();\n        hero.turnRight();\n    }\n    hero.step(4);\n}",
+  "startCode": "public void run() {\n    hero.step(2);\n    while (hero.getTurn() % 5 != 1) {   // 문은 5턴마다 2턴 열려요\n        hero.rest(2);\n    }\n    hero.step(4);\n}",
   "visible": "run",
   "api": [
     "hero.step",
     "hero.turn",
     "hero.turnLeft",
     "hero.turnRight",
+    "hero.rest",
     "Direction",
     "for",
     "if",

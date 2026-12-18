@@ -59,13 +59,14 @@
       ]
     }
   },
-  "startCode": "import kr.sandcorp.dungeon.*;\nimport java.util.*;\n\npublic class Solution extends Adventure {\n    @Override\n    public void run() {\n        Dasher d = new Dasher();\n        for (int i = 0; i < 8; i++) {\n            d.cross(hero);\n        }\n    }\n}\n\nclass Walker {\n    void pause(Hero hero) {\n        hero.turnLeft();\n        hero.turnRight();\n    }\n}\n\nclass Dasher extends Walker {\n    // cross(Hero hero) 를 만든다: 몬스터가 앞에 있는 동안 쉬고, 그다음 한 칸 간다\n}\n",
+  "startCode": "import kr.sandcorp.dungeon.*;\nimport java.util.*;\n\npublic class Solution extends Adventure {\n    @Override\n    public void run() {\n        Dasher d = new Dasher();\n        for (int i = 0; i < 8; i++) {\n            d.cross(hero);\n        }\n    }\n}\n\nclass Walker {\n    void pause(Hero hero) {\n        hero.rest(2);\n    }\n}\n\nclass Dasher extends Walker {\n    // cross(Hero hero) 를 만든다: 몬스터가 앞에 있는 동안 쉬고, 그다음 한 칸 간다\n}\n",
   "visible": "file",
   "api": [
     "hero.step",
     "hero.turn",
     "hero.turnLeft",
     "hero.turnRight",
+    "hero.rest",
     "Direction",
     "Direction.LEFT",
     "Direction.RIGHT",

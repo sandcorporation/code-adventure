@@ -7,13 +7,10 @@ public class Solution extends Adventure {
     public void onEnemySeen(Enemy e) {
         sightings++;
         if (sightings == 1) {
-            hero.turnLeft();
-            hero.turnRight();
+            hero.rest(2);
         } else {
-            hero.turnLeft();
-            hero.turnRight();
-            hero.turnLeft();
-            hero.turnRight();
+            hero.rest(2);
+            hero.rest(2);
         }
     }
 

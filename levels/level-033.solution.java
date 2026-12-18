@@ -5,8 +5,7 @@ public class Solution extends Adventure {
     public void run() {
         hero.step(3);
         for (int i = 0; i < 2; i++) {
-            hero.turnLeft();
-            hero.turnRight();
+            hero.rest(2);
             hero.turnRight();
             hero.step(2);
             hero.turnRight();

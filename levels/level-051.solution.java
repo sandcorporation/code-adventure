@@ -7,11 +7,9 @@ public class Solution extends Adventure {
         hero.turnRight();
         for (int i = 0; i < 30; i++) {
             if (hero.isBlocked()) {
-                hero.turnLeft();
-                hero.turnRight();
+                hero.rest(2);
             } else if (hero.isTrapAhead()) {
-                hero.turnLeft();
-                hero.turnRight();
+                hero.rest(2);
             } else {
                 hero.step();
             }

@@ -2,8 +2,7 @@ import kr.sandcorp.dungeon.*;
 
 public class Solution extends Adventure {
     void pause() {
-        hero.turn(Direction.LEFT);
-        hero.turn(Direction.RIGHT);
+        hero.rest(2);
     }
 
     void safeStep() {

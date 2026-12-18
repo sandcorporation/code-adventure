@@ -5,8 +5,7 @@ public class Solution extends Adventure {
     public void run() {
         for (int i = 0; i < 50; i++) {
             if (hero.isTrapAhead()) {
-                hero.turnLeft();
-                hero.turnRight();
+                hero.rest(2);
             } else if (hero.isBlocked()) {
                 hero.turnRight();
             } else {

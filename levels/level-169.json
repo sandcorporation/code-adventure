@@ -61,13 +61,14 @@
       "maxLines": 1
     }
   },
-  "startCode": "@Override\npublic void onEnemySeen(Enemy e) {\n    hero.turnLeft();\n    hero.turnRight();\n    hero.turnLeft();\n    hero.turnRight();\n}\n\n@Override\npublic void run() {\n    hero.step(30);\n}",
+  "startCode": "@Override\npublic void onEnemySeen(Enemy e) {\n    hero.rest(2);\n    hero.rest(2);\n}\n\n@Override\npublic void run() {\n    hero.step(30);\n}",
   "visible": "class",
   "api": [
     "hero.step",
     "hero.turn",
     "hero.turnLeft",
     "hero.turnRight",
+    "hero.rest",
     "Direction",
     "for",
     "if",

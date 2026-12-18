@@ -34,6 +34,7 @@
     "hero.turn",
     "hero.turnLeft",
     "hero.turnRight",
+    "hero.rest",
     "Direction",
     "Direction.LEFT",
     "Direction.RIGHT",

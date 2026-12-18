@@ -5,8 +5,7 @@ public class Solution extends Adventure {
     public void run() {
         while (hero.getX() < 14) {
             if (hero.isTrapAhead() || hero.isEnemyAhead()) {
-                hero.turnLeft();
-                hero.turnRight();
+                hero.rest(2);
             } else {
                 hero.step();
             }

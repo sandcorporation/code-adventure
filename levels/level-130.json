@@ -28,13 +28,14 @@
       ]
     }
   },
-  "startCode": "// 문은 4턴마다 되풀이: 0·1·2 턴째에 열려 있고 3 턴째에 닫혀요.\n// 2 턴째에 들어가면 곧바로 닫히니까 그때만 안전하지 않아요.\nboolean doorSafe() {\n    return hero.getTurn() % 4 == 2;\n}\n\npublic void run() {\n    hero.step(2);\n    while (!doorSafe()) {\n        hero.turnLeft();\n        hero.turnRight();\n    }\n    hero.step(6);\n}",
+  "startCode": "// 문은 4턴마다 되풀이: 0·1·2 턴째에 열려 있고 3 턴째에 닫혀요.\n// 2 턴째에 들어가면 곧바로 닫히니까 그때만 안전하지 않아요.\nboolean doorSafe() {\n    return hero.getTurn() % 4 == 2;\n}\n\npublic void run() {\n    hero.step(2);\n    while (!doorSafe()) {\n        hero.rest(2);\n    }\n    hero.step(6);\n}",
   "visible": "method",
   "api": [
     "hero.step",
     "hero.turn",
     "hero.turnLeft",
     "hero.turnRight",
+    "hero.rest",
     "Direction",
     "for",
     "if",

@@ -9,8 +9,7 @@ public class Solution extends Adventure {
     public void run() {
         hero.step(2);
         while (!doorSafe()) {
-            hero.turnLeft();
-            hero.turnRight();
+            hero.rest(2);
         }
         hero.step(6);
     }

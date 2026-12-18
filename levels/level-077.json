@@ -36,13 +36,14 @@
       ]
     }
   },
-  "startCode": "public void run() {\n    while (hero.canStep()) {\n        if (hero.isTrapAhead()) {\n            hero.turnLeft();\n            hero.turnRight();\n        }\n        hero.step();\n    }\n}",
+  "startCode": "public void run() {\n    while (hero.canStep()) {\n        if (hero.isTrapAhead()) {\n            hero.rest(2);\n        }\n        hero.step();\n    }\n}",
   "visible": "run",
   "api": [
     "hero.step",
     "hero.turn",
     "hero.turnLeft",
     "hero.turnRight",
+    "hero.rest",
     "Direction",
     "for",
     "if",

@@ -7,8 +7,7 @@ public class Solution extends Adventure {
         Map<String, Strategy> actions = new HashMap<>();
         actions.put("go", h -> {
             while (h.isTrapAhead() || h.isEnemyAhead()) {
-                h.turnLeft();
-                h.turnRight();
+                h.rest(2);
             }
             h.step();
         });

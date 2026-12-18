@@ -6,10 +6,8 @@ public class Naive extends Adventure {
         hero.step();
         hero.step();
         hero.step();
-        hero.turnRight();
-        hero.turnLeft();
-        hero.turnRight();
-        hero.turnLeft();
+        hero.rest(2);
+        hero.rest(2);
         hero.turnRight();
         hero.step();
         hero.step();

@@ -9,8 +9,7 @@ public class Solution extends Adventure {
 
     @Override
     public void onEnemySeen(Enemy e) {
-        hero.turnLeft();
-        hero.turnRight();
+        hero.rest(2);
     }
 
     @Override

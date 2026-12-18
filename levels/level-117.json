@@ -18,13 +18,14 @@
       ]
     }
   },
-  "startCode": "void pause() {\n    hero.turn(Direction.LEFT);\n    hero.turn(Direction.RIGHT);\n}\n\nvoid safeStep() {\n    hero.step();\n}\n\npublic void run() {\n    for (int i = 0; i < 8; i++) {\n        safeStep();\n    }\n}",
+  "startCode": "void pause() {\n    hero.rest(2);\n}\n\nvoid safeStep() {\n    hero.step();\n}\n\npublic void run() {\n    for (int i = 0; i < 8; i++) {\n        safeStep();\n    }\n}",
   "visible": "method",
   "api": [
     "hero.step",
     "hero.turn",
     "hero.turnLeft",
     "hero.turnRight",
+    "hero.rest",
     "Direction",
     "method",
     "params",

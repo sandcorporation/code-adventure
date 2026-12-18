@@ -14,6 +14,6 @@
   "stars": { "escape": true, "treasure": null, "code": {"uses": ["if"]} },
   "startCode": "public void run() {\n    for (int i = 0; i < 12; i++) {\n        if (hero.isBlocked()) {\n            hero.turnLeft();\n        }\n        hero.step();\n    }\n}",
   "visible": "run",
-  "api": ["hero.step", "hero.turn", "hero.turnLeft", "hero.turnRight", "Direction", "for", "if", "hero.isBlocked"],
+  "api": ["hero.step", "hero.turn", "hero.turnLeft", "hero.turnRight", "hero.rest", "Direction", "for", "if", "hero.isBlocked"],
   "newApi": ["if", "hero.isBlocked"]
 }

@@ -231,6 +231,7 @@ public final class Simulation {
             }
             case "turnLeft" -> changes = turn(dir.left());
             case "turnRight" -> changes = turn(dir.right());
+            case "rest" -> changes = List.of();
             default -> throw new IllegalStateException(action);
         }
         changes = new ArrayList<>(changes);

@@ -5,11 +5,9 @@ public class Naive extends Adventure {
     public void run() {
         for (int k = 0; k < 30; k++) {
             if (hero.isTrapAhead()) {
-                hero.turnLeft();
-                hero.turnRight();
+                hero.rest(2);
             } else if (hero.isEnemyAhead()) {
-                hero.turnLeft();
-                hero.turnRight();
+                hero.rest(2);
             } else if (hero.canStep()) {
                 hero.step();
             }
@@ -19,11 +17,9 @@ public class Naive extends Adventure {
         hero.turnRight();
         for (int k = 0; k < 30; k++) {
             if (hero.isTrapAhead()) {
-                hero.turnLeft();
-                hero.turnRight();
+                hero.rest(2);
             } else if (hero.isEnemyAhead()) {
-                hero.turnLeft();
-                hero.turnRight();
+                hero.rest(2);
             } else if (hero.canStep()) {
                 hero.step();
             }
@@ -33,11 +29,9 @@ public class Naive extends Adventure {
         hero.turnLeft();
         for (int k = 0; k < 30; k++) {
             if (hero.isTrapAhead()) {
-                hero.turnLeft();
-                hero.turnRight();
+                hero.rest(2);
             } else if (hero.isEnemyAhead()) {
-                hero.turnLeft();
-                hero.turnRight();
+                hero.rest(2);
             } else if (hero.canStep()) {
                 hero.step();
             }
@@ -47,11 +41,9 @@ public class Naive extends Adventure {
         hero.turnRight();
         for (int k = 0; k < 30; k++) {
             if (hero.isTrapAhead()) {
-                hero.turnLeft();
-                hero.turnRight();
+                hero.rest(2);
             } else if (hero.isEnemyAhead()) {
-                hero.turnLeft();
-                hero.turnRight();
+                hero.rest(2);
             } else if (hero.canStep()) {
                 hero.step();
             }
@@ -61,11 +53,9 @@ public class Naive extends Adventure {
         hero.turnLeft();
         for (int k = 0; k < 30; k++) {
             if (hero.isTrapAhead()) {
-                hero.turnLeft();
-                hero.turnRight();
+                hero.rest(2);
             } else if (hero.isEnemyAhead()) {
-                hero.turnLeft();
-                hero.turnRight();
+                hero.rest(2);
             } else if (hero.canStep()) {
                 hero.step();
             }

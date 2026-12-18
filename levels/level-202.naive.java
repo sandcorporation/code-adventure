@@ -4,37 +4,30 @@ public class Naive extends Adventure {
     @Override
     public void run() {
         hero.step(2);
-        hero.turn(Direction.LEFT);
-        hero.turn(Direction.RIGHT);
-        hero.turn(Direction.RIGHT);
-        hero.step(2);
-        hero.turn(Direction.LEFT);
-        hero.step(2);
-        hero.turn(Direction.LEFT);
-        hero.turn(Direction.RIGHT);
+        hero.rest(2);
         hero.turn(Direction.RIGHT);
         hero.step(2);
         hero.turn(Direction.LEFT);
         hero.step(2);
-        hero.turn(Direction.LEFT);
-        hero.turn(Direction.RIGHT);
+        hero.rest(2);
         hero.turn(Direction.RIGHT);
         hero.step(2);
         hero.turn(Direction.LEFT);
         hero.step(2);
+        hero.rest(2);
+        hero.turn(Direction.RIGHT);
+        hero.step(2);
         hero.turn(Direction.LEFT);
+        hero.step(2);
+        hero.rest(2);
+        hero.step(3);
+        hero.rest(2);
         hero.turn(Direction.RIGHT);
         hero.step(3);
-        hero.turn(Direction.RIGHT);
-        hero.turn(Direction.LEFT);
-        hero.turn(Direction.RIGHT);
-        hero.step(3);
-        hero.turn(Direction.RIGHT);
-        hero.turn(Direction.LEFT);
+        hero.rest(2);
         hero.turn(Direction.RIGHT);
         hero.step(2);
-        hero.turn(Direction.LEFT);
-        hero.turn(Direction.RIGHT);
+        hero.rest(2);
         hero.step(2);
     }
 }

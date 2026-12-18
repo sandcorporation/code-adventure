@@ -9,18 +9,15 @@ public class Solution extends Adventure {
     public void run() {
         hero.step(2);
         while (!doorSafe(0)) {
-            hero.turnLeft();
-            hero.turnRight();
+            hero.rest(2);
         }
         hero.step(4);
         while (!doorSafe(2)) {
-            hero.turnLeft();
-            hero.turnRight();
+            hero.rest(2);
         }
         hero.step(4);
         while (!doorSafe(0)) {
-            hero.turnLeft();
-            hero.turnRight();
+            hero.rest(2);
         }
         hero.step(4);
     }

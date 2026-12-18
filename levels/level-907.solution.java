@@ -8,8 +8,7 @@ public class Solution extends Adventure {
     void walk(int n) {
         for (int i = 0; i < n; i++) {
             while (!safe()) {
-                hero.turnLeft();
-                hero.turnRight();
+                hero.rest(2);
             }
             hero.step();
         }

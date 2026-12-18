@@ -13,12 +13,10 @@ public class Naive extends Adventure {
         hero.turn(Direction.RIGHT);
         while (hero.canStep()) {
             if (hero.isTrapAhead()) {
-                hero.turnLeft();
-                hero.turnRight();
+                hero.rest(2);
             } else {
                 if (hero.isEnemyAhead()) {
-                    hero.turnLeft();
-                    hero.turnRight();
+                    hero.rest(2);
                 } else {
                     hero.step();
                 }

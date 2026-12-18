@@ -13,8 +13,7 @@ public class Solution extends Adventure {
     public void run() {
         for (int i = 0; i < 12; i++) {
             while (!trapSafe() || (i == 5 && !doorSafe())) {
-                hero.turnLeft();
-                hero.turnRight();
+                hero.rest(2);
             }
             hero.step();
         }

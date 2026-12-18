@@ -5,8 +5,7 @@ public class Naive extends Adventure {
     public void run() {
         for (int i = 0; i < 8; i++) {
             if (hero.isTrapAhead()) {
-                hero.turnLeft();
-                hero.turnRight();
+                hero.rest(2);
             }
             hero.step();
         }
@@ -15,8 +14,7 @@ public class Naive extends Adventure {
         hero.turn(Direction.RIGHT);
         for (int i = 0; i < 8; i++) {
             if (hero.getTurn() % 4 == 2) {
-                hero.turnLeft();
-                hero.turnRight();
+                hero.rest(2);
             }
             hero.step();
         }
@@ -25,8 +23,7 @@ public class Naive extends Adventure {
         hero.turn(Direction.LEFT);
         for (int i = 0; i < 8; i++) {
             if (hero.isTrapAhead()) {
-                hero.turnLeft();
-                hero.turnRight();
+                hero.rest(2);
             }
             hero.step();
         }

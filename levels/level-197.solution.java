@@ -7,8 +7,7 @@ public class Solution extends Adventure {
         hero.step(2);
         Map<String, Enemy> seen = hero.scanMap();
         while (seen.containsKey("m1")) {
-            hero.turnLeft();
-            hero.turnRight();
+            hero.rest(2);
             seen = hero.scanMap();
         }
         hero.step(7);

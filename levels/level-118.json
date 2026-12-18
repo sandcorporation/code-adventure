@@ -22,13 +22,14 @@
       ]
     }
   },
-  "startCode": "void pause() {\n    hero.turn(Direction.LEFT);\n    hero.turn(Direction.RIGHT);\n}\n\nvoid safeStep() {\n    while (hero.isTrapAhead()) {\n        pause();\n    }\n    hero.step();\n}\n\nvoid safeWalk(int n) {\n    // 여기를 채우세요\n}\n\npublic void run() {\n    safeWalk(5);\n    hero.turn(Direction.RIGHT);\n    safeWalk(4);\n    hero.turn(Direction.LEFT);\n    safeWalk(5);\n}",
+  "startCode": "void pause() {\n    hero.rest(2);\n}\n\nvoid safeStep() {\n    while (hero.isTrapAhead()) {\n        pause();\n    }\n    hero.step();\n}\n\nvoid safeWalk(int n) {\n    // 여기를 채우세요\n}\n\npublic void run() {\n    safeWalk(5);\n    hero.turn(Direction.RIGHT);\n    safeWalk(4);\n    hero.turn(Direction.LEFT);\n    safeWalk(5);\n}",
   "visible": "method",
   "api": [
     "hero.step",
     "hero.turn",
     "hero.turnLeft",
     "hero.turnRight",
+    "hero.rest",
     "Direction",
     "method",
     "params",

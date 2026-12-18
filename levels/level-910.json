@@ -120,13 +120,14 @@
       ]
     }
   },
-  "startCode": "import kr.sandcorp.dungeon.*;\nimport java.util.*;\n\npublic class Solution extends Adventure {\n    @Override\n    public void run() {\n        Map<String, Strategy> actions = new HashMap<>();\n        // \"go\" 는 살피며 한 칸, \"away\" 는 해골 반대쪽으로 돌기, \"left\" 는 왼쪽으로 돌기\n        String[] script = {\n            \"go\", \"go\", \"go\", \"go\", \"away\", \"go\", \"go\", \"go\", \"left\",\n            \"go\", \"go\", \"go\", \"go\", \"left\", \"go\", \"go\", \"go\", \"go\", \"go\", \"go\", \"go\"\n        };\n        for (String word : script) {\n            actions.get(word).act(hero);\n        }\n    }\n}\n\nclass Walker {\n    void pause(Hero hero) {\n        hero.turnLeft();\n        hero.turnRight();\n    }\n}\n\nclass Careful extends Walker implements Strategy {\n    // Strategy 의 act 를 채운다: 함정·몬스터가 앞에 있거나 앞이 막힌 동안 pause 하고, 한 칸 간다\n}\n\nclass Away implements Strategy {\n    // Strategy 의 act 를 채운다: 시야의 해골(kind 가 \"skeleton\")이 내 왼쪽이면 오른쪽으로, 아니면 왼쪽으로 돈다\n}\n",
+  "startCode": "import kr.sandcorp.dungeon.*;\nimport java.util.*;\n\npublic class Solution extends Adventure {\n    @Override\n    public void run() {\n        Map<String, Strategy> actions = new HashMap<>();\n        // \"go\" 는 살피며 한 칸, \"away\" 는 해골 반대쪽으로 돌기, \"left\" 는 왼쪽으로 돌기\n        String[] script = {\n            \"go\", \"go\", \"go\", \"go\", \"away\", \"go\", \"go\", \"go\", \"left\",\n            \"go\", \"go\", \"go\", \"go\", \"left\", \"go\", \"go\", \"go\", \"go\", \"go\", \"go\", \"go\"\n        };\n        for (String word : script) {\n            actions.get(word).act(hero);\n        }\n    }\n}\n\nclass Walker {\n    void pause(Hero hero) {\n        hero.rest(2);\n    }\n}\n\nclass Careful extends Walker implements Strategy {\n    // Strategy 의 act 를 채운다: 함정·몬스터가 앞에 있거나 앞이 막힌 동안 pause 하고, 한 칸 간다\n}\n\nclass Away implements Strategy {\n    // Strategy 의 act 를 채운다: 시야의 해골(kind 가 \"skeleton\")이 내 왼쪽이면 오른쪽으로, 아니면 왼쪽으로 돈다\n}\n",
   "visible": "file",
   "api": [
     "hero.step",
     "hero.turn",
     "hero.turnLeft",
     "hero.turnRight",
+    "hero.rest",
     "Direction",
     "Direction.LEFT",
     "Direction.RIGHT",

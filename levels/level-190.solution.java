@@ -18,8 +18,7 @@ public class Solution extends Adventure {
 class Patient implements Strategy {
     public void act(Hero hero) {
         while (hero.isTrapAhead()) {
-            hero.turnLeft();
-            hero.turnRight();
+            hero.rest(2);
         }
         hero.step();
     }

@@ -21,5 +21,5 @@
   "stars": { "escape": true, "treasure": null, "code": {"uses": ["if"]} },
   "startCode": "public void run() {\n    hero.step(3);\n    hero.turnRight();\n    for (int i = 0; i < 20; i++) {\n        if (hero.isBlocked()) {\n            // 문이 닫혀 있다면?\n        } else {\n            hero.step();\n        }\n    }\n}",
   "visible": "run",
-  "api": ["hero.step", "hero.turn", "hero.turnLeft", "hero.turnRight", "Direction", "for", "if", "hero.isBlocked", "else", "hero.canStep", "hero.isTrapAhead"]
+  "api": ["hero.step", "hero.turn", "hero.turnLeft", "hero.turnRight", "hero.rest", "Direction", "for", "if", "hero.isBlocked", "else", "hero.canStep", "hero.isTrapAhead"]
 }

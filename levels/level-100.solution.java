@@ -15,8 +15,7 @@ public class Solution extends Adventure {
                 wait = true;
             }
             if (wait) {
-                hero.turnLeft();
-                hero.turnRight();
+                hero.rest(2);
             } else {
                 hero.step();
             }

@@ -6,8 +6,7 @@ public class Naive extends Adventure {
     public void run() {
         hero.step(2);
         while (hero.isEnemyAhead()) {
-            hero.turnLeft();
-            hero.turnRight();
+            hero.rest(2);
         }
         hero.step(7);
     }

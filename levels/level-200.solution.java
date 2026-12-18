@@ -20,8 +20,7 @@ public class Solution extends Adventure {
 
 class Walker {
     void pause(Hero hero) {
-        hero.turnLeft();
-        hero.turnRight();
+        hero.rest(2);
     }
 }
 

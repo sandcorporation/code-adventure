@@ -51,13 +51,14 @@
       "maxLines": 9
     }
   },
-  "startCode": "public void run() {\n    while (hero.getX() < 10) {\n        if (hero.isTrapAhead()) {   // 몬스터가 앞에 있을 때도 기다려야 해요\n            hero.turnLeft();\n            hero.turnRight();\n        } else {\n            hero.step();\n        }\n    }\n}",
+  "startCode": "public void run() {\n    while (hero.getX() < 10) {\n        if (hero.isTrapAhead()) {   // 몬스터가 앞에 있을 때도 기다려야 해요\n            hero.rest(2);\n        } else {\n            hero.step();\n        }\n    }\n}",
   "visible": "run",
   "api": [
     "hero.step",
     "hero.turn",
     "hero.turnLeft",
     "hero.turnRight",
+    "hero.rest",
     "Direction",
     "for",
     "if",

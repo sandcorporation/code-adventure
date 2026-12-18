@@ -49,6 +49,27 @@ class StudentApiTest {
     }
 
     @Test
+    void restSpendsTurnsInPlaceWhileWorldMovesOn() throws Exception {
+        // 함정 on=2 off=1: 지금(t=0)은 한 턴 뒤(t=1)에도 켜져 있어 isTrapAhead() 가 true. 한 턴 쉬면 t=1 → 한 턴 뒤(t=2)는 꺼져 있다.
+        String trap = level("[\"#####\",\"#S.E#\",\"#####\"]", ",\"traps\":[{\"x\":2,\"y\":1,\"on\":2,\"off\":1}]");
+        Trace t = run(trap, src("", "if (hero.isTrapAhead()) { hero.rest(); } if (!hero.isTrapAhead()) { hero.step(2); }"));
+        assertEquals(Trace.End.ESCAPED, t.end, t.message);
+        assertEquals(3, t.turns.size());
+        assertEquals("rest", t.turns.get(0).action());
+        assertEquals(t.turns.get(0).heroPos(), Level.parse(trap).start);
+    }
+
+    @Test
+    void restWithCountIsThatManyTurnsAndNegativeIsAnException() throws Exception {
+        Trace t = run(level(CORRIDOR, ""), src("", "hero.rest(0); hero.rest(2); hero.step(4);"));
+        assertEquals(Trace.End.ESCAPED, t.end, t.message);
+        assertEquals(6, t.turns.size());
+        Trace bad = run(level(CORRIDOR, ""), src("", "hero.rest(-1);"));
+        assertEquals(Trace.End.EXCEPTION, bad.end);
+        assertTrue(bad.message.contains("rest"), bad.message);
+    }
+
+    @Test
     void sensorsAndGetters() throws Exception {
         String lvl = level("[\"#####\",\"#S.E#\",\"#####\"]", "");
         String code = "int x = hero.getX(); int y = hero.getY(); Compass f = hero.getFacing();"

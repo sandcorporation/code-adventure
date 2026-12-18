@@ -3,8 +3,7 @@ import kr.sandcorp.dungeon.*;
 public class Solution extends Adventure {
     void pause(int turns) {
         for (int i = 0; i < turns / 2; i++) {
-            hero.turnLeft();
-            hero.turnRight();
+            hero.rest(2);
         }
     }
 

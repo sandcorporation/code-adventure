@@ -46,6 +46,18 @@ public final class Hero {
         sim.act(d == Direction.LEFT ? "turnLeft" : "turnRight", line());
     }
 
+    /** 제자리에서 한 턴 쉰다({@code rest(1)} 과 같다). 모험가는 그대로이고 세계(몬스터·문·함정)만 한 턴 나아간다. */
+    public void rest() {
+        rest(1);
+    }
+
+    /** 제자리에서 n턴 쉰다. 한 턴마다 세계가 한 턴 나아간다. n 은 0 이상. */
+    public void rest(int n) {
+        if (n < 0) throw new IllegalArgumentException("rest 에는 0 이상의 수를 넣는다: " + n);
+        int line = line();
+        for (int i = 0; i < n; i++) sim.act("rest", line);
+    }
+
     public void turnLeft() {
         sim.act("turnLeft", line());
     }
@@ -64,7 +76,10 @@ public final class Hero {
         return !sim.frontBlocked();
     }
 
-    /** 한 칸 앞으로 가면 켜진 함정을 밟게 되면 true. 막혀 있으면 false. */
+    /**
+     * 한 칸 앞으로 가면 켜진 함정을 밟게 되면 true. 막혀 있으면 false.
+     * 보는 시점은 「이 행동 뒤 세계가 한 턴 나아간 상태」(지금 상태가 아니다)다: 지금 꺼져 있어도 다음 턴에 켜지면 true, 지금 켜져 있어도 다음 턴에 꺼지면 false.
+     */
     public boolean isTrapAhead() {
         return sim.trapAhead();
     }

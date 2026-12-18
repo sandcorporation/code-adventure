@@ -21,8 +21,7 @@ class Walker {
     }
 
     void pause(Hero hero) {
-        hero.turnLeft();
-        hero.turnRight();
+        hero.rest(2);
     }
 }
 
