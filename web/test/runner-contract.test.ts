@@ -58,8 +58,11 @@ describe("실행기 계약: TeaVM == JVM", () => {
         const expected = await traceOf(jvm, source, level);
         const actual = await traceOf(teavm, source, level);
         assert.deepEqual(actual, withoutLines(expected));
-        // JVM 쪽은 줄 번호가 실제로 채워진다(되감기·한 턴 실행이 쓴다).
-        assert.ok(expected.turns.every((t) => t.line >= 1), "JVM Trace 에 줄 번호가 빠졌다");
+        // JVM 쪽은 줄 번호가 학생 소스의 hero 호출 줄을 가리킨다(되감기·한 턴 실행이 쓴다). 상수나 엔진 안쪽 줄이면 안 된다.
+        const lines = source.split("\n");
+        for (const t of expected.turns) {
+          assert.ok(t.line >= 1 && /hero\./.test(lines[t.line - 1] ?? ""), `턴 ${t.n} 의 줄 ${t.line} 이 hero 호출 줄이 아니다`);
+        }
       });
     }
   }
@@ -92,7 +95,8 @@ describe("실행기 계약: TeaVM == JVM", () => {
     assert.equal(j.compiled, undefined);
     assert.equal(t.compiled, undefined);
     const lines = (ds: typeof j.diagnostics) => ds.filter((d) => d.severity === "error").map((d) => d.line);
-    assert.deepEqual(lines(t.diagnostics), lines(j.diagnostics));
-    assert.deepEqual(lines(t.diagnostics), [4]);
+    // 줄 번호는 학생 편집기 기준(소스 첫 줄 = 1)이다. 어긋나면 진단 원문을 같이 보여 준다.
+    assert.deepEqual(lines(j.diagnostics), [4], JSON.stringify(j.diagnostics));
+    assert.deepEqual(lines(t.diagnostics), [4], JSON.stringify(t.diagnostics));
   });
 });
