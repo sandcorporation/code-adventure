@@ -12,3 +12,4 @@ web/playwright-report/
 backend/data/
 web/public/teavm/
 dist-install/
+.cache/

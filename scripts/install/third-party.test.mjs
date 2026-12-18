@@ -1,7 +1,7 @@
 // 제3자 목록이 의존성과 맞는지 대조한다. 먼저 `./gradlew runtimeDeps` 를 돌려 둔다.
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync, existsSync } from "node:fs";
-import { mkdtempSync } from "node:fs";
+import { cpSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, dirname, relative } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -9,6 +9,7 @@ import { test } from "node:test";
 import { createHash } from "node:crypto";
 import { gunzipSync } from "node:zlib";
 import { write } from "./third-party.mjs";
+import { checkBundle } from "./check-bundle.mjs";
 import { stage } from "./stage.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
@@ -80,6 +81,22 @@ test("소스 묶음의 판이 실행기가 쓰는 판과 같다", () => {
   const runner = readFileSync(join(root, "web", "scripts", "prepare-runner.mjs"), "utf8");
   assert.ok(!/playground[-/]\d/.test(runner), "prepare-runner.mjs 에 판이 손으로 적혀 있다");
   for (const f of ["docs/SOURCE-OFFER.md", "docs/javac-notice.md", "licenses/components.json"]) assert.ok(!/playground[-/]\d/.test(readFileSync(join(root, f), "utf8")), `${f} 에 판이 적혀 있다`);
+});
+
+test("묶음을 풀어 보면 javac 본체 소스(com/sun/tools/javac)가 들어 있고 판이 산출물을 만든 판과 같다", () => {
+  checkBundle(bundle);
+  const v = JSON.parse(readFileSync(join(root, "web", "scripts", "runner-version.json"), "utf8"));
+  const version = readFileSync(join(bundle, "source", "VERSION.txt"), "utf8");
+  assert.ok(version.includes(`openjdk ${v.openjdk.repo} ${v.openjdk.revision}\n`));
+  assert.ok(files.includes("source/openjdk-javac-source.tar.gz"));
+  assert.ok(readFileSync(join(bundle, "javac-notice.md"), "utf8").includes("source/openjdk-javac-source.tar.gz"), "javac-notice.md 가 OpenJDK 소스 위치를 가리키지 않는다");
+});
+
+test("javac 본체 소스가 빠진 묶음(0.1.0 꼴)은 검사가 실패한다", () => {
+  const old = mkdtempSync(join(tmpdir(), "bundle-old-"));
+  cpSync(join(bundle, "source"), join(old, "source"), { recursive: true });
+  rmSync(join(old, "source", "openjdk-javac-source.tar.gz"));
+  assert.throws(() => checkBundle(old), /openjdk-javac-source\.tar\.gz 가 없다/);
 });
 
 test("서면 제공 연락처는 brand.json 에서 읽고 저장소 릴리스·이슈 주소가 없다", () => {

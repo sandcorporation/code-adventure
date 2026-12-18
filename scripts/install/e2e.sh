@@ -31,6 +31,8 @@ fi
 mkdir "$work/install"
 (cd "$work/install" && unzip -q "$work/out/dungeon-install-v$version.zip")
 dir="$work/install/dungeon-install-v$version"
+# 대응 소스가 실제로 들었는지 풀어서 본다(javac 본체 com/sun/tools/javac 소스, 판 대조).
+node "$root/scripts/install/check-bundle.mjs" "$dir"
 cp "$dir/env.example" "$dir/.env"
 sed -i.bak "s/^DUNGEON_ADMIN_PASSWORD=.*/DUNGEON_ADMIN_PASSWORD=$password/; s/^# DUNGEON_PORT=.*/DUNGEON_PORT=$port/" "$dir/.env"
 

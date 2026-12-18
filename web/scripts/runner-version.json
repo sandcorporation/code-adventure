@@ -3,6 +3,12 @@
   "playground": "4",
   "teavmJavacCommit": "b89345ad7448692ca06fc5e77dfef96eccdbea88",
   "sourceTarSha256": "7eb5e20536a617a7e962e434df4e895eabb1add70e85a0c5ebcb52f4c1fc422d",
+  "openjdk": {
+    "_": "compiler.wasm 안 javac 본체(GPL-2.0+CPE)의 소스 판. teavm-javac 의 gradle.properties jdk.revision 이 가리키는 커밋이며(시험이 대조한다), javac/build.gradle 이 이 커밋 전체 묶음에서 jdk.compiler·java.compiler·jdk.internal.opt·java.base 의 jdk/internal/jmod 를 컴파일한다. 설치 묶음은 같은 커밋에서 그 폴더만 골라 싣는다(scripts/install/jdk-source.mjs).",
+    "repo": "openjdk/jdk25u",
+    "revision": "6c48f4ed707bf0b15f9b6098de30db8aae6fa40f",
+    "archiveTarSha256": "bed81e47d2c0bcf5777b39907e6b598253f00b317eccfd600d7dea75f36dbf78"
+  },
   "files": {
     "compiler.wasm": "f266a67498ca3ac190be2c447e509ca132494feac5061c4c7e8ddc8fc12c6cbd",
     "compiler.wasm-runtime.js": "82975b5e1ee8b97e563974b7906578892a12b1d6c9d7666b93e808884c7ecf91",

@@ -16,6 +16,7 @@ on:
       - docs/SOURCE-OFFER.md
       - licenses/**
       - scripts/install/**
+      - web/scripts/runner-version.json
       - .github/workflows/release.yml
   workflow_dispatch:
 
@@ -40,6 +41,11 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - run: ./gradlew runtimeDeps --console=plain
+      # javac 본체(OpenJDK) 소스: 받아서 고른 결과를 캐시한다(받기 약 120MB). 판이나 고르는 방식이 바뀌면 키가 바뀐다.
+      - uses: actions/cache@v4
+        with:
+          path: .cache/openjdk-source
+          key: openjdk-source-${{ hashFiles('web/scripts/runner-version.json', 'scripts/install/jdk-source.mjs') }}
       - name: 제3자 목록과 의존성 대조
         run: node --test scripts/install/third-party.test.mjs
       - name: 설치 묶음 만들기

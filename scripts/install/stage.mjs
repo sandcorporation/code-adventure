@@ -1,10 +1,11 @@
 // 설치 묶음 폴더를 채운다(zip 만들기 전까지). 사용: node scripts/install/stage.mjs <폴더> <버전> <이미지 이름>
-// 문서·제3자 목록·라이선스 전문·teavm-javac 소스 묶음을 한 폴더에 모은다.
+// 문서·제3자 목록·라이선스 전문·teavm-javac 소스 묶음·javac 본체(OpenJDK) 소스 묶음을 한 폴더에 모은다.
 import { createHash } from "node:crypto";
 import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { gunzipSync } from "node:zlib";
+import { JDK_SOURCE_NAME, fetchJdkSource, openjdkVersion } from "./jdk-source.mjs";
 import { write as writeThirdParty } from "./third-party.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
@@ -45,9 +46,12 @@ export async function stage(out, version, image) {
   writeThirdParty(out);
   const v = runnerVersion();
   writeFileSync(join(out, "source", SOURCE_NAME), await fetchSource());
+  writeFileSync(join(out, "source", JDK_SOURCE_NAME), await fetchJdkSource());
+  const o = openjdkVersion();
   writeFileSync(
     join(out, "source", "VERSION.txt"),
-    `teavm-javac ${v.teavmJavacCommit}\n실행기 산출물 playground/${v.playground}\ntar SHA-256 ${v.sourceTarSha256}\n`,
+    `teavm-javac ${v.teavmJavacCommit}\n실행기 산출물 playground/${v.playground}\ntar SHA-256 ${v.sourceTarSha256}\n` +
+      `openjdk ${o.repo} ${o.revision}\n${JDK_SOURCE_NAME}: 위 커밋 전체 묶음(SHA-256 ${o.archiveTarSha256})에서 javac 를 만드는 폴더만 고른 것\n`,
   );
 }
 
