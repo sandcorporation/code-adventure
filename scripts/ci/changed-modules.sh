@@ -7,17 +7,18 @@ before="${1:-}"
 after="${2:-HEAD}"
 out="${GITHUB_OUTPUT:-/dev/stdout}"
 
-engine=false backend=false web=false
+engine=false backend=false web=false assets=false
 if [[ -z "$before" || "$before" =~ ^0+$ ]] || ! git cat-file -e "$before^{commit}" 2>/dev/null; then
-  engine=true backend=true web=true
+  engine=true backend=true web=true assets=true
 else
   while IFS= read -r f; do
     case "$f" in
       engine/*|levels/*) engine=true backend=true ;;
       backend/*) backend=true ;;
+      assets/*|THIRD_PARTY_NOTICES.md) assets=true ;;
       web/*|brand.json) web=true ;;
       build.gradle.kts|settings.gradle.kts|gradle.properties|gradle/*|.github/*|scripts/ci/*)
-        engine=true backend=true web=true ;;
+        engine=true backend=true web=true assets=true ;;
     esac
   done < <(git diff --name-only "$before" "$after")
 fi
@@ -25,4 +26,5 @@ fi
   echo "engine=$engine"
   echo "backend=$backend"
   echo "web=$web"
+  echo "assets=$assets"
 } >> "$out"

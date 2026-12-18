@@ -18,7 +18,7 @@ CI 가 빨강이면 `gh run list -R sandcorporation/code-adventure` → `gh run 
 | `backend/` | Spring Boot(SQLite 는 뒤 티켓) | engine |
 | `web/` | Vite + TypeScript | Trace JSON·단계 JSON 형식만 |
 | `levels/` | `level-NNN.json` + `.solution.java` + `.naive.java` 한 벌씩 | — |
-| `assets/` | 3D 에셋(자리) | — |
+| `assets/` | 에셋 파이프라인(`assets.yaml` → 생성기 → 정규화 → 검사). 결과 `web/public/assets/`, 팩 목록 `THIRD_PARTY_NOTICES.md`. 에셋을 바꾸면 `cd assets && npm run build` 로 다시 만들어 결과까지 커밋 | — |
 | `docs/` | `trace-format.md`, `level-format.md` | — |
 | `scripts/ci/` | 워크플로가 부르는 스크립트 | — |
 
@@ -30,6 +30,7 @@ CI 가 빨강이면 `gh run list -R sandcorporation/code-adventure` → `gh run 
 | engine · levels | `./gradlew :engine:test` (한 단계만: `--tests 'kr.sandcorp.dungeon.LevelsTest'`) |
 | backend | `./gradlew :backend:build` |
 | web | `cd web && npm ci && npm run build` (타입 검사 포함) |
+| assets | `cd assets && npm ci && npm test && npm run check` (팩 받기·전체 재생성은 `npm run build`) |
 | 저장소 규칙(제품 이름 grep) | `./gradlew :test` |
 
 JDK 21 이 필요하다(Gradle toolchain 이 홈 아래로 받는다).
