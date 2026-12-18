@@ -8,7 +8,11 @@ import { fileURLToPath } from "node:url";
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, "..", "..");
 const out = join(here, "..", "public", "teavm");
-const BASE = "https://teavm.org/playground/4/";
+// 위쪽 주소는 같은 이름으로 내용이 바뀐 적이 있어(CI 에서 해시가 달랐다) 우리 릴리스 사본을 먼저 쓰고, 해시가 맞는 쪽만 받아들인다.
+const BASES = [
+  "https://github.com/sandcorporation/code-adventure/releases/download/teavm-playground-4/",
+  "https://teavm.org/playground/4/",
+];
 
 // teavm-javac 공개 산출물(playground/4, 2026-12-18 받음). 판을 올리면 해시를 같이 바꾼다.
 const FILES = {
@@ -24,10 +28,21 @@ mkdirSync(out, { recursive: true });
 for (const [name, want] of Object.entries(FILES)) {
   const path = join(out, name);
   if (existsSync(path) && sha(readFileSync(path)) === want) continue;
-  const res = await fetch(BASE + name);
-  if (!res.ok) throw new Error(`${name} 내려받기 실패: HTTP ${res.status}`);
-  const buf = Buffer.from(await res.arrayBuffer());
-  if (sha(buf) !== want) throw new Error(`${name} 해시가 다르다: ${sha(buf)}`);
+  let buf = null;
+  const errors = [];
+  for (const base of BASES) {
+    try {
+      const res = await fetch(base + name);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const got = Buffer.from(await res.arrayBuffer());
+      if (sha(got) !== want) throw new Error(`해시가 다르다: ${sha(got)}`);
+      buf = got;
+      break;
+    } catch (e) {
+      errors.push(`${base}${name}: ${e.message}`);
+    }
+  }
+  if (!buf) throw new Error(`${name} 내려받기 실패\n${errors.join("\n")}`);
   writeFileSync(path, buf);
 }
 

@@ -11,5 +11,5 @@
 설치본에 `compiler.wasm` 을 넣을 때 아래를 함께 낸다(문구는 설치본 티켓 #20 에서 확정한다).
 
 - 구성 요소 이름·버전·출처 주소(위 표)와 라이선스 전문(GPL 2.0 + Classpath Exception, Apache 2.0).
-- javac 소스 제공 방법: OpenJDK 소스 주소와 `compiler.wasm` 을 만든 teavm-javac 의 판(커밋). 받은 파일의 SHA-256 은 `web/scripts/prepare-runner.mjs` 에 고정돼 있다.
+- javac 소스 제공 방법: OpenJDK 소스 주소와 `compiler.wasm` 을 만든 teavm-javac 의 판(커밋). 받은 파일의 SHA-256 은 `web/scripts/prepare-runner.mjs` 에 고정돼 있고, 같은 파일의 사본이 저장소 릴리스 `teavm-playground-4` 에 있다.
 - 학생 소스·엔진 소스는 이 라이선스의 영향을 받지 않는다: 학생 코드는 컴파일러의 입력일 뿐이고, 컴파일러는 파일로 따로 실려 있다.
