@@ -7,5 +7,6 @@ web/test-results
 web/playwright-report
 backend/data
 docs
+!docs/SOURCE-OFFER.md
 .github
 .cache
