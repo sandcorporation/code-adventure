@@ -58,6 +58,10 @@ const SPECS: Record<AssetId, Spec> = {
   chest: { anchor: "bottom" },
 };
 
+/** 벽보다 낮아야 하는 구조물(캐릭터는 벽보다 커도 된다). */
+export const LOW_ASSETS: readonly AssetId[] = ["exit-stairs", "chest", "doorway", "spikes"];
+const LOW = new Set<AssetId>(LOW_ASSETS);
+
 /** 에셋 파일의 질감 위에 곱하는 테마 토큰. 나머지 에셋은 자기 색 그대로다. */
 const TINT: Partial<Record<AssetId, string>> = { floor: "floor", wall: "wall", doorway: "wall", "exit-stairs": "acc", hero: "hero" };
 
@@ -179,6 +183,15 @@ function fromGlb(id: AssetId, gltf: GLTF): Model {
     inner.scale.y *= WALL_HEIGHT / (box.max.y - box.min.y);
     outer.updateMatrixWorld(true);
     box = new THREE.Box3().setFromObject(outer);
+  }
+  if (LOW.has(id)) {
+    // 출구·상자·함정은 벽보다 높이 솟지 않게, 넘으면 통째로(비율 유지) 줄인다.
+    const h = box.max.y - box.min.y;
+    if (h > WALL_HEIGHT) {
+      inner.scale.multiplyScalar(WALL_HEIGHT / h);
+      outer.updateMatrixWorld(true);
+      box = new THREE.Box3().setFromObject(outer);
+    }
   }
   const c = box.getCenter(new THREE.Vector3());
   inner.position.set(-c.x, spec.anchor === "top" ? -box.max.y : -box.min.y, -c.z);
