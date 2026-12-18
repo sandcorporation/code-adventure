@@ -1,10 +1,14 @@
 import { expect, test } from "@playwright/test";
+import { readFileSync } from "node:fs";
+
+const theme = JSON.parse(readFileSync(new URL("../../theme.json", import.meta.url), "utf8")) as { themes: Record<string, Record<string, string>> };
 
 type Info = { id: string; kind: string; asset: string; source: string; x: number; z: number; action?: string; state?: string; amount?: number };
 type Dungeon = {
   player: { state(): { turn: number; finished: boolean; playing: boolean }; goTo(n: number): void; pause(): void; play(): void; setSpeed(v: number): void };
   stage: {
     entities(): Info[];
+    colors(): Record<string, string>;
     wallInfo(): { opacity: number; transparent: boolean; depthWrite: boolean; castShadow: boolean }[];
     occluders(c: { x: number; y: number }, eye?: { x: number; y: number; z: number }): { opacity: number; depthWrite: boolean }[];
   };
@@ -41,17 +45,17 @@ test.describe("순찰·문·함정 Trace", () => {
     let l = await at(page, 0);
     expect(find(l, "m1")).toMatchObject({ x: 6, z: 2 });
     expect(find(l, "d1").state).toBe("closed");
-    expect(find(l, "t1").state).toBe("off");
+    expect(find(l, "t1").state).toBe("on");
 
     l = await at(page, 2);
     expect(find(l, "m1")).toMatchObject({ x: 4, z: 2 });
     expect(find(l, "d1").state).toBe("open");
-    expect(find(l, "t1").state).toBe("on");
+    expect(find(l, "t1").state).toBe("off");
 
     l = await at(page, 3);
     expect(find(l, "m1")).toMatchObject({ x: 3, z: 2 });
     expect(find(l, "d1").state).toBe("closed");
-    expect(find(l, "t1").state).toBe("off");
+    expect(find(l, "t1").state).toBe("on");
   });
 
   test("걸을 때 walk, 멈추면 idle 동작", async ({ page }) => {
@@ -103,4 +107,26 @@ test("에셋 파일이 빠지면 코드 도형으로 대신 그리고 콘솔에 
   expect(find(l, "m2")).toMatchObject({ asset: "monster-bat", source: "shape" });
   expect(find(l, "m1").source).toBe("glb");
   expect(warnings.some((w) => w.includes("monster-bat"))).toBe(true);
+});
+
+test("3D 색이 테마 토큰을 따른다: 숲·바다·밤", async ({ page }) => {
+  await page.goto("/player.html?fixture=world");
+  await page.waitForFunction(() => !!window.dungeon);
+  const hex = (v: string) => v.replace("#", "").toLowerCase();
+  const seen = new Set<string>();
+  for (const key of ["forest", "sea", "night"]) {
+    await page.selectOption("#themeSel", key);
+    const c = await page.evaluate(() => window.dungeon.stage.colors());
+    const t = theme.themes[key];
+    expect(c).toEqual({
+      background: hex(t["scene-bg"]),
+      floor: hex(t.floor),
+      floorAlt: hex(t.floor2),
+      wall: hex(t.wall),
+      exit: hex(t.acc),
+      hero: hex(t.hero),
+    });
+    seen.add(c.wall);
+  }
+  expect(seen.size).toBe(3);
 });

@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "id": "world-demo",
+  "id": "world",
   "title": "순찰·문·함정",
   "map": [
     "#########",
@@ -13,11 +13,58 @@
   "monsters": [
     {
       "id": "m1",
-      "kind": "monster"
+      "path": [
+        [
+          6,
+          2
+        ],
+        [
+          5,
+          2
+        ],
+        [
+          4,
+          2
+        ],
+        [
+          3,
+          2
+        ]
+      ],
+      "mode": "pingpong"
     },
     {
       "id": "m2",
-      "kind": "bat"
+      "kind": "bat",
+      "path": [
+        [
+          7,
+          2
+        ]
+      ]
     }
+  ],
+  "doors": [
+    {
+      "id": "d1",
+      "x": 3,
+      "y": 1,
+      "open": 2,
+      "closed": 3,
+      "phase": 4
+    }
+  ],
+  "traps": [
+    {
+      "id": "t1",
+      "x": 5,
+      "y": 1,
+      "on": 1,
+      "off": 2,
+      "phase": 0
+    }
+  ],
+  "api": [
+    "hero.step"
   ]
 }

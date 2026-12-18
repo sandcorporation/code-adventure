@@ -37,6 +37,8 @@ export interface Model {
   /** 문(열림)·함정(켜짐)의 목표 상태. 0..1 로 부드럽게 따라간다. */
   setOn(on: boolean): void;
   readonly amount: number;
+  /** 지금 테마에서 이 모형에 곱한(칠한) 색 `rrggbb`. 시험이 읽는다. 칠하는 색이 없으면 "". */
+  color(): string;
 }
 
 type Spec = { anchor: "bottom" | "top"; yaw?: number; scale?: [number, number, number] };
@@ -51,6 +53,9 @@ const SPECS: Record<AssetId, Spec> = {
   doorway: { anchor: "bottom" },
   spikes: { anchor: "bottom" },
 };
+
+/** 에셋 파일의 질감 위에 곱하는 테마 토큰. 나머지 에셋은 자기 색 그대로다. */
+const TINT: Partial<Record<AssetId, string>> = { floor: "floor", wall: "wall", doorway: "wall", "exit-stairs": "acc", hero: "hero" };
 
 export const assetIds = Object.keys(SPECS) as AssetId[];
 
@@ -108,7 +113,8 @@ function base(id: AssetId, source: Model["source"], object: THREE.Object3D): Mod
     _action: "idle" as Action,
     _amount: 0,
     _target: 0,
-    paint: () => {},
+    paint: (_p: Palette) => {},
+    color: () => "",
     update(dt: number) {
       m._amount += (m._target - m._amount) * Math.min(1, dt * LERP_RATE);
       if (Math.abs(m._target - m._amount) < 0.001) m._amount = m._target;
@@ -169,6 +175,16 @@ function fromGlb(id: AssetId, gltf: GLTF): Model {
   inner.position.set(-c.x, spec.anchor === "top" ? -box.max.y : -box.min.y, -c.z);
 
   const m = base(id, "glb", outer);
+  const token = TINT[id];
+  if (token) {
+    const mats: THREE.MeshStandardMaterial[] = [];
+    root.traverse((o) => {
+      const mesh = o as THREE.Mesh;
+      if (mesh.isMesh && !isUnder(mesh, "wall_doorway_door")) mats.push(...([mesh.material].flat() as THREE.MeshStandardMaterial[]));
+    });
+    m.paint = (p) => mats.forEach((x) => x.color.set(p[token]));
+    m.color = () => mats[0]?.color.getHexString() ?? "";
+  }
 
   // 동작(idle·walk·attack·hit)
   if (gltf.animations.length) {
@@ -237,11 +253,18 @@ function painter(list: { mesh: THREE.Mesh; key: keyof Palette }[]): Model["paint
   return (p) => list.forEach(({ mesh, key }) => (mesh.material as THREE.MeshStandardMaterial).color.set(p[key as string]));
 }
 
+/** painter 가 칠하는 첫 메시의 색(시험용). */
+function firstColor(list: { mesh: THREE.Mesh }[]): () => string {
+  return () => (list[0].mesh.material as THREE.MeshStandardMaterial).color.getHexString();
+}
+
 function floorTile(id: AssetId): Model {
   const mesh = new THREE.Mesh(new THREE.BoxGeometry(1, 0.12, 1), mat());
   mesh.position.y = -0.06;
   const m = base(id, "shape", mesh);
-  m.paint = painter([tint(mesh, "floor")]);
+  const parts = [tint(mesh, "floor")];
+  m.paint = painter(parts);
+  m.color = firstColor(parts);
   return m;
 }
 
@@ -281,7 +304,9 @@ function heroShape(): Model {
   const outer = new THREE.Group();
   outer.add(g);
   const m = base("hero", "shape", outer);
-  m.paint = painter([tint(body, "hero"), tint(head, "surface"), tint(nose, "acc")]);
+  const parts = [tint(body, "hero"), tint(head, "surface"), tint(nose, "acc")];
+  m.paint = painter(parts);
+  m.color = firstColor(parts);
   animateShape(m, g);
   return m;
 }
@@ -327,7 +352,9 @@ function wallShape(): Model {
   mesh.position.y = 0.5;
   mesh.castShadow = false;
   const m = base("wall", "shape", mesh);
-  m.paint = painter([tint(mesh, "wall")]);
+  const parts = [tint(mesh, "wall")];
+  m.paint = painter(parts);
+  m.color = firstColor(parts);
   return m;
 }
 
@@ -335,7 +362,9 @@ function exitShape(): Model {
   const mesh = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.38, 0.04, 16), mat());
   mesh.position.y = 0.03;
   const m = base("exit-stairs", "shape", mesh);
-  m.paint = painter([tint(mesh, "acc")]);
+  const parts = [tint(mesh, "acc")];
+  m.paint = painter(parts);
+  m.color = firstColor(parts);
   return m;
 }
 
@@ -349,7 +378,9 @@ function doorShape(): Model {
   const panel = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.84, 0.7), mat());
   g.add(frame, panel);
   const m = base("doorway", "shape", g);
-  m.paint = painter([tint(frame, "wall"), tint(panel, "num")]);
+  const parts = [tint(frame, "wall"), tint(panel, "num")];
+  m.paint = painter(parts);
+  m.color = firstColor(parts);
   const baseUpdate = m.update;
   m.update = (dt) => {
     baseUpdate(dt);

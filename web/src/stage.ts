@@ -35,6 +35,7 @@ export class Stage {
   private readonly monsters: Mover[] = [];
   private readonly fixtures: Fixture[] = [];
   private readonly world: World;
+  private readonly tracked: Record<string, Model> = {};
   private lastTime = performance.now();
 
   constructor(private readonly host: HTMLElement, private readonly level: LevelData, private readonly player: Player) {
@@ -55,9 +56,14 @@ export class Stage {
     const trapCells = new Map([...this.world.trapCells].map(([id, c]) => [`${c.x},${c.y}`, id]));
     level.map.forEach((row, y) => {
       [...row].forEach((ch, x) => {
-        this.place("floor", x, y, (x + y) % 2 === 1);
-        if (ch === "#") this.walls.push(this.place("wall", x, y));
-        if (ch === "E") this.place("exit-stairs", x, y);
+        const floor = this.place("floor", x, y, (x + y) % 2 === 1);
+        this.tracked[(x + y) % 2 === 1 ? "floorAlt" : "floor"] ??= floor;
+        if (ch === "#") {
+          const w = this.place("wall", x, y);
+          this.walls.push(w);
+          this.tracked.wall ??= w;
+        }
+        if (ch === "E") this.tracked.exit = this.place("exit-stairs", x, y);
         const door = doorCells.get(`${x},${y}`);
         if (door) this.addDoor(door, x, y);
         const trap = trapCells.get(`${x},${y}`);
@@ -76,6 +82,7 @@ export class Stage {
     this.hero = { model: createModel("hero"), kind: "hero", id: "hero", facing: 0 };
     this.models.push(this.hero.model);
     this.scene.add(this.hero.model.object);
+    this.tracked.hero = this.hero.model;
 
     onThemeChange((p) => this.paint(p));
     this.paint(palette());
@@ -86,7 +93,7 @@ export class Stage {
 
   private place(id: AssetId, x: number, y: number, alt = false): Model {
     const model = createModel(id);
-    if (alt && model.source === "shape") {
+    if (alt) {
       const paint = model.paint;
       model.paint = (p) => paint({ ...p, floor: p.floor2 });
     }
@@ -214,6 +221,13 @@ export class Stage {
       seen.set(key, { x: root.position.x, z: root.position.z, opacity: mat.opacity, depthWrite: mat.depthWrite });
     }
     return [...seen.values()];
+  }
+
+  /** 시험이 읽는 3D 색: 장면 배경과 바닥·벽·출구·주인공에 칠한 색(`rrggbb`). */
+  colors(): Record<string, string> {
+    const out: Record<string, string> = { background: (this.scene.background as THREE.Color).getHexString() };
+    for (const [k, m] of Object.entries(this.tracked)) out[k] = m.color();
+    return out;
   }
 
   /** 시험이 읽는 개체 상태. */

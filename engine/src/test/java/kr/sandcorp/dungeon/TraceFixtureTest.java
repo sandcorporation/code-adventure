@@ -6,16 +6,31 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import org.junit.jupiter.api.Test;
 
-/** 화면 시험이 쓰는 web/fixtures/level-001.trace.json 은 엔진이 만든 것과 같아야 한다. 고칠 때는 UPDATE_FIXTURES=1. */
+/**
+ * 화면 시험이 쓰는 web/fixtures/*.trace.json 은 엔진이 만든 것과 같아야 한다. 고칠 때는 UPDATE_FIXTURES=1.
+ * level-001 은 levels/ 의 단계, world·world-fail 은 web/fixtures/ 의 순찰·문·함정 단계다(`<이름>.level.json` + `<이름>.solution.java`).
+ */
 class TraceFixtureTest {
+    private static void check(Path levelFile, Path solutionFile, Path fixture) throws Exception {
+        Level level = Level.parse(Files.readString(levelFile));
+        Adventure student = JavaSource.load(Files.readString(solutionFile));
+        String json = Simulation.run(level, student).toJson() + "\n";
+        if (System.getenv("UPDATE_FIXTURES") != null) Files.writeString(fixture, json);
+        assertEquals(json, Files.readString(fixture), fixture.getFileName() + ": 엔진 출력이 바뀌었다 — UPDATE_FIXTURES=1 로 다시 만든다");
+    }
+
     @Test
     void level001TraceFixtureMatchesEngine() throws Exception {
         Path levels = Path.of(System.getProperty("levels.dir"));
-        Path fixture = levels.resolveSibling("web/fixtures/level-001.trace.json");
-        Level level = Level.parse(Files.readString(levels.resolve("level-001.json")));
-        Adventure student = JavaSource.load(Files.readString(levels.resolve("level-001.solution.java")));
-        String json = Simulation.run(level, student).toJson() + "\n";
-        if (System.getenv("UPDATE_FIXTURES") != null) Files.writeString(fixture, json);
-        assertEquals(json, Files.readString(fixture), "엔진 출력이 바뀌었다 — UPDATE_FIXTURES=1 로 다시 만든다");
+        Path fx = levels.resolveSibling("web/fixtures");
+        check(levels.resolve("level-001.json"), levels.resolve("level-001.solution.java"), fx.resolve("level-001.trace.json"));
+    }
+
+    @Test
+    void worldTraceFixturesMatchEngine() throws Exception {
+        Path fx = Path.of(System.getProperty("levels.dir")).resolveSibling("web/fixtures");
+        for (String name : new String[] {"world", "world-fail"}) {
+            check(fx.resolve(name + ".level.json"), fx.resolve(name + ".solution.java"), fx.resolve(name + ".trace.json"));
+        }
     }
 }
