@@ -1,4 +1,5 @@
 // 앱 틀: 위 막대(이름·경로·테마) + 화면 하나. 주소(해시)가 바뀌면 화면을 갈아 끼운다.
+import type { Account } from "../admin/api.ts";
 import { applyTheme, currentTheme, nextTheme, themeKeys, themeName } from "../theme.ts";
 import type { Runner } from "../runner/types.ts";
 import { el, isTyping } from "./dom.ts";
@@ -11,7 +12,17 @@ import { emptyProgress, type Progress, type ProgressStore } from "./progress.ts"
 import { parseRoute, routeHref, sameRoute, type Route } from "./router.ts";
 import type { AppContext, Screen } from "./screen.ts";
 import { canEnter } from "./rules.ts";
+import { LoginScreen } from "./login-screen.ts";
 import { StartScreen } from "./start-screen.ts";
+
+/** 로그인할 수 있는 서버. 없으면(시험·정적 배포) 로그인 없이 이 브라우저에만 진도를 둔다. */
+export interface AuthPort {
+  me(): Promise<Account | null>;
+  login(username: string, password: string): Promise<Account>;
+  logout(): Promise<void>;
+  /** 로그인한 사람의 서버 진도 저장소(로그인마다 새로) */
+  store(): ProgressStore;
+}
 
 export interface AppDeps {
   brand: string;
@@ -20,14 +31,20 @@ export interface AppDeps {
   store: ProgressStore;
   /** 없으면 AI 힌트를 끈다 */
   hintProvider?: HintProvider;
+  /** 로그인할 수 있는 서버(없으면 로그인 없이 브라우저 저장소) */
+  auth?: AuthPort;
 }
 
 export class App implements AppContext {
   readonly brand: string;
   readonly catalog: Catalog;
   readonly runner: Runner;
-  readonly store: ProgressStore;
+  store: ProgressStore;
   readonly hintProvider: HintProvider;
+  private readonly guest: ProgressStore;
+  private readonly auth: AuthPort | undefined;
+  private me: Account | null = null;
+  private readonly who = el("div", "who");
   private current: Progress = emptyProgress();
   private screen: Screen | null = null;
   private route: Route | null = null;
@@ -40,6 +57,73 @@ export class App implements AppContext {
     this.runner = deps.runner;
     this.store = deps.store;
     this.hintProvider = deps.hintProvider ?? offHintProvider;
+    this.guest = deps.store;
+    this.auth = deps.auth;
+  }
+
+  account = (): Account | null => this.me;
+
+  canLogin = (): boolean => !!this.auth;
+
+  login = async (username: string, password: string): Promise<void> => {
+    if (!this.auth) return;
+    this.me = await this.auth.login(username, password);
+    await this.useStore(this.auth.store());
+  };
+
+  logout = async (): Promise<void> => {
+    if (!this.auth) return;
+    await this.auth.logout();
+    this.me = null;
+    await this.useStore(this.guest);
+  };
+
+  /** 저장소를 바꾸고(로그인·로그아웃) 새 진도를 읽어 위 막대를 갱신한다. */
+  private async useStore(store: ProgressStore): Promise<void> {
+    this.store = store;
+    this.current = await store.load();
+    this.renderWho();
+  }
+
+  /** 로그인해 있으면 서버 저장소를, 아니거나 서버에 닿지 않으면 이 브라우저 저장소를 쓴다. */
+  private async startSession(): Promise<void> {
+    if (this.auth) {
+      try {
+        this.me = await this.auth.me();
+      } catch {
+        this.me = null;
+      }
+      if (this.me) {
+        try {
+          await this.useStore(this.auth.store());
+          return;
+        } catch {
+          this.me = null;
+          this.store = this.guest;
+        }
+      }
+    }
+    this.current = await this.guest.load();
+  }
+
+  private renderWho(): void {
+    this.who.replaceChildren();
+    if (!this.auth) return;
+    if (this.me) {
+      const name = el("span", "who-name", this.me.displayName);
+      name.dataset.role = "account-name";
+      const out = el("button", "btn", "로그아웃");
+      out.type = "button";
+      out.dataset.role = "logout";
+      out.onclick = () => void this.logout().then(() => this.go({ name: "start" }));
+      this.who.append(name, out);
+    } else {
+      const inn = el("button", "btn", "로그인");
+      inn.type = "button";
+      inn.dataset.role = "login";
+      inn.onclick = () => this.go({ name: "login" });
+      this.who.append(inn);
+    }
   }
 
   progress = (): Progress => this.current;
@@ -66,8 +150,9 @@ export class App implements AppContext {
 
   /** 위 막대를 세우고 T 로 테마를 바꾸게 한다. */
   private async boot(): Promise<void> {
-    this.current = await this.store.load();
+    await this.startSession();
     this.root.replaceChildren(this.topBar(), this.host);
+    this.renderWho();
     document.addEventListener("keydown", (e) => {
       // T 는 테마. 글을 치는 중에는 Alt+T 만.
       if (e.key.toLowerCase() !== "t" || e.ctrlKey || e.metaKey || e.repeat) return;
@@ -100,7 +185,7 @@ export class App implements AppContext {
     themeKeys.forEach((k) => select.add(new Option(themeName(k), k)));
     select.value = currentTheme();
     select.onchange = () => this.setTheme(select.value);
-    top.append(brand, el("div", "sep"), this.crumb, el("span", "tag", "Java"), el("div", "grow"), select);
+    top.append(brand, el("div", "sep"), this.crumb, el("span", "tag", "Java"), el("div", "grow"), this.who, select);
     return top;
   }
 
@@ -123,6 +208,7 @@ export class App implements AppContext {
     let screen: Screen;
     if (route.name === "level" && level) screen = new LevelScreen(this, level);
     else if (route.name === "map" || route.name === "level") screen = new MapScreen(this, route.name === "map" ? route.chapter : undefined, route.name === "level" ? route.id : undefined);
+    else if (route.name === "login") screen = new LoginScreen(this);
     else screen = new StartScreen(this);
     this.mount(screen);
   }

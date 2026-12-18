@@ -23,7 +23,8 @@ export function collect() {
   for (const mod of ["backend", "engine"]) {
     const file = join(root, mod, "build", "runtime-deps.txt");
     if (!existsSync(file)) throw new Error(`${file} 이 없다: ./gradlew runtimeDeps 를 먼저 돌린다`);
-    for (const id of readFileSync(file, "utf8").split("\n").filter(Boolean)) {
+    // `dungeon:` 로 시작하는 것은 이 저장소의 다른 모듈(백엔드가 싣는 규칙 엔진)이라 제3자가 아니다.
+    for (const id of readFileSync(file, "utf8").split("\n").filter((l) => l && !l.startsWith("dungeon:"))) {
       const entry = table.java.find((e) => e.match.some((m) => (m.endsWith(":") ? id.startsWith(m) : id.startsWith(m))));
       if (!entry) missing.push(`java ${id}`);
       else add(entry, id);
@@ -57,7 +58,7 @@ export function collect() {
     .map(([name, version, author, url, license, file]) => ({ name, version, author, url, license, file: /\((.*?)\)/.exec(file)?.[1] }));
   if (packs.length === 0) throw new Error("THIRD_PARTY_NOTICES.md 에서 에셋 팩 표를 못 읽었다");
 
-  for (const e of table.image) add(e, "컨테이너 이미지의 Java 실행 환경");
+  for (const e of table.image) add(e, "컨테이너 이미지의 Java 개발 환경");
 
   return { table, used, packs, missing };
 }

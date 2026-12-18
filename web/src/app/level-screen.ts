@@ -65,7 +65,7 @@ export class LevelScreen implements Screen {
     const hasMap = !!level.map && level.map.length > 0;
     this.player = new Player(previewTrace(level) as ViewTrace, hasMap ? startPose(toLevelData(level)) : { x: 0, y: 0, dir: "E" });
     this.player.setSpeed(PLAYBACK_SPEED);
-    this.editor = new Editor(level);
+    this.editor = new Editor(level, ctx.progress().levels[level.id]?.lastCode);
     this.before = ctx.progress();
     this.hintKey.hidden = true;
 
@@ -233,12 +233,19 @@ export class LevelScreen implements Screen {
     this.lastSource = this.editor.source();
     this.pointed = pointLine(trace.turns, this.lastSource, shown.start);
     this.aiText = null;
-    await this.ctx.record({ levelId: this.level.id, stars });
+    let saveError = "";
+    try {
+      await this.ctx.record({ levelId: this.level.id, stars, code: this.lastSource });
+    } catch (err) {
+      // 서버에 못 남겨도 재생은 계속한다
+      saveError = `진도를 저장하지 못했어요: ${err instanceof Error ? err.message : String(err)}`;
+    }
     if (this.disposed) return;
     this.syncHintKey();
     this.runButton.disabled = false;
     if (step) this.startStepping(trace as unknown as ViewTrace);
     else this.startPlayback(trace as unknown as ViewTrace);
+    if (saveError) this.setStatus(saveError);
   }
 
   /** 한 턴씩 보기: 처음(0턴)에 서서 F10 을 기다린다. 실행기를 다시 부르지 않는다. */

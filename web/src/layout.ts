@@ -143,3 +143,20 @@ export function shiftRanges(ranges: Range[], p: number, del: number, ins: number
     return r;
   });
 }
+
+/**
+ * 서버가 기억한 지난 코드(restored)를 편집기 글로 쓸 수 있으면 돌려준다. 잠긴 앞뒤(틀)가 지금 단계의 것과 다르면(단계가 고쳐진 뒤)
+ * 쓰지 않는다 — 학생이 고칠 수 있는 자리 밖이 달라진 코드를 열어 주면 안 된다.
+ */
+export function restoredSource(start: string, visible: Visible, restored: string | undefined): string | null {
+  if (!restored || restored === start) return null;
+  try {
+    const a = computeLayout(start, visible);
+    const b = computeLayout(restored, visible);
+    const head = start.slice(0, a.shown.start);
+    const tail = start.slice(a.shown.end);
+    return restored.slice(0, b.shown.start) === head && restored.slice(b.shown.end) === tail ? restored : null;
+  } catch {
+    return null;
+  }
+}

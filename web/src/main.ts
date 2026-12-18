@@ -2,7 +2,9 @@ import "./style.css";
 import "./app/app.css";
 import "./admin/admin.css";
 import { AdminView } from "./admin/view";
-import { App } from "./app/app";
+import { App, type AuthPort } from "./app/app";
+import { api } from "./admin/api";
+import { ServerProgressStore } from "./app/server-progress";
 import { loadCatalog } from "./app/catalog";
 import { BrowserProgressStore } from "./app/progress";
 import { loadAssets } from "./assets";
@@ -27,7 +29,14 @@ if (app && location.pathname.replace(/\/$/, "") === "/admin") {
   const brand = { name: __BRAND_NAME__ };
   const catalog = loadCatalog();
   const store = new BrowserProgressStore();
-  const frame = new App(app, { brand: brand.name, catalog, runner, store });
+  // 로그인: 서버가 있으면 진도를 서버에 둔다. 로그인 전이거나 서버에 닿지 않으면 이 브라우저 저장소.
+  const auth: AuthPort = {
+    me: () => api.me().catch(() => null),
+    login: (username, password) => api.login(username, password),
+    logout: () => api.logout(),
+    store: () => new ServerProgressStore(api.raw),
+  };
+  const frame = new App(app, { brand: brand.name, catalog, runner, store, auth });
   const replay = import.meta.env.DEV ? new URLSearchParams(location.search).get("replay") : null;
   if (replay) {
     // 시험용: 만들어 둔 Trace 를 단계 화면에서 바로 재생한다(?replay=level-001 · world · world-fail)

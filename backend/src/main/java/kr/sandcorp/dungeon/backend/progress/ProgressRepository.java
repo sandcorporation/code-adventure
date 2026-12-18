@@ -1,0 +1,117 @@
+package kr.sandcorp.dungeon.backend.progress;
+
+import java.time.Instant;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.stereotype.Repository;
+
+@Repository
+public class ProgressRepository {
+    /** 학생·단계 하나의 진도. 별은 한 번 받으면 남는다. */
+    public record LevelProgress(
+            String levelId,
+            Stars stars,
+            int attempts,
+            /** 그중 출구에 닿지 못한 제출 수(힌트가 열리는 기준) */
+            int fails,
+            /** 연 힌트 단계들(연 순서) */
+            List<String> hints,
+            String lastCode,
+            String lastEnd,
+            String updatedAt) {}
+
+    public record Stars(boolean escape, boolean treasure, boolean code) {}
+
+    private final JdbcClient jdbc;
+
+    ProgressRepository(JdbcClient jdbc) {
+        this.jdbc = jdbc;
+    }
+
+    public List<LevelProgress> listFor(long userId) {
+        Map<String, List<String>> hints = new LinkedHashMap<>();
+        jdbc.sql("SELECT level_id, stage FROM hint_use WHERE user_id = :u ORDER BY used_at, rowid")
+                .param("u", userId)
+                .query((rs, n) -> {
+                    hints.computeIfAbsent(rs.getString("level_id"), k -> new java.util.ArrayList<>()).add(rs.getString("stage"));
+                    return 0;
+                })
+                .list();
+        return jdbc.sql("SELECT * FROM level_progress WHERE user_id = :u ORDER BY level_id")
+                .param("u", userId)
+                .query((rs, n) -> row(rs, hints.getOrDefault(rs.getString("level_id"), List.of())))
+                .list();
+    }
+
+    public Optional<LevelProgress> find(long userId, String levelId) {
+        List<String> hints = jdbc.sql("SELECT stage FROM hint_use WHERE user_id = :u AND level_id = :l ORDER BY used_at, rowid")
+                .param("u", userId)
+                .param("l", levelId)
+                .query(String.class)
+                .list();
+        return jdbc.sql("SELECT * FROM level_progress WHERE user_id = :u AND level_id = :l")
+                .param("u", userId)
+                .param("l", levelId)
+                .query((rs, n) -> row(rs, hints))
+                .optional();
+    }
+
+    private static LevelProgress row(java.sql.ResultSet rs, List<String> hints) throws java.sql.SQLException {
+        return new LevelProgress(
+                rs.getString("level_id"),
+                new Stars(rs.getInt("star_escape") == 1, rs.getInt("star_treasure") == 1, rs.getInt("star_code") == 1),
+                rs.getInt("attempts"),
+                rs.getInt("fails"),
+                hints,
+                rs.getString("last_code"),
+                rs.getString("last_end"),
+                rs.getString("updated_at"));
+    }
+
+    /** 재판정 결과를 합친다: 별은 늘기만 하고, 제출 횟수가 하나 늘고, 마지막 코드가 바뀐다. */
+    public void recordSubmission(long userId, String levelId, boolean escape, boolean treasure, boolean code, String source, String end) {
+        jdbc.sql("""
+                        INSERT INTO level_progress (user_id, level_id, star_escape, star_treasure, star_code, attempts, fails, last_code, last_end, updated_at)
+                        VALUES (:u, :l, :e, :t, :c, 1, :f, :src, :end, :now)
+                        ON CONFLICT (user_id, level_id) DO UPDATE SET
+                            star_escape = MAX(star_escape, excluded.star_escape),
+                            star_treasure = MAX(star_treasure, excluded.star_treasure),
+                            star_code = MAX(star_code, excluded.star_code),
+                            attempts = attempts + 1,
+                            fails = fails + excluded.fails,
+                            last_code = excluded.last_code,
+                            last_end = excluded.last_end,
+                            updated_at = excluded.updated_at
+                        """)
+                .param("u", userId)
+                .param("l", levelId)
+                .param("e", escape ? 1 : 0)
+                .param("t", treasure ? 1 : 0)
+                .param("c", code ? 1 : 0)
+                .param("f", escape ? 0 : 1)
+                .param("src", source)
+                .param("end", end)
+                .param("now", Instant.now().toString())
+                .update();
+    }
+
+    /** 힌트 단계를 처음 연 때만 적는다(같은 단계를 다시 열어도 그대로). 새로 적었으면 true. */
+    public boolean recordHint(long userId, String levelId, String stage) {
+        // 제출 없이 힌트만 연 단계도 진도 한 줄이 있어야 목록에 나온다
+        jdbc.sql("INSERT OR IGNORE INTO level_progress (user_id, level_id, updated_at) VALUES (:u, :l, :now)")
+                .param("u", userId)
+                .param("l", levelId)
+                .param("now", Instant.now().toString())
+                .update();
+        return jdbc.sql("INSERT OR IGNORE INTO hint_use (user_id, level_id, stage, used_at) VALUES (:u, :l, :s, :now)")
+                        .param("u", userId)
+                        .param("l", levelId)
+                        .param("s", stage)
+                        .param("now", Instant.now().toString())
+                        .update()
+                > 0;
+    }
+}

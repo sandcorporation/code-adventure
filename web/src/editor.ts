@@ -1,5 +1,5 @@
 import { complete, expandSnippet, type Completion } from "./completion";
-import { buildSource, canEdit, computeLayout, shiftRanges, type Range, type Visible } from "./layout";
+import { buildSource, canEdit, computeLayout, restoredSource, shiftRanges, type Range, type Visible } from "./layout";
 
 export interface EditorLevel {
   startCode: string;
@@ -35,8 +35,9 @@ export class Editor {
   private comp: Completion | null = null;
   private index = 0;
 
-  constructor(private readonly level: EditorLevel) {
-    const full = buildSource(level.startCode);
+  constructor(private readonly level: EditorLevel, restored?: string) {
+    const start = buildSource(level.startCode);
+    const full = restoredSource(start, level.visible, restored) ?? start;
     const lay = computeLayout(full, level.visible);
     this.prefix = full.slice(0, lay.shown.start);
     this.suffix = full.slice(lay.shown.end);

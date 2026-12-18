@@ -41,6 +41,8 @@ docker compose pull && docker compose up -d
 | `DUNGEON_ADMIN_DISPLAY_NAME` | 관리자에게 보일 이름 | 아이디 |
 | `DUNGEON_ACADEMY_NAME` | 첫 학원 이름 | `학원` |
 
+서버는 학생이 낸 코드를 다시 컴파일해 별을 판정하므로(`docs/progress.md`) 이미지가 JRE 가 아니라 JDK 다. 동시 판정 수·메모리는 `dungeon.judge.*` 설정(같은 문서)으로 조절하고, 판정은 코드 하나당 자식 JVM 하나(최대 힙 128m)를 잠깐 쓴다.
+
 ## 첫 관리자 만들기
 
 비밀번호의 기본값은 없다. 설치하는 사람이 정한다.
