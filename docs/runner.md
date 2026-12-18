@@ -20,7 +20,7 @@ warmUp?()                                              // 화면이 뜨는 동�
 - 컴파일마다 엔진 소스 + 학생 소스 + 진입점(`RunnerMain`, 단계 JSON 이 문자열로 박힘)을 javac 로 컴파일하고 TeaVM 으로 wasm 을 만든다. wasm 의 stdout 한 줄이 Trace JSON 이다.
 - 엔진 소스 중 브라우저에 없는 것은 `engine/src/browser/java/` 의 대역이 같은 경로를 덮는다: `JvmLines`(호출 스택 줄 번호 → 늘 -1), `Concepts`(JavaParser 가 브라우저에 없다).
 - 브라우저는 `Simulation.runInline`(스레드 없음, 소스 없음)을 부른다. 코드 별은 `pending` 이다.
-- 줄 번호: 스택에서 못 읽으니 컴파일 전에 `instrument.ts` 가 `hero.step()` · `turn` · `turnLeft` · `turnRight` 호출을 `hero.at(<줄>).step()` 으로 고친다(주석·문자열 안은 그대로, 줄바꿈은 안 늘린다). `Hero.at` 이 다음 행동 한 번의 줄을 기억한다. 줄은 `compile` 에 넘긴 소스 기준(첫 줄 = 1, 컴파일 오류 줄과 같다)이고 메서드·이벤트 핸들러 안의 호출도 같다. `hero` 를 다른 변수에 담아 부르면 -1 이다.
+- 줄 번호: 스택에서 못 읽으니 컴파일 전에 `instrument.ts` 가 `<이름>.step()` · `turn` · `turnLeft` · `turnRight` 호출을 `Hero.at(<줄>, hero).step()` 으로 고친다(받는 쪽이 `h` 같은 다른 이름이어도 같고, 모험가가 아니면 `Hero.at` 이 그대로 돌려준다)(주석·문자열 안은 그대로, 줄바꿈은 안 늘린다). 모험가면 다음 행동 한 번의 줄을 기억한다. 줄은 `compile` 에 넘긴 소스 기준(첫 줄 = 1, 컴파일 오류 줄과 같다)이고 메서드·이벤트 핸들러 안의 호출도 같다. 받는 쪽이 `a.b` 꼴 이름이 아닌 식(`get(x).step()`)이면 -1 이다.
 
 ## 계약 시험
 

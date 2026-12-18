@@ -8,6 +8,6 @@ test("행동 호출에만 줄 번호를 넣고 줄 수는 그대로다", () => {
   assert.equal(out.split("\n").length, src.split("\n").length);
   assert.equal(
     out,
-    'a();\nhero.at(2).step();\n  hero\n    .at(4).turnLeft();\nif (hero.isBlocked()) {}\n// hero.step()\nString s = "hero.step()";\n/* hero.step()\n hero.step() */\nx.hero.step();\nthis.hero.at(11).turn(D);\n',
+    'a();\nkr.sandcorp.dungeon.Hero.at(2, hero).step();\n  kr.sandcorp.dungeon.Hero.at(4, hero)\n    .turnLeft();\nif (hero.isBlocked()) {}\n// hero.step()\nString s = "hero.step()";\n/* hero.step()\n hero.step() */\nkr.sandcorp.dungeon.Hero.at(10, x.hero).step();\nkr.sandcorp.dungeon.Hero.at(11, this.hero).turn(D);\n',
   );
 });

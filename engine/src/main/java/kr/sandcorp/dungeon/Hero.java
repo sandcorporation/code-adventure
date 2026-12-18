@@ -16,10 +16,10 @@ public final class Hero {
         this.sim = sim;
     }
 
-    /** 실행기가 넣는 표시: {@code hero.at(7).step()} 의 7 이 이 행동의 줄이다. 학생이 직접 쓸 일은 없다. */
-    public Hero at(int line) {
-        markedLine = line;
-        return this;
+    /** 실행기가 넣는 표시: {@code Hero.at(7, h).step()} 의 7 이 이 행동의 줄이다. h 가 모험가가 아니면 그대로 돌려준다. 학생이 직접 쓸 일은 없다. */
+    public static <T> T at(int line, T target) {
+        if (target instanceof Hero h) h.markedLine = line;
+        return target;
     }
 
     private int line() {

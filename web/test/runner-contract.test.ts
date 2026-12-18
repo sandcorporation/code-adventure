@@ -56,7 +56,7 @@ describe("실행기 계약: TeaVM == JVM", () => {
         // JVM 쪽은 줄 번호가 학생 소스의 hero 호출 줄을 가리킨다(되감기·한 턴 실행이 쓴다). 상수나 엔진 안쪽 줄이면 안 된다.
         const lines = source.split("\n");
         for (const t of expected.turns) {
-          assert.ok(t.line >= 1 && /hero\./.test(lines[t.line - 1] ?? ""), `턴 ${t.n} 의 줄 ${t.line} 이 hero 호출 줄이 아니다`);
+          assert.ok(t.line >= 1 && /\.(step|turn|turnLeft|turnRight)\s*\(/.test(lines[t.line - 1] ?? ""), `턴 ${t.n} 의 줄 ${t.line} 이 hero 호출 줄이 아니다`);
         }
       });
     }
