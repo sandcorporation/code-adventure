@@ -60,3 +60,11 @@ val writeTestClasspath = tasks.register("writeTestClasspath") {
     doLast { testClasspathFile.get().asFile.writeText(cp.files.joinToString(File.pathSeparator) { it.absolutePath }) }
 }
 tasks.named("testClasses") { finalizedBy(writeTestClasspath) }
+
+// 단계 지도 기준선 문서(docs/level-map-baseline.md)를 지금 levels/ 로 다시 쓴다: ./gradlew :engine:levelBaseline
+tasks.register<JavaExec>("levelBaseline") {
+    classpath = sourceSets.test.get().runtimeClasspath
+    mainClass = "kr.sandcorp.dungeon.LevelMeasures"
+    args(rootProject.file("levels").absolutePath, rootProject.file("docs/level-map-baseline.md").absolutePath)
+    dependsOn("testClasses")
+}

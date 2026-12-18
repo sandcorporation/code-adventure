@@ -19,7 +19,7 @@ CI 가 빨강이면 `gh run list -R sandcorporation/code-adventure` → `gh run 
 | `web/` | Vite + TypeScript | Trace JSON·단계 JSON 형식만 |
 | `levels/` | `level-NNN.json` + `.solution.java` + `.naive.java` 한 벌씩 | — |
 | `assets/` | 에셋 파이프라인(`assets.yaml` → 생성기 → 정규화 → 검사). 결과 `web/public/assets/`, 팩 목록 `THIRD_PARTY_NOTICES.md`. 에셋을 바꾸면 `cd assets && npm run build` 로 다시 만들어 결과까지 커밋 | — |
-| `docs/` | `trace-format.md`, `level-format.md` | — |
+| `docs/` | `trace-format.md`, `level-format.md`, `level-map-baseline.md`(단계 지도 기준선·곡선 위반 수, `./gradlew :engine:levelBaseline` 로 다시 씀) | — |
 | `scripts/ci/` | 워크플로가 부르는 스크립트 | — |
 
 `levels/` 에 단계 한 벌을 더하면 `LevelsTest` 가 저절로 시험한다(모범 답안 3별·순진한 풀이 2별 이하).
