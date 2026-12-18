@@ -119,7 +119,7 @@ class ApiCheckTest {
         assertTrue(ids(code, List.of("hero.step", "variable", "class", "extends", "interface", "string")).contains("lambda"));
         try (var files = java.nio.file.Files.list(java.nio.file.Path.of(System.getProperty("levels.dir")))) {
             for (var f : files.filter(x -> x.toString().endsWith(".json")).toList()) {
-                if (f.getFileName().toString().equals("level.schema.json") || f.getFileName().toString().equals("unlock-cases.json")) continue;
+                if (f.getFileName().toString().equals("level.schema.json") || f.getFileName().toString().equals("unlock-cases.json") || f.getFileName().toString().equals("map-grammar.json")) continue;
                 assertFalse(java.nio.file.Files.readString(f).contains("\"lambda\""), f.getFileName() + " 이 람다를 연다");
             }
         }

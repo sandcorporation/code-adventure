@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "maxWidth": 29,
+  "maxHeight": 17,
+  "maxTurnLimit": 112,
+  "floors": [
+    { "floor": 1, "place": "무너진 입구", "width": [11, 17], "height": [7, 11], "rooms": [0, 1], "forks": [0, 3],
+      "device": "돌더미로 꺾이는 외길, 막다른 틈", "api": [] },
+    { "floor": 2, "place": "메아리 동굴", "width": [13, 15], "height": [9, 9], "rooms": [0, 0], "forks": [0, 4],
+      "device": "「걷고 돌기」 묶음이 되풀이되는 굽은 길", "api": [] },
+    { "floor": 3, "place": "갈림길 숲", "width": [13, 21], "height": [9, 13], "rooms": [0, 1], "forks": [2, 6],
+      "device": "다시 만나는 갈래, 판마다 다른 쪽이 막힘", "api": [] },
+    { "floor": 4, "place": "끝없는 회랑", "width": [23, 29], "height": [7, 11], "rooms": [0, 3], "forks": [1, 6],
+      "device": "판마다 길이가 다른 복도, 같은 방 줄", "api": [] },
+    { "floor": 5, "place": "연금술 실험실", "width": [13, 19], "height": [11, 15], "rooms": [0, 1], "forks": [1, 6],
+      "device": "마디가 늘어나는 나선, 함께 열려야 지나는 두 문",
+      "api": [{ "id": "hero.isDoorOpen", "since": 81 }, { "id": "hero.getShout", "since": 81 }] },
+    { "floor": 6, "place": "주문서 도서관", "width": [17, 27], "height": [7, 13], "rooms": [2, 6], "forks": [1, 6],
+      "device": "크기만 다른 같은 서가 방", "api": [] },
+    { "floor": 7, "place": "대장간", "width": [15, 27], "height": [9, 15], "rooms": [0, 0], "forks": [1, 8],
+      "device": "깊이를 재서 돌아오는 곁길",
+      "api": [{ "id": "hero.ask", "since": 121 }, { "id": "hero.answer", "since": 121 }] },
+    { "floor": 8, "place": "보물 창고", "width": [13, 17], "height": [9, 13], "rooms": [5, 12], "forks": [2, 8],
+      "device": "문으로 이어진 칸칸 방", "api": [], "pending": "열쇠 순서 배열 API(141단계, #93)" },
+    { "floor": 9, "place": "함정 기계실", "width": [27, 27], "height": [5, 11], "rooms": [0, 0], "forks": [3, 9],
+      "device": "엇갈려 켜지는 함정 물결, 순찰 고리", "api": [] },
+    { "floor": 10, "place": "골렘 공방", "width": [21, 29], "height": [11, 17], "rooms": [3, 5], "forks": [3, 10],
+      "device": "작업대 방, 주문 이름 Map 문", "api": [], "pending": "주문 이름 Map API(181단계, #93)" }
+  ]
+}

@@ -61,19 +61,46 @@ final class LevelMeasures {
                 rows.stream().map(r -> new DifficultyCurve.Entry(r.number(), r.score(), r.newConcept())).toList(), WIGGLE);
     }
 
+    // ---- 지도 문법(levels/map-grammar.json) ----
+
+    /** 1–200단계를 문법에 댄 결과. {@code lines} = 범위 밖 단계마다 한 줄, {@code byKind} = 어긋난 항목 종류별 단계 수. */
+    record GrammarReport(int outside, List<String> lines, java.util.Map<String, Integer> byKind) {
+        String summary() {
+            return byKind.entrySet().stream().map(e -> e.getKey() + " " + e.getValue()).collect(Collectors.joining(" · "));
+        }
+    }
+
+    private static final List<String> KINDS = List.of("가로", "세로", "방", "갈림", "턴 한도", "변형");
+
+    static GrammarReport grammar(Path levels) throws Exception {
+        MapGrammar g = MapGrammar.parse(Files.readString(levels.resolve("map-grammar.json")));
+        List<String> lines = new ArrayList<>();
+        java.util.Map<String, Integer> byKind = new java.util.LinkedHashMap<>();
+        for (String k : KINDS) byKind.put(k, 0);
+        for (int n = FIRST; n <= LAST; n++) {
+            Level level = Level.parse(Files.readString(levels.resolve(String.format("level-%03d.json", n))));
+            List<String> bad = g.violations(n, level);
+            if (bad.isEmpty()) continue;
+            lines.add(DifficultyCurve.floorOf(n) + "층 " + DifficultyCurve.slotOf(n) + "단계(#" + n + ") " + String.join(" · ", bad));
+            for (String k : KINDS) if (bad.stream().anyMatch(b -> b.startsWith(k))) byKind.merge(k, 1, Integer::sum);
+        }
+        return new GrammarReport(lines.size(), lines, byKind);
+    }
+
     // ---- 기준선 문서 ----
 
     private static double avg(List<Row> rows, java.util.function.ToDoubleFunction<Row> f) {
         return rows.stream().mapToDouble(f).average().orElse(0);
     }
 
-    static String baselineMarkdown(List<Row> rows) {
+    static String baselineMarkdown(List<Row> rows, GrammarReport grammar) {
         List<String> bad = violations(rows);
         StringBuilder b = new StringBuilder();
         b.append("# 단계 지도 기준선 (1–200단계)\n\n");
         b.append("재생성: `./gradlew :engine:levelBaseline`\n\n");
         b.append("곡선 위반 **").append(bad.size()).append("** 건 · 방 있는 단계 **").append(rows.stream().filter(r -> r.map().rooms() > 0).count())
                 .append("** · 갈림 없는 단계 **").append(rows.stream().filter(r -> r.map().forks() == 0).count()).append("** (200 중)\n\n");
+        b.append("지도 문법(`levels/map-grammar.json`) 범위 밖 단계 **").append(grammar.outside()).append("** / 200 — 항목별 ").append(grammar.summary()).append("\n\n");
 
         b.append("## 층별 평균\n\n");
         b.append("| 층 | 점수 | 판 크기 | 면적 | 열린 칸 | 방 | 갈림 | 막다른 | 모범 풀이 턴 | 개념 |\n|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|\n");
@@ -89,6 +116,10 @@ final class LevelMeasures {
         b.append("\n## 곡선 위반\n\n");
         if (bad.isEmpty()) b.append("없음\n");
         for (String s : bad) b.append("- ").append(s).append('\n');
+
+        b.append("\n## 지도 문법 범위 밖\n\n");
+        if (grammar.lines().isEmpty()) b.append("없음\n");
+        for (String s : grammar.lines()) b.append("- ").append(s).append('\n');
 
         b.append("\n## 단계별\n\n");
         b.append("`*` = 새 개념이 처음 나오는 단계(곡선 판정에서 뺀다). 길 = 시작→보물→출구 최단 칸 수.\n\n");
@@ -106,7 +137,7 @@ final class LevelMeasures {
     public static void main(String[] args) throws Exception {
         List<Row> rows = all(Path.of(args[0]));
         Path out = Path.of(args[1]);
-        Files.writeString(out, baselineMarkdown(rows));
+        Files.writeString(out, baselineMarkdown(rows, grammar(Path.of(args[0]))));
         System.out.println("곡선 위반 " + violations(rows).size() + " 건, 문서 " + out);
     }
 }

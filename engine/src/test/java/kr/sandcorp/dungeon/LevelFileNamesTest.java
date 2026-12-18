@@ -14,7 +14,7 @@ import org.junit.jupiter.api.Test;
 class LevelFileNamesTest {
     private static final Path LEVELS = Path.of(System.getProperty("levels.dir"));
     private static final Pattern NAME = Pattern.compile("level-(\\d{3})(\\.solution\\.java|\\.naive\\.java|\\.json)");
-    private static final List<String> OTHER = List.of("level.schema.json", "unlock-cases.json");
+    private static final List<String> OTHER = List.of("level.schema.json", "unlock-cases.json", "map-grammar.json");
 
     @Test
     void everyFileFollowsTheNamingRule() throws IOException {
