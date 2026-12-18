@@ -1,0 +1,99 @@
+{
+  "schema": 1,
+  "id": "level-150",
+  "title": "갈림길 점검",
+  "map": [
+    "###########",
+    "#S........#",
+    "###.#.#.#.#",
+    "###.#.#.#.#",
+    "###.#.#.#.#",
+    "###.#.#T#.#",
+    "###.#.#.#.#",
+    "###.#.#E#.#",
+    "###########"
+  ],
+  "heroDir": "E",
+  "turnLimit": 18,
+  "sight": 9,
+  "monsters": [
+    {
+      "id": "g3",
+      "path": [
+        [
+          3,
+          2
+        ]
+      ]
+    },
+    {
+      "id": "g5",
+      "path": [
+        [
+          5,
+          2
+        ]
+      ]
+    },
+    {
+      "id": "g9",
+      "path": [
+        [
+          9,
+          2
+        ]
+      ]
+    }
+  ],
+  "stars": {
+    "escape": true,
+    "treasure": true,
+    "code": {
+      "uses": [
+        "array",
+        "foreach"
+      ]
+    }
+  },
+  "startCode": "public void run() {\n    // 경비병이 없는 갈림길을 찾아 그리로 내려간다\n}",
+  "visible": "method",
+  "api": [
+    "hero.step",
+    "hero.turn",
+    "hero.turnLeft",
+    "hero.turnRight",
+    "Direction",
+    "for",
+    "if",
+    "else",
+    "hero.isBlocked",
+    "hero.canStep",
+    "hero.isTrapAhead",
+    "hero.isEnemyAhead",
+    "while",
+    "do",
+    "nested",
+    "break",
+    "continue",
+    "variable",
+    "operator",
+    "compare",
+    "logic",
+    "switch",
+    "hero.getX",
+    "hero.getY",
+    "hero.getFacing",
+    "hero.getTurn",
+    "Compass",
+    "method",
+    "params",
+    "return",
+    "array",
+    "foreach",
+    "hero.scan",
+    "Enemy",
+    "Enemy.getX",
+    "Enemy.getY",
+    "Enemy.getDistance"
+  ]
+}

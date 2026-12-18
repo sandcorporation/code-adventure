@@ -1,0 +1,129 @@
+{
+  "schema": 1,
+  "id": "level-155",
+  "title": "긴 로비",
+  "map": [
+    "##########",
+    "#S.......#",
+    "#.########",
+    "#........#",
+    "#.########",
+    "#........#",
+    "#.########",
+    "#........#",
+    "#.########",
+    "#........#",
+    "#.########",
+    "#.....T.E#",
+    "#.########",
+    "#........#",
+    "##########"
+  ],
+  "heroDir": "S",
+  "turnLimit": 22,
+  "sight": 4,
+  "monsters": [
+    {
+      "id": "g1",
+      "path": [
+        [
+          3,
+          1
+        ]
+      ]
+    },
+    {
+      "id": "g3",
+      "path": [
+        [
+          3,
+          3
+        ]
+      ]
+    },
+    {
+      "id": "g5",
+      "path": [
+        [
+          3,
+          5
+        ]
+      ]
+    },
+    {
+      "id": "g7",
+      "path": [
+        [
+          3,
+          7
+        ]
+      ]
+    },
+    {
+      "id": "g9",
+      "path": [
+        [
+          3,
+          9
+        ]
+      ]
+    }
+  ],
+  "stars": {
+    "escape": true,
+    "treasure": true,
+    "code": {
+      "uses": [
+        "array",
+        "foreach"
+      ]
+    }
+  },
+  "startCode": "public void run() {\n    // 로비가 길어서 한 번에 다 안 보인다. 네 칸 걸을 때마다 훑어서 한 목록에 모은다\n}",
+  "visible": "method",
+  "api": [
+    "hero.step",
+    "hero.turn",
+    "hero.turnLeft",
+    "hero.turnRight",
+    "Direction",
+    "for",
+    "if",
+    "else",
+    "hero.isBlocked",
+    "hero.canStep",
+    "hero.isTrapAhead",
+    "hero.isEnemyAhead",
+    "while",
+    "do",
+    "nested",
+    "break",
+    "continue",
+    "variable",
+    "operator",
+    "compare",
+    "logic",
+    "switch",
+    "hero.getX",
+    "hero.getY",
+    "hero.getFacing",
+    "hero.getTurn",
+    "Compass",
+    "method",
+    "params",
+    "return",
+    "array",
+    "foreach",
+    "hero.scan",
+    "Enemy",
+    "Enemy.getX",
+    "Enemy.getY",
+    "Enemy.getDistance",
+    "List",
+    "ArrayList",
+    "List.size",
+    "List.get",
+    "List.add",
+    "hero.scanList"
+  ]
+}

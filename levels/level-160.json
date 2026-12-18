@@ -1,0 +1,179 @@
+{
+  "schema": 1,
+  "id": "level-160",
+  "title": "보스방: 두 갈래 문",
+  "map": [
+    "###################",
+    "#####...S....######",
+    "#####........##..##",
+    "#####.......T....E#",
+    "#####........######",
+    "#####........######",
+    "###################"
+  ],
+  "heroDir": "S",
+  "turnLimit": 22,
+  "sight": 7,
+  "monsters": [
+    {
+      "id": "w1",
+      "path": [
+        [
+          5,
+          1
+        ]
+      ]
+    },
+    {
+      "id": "e1",
+      "path": [
+        [
+          11,
+          1
+        ]
+      ]
+    },
+    {
+      "id": "w2",
+      "path": [
+        [
+          5,
+          2
+        ]
+      ]
+    },
+    {
+      "id": "e2",
+      "path": [
+        [
+          11,
+          2
+        ]
+      ]
+    },
+    {
+      "id": "w3",
+      "path": [
+        [
+          5,
+          3
+        ]
+      ]
+    },
+    {
+      "id": "w4",
+      "path": [
+        [
+          5,
+          4
+        ]
+      ]
+    },
+    {
+      "id": "e4",
+      "path": [
+        [
+          11,
+          4
+        ]
+      ]
+    },
+    {
+      "id": "w5",
+      "path": [
+        [
+          5,
+          5
+        ]
+      ]
+    },
+    {
+      "id": "e5",
+      "path": [
+        [
+          11,
+          5
+        ]
+      ]
+    },
+    {
+      "id": "m1",
+      "path": [
+        [
+          16,
+          2
+        ],
+        [
+          15,
+          2
+        ],
+        [
+          15,
+          3
+        ],
+        [
+          16,
+          3
+        ]
+      ],
+      "mode": "loop"
+    }
+  ],
+  "stars": {
+    "escape": true,
+    "treasure": true,
+    "code": {
+      "uses": [
+        "method",
+        "foreach"
+      ]
+    }
+  },
+  "startCode": "public void run() {\n    // 왼쪽·오른쪽 줄 가운데 경비병이 모자란 쪽에 빈 줄이 있다.\n    // 빈 줄 끝의 작은 마당을 도는 순찰병이 오른쪽 위 칸에 있으면 기다렸다가 건넌다\n}\n\nboolean hasSentry(List<Enemy> es, int y) {\n    for (int i = 0; i < es.size(); i++) {\n        if (es.get(i).getY() == y) {\n            return true;\n        }\n    }\n    return false;\n}",
+  "visible": "method",
+  "api": [
+    "hero.step",
+    "hero.turn",
+    "hero.turnLeft",
+    "hero.turnRight",
+    "Direction",
+    "for",
+    "if",
+    "else",
+    "hero.isBlocked",
+    "hero.canStep",
+    "hero.isTrapAhead",
+    "hero.isEnemyAhead",
+    "while",
+    "do",
+    "nested",
+    "break",
+    "continue",
+    "variable",
+    "operator",
+    "compare",
+    "logic",
+    "switch",
+    "hero.getX",
+    "hero.getY",
+    "hero.getFacing",
+    "hero.getTurn",
+    "Compass",
+    "method",
+    "params",
+    "return",
+    "array",
+    "foreach",
+    "hero.scan",
+    "Enemy",
+    "Enemy.getX",
+    "Enemy.getY",
+    "Enemy.getDistance",
+    "List",
+    "ArrayList",
+    "List.size",
+    "List.get",
+    "List.add",
+    "hero.scanList"
+  ]
+}

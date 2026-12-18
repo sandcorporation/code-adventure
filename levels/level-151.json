@@ -1,0 +1,89 @@
+{
+  "schema": 1,
+  "id": "level-151",
+  "title": "건널목",
+  "map": [
+    "############",
+    "############",
+    "######..####",
+    "#S......T.E#",
+    "############"
+  ],
+  "heroDir": "E",
+  "turnLimit": 14,
+  "sight": 3,
+  "monsters": [
+    {
+      "id": "m1",
+      "path": [
+        [
+          6,
+          2
+        ],
+        [
+          6,
+          3
+        ],
+        [
+          7,
+          3
+        ],
+        [
+          7,
+          2
+        ]
+      ],
+      "mode": "loop"
+    }
+  ],
+  "stars": {
+    "escape": true,
+    "treasure": true,
+    "code": {
+      "uses": [
+        "foreach"
+      ]
+    }
+  },
+  "startCode": "public void run() {\n    hero.step(4);\n    // 순찰병이 오른쪽 위 칸에 있으면 곧 길을 막는다. 없을 때까지 기다린다(왼쪽·오른쪽으로 한 번씩 돌기)\n    hero.step(5);\n}",
+  "visible": "method",
+  "api": [
+    "hero.step",
+    "hero.turn",
+    "hero.turnLeft",
+    "hero.turnRight",
+    "Direction",
+    "for",
+    "if",
+    "else",
+    "hero.isBlocked",
+    "hero.canStep",
+    "hero.isTrapAhead",
+    "hero.isEnemyAhead",
+    "while",
+    "do",
+    "nested",
+    "break",
+    "continue",
+    "variable",
+    "operator",
+    "compare",
+    "logic",
+    "switch",
+    "hero.getX",
+    "hero.getY",
+    "hero.getFacing",
+    "hero.getTurn",
+    "Compass",
+    "method",
+    "params",
+    "return",
+    "array",
+    "foreach",
+    "hero.scan",
+    "Enemy",
+    "Enemy.getX",
+    "Enemy.getY",
+    "Enemy.getDistance"
+  ]
+}

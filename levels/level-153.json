@@ -1,0 +1,110 @@
+{
+  "schema": 1,
+  "id": "level-153",
+  "title": "목록은 다르게",
+  "map": [
+    "##########",
+    "#S.......#",
+    "#.....T.E#",
+    "#........#",
+    "#........#",
+    "##########"
+  ],
+  "heroDir": "S",
+  "turnLimit": 12,
+  "sight": 6,
+  "monsters": [
+    {
+      "id": "g1",
+      "path": [
+        [
+          4,
+          1
+        ]
+      ]
+    },
+    {
+      "id": "g3",
+      "path": [
+        [
+          4,
+          3
+        ]
+      ]
+    },
+    {
+      "id": "g4",
+      "path": [
+        [
+          4,
+          4
+        ]
+      ]
+    }
+  ],
+  "stars": {
+    "escape": true,
+    "treasure": true,
+    "code": {
+      "uses": [
+        "array",
+        "foreach"
+      ]
+    }
+  },
+  "startCode": "public void run() {\n    List<Enemy> es = hero.scanList();\n    boolean[] taken = new boolean[5];\n    for (int i = 0; i < es.length; i++) {\n        taken[es[i].getY()] = true;\n    }\n    int lane = 1;\n    while (taken[lane]) {\n        lane++;\n    }\n    hero.step(lane - 1);\n    hero.turn(Direction.LEFT);\n    hero.step(7);\n}",
+  "visible": "method",
+  "api": [
+    "hero.step",
+    "hero.turn",
+    "hero.turnLeft",
+    "hero.turnRight",
+    "Direction",
+    "for",
+    "if",
+    "else",
+    "hero.isBlocked",
+    "hero.canStep",
+    "hero.isTrapAhead",
+    "hero.isEnemyAhead",
+    "while",
+    "do",
+    "nested",
+    "break",
+    "continue",
+    "variable",
+    "operator",
+    "compare",
+    "logic",
+    "switch",
+    "hero.getX",
+    "hero.getY",
+    "hero.getFacing",
+    "hero.getTurn",
+    "Compass",
+    "method",
+    "params",
+    "return",
+    "array",
+    "foreach",
+    "hero.scan",
+    "Enemy",
+    "Enemy.getX",
+    "Enemy.getY",
+    "Enemy.getDistance",
+    "List",
+    "ArrayList",
+    "List.size",
+    "List.get",
+    "List.add",
+    "hero.scanList"
+  ],
+  "newApi": [
+    "List",
+    "ArrayList",
+    "List.size",
+    "List.get",
+    "List.add",
+    "hero.scanList"
+  ]
+}

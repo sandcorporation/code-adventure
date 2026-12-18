@@ -1,0 +1,65 @@
+{
+  "schema": 1,
+  "id": "level-145",
+  "title": "하나씩 꺼내기",
+  "map": [
+    "##########",
+    "#S.......#",
+    "########.#",
+    "#......#.#",
+    "#.####E#.#",
+    "#.######.#",
+    "#T.......#",
+    "##########"
+  ],
+  "heroDir": "E",
+  "turnLimit": 36,
+  "stars": {
+    "escape": true,
+    "treasure": true,
+    "code": {
+      "uses": [
+        "foreach"
+      ]
+    }
+  },
+  "startCode": "public void run() {\n    int[] lens = new int[]{7, 5, 7, 3, 5, 1};\n    for (int len : lens) {\n        hero.step(len);\n        // 다음 구간으로 가려면 돌아야 한다\n    }\n}",
+  "visible": "method",
+  "api": [
+    "hero.step",
+    "hero.turn",
+    "hero.turnLeft",
+    "hero.turnRight",
+    "Direction",
+    "for",
+    "if",
+    "else",
+    "hero.isBlocked",
+    "hero.canStep",
+    "hero.isTrapAhead",
+    "hero.isEnemyAhead",
+    "while",
+    "do",
+    "nested",
+    "break",
+    "continue",
+    "variable",
+    "operator",
+    "compare",
+    "logic",
+    "switch",
+    "hero.getX",
+    "hero.getY",
+    "hero.getFacing",
+    "hero.getTurn",
+    "Compass",
+    "method",
+    "params",
+    "return",
+    "array",
+    "foreach"
+  ],
+  "newApi": [
+    "foreach"
+  ]
+}

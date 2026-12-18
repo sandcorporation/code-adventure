@@ -1,0 +1,185 @@
+{
+  "schema": 1,
+  "id": "level-908",
+  "title": "숨은 던전: 긴 로비",
+  "map": [
+    "#####################",
+    "######..S..##########",
+    "########.############",
+    "######.....##########",
+    "########.############",
+    "######........T..##E#",
+    "########.###..##.##.#",
+    "######.....#####.##.#",
+    "########.#######....#",
+    "######.....##########",
+    "#####################",
+    "#####################"
+  ],
+  "heroDir": "S",
+  "turnLimit": 60,
+  "sight": 3,
+  "monsters": [
+    {
+      "id": "w1",
+      "path": [
+        [
+          6,
+          1
+        ]
+      ]
+    },
+    {
+      "id": "e1",
+      "path": [
+        [
+          10,
+          1
+        ]
+      ]
+    },
+    {
+      "id": "w3",
+      "path": [
+        [
+          6,
+          3
+        ]
+      ]
+    },
+    {
+      "id": "e3",
+      "path": [
+        [
+          10,
+          3
+        ]
+      ]
+    },
+    {
+      "id": "w5",
+      "path": [
+        [
+          6,
+          5
+        ]
+      ]
+    },
+    {
+      "id": "w7",
+      "path": [
+        [
+          6,
+          7
+        ]
+      ]
+    },
+    {
+      "id": "e7",
+      "path": [
+        [
+          10,
+          7
+        ]
+      ]
+    },
+    {
+      "id": "w9",
+      "path": [
+        [
+          6,
+          9
+        ]
+      ]
+    },
+    {
+      "id": "e9",
+      "path": [
+        [
+          10,
+          9
+        ]
+      ]
+    },
+    {
+      "id": "m1",
+      "path": [
+        [
+          12,
+          6
+        ],
+        [
+          12,
+          5
+        ],
+        [
+          13,
+          5
+        ],
+        [
+          13,
+          6
+        ]
+      ],
+      "mode": "loop"
+    }
+  ],
+  "stars": {
+    "escape": true,
+    "treasure": true,
+    "code": {
+      "uses": [
+        "array",
+        "foreach",
+        "method"
+      ]
+    }
+  },
+  "startCode": "public void run() {\n    int[] lens = new int[]{3, 3, 3};\n    Direction[] turns = new Direction[]{Direction.RIGHT, Direction.LEFT, Direction.LEFT};\n    // 로비를 따라 내려가며 줄마다 훑는다(한 번에 한 줄만 보인다). 빈 줄로 들어가 줄 끝까지 가고,\n    // 줄 아래 마당의 순찰병이 오른쪽 아래 칸에 있으면 기다린다. 줄 끝에서는 두 배열이 길을 알려 준다\n}\n\nboolean hasSentry(List<Enemy> es, int y) {\n    for (int i = 0; i < es.size(); i++) {\n        if (es.get(i).getY() == y) {\n            return true;\n        }\n    }\n    return false;\n}",
+  "visible": "method",
+  "api": [
+    "hero.step",
+    "hero.turn",
+    "hero.turnLeft",
+    "hero.turnRight",
+    "Direction",
+    "for",
+    "if",
+    "else",
+    "hero.isBlocked",
+    "hero.canStep",
+    "hero.isTrapAhead",
+    "hero.isEnemyAhead",
+    "while",
+    "do",
+    "nested",
+    "break",
+    "continue",
+    "variable",
+    "operator",
+    "compare",
+    "logic",
+    "switch",
+    "hero.getX",
+    "hero.getY",
+    "hero.getFacing",
+    "hero.getTurn",
+    "Compass",
+    "method",
+    "params",
+    "return",
+    "array",
+    "foreach",
+    "hero.scan",
+    "Enemy",
+    "Enemy.getX",
+    "Enemy.getY",
+    "Enemy.getDistance",
+    "List",
+    "ArrayList",
+    "List.size",
+    "List.get",
+    "List.add",
+    "hero.scanList"
+  ]
+}

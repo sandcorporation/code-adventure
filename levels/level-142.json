@@ -1,0 +1,63 @@
+{
+  "schema": 1,
+  "id": "level-142",
+  "title": "숫자 채우기",
+  "map": [
+    "#######",
+    "#S..###",
+    "###.###",
+    "###.###",
+    "###..T#",
+    "#####.#",
+    "#####.#",
+    "#####.#",
+    "#####E#",
+    "#######"
+  ],
+  "heroDir": "E",
+  "turnLimit": 18,
+  "stars": {
+    "escape": true,
+    "treasure": true,
+    "code": {
+      "uses": [
+        "array"
+      ]
+    }
+  },
+  "startCode": "public void run() {\n    int[] lens = new int[4];\n    lens[0] = 0;\n    lens[1] = 0;\n    lens[2] = 0;\n    lens[3] = 0;\n    hero.step(lens[0]);\n    hero.turn(Direction.RIGHT);\n    hero.step(lens[1]);\n    hero.turn(Direction.LEFT);\n    hero.step(lens[2]);\n    hero.turn(Direction.RIGHT);\n    hero.step(lens[3]);\n}",
+  "visible": "method",
+  "api": [
+    "hero.step",
+    "hero.turn",
+    "hero.turnLeft",
+    "hero.turnRight",
+    "Direction",
+    "for",
+    "if",
+    "else",
+    "hero.isBlocked",
+    "hero.canStep",
+    "hero.isTrapAhead",
+    "hero.isEnemyAhead",
+    "while",
+    "do",
+    "nested",
+    "break",
+    "continue",
+    "variable",
+    "operator",
+    "compare",
+    "logic",
+    "switch",
+    "hero.getX",
+    "hero.getY",
+    "hero.getFacing",
+    "hero.getTurn",
+    "Compass",
+    "method",
+    "params",
+    "return",
+    "array"
+  ]
+}
