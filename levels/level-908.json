@@ -142,6 +142,7 @@
     "hero.turn",
     "hero.turnLeft",
     "hero.turnRight",
+    "hero.rest",
     "Direction",
     "for",
     "if",
