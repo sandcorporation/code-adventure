@@ -77,14 +77,14 @@ test.describe("순찰·문·함정 Trace", () => {
   });
 
   test("벽이 눈과 모험가·출구 사이를 가려도 모두 반투명이다", async ({ page }) => {
-    // 낮은 눈높이로 남쪽 벽 너머를 본다: 모험가·출구 앞에 벽이 있다.
-    const hero = await page.evaluate(() => window.dungeon.stage.occluders({ x: 1, y: 1 }, { x: 1, y: 0.8, z: 6 }));
-    const exit = await page.evaluate(() => window.dungeon.stage.occluders({ x: 7, y: 1 }, { x: 7, y: 0.8, z: 6 }));
+    // 낮은 눈높이(벽 높이 0.5 아래)로 남쪽 벽 너머를 본다: 모험가·출구 앞에 벽이 있다.
+    const hero = await page.evaluate(() => window.dungeon.stage.occluders({ x: 1, y: 1 }, { x: 1, y: 0.45, z: 6 }));
+    const exit = await page.evaluate(() => window.dungeon.stage.occluders({ x: 7, y: 1 }, { x: 7, y: 0.45, z: 6 }));
     expect(hero.length).toBeGreaterThan(0);
     expect(exit.length).toBeGreaterThan(0);
-    for (const w of [...hero, ...exit]) expect(w).toMatchObject({ opacity: 0.32, depthWrite: false });
+    for (const w of [...hero, ...exit]) expect(w).toMatchObject({ opacity: 0.5, depthWrite: false });
     const walls = await page.evaluate(() => window.dungeon.stage.wallInfo());
-    for (const w of walls) expect(w).toEqual({ opacity: 0.32, transparent: true, depthWrite: false, castShadow: false });
+    for (const w of walls) expect(w).toEqual({ opacity: 0.5, transparent: true, depthWrite: false, castShadow: false });
   });
 });
 

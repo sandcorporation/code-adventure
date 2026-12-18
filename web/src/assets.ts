@@ -21,7 +21,9 @@ export type AssetId =
 export type Action = "idle" | "walk" | "attack" | "hit";
 
 /** 벽은 늘 반투명이다 — 벽 뒤의 물건이 보여야 한다. */
-export const WALL_OPACITY = 0.32;
+export const WALL_OPACITY = 0.5;
+/** 벽(문틀 포함)의 높이, 칸 단위. 벽에 붙는 모형은 모두 이 값에서 크기를 계산한다. */
+export const WALL_HEIGHT = 0.5;
 
 export interface Model {
   readonly id: AssetId;
@@ -170,7 +172,13 @@ function fromGlb(id: AssetId, gltf: GLTF): Model {
   const outer = new THREE.Group();
   outer.add(inner);
   outer.updateMatrixWorld(true);
-  const box = new THREE.Box3().setFromObject(outer);
+  let box = new THREE.Box3().setFromObject(outer);
+  if (isWall) {
+    // 벽·문틀은 높이가 WALL_HEIGHT 가 되게 세로만 줄인다.
+    inner.scale.y *= WALL_HEIGHT / (box.max.y - box.min.y);
+    outer.updateMatrixWorld(true);
+    box = new THREE.Box3().setFromObject(outer);
+  }
   const c = box.getCenter(new THREE.Vector3());
   inner.position.set(-c.x, spec.anchor === "top" ? -box.max.y : -box.min.y, -c.z);
 
@@ -223,7 +231,7 @@ function fromGlb(id: AssetId, gltf: GLTF): Model {
   const mover = id === "doorway" ? root.getObjectByName("wall_doorway_door") : id === "spikes" ? root.getObjectByName("spikes") : undefined;
   if (mover) {
     const rest = mover.position.clone();
-    const sink = (id === "doorway" ? 1.05 : 0.5) ; // 칸 단위로 가라앉는 깊이
+    const sink = id === "doorway" ? 1.05 * WALL_HEIGHT : 0.5; // 칸 단위로 가라앉는 깊이
     const baseUpdate = m.update;
     m.update = (dt) => {
       baseUpdate(dt);
@@ -347,9 +355,9 @@ function batShape(): Model {
 }
 
 function wallShape(): Model {
-  const mesh = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), mat());
+  const mesh = new THREE.Mesh(new THREE.BoxGeometry(1, WALL_HEIGHT, 1), mat());
   wallMaterial(mesh.material as THREE.Material);
-  mesh.position.y = 0.5;
+  mesh.position.y = WALL_HEIGHT / 2;
   mesh.castShadow = false;
   const m = base("wall", "shape", mesh);
   const parts = [tint(mesh, "wall")];
@@ -371,11 +379,11 @@ function exitShape(): Model {
 /** 문: 얇은 틀(반투명 벽)과 문짝. 열리면 문짝이 바닥으로 가라앉는다. 통로는 x 방향이 기본이다. */
 function doorShape(): Model {
   const g = new THREE.Group();
-  const frame = new THREE.Mesh(new THREE.BoxGeometry(0.25, 1, 1), mat());
+  const frame = new THREE.Mesh(new THREE.BoxGeometry(0.25, WALL_HEIGHT, 1), mat());
   wallMaterial(frame.material as THREE.Material);
-  frame.position.y = 0.5;
+  frame.position.y = WALL_HEIGHT / 2;
   frame.castShadow = false;
-  const panel = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.84, 0.7), mat());
+  const panel = new THREE.Mesh(new THREE.BoxGeometry(0.14, WALL_HEIGHT * 0.84, 0.7), mat());
   g.add(frame, panel);
   const m = base("doorway", "shape", g);
   const parts = [tint(frame, "wall"), tint(panel, "num")];
@@ -384,7 +392,7 @@ function doorShape(): Model {
   const baseUpdate = m.update;
   m.update = (dt) => {
     baseUpdate(dt);
-    panel.position.y = 0.42 - m._amount * 0.9;
+    panel.position.y = WALL_HEIGHT * (0.42 - m._amount * 0.9);
     panel.visible = m._amount < 0.97;
   };
   return m;

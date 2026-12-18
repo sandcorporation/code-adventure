@@ -58,7 +58,7 @@ test("벽은 모두 반투명이고 그림자를 드리우지 않는다", async 
   const walls = await page.evaluate(() => window.dungeon.stage.wallInfo());
   expect(walls.length).toBeGreaterThan(0);
   for (const w of walls) {
-    expect(w).toEqual({ opacity: 0.32, transparent: true, depthWrite: false, castShadow: false });
+    expect(w).toEqual({ opacity: 0.5, transparent: true, depthWrite: false, castShadow: false });
   }
 });
 
