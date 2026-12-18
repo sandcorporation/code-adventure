@@ -76,6 +76,42 @@ public class AccountRepository {
         jdbc.sql("UPDATE app_user SET display_name = :d WHERE id = :id").param("d", displayName).param("id", id).update();
     }
 
+    /** 로그인이 잠겨 있으면 풀리는 시각(epoch 밀리초). 잠기지 않았거나 이미 풀렸으면 비어 있다. */
+    public Optional<Long> lockedUntil(long id, long nowMillis) {
+        return jdbc.sql("SELECT locked_until FROM app_user WHERE id = :id AND locked_until > :now")
+                .param("id", id)
+                .param("now", nowMillis)
+                .query(Long.class)
+                .optional();
+    }
+
+    /**
+     * 틀린 횟수를 하나 올리고 한도에 닿으면 그 자리에서 잠근다(한 문장이라 동시 실패도 놓치지 않는다).
+     * 지난 잠금의 흔적(횟수·시각)은 먼저 지운다.
+     */
+    @org.springframework.transaction.annotation.Transactional
+    public void recordLoginFailure(long id, int maxFailures, long nowMillis, long lockedUntilMillis) {
+        jdbc.sql("UPDATE app_user SET failed_logins = 0, locked_until = NULL"
+                        + " WHERE id = :id AND locked_until IS NOT NULL AND locked_until <= :now")
+                .param("id", id)
+                .param("now", nowMillis)
+                .update();
+        jdbc.sql("UPDATE app_user SET failed_logins = failed_logins + 1,"
+                        + " locked_until = CASE WHEN failed_logins + 1 >= :max THEN :until ELSE locked_until END"
+                        + " WHERE id = :id")
+                .param("id", id)
+                .param("max", maxFailures)
+                .param("until", lockedUntilMillis)
+                .update();
+    }
+
+    /** 틀린 횟수와 잠금을 지운다(로그인 성공, 관리자 풀기, 비밀번호 다시 정하기). */
+    public void clearLoginFailures(long id) {
+        jdbc.sql("UPDATE app_user SET failed_logins = 0, locked_until = NULL WHERE id = :id")
+                .param("id", id)
+                .update();
+    }
+
     public boolean anyAdmin() {
         return jdbc.sql("SELECT COUNT(*) FROM app_user WHERE role = 'ACADEMY_ADMIN'").query(Long.class).single() > 0;
     }

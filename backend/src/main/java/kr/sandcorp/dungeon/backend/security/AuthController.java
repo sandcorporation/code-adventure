@@ -3,13 +3,19 @@ package kr.sandcorp.dungeon.backend.security;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.constraints.NotBlank;
+import java.time.Duration;
+import java.util.Optional;
+import kr.sandcorp.dungeon.backend.account.AccountRepository;
+import kr.sandcorp.dungeon.backend.account.AccountRow;
 import kr.sandcorp.dungeon.backend.account.AccountView;
 import kr.sandcorp.dungeon.backend.classroom.AcademyRepository;
 import kr.sandcorp.dungeon.backend.classroom.AcademyRepository.AcademyView;
 import kr.sandcorp.dungeon.backend.web.ApiException;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.AuthenticationServiceException;
+import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.AuthenticationException;
@@ -28,11 +34,22 @@ class AuthController {
 
     private final AuthenticationManager authentication;
     private final AcademyRepository academies;
+    private final AccountRepository accounts;
+    private final int maxFailures;
+    private final Duration lockDuration;
     private final HttpSessionSecurityContextRepository contexts = new HttpSessionSecurityContextRepository();
 
-    AuthController(AuthenticationManager authentication, AcademyRepository academies) {
+    AuthController(
+            AuthenticationManager authentication,
+            AcademyRepository academies,
+            AccountRepository accounts,
+            @Value("${dungeon.security.login.max-failures}") int maxFailures,
+            @Value("${dungeon.security.login.lock-duration}") Duration lockDuration) {
         this.authentication = authentication;
         this.academies = academies;
+        this.accounts = accounts;
+        this.maxFailures = maxFailures;
+        this.lockDuration = lockDuration;
     }
 
     @PostMapping("/api/auth/login")
@@ -40,15 +57,25 @@ class AuthController {
             @RequestBody @jakarta.validation.Valid LoginRequest body,
             HttpServletRequest request,
             HttpServletResponse response) {
+        // 계정 기준으로만 센다(학원 PC 여럿이 한 주소를 쓴다). 없는 아이디는 셀 계정이 없다.
+        Optional<AccountRow> account = accounts.findByUsername(body.username());
+        long now = System.currentTimeMillis();
+        if (account.isPresent() && accounts.lockedUntil(account.get().id(), now).isPresent()) {
+            throw new ApiException(HttpStatus.TOO_MANY_REQUESTS, "로그인이 잠시 막혔다. 잠시 뒤에 다시 하거나 관리자에게 알려라");
+        }
         Authentication result;
         try {
             result = authentication.authenticate(
                     UsernamePasswordAuthenticationToken.unauthenticated(body.username(), body.password()));
+        } catch (BadCredentialsException e) {
+            account.ifPresent(a -> accounts.recordLoginFailure(a.id(), maxFailures, now, now + lockDuration.toMillis()));
+            throw new ApiException(HttpStatus.UNAUTHORIZED, "아이디나 비밀번호가 맞지 않다");
         } catch (AuthenticationServiceException e) {
             throw e;
         } catch (AuthenticationException e) {
             throw new ApiException(HttpStatus.UNAUTHORIZED, "아이디나 비밀번호가 맞지 않다");
         }
+        account.ifPresent(a -> accounts.clearLoginFailures(a.id()));
         // 로그인 전에 쥐고 있던 세션 아이디를 버린다(세션 고정 공격 방지).
         if (request.getSession(false) != null) request.changeSessionId();
         SecurityContext context = SecurityContextHolder.createEmptyContext();

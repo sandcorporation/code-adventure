@@ -4,6 +4,10 @@
 
 로그인하지 않았으면 `/api/**` 는 401(`/api/auth/login` 제외). 세션 안의 계정이 삭제·비활성·역할 변경됐으면 다음 요청에서 세션이 끊긴다.
 
+## 로그인 시도 제한
+
+계정 하나가 연달아 5번 틀리면 그 계정 로그인을 10분 막는다. 막힌 동안은 맞는 비밀번호도 429 로 거절한다. 맞게 로그인하면 틀린 횟수가 0 이 된다. 시간이 지나면 저절로 풀리고, 그 뒤 횟수는 다시 센다. 같은 교실의 다른 학생·같은 주소의 다른 계정은 영향이 없다(주소 기준은 세지 않는다 — 학원 PC 여럿이 한 주소를 쓴다). 없는 아이디는 셀 계정이 없어 늘 401 이다. 횟수·시간은 `dungeon.security.login.max-failures`, `dungeon.security.login.lock-duration` 으로 바꾼다.
+
 ## 역할
 
 | 역할 | 값 | 할 수 있는 것 |
@@ -18,7 +22,7 @@
 
 | 메서드·경로 | 누가 | 내용 |
 |---|---|---|
-| `POST /api/auth/login` `{username, password}` | 누구나 | 성공 시 계정(`id, academyId, username, displayName, role, active`), 실패는 401(아이디·비밀번호 어느 쪽이 틀렸는지 알리지 않는다) |
+| `POST /api/auth/login` `{username, password}` | 누구나 | 성공 시 계정(`id, academyId, username, displayName, role, active`), 실패는 401(아이디·비밀번호 어느 쪽이 틀렸는지 알리지 않는다), 잠긴 계정은 429 |
 | `POST /api/auth/logout` | 로그인 | 204 |
 | `GET /api/me` · `GET /api/academy` | 로그인 | 자기 계정 · 자기 학원 |
 | `GET /api/classrooms` | 로그인 | 관리자는 학원의 모든 반, 강사·학생은 자기가 속한 반 |
@@ -28,16 +32,17 @@
 | `GET /api/accounts[?role=]` · `GET /api/accounts/{id}` | 관리자 | 학원의 계정 |
 | `POST /api/accounts` `{username, password, displayName, role, classroomIds?}` | 관리자 | 계정 만들기(아이디 중복 409, 비밀번호 8자 미만 400) |
 | `PATCH /api/accounts/{id}` `{displayName?, active?}` | 관리자 | 이름 바꾸기·계정 끄기(자기 자신은 못 끈다) |
-| `PUT /api/accounts/{id}/password` `{password}` | 관리자 | 비밀번호 다시 정하기 |
+| `PUT /api/accounts/{id}/password` `{password}` | 관리자 | 비밀번호 다시 정하기(잠금도 풀린다) |
+| `POST /api/accounts/{id}/unlock` | 관리자 | 로그인 시도 제한으로 잠긴 계정 풀기(204) |
 
 오류는 `{"message": "…"}` 로 온다.
 
-## 스키마(`V1__accounts.sql`)
+## 스키마(`V1__accounts.sql`, `V2__login_lock.sql`)
 
 | 표 | 칸 |
 |---|---|
 | `academy` | `id`, `name`, `created_at` |
-| `app_user` | `id`, `academy_id`, `username`(전체에서 유일), `password_hash`, `display_name`, `role`, `active`, `created_at` |
+| `app_user` | `id`, `academy_id`, `username`(전체에서 유일), `password_hash`, `display_name`, `role`, `active`, `created_at`, `failed_logins`·`locked_until`(epoch 밀리초, V2) |
 | `classroom` | `id`, `academy_id`, `name`(학원 안에서 유일), `created_at` |
 | `classroom_member` | `classroom_id`, `user_id` — 반의 학생·강사 |
 
