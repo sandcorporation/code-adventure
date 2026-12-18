@@ -1,0 +1,31 @@
+<!doctype html><meta charset=utf-8><title>probe</title>
+<script type="module">
+const t0 = performance.now();
+const rt = await import('./compiler.wasm-runtime.js');
+const teavm = await rt.load('compiler.wasm');
+const lib = teavm.exports;
+const c = lib.createCompiler();
+const get = async u => new Int8Array(await (await fetch(u)).arrayBuffer());
+c.setSdk(await get('compile-classlib-teavm.bin'));
+window.needTeaVM = async () => c.setTeaVMClasslib(await get('runtime-classlib-teavm.bin'));
+const srcs = await (await fetch('src/list.json')).json();
+for (const n of srcs) window['src_' + n] = await (await fetch('src/' + n)).text();
+window.javac = () => {
+  c.clearSourceFiles();
+  for (const n of srcs) c.addSourceFile(n, window['src_' + n]);
+  const t = performance.now();
+  const ok = c.compile();
+  return { ok, ms: performance.now() - t };
+};
+window.full = async () => {
+  const t = performance.now();
+  c.clearSourceFiles(); c.clearOutputFiles();
+  for (const n of srcs) c.addSourceFile(n, window['src_' + n]);
+  let ok = c.compile();
+  const tj = performance.now() - t;
+  if (ok) ok = await c.generateWebAssembly({ outputName: 'app', mainClass: 'Main' });
+  return { ok, ms: performance.now() - t, javacMs: tj, wasmBytes: ok ? c.getWebAssemblyOutputFile('app.wasm')?.length : 0 };
+};
+window.readyMs = performance.now() - t0;
+window.ready = true;
+</script>
