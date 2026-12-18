@@ -29,7 +29,7 @@ CI 가 빨강이면 `gh run list -R sandcorporation/code-adventure` → `gh run 
 |---|---|
 | engine · levels | `./gradlew :engine:test` (한 단계만: `--tests 'kr.sandcorp.dungeon.LevelsTest'`) |
 | backend | `./gradlew :backend:build` |
-| web | `cd web && npm ci && npm run build` (타입 검사 포함) |
+| web | `cd web && npm ci && npm run build` (타입 검사 포함) · `npm test`(단위 시험: `web/test/` 에 두면 CI 가 저절로 돈다, 워크플로를 고치지 않는다) |
 | assets | `cd assets && npm ci && npm test && npm run check` (팩 받기·전체 재생성은 `npm run build`) |
 | 저장소 규칙(제품 이름 grep) | `./gradlew :test` |
 

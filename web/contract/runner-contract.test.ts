@@ -14,8 +14,9 @@ const root = resolve(here, "..", "..");
 const levelsDir = join(root, "levels");
 const LIMITS = { wallMs: 20_000 };
 
+// `./gradlew :engine:testClasses` 가 쓰는 클래스 경로(엔진 main·test 클래스 + JavaParser 등 jar). JVM 쪽 코드 별 판정이 JavaParser 를 쓴다.
 const jvm = new JvmRunner({
-  classpath: [join(root, "engine/build/classes/java/main"), join(root, "engine/build/classes/java/test")],
+  classpath: readFileSync(join(root, "engine/build/test-classpath.txt"), "utf8").trim().split(":"),
 });
 const teavm = new NodeTeaVmRunner(join(here, "..", "public", "teavm"));
 
@@ -53,6 +54,9 @@ describe("실행기 계약: TeaVM == JVM", () => {
         const expected = await traceOf(jvm, source, level);
         const actual = await traceOf(teavm, source, level);
         assert.deepEqual(actual, expected);
+        // 코드 별이 있는 단계는 브라우저에서도 판정한다(pending 이 아니다). 판정 자체는 위 deepEqual 이 JVM 과 맞춘다.
+        const hasCodeStar = (JSON.parse(level.json) as { stars?: { code?: unknown } }).stars?.code != null;
+        assert.equal(actual.stars.code === "pending", !hasCodeStar, `코드 별 ${actual.stars.code}`);
         // JVM 쪽은 줄 번호가 학생 소스의 hero 호출 줄을 가리킨다(되감기·한 턴 실행이 쓴다). 상수나 엔진 안쪽 줄이면 안 된다.
         const lines = source.split("\n");
         for (const t of expected.turns) {
