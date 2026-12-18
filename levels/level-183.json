@@ -11,6 +11,64 @@
     "########E#",
     "##########"
   ],
+  "variants": [
+    {
+      "name": "8칸 더 긴 길, 보물이 다른 곳",
+      "map": [
+        "##########",
+        "#S...#####",
+        "####.#####",
+        "####.....#",
+        "########.#",
+        "########.#",
+        "########.#",
+        "########.#",
+        "########.#",
+        "########.#",
+        "########T#",
+        "########.#",
+        "########.#",
+        "########E#",
+        "##########"
+      ],
+      "heroDir": "E",
+      "turnLimit": 30
+    },
+    {
+      "name": "4칸 더 긴 길, 보물이 다른 곳",
+      "map": [
+        "############",
+        "#S...#######",
+        "####.#######",
+        "####.......#",
+        "##########.#",
+        "##########.#",
+        "##########T#",
+        "##########E#",
+        "############"
+      ],
+      "heroDir": "E",
+      "turnLimit": 26
+    },
+    {
+      "name": "4칸 더 긴 길, 보물이 다른 곳 (2)",
+      "map": [
+        "##########",
+        "#S...#####",
+        "####.#####",
+        "####.#####",
+        "####.#####",
+        "####.#####",
+        "####.#####",
+        "####.....#",
+        "########T#",
+        "########E#",
+        "##########"
+      ],
+      "heroDir": "E",
+      "turnLimit": 26
+    }
+  ],
   "heroDir": "E",
   "turnLimit": 18,
   "stars": {
@@ -22,7 +80,7 @@
       ]
     }
   },
-  "startCode": "import kr.sandcorp.dungeon.*;\nimport java.util.*;\n\npublic class Solution extends Adventure {\n    @Override\n    public void run() {\n        Walker a = new Walker(3);\n        Walker b = new Walker(2);\n        Walker c = new Walker(4);\n        Walker d = new Walker(2);\n        a.go(hero);\n        hero.turn(Direction.RIGHT);\n        b.go(hero);\n        hero.turn(Direction.LEFT);\n        c.go(hero);\n        hero.turn(Direction.RIGHT);\n        d.go(hero);\n    }\n}\n\nclass Walker {\n    // 걸음 수를 보관하는 필드와 생성자, go(Hero hero) 메서드를 만든다\n}\n",
+  "startCode": "import kr.sandcorp.dungeon.*;\nimport java.util.*;\n\npublic class Solution extends Adventure {\n    @Override\n    public void run() {\n        Walker a = new Walker(Direction.RIGHT);\n        Walker b = new Walker(Direction.LEFT);\n        Walker c = new Walker(Direction.RIGHT);\n        Walker d = new Walker(Direction.RIGHT);\n        a.go(hero);\n        b.go(hero);\n        c.go(hero);\n        d.go(hero);\n    }\n}\n\nclass Walker {\n    // 돌아설 방향을 보관하는 필드와 생성자, 벽까지 걷고 그 방향으로 도는 go(Hero hero) 메서드를 만든다\n}",
   "visible": "file",
   "api": [
     "hero.step",

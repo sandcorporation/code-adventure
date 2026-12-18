@@ -4,7 +4,9 @@ import java.util.*;
 public class Solution extends Adventure {
     @Override
     public void run() {
-        hero.step(3);
+        while (hero.canStep()) {
+            hero.step();
+        }
         for (Enemy e : hero.scan()) {
             if (e.getKind().equals("skeleton")) {
                 if (e.getX() < hero.getX()) {
@@ -14,6 +16,8 @@ public class Solution extends Adventure {
                 }
             }
         }
-        hero.step(4);
+        while (hero.canStep()) {
+            hero.step();
+        }
     }
 }

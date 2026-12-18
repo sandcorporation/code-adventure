@@ -9,6 +9,44 @@
     "#S..T...#",
     "#########"
   ],
+  "variants": [
+    {
+      "name": "6칸 더 긴 길, 보물이 다른 곳",
+      "map": [
+        "###############",
+        "#############E#",
+        "#############T#",
+        "#S............#",
+        "###############"
+      ],
+      "heroDir": "E",
+      "turnLimit": 23
+    },
+    {
+      "name": "6칸 더 긴 길, 보물이 다른 곳 (2)",
+      "map": [
+        "###############",
+        "#############E#",
+        "#############.#",
+        "#S...........T#",
+        "###############"
+      ],
+      "heroDir": "E",
+      "turnLimit": 23
+    },
+    {
+      "name": "2칸 더 긴 길, 보물이 다른 곳",
+      "map": [
+        "###########",
+        "#########E#",
+        "#########T#",
+        "#S........#",
+        "###########"
+      ],
+      "heroDir": "E",
+      "turnLimit": 19
+    }
+  ],
   "heroDir": "E",
   "turnLimit": 14,
   "stars": {
@@ -20,7 +58,7 @@
       ]
     }
   },
-  "startCode": "import kr.sandcorp.dungeon.*;\nimport java.util.*;\n\npublic class Solution extends Adventure {\n    @Override\n    public void run() {\n        Strategy s = new GoStraight();\n        s.act(hero);\n        hero.turn(Direction.LEFT);\n        hero.step(2);\n    }\n}\n\nclass GoStraight implements Strategy {\n    void act(Hero hero) {\n        hero.step(6);\n    }\n}\n",
+  "startCode": "import kr.sandcorp.dungeon.*;\nimport java.util.*;\n\npublic class Solution extends Adventure {\n    @Override\n    public void run() {\n        Strategy s = new GoStraight();\n        // 걷기를 하는 전략을 쓰고, 모퉁이에서 왼쪽으로 돈 뒤 한 번 더 쓴다\n    }\n}\n\nclass GoStraight implements Strategy {\n    // Strategy 의 약속(act)을 지킨다: 벽에 막힐 때까지 걷는다\n}",
   "visible": "file",
   "api": [
     "hero.step",

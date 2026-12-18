@@ -8,7 +8,7 @@ public class Solution extends Adventure {
         actions.put("go", new Go());
         actions.put("right", new Right());
         actions.put("left", new Left());
-        String[] script = {"go", "go", "right", "go", "go", "left", "go", "right", "go", "go"};
+        String[] script = {"go", "right", "go", "left", "go", "right", "go"};
         for (String word : script) {
             actions.get(word).act(hero);
         }
@@ -17,7 +17,9 @@ public class Solution extends Adventure {
 
 class Go implements Strategy {
     public void act(Hero hero) {
-        hero.step(2);
+        while (hero.canStep()) {
+            hero.step();
+        }
     }
 }
 

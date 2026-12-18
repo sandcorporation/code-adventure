@@ -15,6 +15,67 @@
     "#######E#",
     "#########"
   ],
+  "variants": [
+    {
+      "name": "2칸 더 긴 길, 보물이 다른 곳",
+      "map": [
+        "##########",
+        "#S.....###",
+        "######.###",
+        "######.###",
+        "######.###",
+        "######.###",
+        "######T..#",
+        "########.#",
+        "########.#",
+        "########.#",
+        "########E#",
+        "##########"
+      ],
+      "heroDir": "E",
+      "turnLimit": 27
+    },
+    {
+      "name": "1칸 더 긴 길, 보물이 다른 곳",
+      "map": [
+        "##########",
+        "#S.....###",
+        "######.###",
+        "######.###",
+        "######.###",
+        "######...#",
+        "########.#",
+        "########.#",
+        "########T#",
+        "########E#",
+        "##########"
+      ],
+      "heroDir": "E",
+      "turnLimit": 26
+    },
+    {
+      "name": "4칸 더 긴 길, 보물이 다른 곳",
+      "map": [
+        "#########",
+        "#S....###",
+        "#####.###",
+        "#####.###",
+        "#####.###",
+        "#####.###",
+        "#####.###",
+        "#####...#",
+        "#######.#",
+        "#######T#",
+        "#######.#",
+        "#######.#",
+        "#######.#",
+        "#######E#",
+        "#########"
+      ],
+      "heroDir": "E",
+      "turnLimit": 29
+    }
+  ],
   "heroDir": "E",
   "turnLimit": 22,
   "stars": {
@@ -27,7 +88,7 @@
       ]
     }
   },
-  "startCode": "import kr.sandcorp.dungeon.*;\nimport java.util.*;\n\npublic class Solution extends Adventure {\n    @Override\n    public void run() {\n        Map<String, Strategy> actions = new HashMap<>();\n        // \"go\", \"right\", \"left\" 에 알맞은 전략을 짝짓는다\n        String[] script = {\"go\", \"go\", \"right\", \"go\", \"go\", \"left\", \"go\", \"right\", \"go\", \"go\"};\n        for (String word : script) {\n            actions.get(word).act(hero);\n        }\n    }\n}\n\nclass Go implements Strategy {\n    public void act(Hero hero) {\n        hero.step(2);\n    }\n}\n\nclass Right implements Strategy {\n    public void act(Hero hero) {\n        hero.turn(Direction.RIGHT);\n    }\n}\n\nclass Left implements Strategy {\n    public void act(Hero hero) {\n        hero.turn(Direction.LEFT);\n    }\n}\n",
+  "startCode": "import kr.sandcorp.dungeon.*;\nimport java.util.*;\n\npublic class Solution extends Adventure {\n    @Override\n    public void run() {\n        Map<String, Strategy> actions = new HashMap<>();\n        // \"go\", \"right\", \"left\" 에 알맞은 전략을 짝짓는다\n        String[] script = {\"go\", \"right\", \"go\", \"left\", \"go\", \"right\", \"go\"};\n        for (String word : script) {\n            actions.get(word).act(hero);\n        }\n    }\n}\n\nclass Go implements Strategy {\n    public void act(Hero hero) {\n        while (hero.canStep()) {\n            hero.step();\n        }\n    }\n}\n\nclass Right implements Strategy {\n    public void act(Hero hero) {\n        hero.turn(Direction.RIGHT);\n    }\n}\n\nclass Left implements Strategy {\n    public void act(Hero hero) {\n        hero.turn(Direction.LEFT);\n    }\n}\n",
   "visible": "file",
   "api": [
     "hero.step",

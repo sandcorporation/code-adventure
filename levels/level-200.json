@@ -15,6 +15,273 @@
     "############E#",
     "##############"
   ],
+  "variants": [
+    {
+      "name": "8칸 더 긴 길, 보물이 다른 곳",
+      "map": [
+        "##############",
+        "#S......######",
+        "#######.######",
+        "#######...####",
+        "#######.######",
+        "#######......#",
+        "##########...#",
+        "############.#",
+        "############.#",
+        "############.#",
+        "############.#",
+        "############.#",
+        "############.#",
+        "############.#",
+        "############.#",
+        "############T#",
+        "############.#",
+        "############E#",
+        "##############"
+      ],
+      "heroDir": "E",
+      "turnLimit": 52,
+      "monsters": [
+        {
+          "id": "m1",
+          "path": [
+            [
+              7,
+              3
+            ],
+            [
+              8,
+              3
+            ],
+            [
+              9,
+              3
+            ]
+          ],
+          "mode": "pingpong"
+        },
+        {
+          "id": "m2",
+          "path": [
+            [
+              10,
+              6
+            ],
+            [
+              11,
+              6
+            ],
+            [
+              12,
+              6
+            ]
+          ],
+          "mode": "pingpong"
+        }
+      ],
+      "doors": [
+        {
+          "id": "d1",
+          "x": 10,
+          "y": 5,
+          "open": 6,
+          "closed": 2,
+          "phase": 0
+        }
+      ],
+      "traps": [
+        {
+          "id": "t1",
+          "x": 4,
+          "y": 1,
+          "on": 2,
+          "off": 2,
+          "phase": 0
+        },
+        {
+          "id": "t2",
+          "x": 12,
+          "y": 16,
+          "on": 1,
+          "off": 2,
+          "phase": 1
+        }
+      ]
+    },
+    {
+      "name": "2칸 더 긴 길, 보물이 다른 곳",
+      "map": [
+        "###############",
+        "#S.......######",
+        "########T######",
+        "########.######",
+        "########...####",
+        "########.######",
+        "########......#",
+        "###########...#",
+        "#############.#",
+        "#############.#",
+        "#############E#",
+        "###############"
+      ],
+      "heroDir": "E",
+      "turnLimit": 46,
+      "monsters": [
+        {
+          "id": "m1",
+          "path": [
+            [
+              8,
+              4
+            ],
+            [
+              9,
+              4
+            ],
+            [
+              10,
+              4
+            ]
+          ],
+          "mode": "pingpong"
+        },
+        {
+          "id": "m2",
+          "path": [
+            [
+              11,
+              7
+            ],
+            [
+              12,
+              7
+            ],
+            [
+              13,
+              7
+            ]
+          ],
+          "mode": "pingpong"
+        }
+      ],
+      "doors": [
+        {
+          "id": "d1",
+          "x": 11,
+          "y": 6,
+          "open": 6,
+          "closed": 2,
+          "phase": 0
+        }
+      ],
+      "traps": [
+        {
+          "id": "t1",
+          "x": 4,
+          "y": 1,
+          "on": 2,
+          "off": 2,
+          "phase": 0
+        },
+        {
+          "id": "t2",
+          "x": 13,
+          "y": 9,
+          "on": 1,
+          "off": 2,
+          "phase": 1
+        }
+      ]
+    },
+    {
+      "name": "4칸 더 긴 길, 보물이 다른 곳",
+      "map": [
+        "##############",
+        "#S......######",
+        "#######.######",
+        "#######...####",
+        "#######.######",
+        "#######.######",
+        "#######.######",
+        "#######.######",
+        "#######.######",
+        "#######......#",
+        "##########...#",
+        "############T#",
+        "############.#",
+        "############E#",
+        "##############"
+      ],
+      "heroDir": "E",
+      "turnLimit": 46,
+      "monsters": [
+        {
+          "id": "m1",
+          "path": [
+            [
+              7,
+              3
+            ],
+            [
+              8,
+              3
+            ],
+            [
+              9,
+              3
+            ]
+          ],
+          "mode": "pingpong"
+        },
+        {
+          "id": "m2",
+          "path": [
+            [
+              10,
+              10
+            ],
+            [
+              11,
+              10
+            ],
+            [
+              12,
+              10
+            ]
+          ],
+          "mode": "pingpong"
+        }
+      ],
+      "doors": [
+        {
+          "id": "d1",
+          "x": 10,
+          "y": 9,
+          "open": 6,
+          "closed": 2,
+          "phase": 0
+        }
+      ],
+      "traps": [
+        {
+          "id": "t1",
+          "x": 4,
+          "y": 1,
+          "on": 2,
+          "off": 2,
+          "phase": 0
+        },
+        {
+          "id": "t2",
+          "x": 12,
+          "y": 12,
+          "on": 1,
+          "off": 2,
+          "phase": 1
+        }
+      ]
+    }
+  ],
   "heroDir": "E",
   "turnLimit": 44,
   "monsters": [
@@ -94,7 +361,7 @@
       ]
     }
   },
-  "startCode": "import kr.sandcorp.dungeon.*;\nimport java.util.*;\n\npublic class Solution extends Adventure {\n    @Override\n    public void run() {\n        Map<String, Strategy> actions = new HashMap<>();\n        // 칸마다 살피며 가는 \"go\" 전략과 돌기 전략(\"left\", \"right\")을 짝짓는다\n        String[] script = {\n            \"go\", \"go\", \"go\", \"go\", \"go\", \"go\", \"right\", \"go\", \"go\", \"go\", \"go\", \"left\",\n            \"go\", \"go\", \"go\", \"go\", \"go\", \"right\", \"go\", \"go\", \"go\", \"go\"\n        };\n        for (String word : script) {\n            actions.get(word).act(hero);\n        }\n    }\n}\n\nclass Walker {\n    void pause(Hero hero) {\n        hero.rest(2);\n    }\n}\n\nclass Careful extends Walker implements Strategy {\n    // Strategy 의 act 를 채운다: 함정·몬스터가 앞에 있거나 앞이 막힌 동안 pause 하고, 한 칸 간다\n}\n",
+  "startCode": "import kr.sandcorp.dungeon.*;\nimport java.util.*;\n\npublic class Solution extends Adventure {\n    @Override\n    public void run() {\n        Map<String, Strategy> actions = new HashMap<>();\n        // 칸마다 살피며 가는 \"go\" 전략과 돌기 전략(\"left\", \"right\")을 짝짓는다\n        String[] script = {\"go\", \"right\", \"go\", \"left\", \"go\", \"right\", \"go\"};\n        for (String word : script) {\n            actions.get(word).act(hero);\n        }\n    }\n}\n\nclass Walker {\n    void pause(Hero hero) {\n        hero.rest(2);\n    }\n}\n\nclass Careful extends Walker implements Strategy {\n    // Strategy 의 act 를 채운다: 함정·몬스터가 앞에 있는 동안 pause 하고, 앞이 막히면 한 번 pause 해 본다(문이 열린다). 두 번 기다려도 막혀 있으면 벽이니 멈춘다\n}\n",
   "visible": "file",
   "api": [
     "hero.step",

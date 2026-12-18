@@ -9,6 +9,49 @@
     "#####E#",
     "#######"
   ],
+  "variants": [
+    {
+      "name": "4칸 더 긴 길, 보물이 다른 곳",
+      "map": [
+        "###########",
+        "#S.....T..#",
+        "#########.#",
+        "#########E#",
+        "###########"
+      ],
+      "heroDir": "E",
+      "turnLimit": 19
+    },
+    {
+      "name": "2칸 더 긴 길, 보물이 다른 곳",
+      "map": [
+        "#########",
+        "#S......#",
+        "#######T#",
+        "#######E#",
+        "#########"
+      ],
+      "heroDir": "E",
+      "turnLimit": 17
+    },
+    {
+      "name": "5칸 더 긴 길, 보물이 다른 곳",
+      "map": [
+        "#######",
+        "#S....#",
+        "#####.#",
+        "#####.#",
+        "#####T#",
+        "#####.#",
+        "#####.#",
+        "#####.#",
+        "#####E#",
+        "#######"
+      ],
+      "heroDir": "E",
+      "turnLimit": 20
+    }
+  ],
   "heroDir": "E",
   "turnLimit": 12,
   "stars": {
@@ -21,7 +64,7 @@
       ]
     }
   },
-  "startCode": "import kr.sandcorp.dungeon.*;\nimport java.util.*;\n\npublic class Solution extends Adventure {\n    @Override\n    public void run() {\n        String route = \"SSSSRSS\";\n        for (int i = 0; i < route.length; i++) {\n            char c = route.charAt(i);\n            if (c == 'S') {\n                hero.step();\n            } else if (c == 'R') {\n                // 오른쪽으로 돈다\n            }\n        }\n    }\n}\n",
+  "startCode": "import kr.sandcorp.dungeon.*;\nimport java.util.*;\n\npublic class Solution extends Adventure {\n    @Override\n    public void run() {\n        String route = \"\";  // W = 벽까지 걷기, R = 오른쪽으로 돌기\n        for (int i = 0; i < route.length(); i++) {\n            char c = route.charAt(i);\n            // 글자에 맞는 행동을 한다\n        }\n    }\n}",
   "visible": "file",
   "api": [
     "hero.step",

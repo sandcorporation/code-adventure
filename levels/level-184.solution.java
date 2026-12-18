@@ -5,11 +5,11 @@ public class Solution extends Adventure {
     @Override
     public void run() {
         Leg[] route = {
-            new Leg(3, Direction.RIGHT),
-            new Leg(2, Direction.LEFT),
-            new Leg(3, Direction.RIGHT),
-            new Leg(2, Direction.LEFT),
-            new Leg(3, Direction.LEFT)
+            new Leg(Direction.RIGHT),
+            new Leg(Direction.LEFT),
+            new Leg(Direction.RIGHT),
+            new Leg(Direction.LEFT),
+            new Leg(Direction.LEFT)
         };
         for (Leg leg : route) {
             leg.walk(hero);
@@ -18,16 +18,16 @@ public class Solution extends Adventure {
 }
 
 class Leg {
-    int n;
     Direction turn;
 
-    Leg(int n, Direction turn) {
-        this.n = n;
+    Leg(Direction turn) {
         this.turn = turn;
     }
 
     void walk(Hero hero) {
-        hero.step(n);
+        while (hero.canStep()) {
+            hero.step();
+        }
         hero.turn(turn);
     }
 }

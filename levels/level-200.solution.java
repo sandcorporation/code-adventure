@@ -8,10 +8,7 @@ public class Solution extends Adventure {
         actions.put("go", new Careful());
         actions.put("left", h -> h.turn(Direction.LEFT));
         actions.put("right", h -> h.turn(Direction.RIGHT));
-        String[] script = {
-            "go", "go", "go", "go", "go", "go", "right", "go", "go", "go", "go", "left",
-            "go", "go", "go", "go", "go", "right", "go", "go", "go", "go"
-        };
+        String[] script = {"go", "right", "go", "left", "go", "right", "go"};
         for (String word : script) {
             actions.get(word).act(hero);
         }
@@ -26,9 +23,17 @@ class Walker {
 
 class Careful extends Walker implements Strategy {
     public void act(Hero hero) {
-        while (hero.isTrapAhead() || hero.isEnemyAhead() || hero.isBlocked()) {
-            pause(hero);
+        int blocked = 0;
+        while (blocked < 2) {
+            if (hero.isTrapAhead() || hero.isEnemyAhead()) {
+                pause(hero);
+            } else if (hero.isBlocked()) {
+                pause(hero);
+                blocked++;
+            } else {
+                hero.step();
+                blocked = 0;
+            }
         }
-        hero.step();
     }
 }

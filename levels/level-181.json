@@ -9,6 +9,44 @@
     "#######E#",
     "#########"
   ],
+  "variants": [
+    {
+      "name": "6칸 더 긴 길, 보물이 다른 곳",
+      "map": [
+        "###############",
+        "#S............#",
+        "#############T#",
+        "#############E#",
+        "###############"
+      ],
+      "heroDir": "E",
+      "turnLimit": 23
+    },
+    {
+      "name": "6칸 더 긴 길, 보물이 다른 곳 (2)",
+      "map": [
+        "###############",
+        "#S...........T#",
+        "#############.#",
+        "#############E#",
+        "###############"
+      ],
+      "heroDir": "E",
+      "turnLimit": 23
+    },
+    {
+      "name": "2칸 더 긴 길, 보물이 다른 곳",
+      "map": [
+        "###########",
+        "#S........#",
+        "#########T#",
+        "#########E#",
+        "###########"
+      ],
+      "heroDir": "E",
+      "turnLimit": 19
+    }
+  ],
   "heroDir": "E",
   "turnLimit": 12,
   "stars": {
@@ -20,7 +58,7 @@
       ]
     }
   },
-  "startCode": "import kr.sandcorp.dungeon.*;\nimport java.util.*;\n\npublic class Solution extends Adventure {\n    @Override\n    public void run() {\n        Walker w = new Walker();\n        w.go(hero);\n        hero.turn(Direction.RIGHT);\n        hero.step(2);\n    }\n}\n\nclass Walker {\n    void go(Hero hero) {\n        hero.step(2);\n    }\n}\n",
+  "startCode": "import kr.sandcorp.dungeon.*;\nimport java.util.*;\n\npublic class Solution extends Adventure {\n    @Override\n    public void run() {\n        Walker w = new Walker();\n        // 벽에 막힐 때까지 걷고, 모퉁이에서 오른쪽으로 돈 뒤 한 번 더 걷는다\n    }\n}\n\nclass Walker {\n    void go(Hero hero) {\n        // 여기를 채운다\n    }\n}",
   "visible": "file",
   "api": [
     "hero.step",

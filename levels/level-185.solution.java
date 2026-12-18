@@ -14,18 +14,19 @@ public class Solution extends Adventure {
 
 class Walker {
     void go(Hero hero) {
-        hero.step(1);
+        hero.step();
     }
 
     void corner(Hero hero) {
         hero.turn(Direction.RIGHT);
-        hero.step(1);
+        hero.step();
     }
 }
 
 class Runner extends Walker {
-    @Override
     void go(Hero hero) {
-        hero.step(3);
+        while (hero.canStep()) {
+            hero.step();
+        }
     }
 }

@@ -5,11 +5,11 @@ public class Solution extends Adventure {
     @Override
     public void run() {
         SafeWalker w = new SafeWalker();
-        for (int i = 0; i < 7; i++) {
+        while (hero.canStep()) {
             w.advance(hero);
         }
         hero.turn(Direction.RIGHT);
-        for (int i = 0; i < 4; i++) {
+        while (hero.canStep()) {
             w.advance(hero);
         }
     }

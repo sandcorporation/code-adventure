@@ -9,6 +9,51 @@
     "####...E#",
     "#########"
   ],
+  "variants": [
+    {
+      "name": "4칸 더 긴 길, 보물이 다른 곳",
+      "map": [
+        "#############",
+        "#S...########",
+        "####.########",
+        "####......TE#",
+        "#############"
+      ],
+      "heroDir": "E",
+      "turnLimit": 22
+    },
+    {
+      "name": "4칸 더 긴 길, 보물이 다른 곳 (2)",
+      "map": [
+        "##########",
+        "#S...#####",
+        "####.#####",
+        "####.#####",
+        "####.#####",
+        "####T#####",
+        "####....E#",
+        "##########"
+      ],
+      "heroDir": "E",
+      "turnLimit": 22
+    },
+    {
+      "name": "4칸 더 긴 길, 보물이 다른 곳 (3)",
+      "map": [
+        "#########",
+        "#S...####",
+        "####.####",
+        "####.####",
+        "####.####",
+        "####.####",
+        "####.####",
+        "####..TE#",
+        "#########"
+      ],
+      "heroDir": "E",
+      "turnLimit": 22
+    }
+  ],
   "heroDir": "E",
   "turnLimit": 14,
   "stars": {
@@ -20,7 +65,7 @@
       ]
     }
   },
-  "startCode": "import kr.sandcorp.dungeon.*;\nimport java.util.*;\n\npublic class Solution extends Adventure {\n    @Override\n    public void run() {\n        Map<String, Direction> turns = new HashMap<>();\n        turns.put(\"L\", Direction.LEFT);\n        turns.put(\"R\", Direction.RIGHT);\n        hero.step(3);\n        // 이어서 길을 따라간다\n    }\n}\n",
+  "startCode": "import kr.sandcorp.dungeon.*;\nimport java.util.*;\n\npublic class Solution extends Adventure {\n    @Override\n    public void run() {\n        Map<String, Direction> turns = new HashMap<>();\n        // \"L\" 과 \"R\" 이름표에 방향을 묶는다\n        String[] route = {\"R\", \"L\"};\n        // 길마다 벽까지 걷고, 이름표로 방향을 찾아 돈다\n    }\n}",
   "visible": "file",
   "api": [
     "hero.step",

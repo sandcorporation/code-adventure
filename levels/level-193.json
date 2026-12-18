@@ -10,6 +10,52 @@
     "#S########",
     "##########"
   ],
+  "variants": [
+    {
+      "name": "4칸 더 긴 길, 보물이 다른 곳",
+      "map": [
+        "##########",
+        "#....T####",
+        "#.###.####",
+        "#.###.####",
+        "#.###.####",
+        "#.###.####",
+        "#.###.####",
+        "#.###...E#",
+        "#S########",
+        "##########"
+      ],
+      "heroDir": "N",
+      "turnLimit": 31
+    },
+    {
+      "name": "4칸 더 긴 길, 보물이 다른 곳 (2)",
+      "map": [
+        "##############",
+        "#.........####",
+        "#.#######.####",
+        "#.#######.T.E#",
+        "#S############",
+        "##############"
+      ],
+      "heroDir": "N",
+      "turnLimit": 27
+    },
+    {
+      "name": "1칸 더 긴 길, 보물이 다른 곳",
+      "map": [
+        "##########",
+        "#.....####",
+        "#.###.####",
+        "#.###.####",
+        "#.###.T.E#",
+        "#S########",
+        "##########"
+      ],
+      "heroDir": "N",
+      "turnLimit": 25
+    }
+  ],
   "heroDir": "N",
   "turnLimit": 20,
   "stars": {
@@ -21,7 +67,7 @@
       ]
     }
   },
-  "startCode": "import kr.sandcorp.dungeon.*;\nimport java.util.*;\n\npublic class Solution extends Adventure {\n    @Override\n    public void run() {\n        String[] plan = new String[] {\n            \"go\", \"go\", \"go\", \"right\", \"go\", \"go\", \"go\", \"go\",\n            \"right\", \"go\", \"go\", \"left\", \"go\", \"go\", \"go\"\n        };\n        // plan 의 낱말을 하나씩 읽어 행동한다: \"go\" 는 한 칸, \"left\"·\"right\" 는 돈다\n    }\n}\n",
+  "startCode": "import kr.sandcorp.dungeon.*;\nimport java.util.*;\n\npublic class Solution extends Adventure {\n    @Override\n    public void run() {\n        String[] plan = new String[] {\n            // \"run\"(벽까지 걷기), \"right\", \"left\" 낱말로 길을 적는다\n        };\n        for (String word : plan) {\n            // 낱말에 맞는 행동을 한다\n        }\n    }\n}",
   "visible": "file",
   "api": [
     "hero.step",

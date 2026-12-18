@@ -5,7 +5,7 @@ public class Solution extends Adventure {
     @Override
     public void run() {
         Dasher d = new Dasher();
-        for (int i = 0; i < 8; i++) {
+        while (hero.canStep()) {
             d.cross(hero);
         }
     }

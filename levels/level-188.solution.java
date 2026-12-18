@@ -7,12 +7,14 @@ public class Solution extends Adventure {
         Strategy s = new GoStraight();
         s.act(hero);
         hero.turn(Direction.LEFT);
-        hero.step(2);
+        s.act(hero);
     }
 }
 
 class GoStraight implements Strategy {
     public void act(Hero hero) {
-        hero.step(6);
+        while (hero.canStep()) {
+            hero.step();
+        }
     }
 }

@@ -10,6 +10,157 @@
     "#####S#####",
     "###########"
   ],
+  "variants": [
+    {
+      "name": "거울에 비춘 길(해골이 오른쪽)",
+      "map": [
+        "###########",
+        "#E..T.....#",
+        "###.#.#####",
+        "#####.#####",
+        "#####S#####",
+        "###########"
+      ],
+      "heroDir": "N",
+      "turnLimit": 16,
+      "monsters": [
+        {
+          "id": "m1",
+          "kind": "skeleton",
+          "path": [
+            [
+              9,
+              1
+            ],
+            [
+              8,
+              1
+            ],
+            [
+              7,
+              1
+            ],
+            [
+              6,
+              1
+            ]
+          ],
+          "mode": "pingpong"
+        },
+        {
+          "id": "m2",
+          "kind": "slime",
+          "path": [
+            [
+              3,
+              2
+            ]
+          ],
+          "mode": "pingpong"
+        }
+      ]
+    },
+    {
+      "name": "3칸 더 긴 길, 보물이 끝",
+      "map": [
+        "##############",
+        "#..........TE#",
+        "#####.#.######",
+        "#####.########",
+        "#####S########",
+        "##############"
+      ],
+      "heroDir": "N",
+      "turnLimit": 19,
+      "monsters": [
+        {
+          "id": "m1",
+          "kind": "skeleton",
+          "path": [
+            [
+              1,
+              1
+            ],
+            [
+              2,
+              1
+            ],
+            [
+              3,
+              1
+            ],
+            [
+              4,
+              1
+            ]
+          ],
+          "mode": "pingpong"
+        },
+        {
+          "id": "m2",
+          "kind": "slime",
+          "path": [
+            [
+              7,
+              2
+            ]
+          ],
+          "mode": "pingpong"
+        }
+      ]
+    },
+    {
+      "name": "거울에 비춘 길, 입구가 2칸 더 길다",
+      "map": [
+        "###########",
+        "#E..T.....#",
+        "###.#.#####",
+        "#####.#####",
+        "#####.#####",
+        "#####.#####",
+        "#####S#####",
+        "###########"
+      ],
+      "heroDir": "N",
+      "turnLimit": 18,
+      "monsters": [
+        {
+          "id": "m1",
+          "kind": "skeleton",
+          "path": [
+            [
+              9,
+              1
+            ],
+            [
+              8,
+              1
+            ],
+            [
+              7,
+              1
+            ],
+            [
+              6,
+              1
+            ]
+          ],
+          "mode": "pingpong"
+        },
+        {
+          "id": "m2",
+          "kind": "slime",
+          "path": [
+            [
+              3,
+              2
+            ]
+          ],
+          "mode": "pingpong"
+        }
+      ]
+    }
+  ],
   "heroDir": "N",
   "turnLimit": 12,
   "sight": 6,
@@ -59,7 +210,7 @@
       ]
     }
   },
-  "startCode": "import kr.sandcorp.dungeon.*;\nimport java.util.*;\n\npublic class Solution extends Adventure {\n    @Override\n    public void run() {\n        hero.step(3);\n        for (Enemy e : hero.scan()) {\n            if (e.getKind().equals(\"skeleton\")) {\n                // 해골이 내 왼쪽(e.getX() < hero.getX())이면 오른쪽으로, 아니면 왼쪽으로 돈다\n            }\n        }\n        hero.step(4);\n    }\n}\n",
+  "startCode": "import kr.sandcorp.dungeon.*;\nimport java.util.*;\n\npublic class Solution extends Adventure {\n    @Override\n    public void run() {\n        while (hero.canStep()) {\n            hero.step();\n        }\n        // 눈에 보이는 몬스터 가운데 해골이 있는 쪽의 반대로 돌고, 다시 벽까지 걷는다\n    }\n}",
   "visible": "file",
   "api": [
     "hero.step",

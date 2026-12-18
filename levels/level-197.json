@@ -10,6 +10,155 @@
     "####.#######",
     "############"
   ],
+  "variants": [
+    {
+      "name": "3칸 더 긴 길, 보물이 끝",
+      "map": [
+        "###############",
+        "#S..........TE#",
+        "##.#.##########",
+        "####.##########",
+        "####.##########",
+        "###############"
+      ],
+      "heroDir": "E",
+      "turnLimit": 24,
+      "monsters": [
+        {
+          "id": "m1",
+          "kind": "skeleton",
+          "path": [
+            [
+              4,
+              4
+            ],
+            [
+              4,
+              3
+            ],
+            [
+              4,
+              2
+            ],
+            [
+              4,
+              1
+            ]
+          ],
+          "mode": "pingpong"
+        },
+        {
+          "id": "m2",
+          "kind": "slime",
+          "path": [
+            [
+              2,
+              2
+            ]
+          ],
+          "mode": "pingpong"
+        }
+      ]
+    },
+    {
+      "name": "2칸 더 긴 길, 해골이 반대쪽에서 출발",
+      "map": [
+        "##############",
+        "#S.........TE#",
+        "##.#.#########",
+        "####.#########",
+        "####.#########",
+        "##############"
+      ],
+      "heroDir": "E",
+      "turnLimit": 19,
+      "monsters": [
+        {
+          "id": "m1",
+          "kind": "skeleton",
+          "path": [
+            [
+              4,
+              1
+            ],
+            [
+              4,
+              2
+            ],
+            [
+              4,
+              3
+            ],
+            [
+              4,
+              4
+            ]
+          ],
+          "mode": "pingpong"
+        },
+        {
+          "id": "m2",
+          "kind": "slime",
+          "path": [
+            [
+              2,
+              2
+            ]
+          ],
+          "mode": "pingpong"
+        }
+      ]
+    },
+    {
+      "name": "4칸 더 긴 길, 해골이 반대쪽에서 출발",
+      "map": [
+        "################",
+        "#S...........TE#",
+        "##.#.###########",
+        "####.###########",
+        "####.###########",
+        "################"
+      ],
+      "heroDir": "E",
+      "turnLimit": 21,
+      "monsters": [
+        {
+          "id": "m1",
+          "kind": "skeleton",
+          "path": [
+            [
+              4,
+              1
+            ],
+            [
+              4,
+              2
+            ],
+            [
+              4,
+              3
+            ],
+            [
+              4,
+              4
+            ]
+          ],
+          "mode": "pingpong"
+        },
+        {
+          "id": "m2",
+          "kind": "slime",
+          "path": [
+            [
+              2,
+              2
+            ]
+          ],
+          "mode": "pingpong"
+        }
+      ]
+    }
+  ],
   "heroDir": "E",
   "turnLimit": 26,
   "sight": 2,
@@ -58,7 +207,7 @@
       ]
     }
   },
-  "startCode": "import kr.sandcorp.dungeon.*;\nimport java.util.*;\n\npublic class Solution extends Adventure {\n    @Override\n    public void run() {\n        hero.step(2);\n        // hero.scanMap() 에 \"m1\" 이 보이는 동안은 쉬어야 한다 (두 턴 쉬기: turnLeft, turnRight)\n        hero.step(7);\n    }\n}\n",
+  "startCode": "import kr.sandcorp.dungeon.*;\nimport java.util.*;\n\npublic class Solution extends Adventure {\n    @Override\n    public void run() {\n        hero.step(2);\n        // hero.scanMap() 에 \"m1\" 이 보이는 동안은 쉬어야 한다 (두 턴 쉬기: turnLeft, turnRight)\n        // 그다음 벽에 막힐 때까지 걷는다\n    }\n}\n",
   "visible": "file",
   "api": [
     "hero.step",

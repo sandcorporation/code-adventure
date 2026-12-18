@@ -4,28 +4,28 @@ import java.util.*;
 public class Solution extends Adventure {
     @Override
     public void run() {
-        Walker a = new Walker(3);
-        Walker b = new Walker(2);
-        Walker c = new Walker(4);
-        Walker d = new Walker(2);
+        Walker a = new Walker(Direction.RIGHT);
+        Walker b = new Walker(Direction.LEFT);
+        Walker c = new Walker(Direction.RIGHT);
+        Walker d = new Walker(Direction.RIGHT);
         a.go(hero);
-        hero.turn(Direction.RIGHT);
         b.go(hero);
-        hero.turn(Direction.LEFT);
         c.go(hero);
-        hero.turn(Direction.RIGHT);
         d.go(hero);
     }
 }
 
 class Walker {
-    int n;
+    Direction turn;
 
-    Walker(int n) {
-        this.n = n;
+    Walker(Direction turn) {
+        this.turn = turn;
     }
 
     void go(Hero hero) {
-        hero.step(n);
+        while (hero.canStep()) {
+            hero.step();
+        }
+        hero.turn(turn);
     }
 }

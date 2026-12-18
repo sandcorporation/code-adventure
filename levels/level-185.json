@@ -11,6 +11,59 @@
     "###E.#",
     "######"
   ],
+  "variants": [
+    {
+      "name": "4칸 더 긴 길, 보물이 다른 곳",
+      "map": [
+        "######",
+        "#S...#",
+        "####.#",
+        "####.#",
+        "####.#",
+        "####.#",
+        "####.#",
+        "####.#",
+        "####.#",
+        "###ET#",
+        "######"
+      ],
+      "heroDir": "E",
+      "turnLimit": 22
+    },
+    {
+      "name": "5칸 더 긴 길, 보물이 다른 곳",
+      "map": [
+        "######",
+        "#S...#",
+        "####.#",
+        "####.#",
+        "####.#",
+        "####.#",
+        "####T#",
+        "####.#",
+        "####.#",
+        "####.#",
+        "###E.#",
+        "######"
+      ],
+      "heroDir": "E",
+      "turnLimit": 23
+    },
+    {
+      "name": "1칸 더 긴 길, 보물이 다른 곳",
+      "map": [
+        "#######",
+        "#S....#",
+        "#####.#",
+        "#####.#",
+        "#####.#",
+        "####ET#",
+        "#######"
+      ],
+      "heroDir": "E",
+      "turnLimit": 19
+    }
+  ],
   "heroDir": "E",
   "turnLimit": 14,
   "stars": {
@@ -22,7 +75,7 @@
       ]
     }
   },
-  "startCode": "import kr.sandcorp.dungeon.*;\nimport java.util.*;\n\npublic class Solution extends Adventure {\n    @Override\n    public void run() {\n        Runner r = new Runner();\n        r.go(hero);\n        // 이어서 길을 따라가세요\n    }\n}\n\nclass Walker {\n    void go(Hero hero) {\n        hero.step(1);\n    }\n\n    void corner(Hero hero) {\n        // 오른쪽으로 돌고 한 칸 간다\n    }\n}\n\nclass Runner {\n    @Override\n    void go(Hero hero) {\n        hero.step(3);\n    }\n}\n",
+  "startCode": "import kr.sandcorp.dungeon.*;\nimport java.util.*;\n\npublic class Solution extends Adventure {\n    @Override\n    public void run() {\n        Walker w = new Walker();\n        w.go(hero);\n        w.corner(hero);\n        w.go(hero);\n        w.corner(hero);\n    }\n}\n\nclass Walker {\n    void go(Hero hero) {\n        hero.step();\n    }\n\n    void corner(Hero hero) {\n        hero.turn(Direction.RIGHT);\n        hero.step();\n    }\n}\n\n// Walker 를 이어받아 go 를 벽까지 걷도록 바꾼 클래스를 만들고, 위 Walker 를 그 클래스로 바꿔 쓴다",
   "visible": "file",
   "api": [
     "hero.step",

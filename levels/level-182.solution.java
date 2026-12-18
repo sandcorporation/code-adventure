@@ -5,16 +5,18 @@ public class Solution extends Adventure {
     @Override
     public void run() {
         Mover m = new Mover();
-        m.forward(hero, 4);
+        m.forward(hero);
         hero.turn(Direction.RIGHT);
-        m.forward(hero, 3);
+        m.forward(hero);
         hero.turn(Direction.LEFT);
-        m.forward(hero, 3);
+        m.forward(hero);
     }
 }
 
 class Mover {
-    void forward(Hero hero, int n) {
-        hero.step(n);
+    void forward(Hero hero) {
+        while (hero.canStep()) {
+            hero.step();
+        }
     }
 }

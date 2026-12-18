@@ -7,10 +7,15 @@ public class Solution extends Adventure {
         Map<String, Direction> turns = new HashMap<>();
         turns.put("L", Direction.LEFT);
         turns.put("R", Direction.RIGHT);
-        hero.step(3);
-        hero.turn(turns.get("R"));
-        hero.step(2);
-        hero.turn(turns.get("L"));
-        hero.step(3);
+        String[] route = {"R", "L"};
+        for (String key : route) {
+            while (hero.canStep()) {
+                hero.step();
+            }
+            hero.turn(turns.get(key));
+        }
+        while (hero.canStep()) {
+            hero.step();
+        }
     }
 }

@@ -15,20 +15,26 @@ public class Solution extends Adventure {
 
 class Straight implements Strategy {
     public void act(Hero hero) {
-        hero.step(3);
+        while (hero.canStep()) {
+            hero.step();
+        }
     }
 }
 
 class TurnRight implements Strategy {
     public void act(Hero hero) {
         hero.turn(Direction.RIGHT);
-        hero.step(3);
+        while (hero.canStep()) {
+            hero.step();
+        }
     }
 }
 
 class TurnLeft implements Strategy {
     public void act(Hero hero) {
         hero.turn(Direction.LEFT);
-        hero.step(3);
+        while (hero.canStep()) {
+            hero.step();
+        }
     }
 }

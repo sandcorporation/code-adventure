@@ -10,6 +10,63 @@
     "#####...E#",
     "##########"
   ],
+  "variants": [
+    {
+      "name": "8칸 더 긴 길, 보물이 다른 곳",
+      "map": [
+        "##########",
+        "#S....####",
+        "#####.####",
+        "#####.####",
+        "#####.####",
+        "#####.####",
+        "#####.####",
+        "#####.####",
+        "#####.####",
+        "#####.####",
+        "#####.####",
+        "#####.####",
+        "#####.T.E#",
+        "##########"
+      ],
+      "heroDir": "E",
+      "turnLimit": 28
+    },
+    {
+      "name": "4칸 더 긴 길, 보물이 다른 곳",
+      "map": [
+        "##########",
+        "#S....####",
+        "#####.####",
+        "#####.####",
+        "#####.####",
+        "#####.####",
+        "#####.####",
+        "#####.####",
+        "#####.T.E#",
+        "##########"
+      ],
+      "heroDir": "E",
+      "turnLimit": 24
+    },
+    {
+      "name": "7칸 더 긴 길, 보물이 다른 곳",
+      "map": [
+        "#############",
+        "#S.......####",
+        "########.####",
+        "########.####",
+        "########.####",
+        "########.####",
+        "########T####",
+        "########.####",
+        "########...E#",
+        "#############"
+      ],
+      "heroDir": "E",
+      "turnLimit": 27
+    }
+  ],
   "heroDir": "E",
   "turnLimit": 16,
   "stars": {
@@ -21,7 +78,7 @@
       ]
     }
   },
-  "startCode": "import kr.sandcorp.dungeon.*;\nimport java.util.*;\n\npublic class Solution extends Adventure {\n    @Override\n    public void run() {\n        Mover m = new Mover();\n        m.forward(hero, 4);\n        // 이어서 길을 따라가세요\n    }\n}\n\nclass Mover {\n    void forward(Hero hero, int n) {\n        // 여기를 채운다\n    }\n}\n",
+  "startCode": "import kr.sandcorp.dungeon.*;\nimport java.util.*;\n\npublic class Solution extends Adventure {\n    @Override\n    public void run() {\n        Mover m = new Mover();\n        m.forward(hero);\n        // 이어서 길을 따라가세요\n    }\n}\n\nclass Mover {\n    void forward(Hero hero) {\n        // 여기를 채운다\n    }\n}",
   "visible": "file",
   "api": [
     "hero.step",

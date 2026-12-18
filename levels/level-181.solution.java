@@ -7,12 +7,14 @@ public class Solution extends Adventure {
         Walker w = new Walker();
         w.go(hero);
         hero.turn(Direction.RIGHT);
-        hero.step(2);
+        w.go(hero);
     }
 }
 
 class Walker {
     void go(Hero hero) {
-        hero.step(6);
+        while (hero.canStep()) {
+            hero.step();
+        }
     }
 }

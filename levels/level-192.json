@@ -11,6 +11,58 @@
     "#######E#",
     "#########"
   ],
+  "variants": [
+    {
+      "name": "6칸 더 긴 길, 보물이 다른 곳",
+      "map": [
+        "###########",
+        "#S.....####",
+        "######.####",
+        "######.####",
+        "######.####",
+        "######.####",
+        "######.####",
+        "######T...#",
+        "#########.#",
+        "#########E#",
+        "###########"
+      ],
+      "heroDir": "E",
+      "turnLimit": 27
+    },
+    {
+      "name": "7칸 더 긴 길, 보물이 다른 곳",
+      "map": [
+        "############",
+        "#S......####",
+        "#######.####",
+        "#######.####",
+        "#######.####",
+        "#######.####",
+        "#######T####",
+        "#######....#",
+        "##########.#",
+        "##########E#",
+        "############"
+      ],
+      "heroDir": "E",
+      "turnLimit": 28
+    },
+    {
+      "name": "3칸 더 긴 길, 보물이 다른 곳",
+      "map": [
+        "############",
+        "#S...#######",
+        "####.#######",
+        "####......T#",
+        "##########.#",
+        "##########E#",
+        "############"
+      ],
+      "heroDir": "E",
+      "turnLimit": 24
+    }
+  ],
   "heroDir": "E",
   "turnLimit": 18,
   "stars": {
@@ -23,7 +75,7 @@
       ]
     }
   },
-  "startCode": "import kr.sandcorp.dungeon.*;\nimport java.util.*;\n\npublic class Solution extends Adventure {\n    @Override\n    public void run() {\n        String route = \"SSSRSSLSSSRSS\";\n        for (int i = 0; i < route.length(); i++) {\n            char c = route.charAt(i);\n            if (c == 'S') {\n                hero.step();\n            }\n            // 'R' 과 'L' 도 처리한다\n        }\n    }\n}\n",
+  "startCode": "import kr.sandcorp.dungeon.*;\nimport java.util.*;\n\npublic class Solution extends Adventure {\n    @Override\n    public void run() {\n        String route = \"\";  // W = 벽까지 걷기, R = 오른쪽으로 돌기, L = 왼쪽으로 돌기\n        for (int i = 0; i < route.length(); i++) {\n            char c = route.charAt(i);\n            // 글자에 맞는 행동을 한다\n        }\n    }\n}",
   "visible": "file",
   "api": [
     "hero.step",

@@ -5,11 +5,11 @@ public class Solution extends Adventure {
     @Override
     public void run() {
         Strategy patient = new Patient();
-        for (int i = 0; i < 7; i++) {
+        while (hero.canStep()) {
             patient.act(hero);
         }
         hero.turn(Direction.RIGHT);
-        for (int i = 0; i < 5; i++) {
+        while (hero.canStep()) {
             patient.act(hero);
         }
     }

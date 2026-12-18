@@ -10,6 +10,8 @@ public class Solution extends Adventure {
             hero.rest(2);
             seen = hero.scanMap();
         }
-        hero.step(7);
+        while (hero.canStep()) {
+            hero.step();
+        }
     }
 }
