@@ -1,0 +1,114 @@
+{
+  "schema": 1,
+  "id": "level-152",
+  "title": "두 건널목",
+  "map": [
+    "################",
+    "################",
+    "######..########",
+    "#S......T.....E#",
+    "###########..###",
+    "################"
+  ],
+  "heroDir": "E",
+  "turnLimit": 22,
+  "sight": 3,
+  "monsters": [
+    {
+      "id": "m1",
+      "path": [
+        [
+          6,
+          2
+        ],
+        [
+          6,
+          3
+        ],
+        [
+          7,
+          3
+        ],
+        [
+          7,
+          2
+        ]
+      ],
+      "mode": "loop"
+    },
+    {
+      "id": "m2",
+      "path": [
+        [
+          11,
+          3
+        ],
+        [
+          12,
+          3
+        ],
+        [
+          12,
+          4
+        ],
+        [
+          11,
+          4
+        ]
+      ],
+      "mode": "loop"
+    }
+  ],
+  "stars": {
+    "escape": true,
+    "treasure": true,
+    "code": {
+      "uses": [
+        "array",
+        "foreach",
+        "method"
+      ]
+    }
+  },
+  "startCode": "public void run() {\n    int[] gates = new int[]{5, 10};\n    int[] sides = new int[]{-1, 1};\n    // 건널목 앞까지 걸어가 cross(쪽) 으로 건넌다. 마지막은 출구까지\n}\n\nvoid cross(int side) {\n    // 순찰병이 (오른쪽 한 칸, 세로로 side 칸) 에 있으면 기다린다. 없으면 두 칸 건넌다\n}",
+  "visible": "method",
+  "api": [
+    "hero.step",
+    "hero.turn",
+    "hero.turnLeft",
+    "hero.turnRight",
+    "Direction",
+    "for",
+    "if",
+    "else",
+    "hero.isBlocked",
+    "hero.canStep",
+    "hero.isTrapAhead",
+    "hero.isEnemyAhead",
+    "while",
+    "do",
+    "nested",
+    "break",
+    "continue",
+    "variable",
+    "operator",
+    "compare",
+    "logic",
+    "switch",
+    "hero.getX",
+    "hero.getY",
+    "hero.getFacing",
+    "hero.getTurn",
+    "Compass",
+    "method",
+    "params",
+    "return",
+    "array",
+    "foreach",
+    "hero.scan",
+    "Enemy",
+    "Enemy.getX",
+    "Enemy.getY",
+    "Enemy.getDistance"
+  ]
+}

@@ -1,0 +1,134 @@
+{
+  "schema": 1,
+  "id": "level-159",
+  "title": "건널목 지도",
+  "map": [
+    "###########",
+    "#######.###",
+    "#######.###",
+    "#S........#",
+    "#######.#.#",
+    "#######.#.#",
+    "#########.#",
+    "#####.###.#",
+    "#####.###.#",
+    "###T......#",
+    "###.#.#####",
+    "###.#.#####",
+    "###.#######",
+    "###E#######",
+    "###########"
+  ],
+  "heroDir": "E",
+  "turnLimit": 34,
+  "sight": 3,
+  "monsters": [
+    {
+      "id": "m1",
+      "path": [
+        [
+          7,
+          1
+        ],
+        [
+          7,
+          2
+        ],
+        [
+          7,
+          3
+        ],
+        [
+          7,
+          4
+        ],
+        [
+          7,
+          5
+        ]
+      ]
+    },
+    {
+      "id": "m2",
+      "path": [
+        [
+          5,
+          11
+        ],
+        [
+          5,
+          10
+        ],
+        [
+          5,
+          9
+        ],
+        [
+          5,
+          8
+        ],
+        [
+          5,
+          7
+        ]
+      ]
+    }
+  ],
+  "stars": {
+    "escape": true,
+    "treasure": true,
+    "code": {
+      "uses": [
+        "array",
+        "method"
+      ]
+    }
+  },
+  "startCode": "public void run() {\n    int[] lens = new int[]{8, 6, 6, 4};\n    Direction[] turns = new Direction[]{Direction.RIGHT, Direction.RIGHT, Direction.LEFT};\n    // 길은 두 배열에 있다. 한 칸씩 가는 walk(n) 을 만들어, 앞에 순찰병이 올 때는 기다린다\n}",
+  "visible": "method",
+  "api": [
+    "hero.step",
+    "hero.turn",
+    "hero.turnLeft",
+    "hero.turnRight",
+    "Direction",
+    "for",
+    "if",
+    "else",
+    "hero.isBlocked",
+    "hero.canStep",
+    "hero.isTrapAhead",
+    "hero.isEnemyAhead",
+    "while",
+    "do",
+    "nested",
+    "break",
+    "continue",
+    "variable",
+    "operator",
+    "compare",
+    "logic",
+    "switch",
+    "hero.getX",
+    "hero.getY",
+    "hero.getFacing",
+    "hero.getTurn",
+    "Compass",
+    "method",
+    "params",
+    "return",
+    "array",
+    "foreach",
+    "hero.scan",
+    "Enemy",
+    "Enemy.getX",
+    "Enemy.getY",
+    "Enemy.getDistance",
+    "List",
+    "ArrayList",
+    "List.size",
+    "List.get",
+    "List.add",
+    "hero.scanList"
+  ]
+}

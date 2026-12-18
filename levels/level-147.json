@@ -1,0 +1,60 @@
+{
+  "schema": 1,
+  "id": "level-147",
+  "title": "두 줄 지도",
+  "map": [
+    "###########",
+    "#S...######",
+    "####.######",
+    "##...######",
+    "##.####...#",
+    "##.####.#.#",
+    "##.....T#.#",
+    "#########E#",
+    "###########"
+  ],
+  "heroDir": "E",
+  "turnLimit": 30,
+  "stars": {
+    "escape": true,
+    "treasure": true,
+    "code": {
+      "maxLines": 8
+    }
+  },
+  "startCode": "public void run() {\n    int[] lens = new int[]{3, 2, 2, 3, 5, 2, 2, 3};\n    Direction[] turns = new Direction[]{Direction.RIGHT, Direction.RIGHT, Direction.LEFT, Direction.LEFT, Direction.LEFT, Direction.RIGHT, Direction.RIGHT};\n    // lens[i] 칸 걷고 turns[i] 쪽으로 돈다. 마지막 구간은 돌지 않는다\n}",
+  "visible": "method",
+  "api": [
+    "hero.step",
+    "hero.turn",
+    "hero.turnLeft",
+    "hero.turnRight",
+    "Direction",
+    "for",
+    "if",
+    "else",
+    "hero.isBlocked",
+    "hero.canStep",
+    "hero.isTrapAhead",
+    "hero.isEnemyAhead",
+    "while",
+    "do",
+    "nested",
+    "break",
+    "continue",
+    "variable",
+    "operator",
+    "compare",
+    "logic",
+    "switch",
+    "hero.getX",
+    "hero.getY",
+    "hero.getFacing",
+    "hero.getTurn",
+    "Compass",
+    "method",
+    "params",
+    "return",
+    "array"
+  ]
+}
