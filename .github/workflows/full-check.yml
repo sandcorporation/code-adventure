@@ -178,10 +178,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with: { ref: main }
-      - uses: actions/setup-java@v4
-        with: { distribution: temurin, java-version: 21, cache: gradle }
       - uses: actions/setup-node@v4
-        with: { node-version: 22, cache: npm, cache-dependency-path: web/package-lock.json }
+        with: { node-version: 22 }
       # 실행기 산출물은 Docker 안에서 받지 않는다(teavm.org 가 러너에 html 을 줄 때가 있다): release.yml 의 이미지 잡과 같이 캐시 → 받기 → 고정 소스 빌드
       - id: runner-cache
         uses: actions/cache@v4
@@ -193,6 +191,10 @@ jobs:
         with: { distribution: temurin, java-version: 25 }
       - name: 실행기 산출물 준비(캐시가 비면 받고, 못 받으면 직접 빌드)
         run: node web/scripts/prepare-runner.mjs --build-on-failure
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21, cache: gradle }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: web/package-lock.json }
       - uses: docker/setup-buildx-action@v3
       # release.yml 의 이미지 잡과 같은 캐시를 쓴다
       - uses: docker/build-push-action@v6
