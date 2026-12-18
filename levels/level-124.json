@@ -20,7 +20,7 @@
       ]
     }
   },
-  "startCode": "int walkToWall() {\n    int n = 0;\n    while (hero.canStep()) {\n        hero.step();\n        n++;\n    }\n}\n\npublic void run() {\n    int n = walkToWall();\n    hero.turn(Direction.LEFT);\n    hero.turn(Direction.LEFT);\n    hero.step(n / 2);\n    hero.turn(Direction.LEFT);\n    hero.step(2);\n}",
+  "startCode": "int walkToWall() {\n    int n = 0;\n    while (hero.canStep()) {\n        hero.step();\n        n++;\n    }\n}\n\npublic void run() {\n    int n = walkToWall();\n    // 돌아서 절반만 되돌아오세요\n}",
   "visible": "method",
   "api": [
     "hero.step",

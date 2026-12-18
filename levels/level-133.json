@@ -21,7 +21,7 @@
       ]
     }
   },
-  "startCode": "int toX(int x) {\n    return hero.getX() - x;\n}\n\nint toY(int y) {\n    return y - hero.getY();\n}\n\npublic void run() {\n    hero.step(toX(6));\n    hero.turn(Direction.RIGHT);\n    hero.step(toY(4));\n    hero.turn(Direction.LEFT);\n    hero.step(toX(9));\n}",
+  "startCode": "int toX(int x) {\n    return hero.getX() - x;\n}\n\nint toY(int y) {\n    return y - hero.getY();\n}\n\npublic void run() {\n    hero.step(toX(6));\n    hero.turn(Direction.RIGHT);\n    // 이어서 길을 따라가세요\n}",
   "visible": "method",
   "api": [
     "hero.step",

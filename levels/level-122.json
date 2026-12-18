@@ -24,7 +24,7 @@
       ]
     }
   },
-  "startCode": "int twice(int n) {\n    return 0;   // n 의 두 배를 돌려주세요\n}\n\npublic void run() {\n    hero.step(twice(2));\n    hero.turn(Direction.RIGHT);\n    hero.step(twice(3));\n    hero.turn(Direction.LEFT);\n    hero.step(twice(1));\n}",
+  "startCode": "int twice(int n) {\n    return 0;   // n 의 두 배를 돌려주세요\n}\n\npublic void run() {\n    hero.step(twice(2));\n    hero.turn(Direction.RIGHT);\n    // 이어서 길을 따라가세요\n}",
   "visible": "method",
   "api": [
     "hero.step",

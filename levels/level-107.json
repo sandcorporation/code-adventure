@@ -21,7 +21,7 @@
       ]
     }
   },
-  "startCode": "void corner(int n) {\n    hero.step(n);\n    hero.turn(Direction.LEFT);\n}\n\npublic void run() {\n    corner(4);\n    corner(3);\n    corner(2);\n    hero.step(1);\n}",
+  "startCode": "void corner(int n) {\n    hero.step(n);\n    hero.turn(Direction.LEFT);\n}\n\npublic void run() {\n    corner(4);\n    // 이어서 길을 따라가세요\n}",
   "visible": "method",
   "api": [
     "hero.step",

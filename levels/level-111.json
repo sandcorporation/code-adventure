@@ -20,7 +20,7 @@
       ]
     }
   },
-  "startCode": "void walkTurn(int n, Direction d) {\n    hero.step(n);\n    hero.turn(Direction.RIGHT);\n}\n\npublic void run() {\n    walkTurn(3, Direction.RIGHT);\n    walkTurn(2, Direction.LEFT);\n    walkTurn(3, Direction.LEFT);\n    walkTurn(2, Direction.RIGHT);\n    hero.step(2);\n}",
+  "startCode": "void walkTurn(int n, Direction d) {\n    hero.step(n);\n    hero.turn(Direction.RIGHT);\n}\n\npublic void run() {\n    walkTurn(3, Direction.RIGHT);\n    // 이어서 길을 따라가세요\n}",
   "visible": "method",
   "api": [
     "hero.step",

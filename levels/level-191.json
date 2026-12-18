@@ -21,7 +21,7 @@
       ]
     }
   },
-  "startCode": "import kr.sandcorp.dungeon.*;\nimport java.util.*;\n\npublic class Solution extends Adventure {\n    @Override\n    public void run() {\n        String route = \"SSSSRSS\";\n        for (int i = 0; i < route.length; i++) {\n            char c = route.charAt(i);\n            if (c == 'S') {\n                hero.step();\n            } else if (c == 'R') {\n                hero.turn(Direction.RIGHT);\n            }\n        }\n    }\n}\n",
+  "startCode": "import kr.sandcorp.dungeon.*;\nimport java.util.*;\n\npublic class Solution extends Adventure {\n    @Override\n    public void run() {\n        String route = \"SSSSRSS\";\n        for (int i = 0; i < route.length; i++) {\n            char c = route.charAt(i);\n            if (c == 'S') {\n                hero.step();\n            } else if (c == 'R') {\n                // 오른쪽으로 돈다\n            }\n        }\n    }\n}\n",
   "visible": "file",
   "api": [
     "hero.step",

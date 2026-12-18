@@ -21,7 +21,7 @@
       ]
     }
   },
-  "startCode": "import kr.sandcorp.dungeon.*;\nimport java.util.*;\n\npublic class Solution extends Adventure {\n    @Override\n    public void run() {\n        Mover m = new Mover();\n        m.forward(hero, 4);\n        hero.turn(Direction.RIGHT);\n        m.forward(hero, 3);\n        hero.turn(Direction.LEFT);\n        m.forward(hero, 3);\n    }\n}\n\nclass Mover {\n    void forward(Hero hero, int n) {\n        // 여기를 채운다\n    }\n}\n",
+  "startCode": "import kr.sandcorp.dungeon.*;\nimport java.util.*;\n\npublic class Solution extends Adventure {\n    @Override\n    public void run() {\n        Mover m = new Mover();\n        m.forward(hero, 4);\n        // 이어서 길을 따라가세요\n    }\n}\n\nclass Mover {\n    void forward(Hero hero, int n) {\n        // 여기를 채운다\n    }\n}\n",
   "visible": "file",
   "api": [
     "hero.step",

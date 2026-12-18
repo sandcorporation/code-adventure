@@ -22,7 +22,7 @@
       ]
     }
   },
-  "startCode": "void walk(int n) {\n    // 여기를 채우세요\n}\n\npublic void run() {\n    walk(4);\n    hero.turn(Direction.LEFT);\n    walk(2);\n    hero.turn(Direction.LEFT);\n    walk(4);\n    hero.turn(Direction.RIGHT);\n    walk(2);\n}",
+  "startCode": "void walk(int n) {\n    // 여기를 채우세요\n}\n\npublic void run() {\n    walk(4);\n    hero.turn(Direction.LEFT);\n    // 이어서 길을 따라가세요\n}",
   "visible": "method",
   "api": [
     "hero.step",

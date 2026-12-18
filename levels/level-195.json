@@ -20,7 +20,7 @@
       ]
     }
   },
-  "startCode": "import kr.sandcorp.dungeon.*;\nimport java.util.*;\n\npublic class Solution extends Adventure {\n    @Override\n    public void run() {\n        Map<String, Direction> turns = new HashMap<>();\n        turns.put(\"L\", Direction.LEFT);\n        turns.put(\"R\", Direction.RIGHT);\n        hero.step(3);\n        hero.turn(turns.get(\"R\"));\n        hero.step(2);\n        hero.turn(turns.get(\"l\"));\n        hero.step(3);\n    }\n}\n",
+  "startCode": "import kr.sandcorp.dungeon.*;\nimport java.util.*;\n\npublic class Solution extends Adventure {\n    @Override\n    public void run() {\n        Map<String, Direction> turns = new HashMap<>();\n        turns.put(\"L\", Direction.LEFT);\n        turns.put(\"R\", Direction.RIGHT);\n        hero.step(3);\n        // 이어서 길을 따라간다\n    }\n}\n",
   "visible": "file",
   "api": [
     "hero.step",

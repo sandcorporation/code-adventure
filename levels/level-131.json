@@ -36,7 +36,7 @@
       ]
     }
   },
-  "startCode": "// 문마다 시작 시각(phase)이 달라요. 그만큼 더해서 따져 보세요.\nboolean doorSafe(int phase) {\n    return (hero.getTurn() + 0) % 4 != 2;\n}\n\npublic void run() {\n    hero.step(2);\n    while (!doorSafe(0)) {\n        hero.rest(2);\n    }\n    hero.step(4);\n    while (!doorSafe(2)) {\n        hero.rest(2);\n    }\n    hero.step(4);\n}",
+  "startCode": "// 문마다 시작 시각(phase)이 달라요. 그만큼 더해서 따져 보세요.\nboolean doorSafe(int phase) {\n    return (hero.getTurn() + 0) % 4 != 2;\n}\n\npublic void run() {\n    hero.step(2);\n    while (!doorSafe(0)) {\n        hero.rest(2);\n    }\n    // 이어서 길을 따라가세요\n}",
   "visible": "method",
   "api": [
     "hero.step",
