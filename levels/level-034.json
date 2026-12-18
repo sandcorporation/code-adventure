@@ -88,5 +88,8 @@
       "mode": "pingpong",
       "id": "m2"
     }
-  ]
+  ],
+  "hints": {
+    "skeleton": "for (int i = 0; i < ▮; i++) {\n    hero.rest(▮);\n    hero.step();\n}"
+  }
 }

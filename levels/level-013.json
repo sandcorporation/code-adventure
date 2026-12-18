@@ -39,6 +39,7 @@
     "Direction"
   ],
   "hints": {
-    "line": "앞이 막혀 있으면 모험가는 그 자리에서 기다리고, 그 걸음도 n칸에 셉니다."
+    "line": "앞이 막혀 있으면 모험가는 그 자리에서 기다리고, 그 걸음도 n칸에 셉니다.",
+    "skeleton": "hero.step(▮);\nhero.turn(▮);\nhero.step(▮);\nhero.turn(▮);\nhero.step(▮);"
   }
 }

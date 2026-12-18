@@ -2,7 +2,7 @@
 //
 // 뒤 티켓이 붙는 자리:
 //  - 한 턴 실행·되감기(#14): 재생은 `player`(Player)가 한다. 키는 onKey 의 `phase` 에 맞는 갈래에 더한다.
-//  - 숨은 던전·힌트(#15): 결과 화면의 `actions`·`notes`(showResult) 와 `hints`(단계 데이터)를 쓴다.
+//  - 진행 규칙(#15): 열림·힌트 판정은 rules.ts, 이 화면은 힌트 화면(hint)과 결과 화면의 열림 소식·숨은 던전 들어가기만 붙인다.
 //  - 진도 저장(#17): ctx.record 한 곳. 이 화면은 저장소가 무엇인지 모른다.
 import { Editor, RUN_EVENT, type RunDetail } from "../editor.ts";
 import { readApiTable } from "../api-table.ts";
@@ -12,19 +12,23 @@ import { toEditorLine } from "../diagnostics-ko.ts";
 import { startPose, type Trace as ViewTrace } from "../trace.ts";
 import type { Trace } from "../runner/types.ts";
 import { el, keyHint } from "./dom.ts";
-import { chapterOf, CHAPTERS, levelLabel, levelNumber, type LevelJson, type StarKind } from "./levels.ts";
+import { chapterOf, CHAPTERS, levelLabel, levelNumber, levelNumberId, type LevelJson, type StarKind } from "./levels.ts";
 import { playOnce } from "./play.ts";
 import { previewTrace, toLevelData } from "./preview.ts";
 import { buildResult, goalLines } from "./result.ts";
 import { ResultView, type ResultAction } from "./result-view.ts";
+import { callTeacher, hintCards, pointLine, type PointedLine } from "./hints.ts";
+import { HintView } from "./hint-view.ts";
+import { chapterComplete, hiddenChapterOf, hiddenLevelId, hintState, unlockNews } from "./rules.ts";
+import type { Progress } from "./progress.ts";
 import { nextAfter } from "./unlock.ts";
 import type { AppContext, Screen } from "./screen.ts";
 
 /** 재생 속도(초당 턴 수). */
 const PLAYBACK_SPEED = 4;
 
-/** idle 글 쓰는 중 · busy 컴파일·실행 중 · playing 재생 중 · stepping 한 턴씩(F10 앞으로, F9 되감기) · result 결과 화면 */
-type Phase = "idle" | "busy" | "playing" | "stepping" | "result";
+/** idle 글 쓰는 중 · busy 컴파일·실행 중 · playing 재생 중 · stepping 한 턴씩(F10 앞으로, F9 되감기) · result 결과 화면 · hint 힌트 화면 */
+type Phase = "idle" | "busy" | "playing" | "stepping" | "result" | "hint";
 
 export interface ReplayOptions {
   /** 시험용: 실행 없이 이 Trace 를 바로 재생한다(진도·결과 화면 없음) */
@@ -45,6 +49,13 @@ export class LevelScreen implements Screen {
   private player: Player;
   private phase: Phase = "idle";
   private result: ResultView | null = null;
+  private hint: HintView | null = null;
+  private readonly hintKey = keyHint(["Alt", "H"], "힌트");
+  /** 마지막 실행: 실행 전 진도 · 학생 파일 글 · 막힌 줄 */
+  private before: Progress;
+  private lastSource = "";
+  private pointed: PointedLine | null = null;
+  private aiText: string | null = null;
   private raf = 0;
   private last = performance.now();
   private disposed = false;
@@ -55,6 +66,8 @@ export class LevelScreen implements Screen {
     this.player = new Player(previewTrace(level) as ViewTrace, hasMap ? startPose(toLevelData(level)) : { x: 0, y: 0, dir: "E" });
     this.player.setSpeed(PLAYBACK_SPEED);
     this.editor = new Editor(level);
+    this.before = ctx.progress();
+    this.hintKey.hidden = true;
 
     // 3D 장면
     if (hasMap) this.stage = new Stage(this.view, toLevelData(level), this.player);
@@ -156,7 +169,7 @@ export class LevelScreen implements Screen {
 
   private runBar(): HTMLElement {
     const bar = el("div", "runbar");
-    bar.append(keyHint(["Tab"], "자동완성"), keyHint(["F10"], "한 턴"), keyHint(["F9"], "되감기"), keyHint(["Esc"], "단계 지도"));
+    bar.append(keyHint(["Tab"], "자동완성"), keyHint(["F10"], "한 턴"), keyHint(["F9"], "되감기"), keyHint(["Esc"], "단계 지도"), this.hintKey);
     bar.append(el("div", "grow"));
     this.runButton.type = "button";
     this.runButton.append("실행 ", el("kbd", "", "Ctrl"), "+", el("kbd", "", "Enter"));
@@ -215,8 +228,14 @@ export class LevelScreen implements Screen {
   private async finishRun(trace: Trace, step: boolean): Promise<void> {
     const stars: Partial<Record<StarKind, "earned" | "missed" | "pending">> = {};
     for (const k of ["escape", "treasure", "code"] as const) stars[k] = trace.stars[k];
+    this.before = this.ctx.progress();
+    const shown = this.editor.shownRange();
+    this.lastSource = this.editor.source();
+    this.pointed = pointLine(trace.turns, this.lastSource, shown.start);
+    this.aiText = null;
     await this.ctx.record({ levelId: this.level.id, stars });
     if (this.disposed) return;
+    this.syncHintKey();
     this.runButton.disabled = false;
     if (step) this.startStepping(trace as unknown as ViewTrace);
     else this.startPlayback(trace as unknown as ViewTrace);
@@ -302,8 +321,19 @@ export class LevelScreen implements Screen {
       this.backToEditing();
       this.setStatus("");
     };
-    const toMap = () => this.ctx.go({ name: "map", chapter: n === null ? undefined : (chapterOf(n) ?? undefined) });
+    const chapter = n === null ? null : (chapterOf(n) ?? hiddenChapterOf(n));
+    const toMap = () => this.ctx.go({ name: "map", chapter: chapter ?? undefined });
     const actions: ResultAction[] = [{ keys: ["Escape"], kbd: "Esc", label: "단계 지도", run: toMap }];
+    const notes: string[] = [];
+    // 열림 소식: 이번 실행으로 새로 열린 보스방·완주 배지·숨은 던전
+    const news = unlockNews(this.ctx.catalog, this.before, progress);
+    for (const b of news.boss) notes.push(`보스방이 열렸어요 · ${levelLabelOf(b)}`);
+    const dungeon = chapter !== null && hiddenChapterOf(n ?? 0) === null && chapterComplete(this.ctx.catalog, progress, chapter) ? this.ctx.catalog.get(hiddenLevelId(chapter)) : undefined;
+    for (const c of news.badges) notes.push(`${CHAPTERS[c - 1].name} 완주 배지를 받았어요${c === chapter && dungeon ? " · 숨은 던전이 열렸어요" : ""}`);
+    if (dungeon) actions.push({ keys: ["d"], kbd: "D", label: "숨은 던전", run: () => this.ctx.go({ name: "level", id: dungeon.id }) });
+    if (!model.escaped && hintState(progress, this.level.id).available) {
+      actions.push({ keys: ["h"], kbd: "H", label: "힌트", run: () => { retry(); this.openHint(); } });
+    }
     if (next) {
       actions.push({ keys: ["r"], kbd: "R", label: "다시", run: retry });
       actions.push({ keys: ["Enter"], kbd: "Enter", label: "다음", primary: true, run: () => this.ctx.go({ name: "level", id: next.id }) });
@@ -314,7 +344,7 @@ export class LevelScreen implements Screen {
       actions.push({ keys: ["r", "Enter"], kbd: "R", label: "다시", primary: true, run: retry });
     }
     this.phase = "result";
-    this.result = new ResultView({ title: `${levelLabel(this.level.id)} · ${this.level.title}`, model, actions });
+    this.result = new ResultView({ title: `${levelLabel(this.level.id)} · ${this.level.title}`, model, notes, actions });
     this.view.append(this.result.root);
     this.result.focus();
     this.setStatus("");
@@ -391,11 +421,26 @@ export class LevelScreen implements Screen {
       }
       return;
     }
+    if (this.phase === "hint") {
+      if (e.key === "Escape" || e.key === "Enter") {
+        e.preventDefault();
+        this.closeHint();
+      } else if (!e.ctrlKey && !e.altKey && !e.metaKey && e.key.toLowerCase() === "h") {
+        e.preventDefault();
+        void this.revealNext();
+      }
+      return;
+    }
     if (this.phase === "busy") return;
     if (e.key === "F10") {
       e.preventDefault();
       if (this.replay) this.startStepping(this.replay.trace as ViewTrace);
       else void this.run(this.editor.source(), true);
+      return;
+    }
+    if (e.code === "KeyH" && e.altKey && !e.ctrlKey && !e.metaKey && this.phase === "idle") {
+      e.preventDefault();
+      this.openHint();
       return;
     }
     if (e.key === "Escape" && !e.ctrlKey && !e.altKey && !e.metaKey) {
@@ -405,10 +450,64 @@ export class LevelScreen implements Screen {
     }
   }
 
+  // ── 힌트 ──────────────────────────────────────────────
+
+  private syncHintKey(): void {
+    this.hintKey.hidden = !hintState(this.ctx.progress(), this.level.id).available;
+  }
+
+  /** 힌트 화면을 연다. 처음 열 때는 1단계(줄 짚기)가 열린다. */
+  private openHint(): void {
+    if (this.phase !== "idle" || !hintState(this.ctx.progress(), this.level.id).available) return;
+    this.phase = "hint";
+    this.editor.blur();
+    void this.revealNext(true);
+  }
+
+  private async revealNext(first = false): Promise<void> {
+    const before = hintState(this.ctx.progress(), this.level.id);
+    if (before.next !== null && (!first || before.opened === 0)) {
+      await this.ctx.revealHint(this.level.id);
+      if (before.next === "teacher") callTeacher({ levelId: this.level.id, fails: before.fails });
+      if (before.next === "line") void this.askAi();
+    } else if (first && before.opened >= 1 && this.aiText === null) {
+      void this.askAi();
+    }
+    if (this.disposed) return;
+    this.renderHint();
+  }
+
+  private async askAi(): Promise<void> {
+    const text = await this.ctx.hintProvider.hint({ levelId: this.level.id, source: this.lastSource || this.editor.source(), line: this.pointed?.line ?? null });
+    if (this.disposed || text === null || this.phase !== "hint") return;
+    this.aiText = text;
+    this.renderHint();
+  }
+
+  private renderHint(): void {
+    const s = hintState(this.ctx.progress(), this.level.id);
+    this.hint?.root.remove();
+    this.hint = new HintView(hintCards(this.level, s.opened, this.pointed, this.aiText), s.next !== null);
+    this.hint.closeButton.onclick = () => this.closeHint();
+    this.view.append(this.hint.root);
+    this.hint.focus();
+  }
+
+  private closeHint(): void {
+    this.hint?.root.remove();
+    this.hint = null;
+    this.phase = "idle";
+    this.editor.focus();
+  }
+
   dispose(): void {
     this.disposed = true;
     cancelAnimationFrame(this.raf);
     document.removeEventListener("keydown", this.onKeyBound);
     this.stage?.dispose();
   }
+}
+
+function levelLabelOf(n: number): string {
+  return levelLabel(levelNumberId(n));
 }

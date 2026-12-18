@@ -60,5 +60,8 @@
       "mode": "pingpong",
       "id": "m1"
     }
-  ]
+  ],
+  "hints": {
+    "skeleton": "hero.step(▮);\nfor (int i = 0; i < ▮; i++) {\n    hero.rest(▮);\n    hero.turnRight();\n    hero.step(▮);\n    hero.turnRight();\n    hero.step(▮);\n    hero.turnLeft();\n    hero.step(▮);\n    hero.turnLeft();\n    hero.step(▮);\n}"
+  }
 }

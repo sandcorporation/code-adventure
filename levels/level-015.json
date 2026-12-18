@@ -35,5 +35,8 @@
     "hero.rest",
     "Direction"
   ],
-  "newApi": ["hero.rest"]
+  "newApi": ["hero.rest"],
+  "hints": {
+    "skeleton": "hero.step(▮);\nhero.rest(▮);\nhero.rest(▮);\nhero.step(▮);"
+  }
 }

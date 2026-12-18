@@ -15,5 +15,8 @@
   "startCode": "public void run() {\n    for (int i = 0; i < 12; i++) {\n        if (hero.isBlocked()) {\n            hero.turnLeft();\n        }\n        hero.step();\n    }\n}",
   "visible": "run",
   "api": ["hero.step", "hero.turn", "hero.turnLeft", "hero.turnRight", "hero.rest", "Direction", "for", "if", "hero.isBlocked"],
-  "newApi": ["if", "hero.isBlocked"]
+  "newApi": ["if", "hero.isBlocked"],
+  "hints": {
+    "skeleton": "for (int i = 0; i < ▮; i++) {\n    if (▮) {\n        hero.turnRight();\n    }\n    hero.step();\n}"
+  }
 }

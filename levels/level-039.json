@@ -78,5 +78,8 @@
       "off": 3,
       "phase": 3
     }
-  ]
+  ],
+  "hints": {
+    "skeleton": "for (int i = 0; i < ▮; i++) {\n    hero.rest(▮);\n    hero.turn(▮);\n    hero.step(▮);\n    hero.turn(▮);\n    hero.step(▮);\n}\nfor (int i = 0; i < ▮; i++) {\n    hero.rest(▮);\n    hero.turn(▮);\n    hero.step(▮);\n    hero.turn(▮);\n    hero.step(▮);\n}"
+  }
 }

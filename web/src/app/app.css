@@ -93,3 +93,11 @@ select.btn { padding: 5px 8px; }
 .row.miss { color: var(--acc); font-weight: 600; }
 .row.note { color: var(--dim); }
 .card .act { display: flex; gap: 8px; justify-content: flex-end; margin-top: 18px; }
+
+/* 힌트 */
+.hintcard { width: 420px; }
+.step { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; line-height: 1.6; }
+.step b { display: block; font-size: 12px; color: var(--dim); font-weight: 600; }
+.step pre { margin: 6px 0 0; font: 13px/1.5 ui-monospace, monospace; white-space: pre-wrap; }
+.step .hintbody { white-space: pre-line; }
+.step.lock { color: var(--dim); background: var(--muted); border-color: transparent; }

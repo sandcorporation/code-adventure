@@ -2,6 +2,7 @@
 import { applyTheme, currentTheme, nextTheme, themeKeys, themeName } from "../theme.ts";
 import type { Runner } from "../runner/types.ts";
 import { el, isTyping } from "./dom.ts";
+import { offHintProvider, type HintProvider } from "./hints.ts";
 import { LevelScreen } from "./level-screen.ts";
 import type { Catalog, LevelJson } from "./levels.ts";
 import type { Trace as ViewTrace } from "../trace.ts";
@@ -9,6 +10,7 @@ import { MapScreen } from "./map-screen.ts";
 import { emptyProgress, type Progress, type ProgressStore } from "./progress.ts";
 import { parseRoute, routeHref, sameRoute, type Route } from "./router.ts";
 import type { AppContext, Screen } from "./screen.ts";
+import { canEnter } from "./rules.ts";
 import { StartScreen } from "./start-screen.ts";
 
 export interface AppDeps {
@@ -16,6 +18,8 @@ export interface AppDeps {
   catalog: Catalog;
   runner: Runner;
   store: ProgressStore;
+  /** 없으면 AI 힌트를 끈다 */
+  hintProvider?: HintProvider;
 }
 
 export class App implements AppContext {
@@ -23,6 +27,7 @@ export class App implements AppContext {
   readonly catalog: Catalog;
   readonly runner: Runner;
   readonly store: ProgressStore;
+  readonly hintProvider: HintProvider;
   private current: Progress = emptyProgress();
   private screen: Screen | null = null;
   private route: Route | null = null;
@@ -34,12 +39,18 @@ export class App implements AppContext {
     this.catalog = deps.catalog;
     this.runner = deps.runner;
     this.store = deps.store;
+    this.hintProvider = deps.hintProvider ?? offHintProvider;
   }
 
   progress = (): Progress => this.current;
 
   record: ProgressStore["record"] = async (run) => {
     this.current = await this.store.record(run);
+    return this.current;
+  };
+
+  revealHint: ProgressStore["revealHint"] = async (levelId) => {
+    this.current = await this.store.revealHint(levelId);
     return this.current;
   };
 
@@ -104,6 +115,11 @@ export class App implements AppContext {
     this.screen?.dispose();
     this.screen = null;
     const level = route.name === "level" ? this.catalog.get(route.id) : undefined;
+    // 숨은 던전은 챕터를 3별로 끝낸 뒤에만 들어간다(주소를 쳐서 들어오는 길도 막는다)
+    if (route.name === "level" && !canEnter(this.catalog, this.current, route.id)) {
+      this.go({ name: "map" });
+      return;
+    }
     let screen: Screen;
     if (route.name === "level" && level) screen = new LevelScreen(this, level);
     else if (route.name === "map" || route.name === "level") screen = new MapScreen(this, route.name === "map" ? route.chapter : undefined, route.name === "level" ? route.id : undefined);

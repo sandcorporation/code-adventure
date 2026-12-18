@@ -45,5 +45,8 @@
     "hero.turnRight",
     "hero.rest",
     "Direction"
-  ]
+  ],
+  "hints": {
+    "skeleton": "hero.step(▮);\nhero.rest(▮);\nhero.turn(▮);\nhero.step(▮);\nhero.turn(▮);\nhero.turn(▮);\nhero.turn(▮);\nhero.step(▮);"
+  }
 }

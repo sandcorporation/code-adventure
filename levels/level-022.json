@@ -35,5 +35,8 @@
     "hero.rest",
     "Direction",
     "for"
-  ]
+  ],
+  "hints": {
+    "skeleton": "for (int i = 0; i < ▮; i++) {\n    hero.turnRight();\n    hero.step(▮);\n    hero.turnLeft();\n    hero.step(▮);\n}"
+  }
 }

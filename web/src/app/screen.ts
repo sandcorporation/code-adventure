@@ -1,3 +1,4 @@
+import type { HintProvider } from "./hints.ts";
 import type { Catalog } from "./levels.ts";
 import type { Progress, ProgressStore } from "./progress.ts";
 import type { Route } from "./router.ts";
@@ -13,6 +14,10 @@ export interface AppContext {
   progress(): Progress;
   /** 실행 결과를 저장하고 새 진도를 받는다 */
   record: ProgressStore["record"];
+  /** 힌트를 한 단계 더 열고 새 진도를 받는다 */
+  revealHint: ProgressStore["revealHint"];
+  /** AI 힌트 제공자(기본은 끔) */
+  hintProvider: HintProvider;
   go(route: Route): void;
   /** 위 막대의 경로 글 */
   setCrumb(text: string): void;

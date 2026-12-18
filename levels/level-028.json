@@ -64,5 +64,8 @@
       "closed": 2,
       "phase": 3
     }
-  ]
+  ],
+  "hints": {
+    "skeleton": "for (int i = 0; i < ▮; i++) {\n    hero.rest(▮);\n    hero.step(▮);\n}"
+  }
 }

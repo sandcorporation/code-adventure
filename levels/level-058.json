@@ -26,5 +26,8 @@
   "stars": { "escape": true, "treasure": null, "code": {"uses": ["if"]} },
   "startCode": "public void run() {\n    \n}",
   "visible": "run",
-  "api": ["hero.step", "hero.turn", "hero.turnLeft", "hero.turnRight", "hero.rest", "Direction", "for", "if", "hero.isBlocked", "else", "hero.canStep", "hero.isTrapAhead", "hero.isEnemyAhead"]
+  "api": ["hero.step", "hero.turn", "hero.turnLeft", "hero.turnRight", "hero.rest", "Direction", "for", "if", "hero.isBlocked", "else", "hero.canStep", "hero.isTrapAhead", "hero.isEnemyAhead"],
+  "hints": {
+    "skeleton": "for (int i = 0; i < ▮; i++) {\n    if (▮) {\n        hero.rest(▮);\n    } else if (▮) {\n        hero.rest(▮);\n    } else if (▮) {\n        hero.turnRight();\n        if (▮) {\n            hero.turnLeft();\n            hero.turnLeft();\n        }\n    } else {\n        hero.step();\n    }\n}"
+  }
 }
