@@ -33,11 +33,12 @@ FROM eclipse-temurin:21-jdk
 RUN useradd --system --uid 10001 --home-dir /data dungeon && mkdir -p /data && chown dungeon /data
 COPY --from=backend /app.jar /app/app.jar
 USER dungeon
+# 백엔드 힙은 메모리의 절반까지: 나머지는 학생 코드를 돌리는 자식 JVM(판정·서버 실행기) 몫이다.
 ENV DUNGEON_DATA_DIR=/data \
     SERVER_PORT=8080 \
     SERVER_COMPRESSION_ENABLED=true \
     SERVER_COMPRESSION_MIME_TYPES=text/html,text/css,application/javascript,text/javascript,application/json,application/wasm,application/octet-stream,model/gltf-binary \
-    JAVA_TOOL_OPTIONS="-XX:MaxRAMPercentage=70 -Dorg.sqlite.tmpdir=/data"
+    JAVA_TOOL_OPTIONS="-XX:MaxRAMPercentage=50 -Dorg.sqlite.tmpdir=/data"
 VOLUME /data
 EXPOSE 8080
 ENTRYPOINT ["java", "-jar", "/app/app.jar"]

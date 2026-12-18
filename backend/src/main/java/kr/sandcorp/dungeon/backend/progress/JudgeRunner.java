@@ -49,7 +49,19 @@ public class JudgeRunner {
         this.queueWait = queueWait;
     }
 
+    /** 판정 JVM 의 결과 파일 원문(`json`), 아니면 일찍 끝난 이유(`early`: 시간 초과·실패). 둘 중 하나만 있다. */
+    public record Raw(String json, Verdict early) {}
+
     public Verdict judge(String levelJson, long timeLimitMs, String source) {
+        Raw raw = runRaw(levelJson, timeLimitMs, source);
+        return raw.early() != null ? raw.early() : parse(raw.json());
+    }
+
+    /**
+     * 같은 판정 JVM·같은 동시 실행 상한을 쓰되 결과 JSON 을 풀지 않고 그대로 돌려준다(서버 실행기가 Trace 를 화면에 넘긴다).
+     * 자리가 {@code dungeon.judge.queue-wait} 안에 안 나면 503.
+     */
+    public Raw runRaw(String levelJson, long timeLimitMs, String source) {
         try {
             if (!slots.tryAcquire(queueWait.toMillis(), TimeUnit.MILLISECONDS)) {
                 throw new ApiException(HttpStatus.SERVICE_UNAVAILABLE, "채점이 밀려 있다. 잠시 뒤 다시 낸다");
@@ -65,7 +77,7 @@ public class JudgeRunner {
         }
     }
 
-    private Verdict run(String levelJson, long timeLimitMs, String source) {
+    private Raw run(String levelJson, long timeLimitMs, String source) {
         Path dir = null;
         try {
             dir = Files.createTempDirectory("judge-run");
@@ -91,19 +103,21 @@ public class JudgeRunner {
             if (!p.waitFor(timeLimitMs + slack.toMillis(), TimeUnit.MILLISECONDS)) {
                 p.destroyForcibly();
                 p.waitFor(5, TimeUnit.SECONDS);
-                return Verdict.of(Verdict.Kind.TIMEOUT, "너무 오래 걸렸다");
+                return early(Verdict.Kind.TIMEOUT, "너무 오래 걸렸다");
             }
             if (!Files.exists(out)) {
                 // 이 글은 서버 로그에만 남고 학생에게는 가지 않는다
                 String tail = Files.exists(log) ? Files.readString(log, StandardCharsets.UTF_8) : "";
-                return Verdict.of(Verdict.Kind.FAILED, "채점 프로세스가 결과 없이 끝났다(종료 코드 " + p.exitValue() + "): " + tail.substring(Math.max(0, tail.length() - 600)));
+                return early(Verdict.Kind.FAILED, "채점 프로세스가 결과 없이 끝났다(종료 코드 " + p.exitValue() + "): " + tail.substring(Math.max(0, tail.length() - 600)));
             }
-            return parse(Files.readString(out, StandardCharsets.UTF_8));
+            String json = Files.readString(out, StandardCharsets.UTF_8);
+            if (json.startsWith("{\"status\":\"timeout\"")) return early(Verdict.Kind.TIMEOUT, "너무 오래 걸렸다");
+            return new Raw(json, null);
         } catch (IOException e) {
-            return Verdict.of(Verdict.Kind.FAILED, "채점을 띄우지 못했다: " + e.getMessage());
+            return early(Verdict.Kind.FAILED, "채점을 띄우지 못했다: " + e.getMessage());
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
-            return Verdict.of(Verdict.Kind.FAILED, "채점이 끊겼다");
+            return early(Verdict.Kind.FAILED, "채점이 끊겼다");
         } finally {
             if (dir != null) delete(dir);
         }
@@ -137,6 +151,10 @@ public class JudgeRunner {
             b.append("grant codeBase \"").append(url).append("\" { permission java.security.AllPermission; };\n");
         }
         return b.toString();
+    }
+
+    private static Raw early(Verdict.Kind kind, String message) {
+        return new Raw(null, Verdict.of(kind, message));
     }
 
     @SuppressWarnings("unchecked")

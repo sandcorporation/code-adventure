@@ -75,7 +75,8 @@ sequenceDiagram
 
 - 빈 환경 변수, 힙 `-Xmx128m`(메타스페이스 128m·직접 메모리 32m), `timeLimitMs + dungeon.judge.slack` 이 지나면 프로세스째 강제 종료.
 - 보안 관리자(`-Djava.security.manager`) + 정책 파일: 엔진·구문 분석기 jar 와 컴파일러 모듈에만 모든 권한을 주고, 학생 클래스는 아무 권한이 없다. 파일 읽기·쓰기, 소켓 접속·이름 풀이, 프로세스 띄우기, 시스템 속성·환경 변수 읽기, `System.exit`, 보안 관리자 바꾸기가 모두 `SecurityException` 이다(`JudgeSandboxTest` 가 허용 목록을 거치지 않는 학생 클래스로 확인).
-- 동시에 도는 판정은 `dungeon.judge.concurrency`(3)개까지, 나머지는 줄을 선다.
+- 동시에 도는 판정은 `dungeon.judge.concurrency`(3)개까지, 나머지는 줄을 선다. 서버 실행기(`docs/runner.md`)도 같은 자식 JVM·같은 줄을 쓴다(진도는 적지 않는다).
+- 학생 클래스의 초기화·생성자(`static {}`·`Bad() {}`)도 학생 코드다: 따로 만든 스레드에서 돌리고 단계의 `timeLimitMs` 만 기다린다. 넘으면 결과 `{"status":"timeout"}` 로 끝낸다.
 - 컴파일은 애노테이션 처리기를 끄고(`-proc:none`), 만들어진 클래스 파일의 상수 풀에 허용 목록 밖 클래스(`System`·`Runtime`·`Thread`·`java.io`·`java.net`·`java.nio`·`Class` 등 반사)가 나오면 실행하지 않고 거절한다. 허용 목록은 학생 API(`Adventure`·`Hero`·`Enemy`·`Direction`·`Compass`·`Strategy`), `java.lang` 의 기본 값·문자열·수학·예외, `java.util` 의 모음 클래스다.
 
 ### 컨테이너(설치본 compose)

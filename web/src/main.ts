@@ -10,6 +10,8 @@ import { loadCatalog } from "./app/catalog";
 import { BrowserProgressStore } from "./app/progress";
 import { loadAssets } from "./assets";
 import { applyTheme, defaultTheme } from "./theme";
+import { chooseRunner } from "./runner/choose";
+import { ServerRunner } from "./runner/server-runner";
 import { TeaVmRunner } from "./runner/teavm-runner";
 
 applyTheme(defaultTheme);
@@ -21,10 +23,14 @@ if (app && location.pathname.replace(/\/$/, "") === "/admin") {
   void admin.start();
 } else if (app) {
   document.title = __BRAND_NAME__;
-  // 실행기: 화면이 뜨는 동안 Worker 에서 javac·TeaVM 을 올리고 빈 코드를 한 번 컴파일해 데운다(학생의 첫 실행이 느리지 않게).
-  const runner = new TeaVmRunner();
-  void runner.warmUp().catch((e) => console.error("실행기 데우기 실패", e));
-  if (import.meta.env.DEV) (window as unknown as { __runner?: TeaVmRunner }).__runner = runner;
+  // 실행기: 설치 설정(/api/config)이 고른다. 기본은 브라우저(TeaVM) — 화면이 뜨는 동안 Worker 에서 javac·TeaVM 을 올리고
+  // 빈 코드를 한 번 컴파일해 데운다(학생의 첫 실행이 느리지 않게). 서버로 바꾸면 소스를 백엔드가 별도 JVM 에서 돌린다(로그인 필요).
+  const runner = await chooseRunner(
+    () => fetch("/api/config").then((r) => (r.ok ? r.json() : null)),
+    { teavm: () => new TeaVmRunner(), server: () => new ServerRunner((path, body) => api.raw("POST", path, body)) },
+  );
+  void runner.warmUp?.().catch((e) => console.error("실행기 데우기 실패", e));
+  if (import.meta.env.DEV) (window as unknown as { __runner?: unknown }).__runner = runner;
 
   await loadAssets();
   const brand = { name: __BRAND_NAME__ };

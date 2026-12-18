@@ -40,6 +40,7 @@ docker compose pull && docker compose up -d
 | `DUNGEON_ADMIN_PASSWORD` | 첫 학원 관리자 비밀번호(8자 이상, 72바이트 이하) | **없음** |
 | `DUNGEON_ADMIN_DISPLAY_NAME` | 관리자에게 보일 이름 | 아이디 |
 | `DUNGEON_ACADEMY_NAME` | 첫 학원 이름 | `학원` |
+| `DUNGEON_RUNNER` | 기본 실행기. `teavm`(브라우저에서 컴파일·실행) 또는 `server`(백엔드가 별도 JVM 에서 실행, 로그인한 계정만) | `teavm` |
 
 서버는 학생이 낸 코드를 다시 컴파일해 별을 판정하므로(`docs/progress.md`) 이미지가 JRE 가 아니라 JDK 다. 동시 판정 수·메모리는 `dungeon.judge.*` 설정(같은 문서)으로 조절하고, 판정은 코드 하나당 자식 JVM 하나(최대 힙 128m)를 잠깐 쓴다. 설치본 compose 는 컨테이너를 비루트·읽기 전용·권한 없음으로 열고 메모리 2g·CPU 2·프로세스 512개로 막는다(`.env` 의 `DUNGEON_MEMORY`·`DUNGEON_CPUS`·`DUNGEON_PIDS` 로 바꾼다. 학생 수가 많아 동시 판정이 밀리면 메모리를 늘린다).
 

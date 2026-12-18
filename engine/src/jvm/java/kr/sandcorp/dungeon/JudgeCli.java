@@ -27,6 +27,7 @@ import javax.tools.ToolProvider;
  * {"status":"compile-error","diagnostics":[{"line":3,"message":"…"}]}
  * {"status":"forbidden","classes":["java/lang/System"]}
  * {"status":"error","message":"…"}
+ * {"status":"timeout"}   (클래스 초기화·생성자가 level.timeLimitMs 안에 끝나지 않음)
  * </pre>
  * 컴파일 → 클래스 허용 목록 검사({@link ClassAllowlist}) → 실행(`Simulation.run`) 순서다. 컴파일이 학생 코드에서 코드를 돌리지 않게
  * 애노테이션 처리기는 끈다(`-proc:none`).
@@ -102,8 +103,24 @@ public final class JudgeCli {
             }
 
             URLClassLoader cl = new URLClassLoader(new URL[] {dir.toUri().toURL()}, JudgeCli.class.getClassLoader());
-            for (String c : own) cl.loadClass(c); // 지우기 전에 모두 읽어 둔다
-            Adventure student = (Adventure) cl.loadClass(name).getDeclaredConstructor().newInstance();
+            // 클래스 초기화·생성자는 학생 코드다: 여기서 멈춰도 한도 안에 끝나도록 따로 만든 스레드에서 하고 level.timeLimitMs 만 기다린다.
+            Adventure[] made = new Adventure[1];
+            Throwable[] failed = new Throwable[1];
+            Thread init = new Thread(() -> {
+                try {
+                    for (String c : own) cl.loadClass(c); // 지우기 전에 모두 읽어 둔다
+                    made[0] = (Adventure) cl.loadClass(name).getDeclaredConstructor().newInstance();
+                } catch (Throwable e) {
+                    failed[0] = e;
+                }
+            }, "student-init");
+            init.setDaemon(true);
+            init.start();
+            init.join(level.timeLimitMs);
+            if (init.isAlive()) return "{\"status\":\"timeout\"}";
+            if (failed[0] instanceof Exception e) throw e;
+            if (failed[0] != null) throw new IllegalStateException(failed[0]);
+            Adventure student = made[0];
             Trace trace = Simulation.run(level, student, source);
             return "{\"status\":\"judged\",\"trace\":" + trace.toJson() + "}";
         } finally {

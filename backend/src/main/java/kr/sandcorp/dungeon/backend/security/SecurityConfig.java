@@ -46,7 +46,7 @@ class SecurityConfig {
                         .csrfTokenRequestHandler(new CsrfTokenRequestAttributeHandler()))
                 .addFilterAfter(new CsrfCookieFilter(), BasicAuthenticationFilter.class)
                 .addFilterAfter(new SessionAccountFilter(accounts), CsrfCookieFilter.class)
-                .authorizeHttpRequests(a -> a.requestMatchers("/api/auth/login")
+                .authorizeHttpRequests(a -> a.requestMatchers("/api/auth/login", "/api/config")
                         .permitAll()
                         .requestMatchers("/api/**")
                         .authenticated()
