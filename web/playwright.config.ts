@@ -7,6 +7,8 @@ export default defineConfig({
   testDir: "e2e",
   timeout: 15_000,
   workers: 1,
+  // 러너의 브라우저 탭이 드물게 죽는다(Target crashed). 한 번만 다시 돈다.
+  retries: process.env.CI ? 1 : 0,
   webServer: [
     {
       // 러너에는 JDK 21 이 미리 깔려 있다(JAVA_HOME_21_X64). 없으면 지금 JAVA_HOME 을 쓴다.
@@ -33,6 +35,6 @@ export default defineConfig({
   use: {
     baseURL: "http://localhost:5199",
     // 3D 장면(WebGL)은 GPU 없는 러너에서 소프트웨어 렌더러로 돈다.
-    launchOptions: { executablePath: process.env.PW_CHROMIUM || undefined, args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] },
+    launchOptions: { executablePath: process.env.PW_CHROMIUM || undefined, args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist", "--disable-dev-shm-usage"] },
   },
 });
