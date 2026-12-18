@@ -55,3 +55,31 @@ test("붙여넣은 표에 잘못된 줄이 있으면 아무도 만들지 않는�
   await expect(page.getByRole("list", { name: "만들기 결과" })).toContainText("2줄");
   await expect(page.getByRole("table", { name: "학생 목록" }).getByRole("row", { name: /ga-na-da/ })).toHaveCount(0);
 });
+
+test("잠긴 계정이 목록에 잠김으로 보이고, 키보드로 풀면 로그인된다", async ({ page, browser }) => {
+  await login(page, "owner", "owner-pass-1");
+  await page.getByRole("tab", { name: "학생" }).click();
+  await page.getByLabel(/^이름 · 아이디/).fill("최구름\tgu-reum\tpassword4");
+  await page.getByRole("button", { name: "한 번에 만들기" }).click();
+  await expect(page.getByTestId("notice")).toContainText("1명 만들었다");
+
+  // 5번 틀리면 잠긴다
+  const other = await browser.newContext({ baseURL: "http://localhost:5199" });
+  const op = await other.newPage();
+  for (let i = 0; i < 5; i++) {
+    await login(op, "gu-reum", "wrong-pass-1");
+    await expect(op.getByRole("alert")).toContainText("맞지 않는다");
+  }
+  await login(op, "gu-reum", "password4");
+  await expect(op.getByRole("alert")).toContainText("막혔");
+
+  await page.reload();
+  await page.getByRole("tab", { name: "학생" }).click();
+  const row = page.getByRole("table", { name: "학생 목록" }).getByRole("row", { name: /gu-reum/ });
+  await expect(row).toContainText("잠김");
+  await row.getByRole("button", { name: "잠금 풀기" }).focus();
+  await page.keyboard.press("Enter");
+  await expect(row).toContainText("사용 중");
+  await login(op, "gu-reum", "password4");
+  await expect(op.getByTestId("me")).toContainText("최구름");
+});

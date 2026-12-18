@@ -280,7 +280,7 @@ export class AdminView {
             h("td", {}, a.displayName),
             h("td", {}, a.username),
             h("td", {}, this.classesOf(a.id)),
-            h("td", {}, a.active ? "사용 중" : "꺼짐"),
+            h("td", {}, a.active ? (a.locked ? "잠김" : "사용 중") : "꺼짐"),
             h("td", { class: "adm-actions" }, ...this.rowActions(a)),
           ),
         ),
@@ -313,12 +313,15 @@ export class AdminView {
         },
         "비밀번호",
       ),
+      a.locked
+        ? h("button", { class: "adm-btn primary", onclick: () => void this.run(() => api.unlock(a.id), "잠금을 풀었다") }, "잠금 풀기")
+        : null,
       h(
         "button",
         { class: "adm-btn", onclick: () => void this.run(() => api.updateAccount(a.id, { active: !a.active }), a.active ? "계정을 껐다" : "계정을 켰다") },
         a.active ? "끄기" : "켜기",
       ),
-    ];
+    ].filter((b): b is HTMLElement => b !== null);
   }
 
   private classroomSelect(name: string, label: string): HTMLSelectElement {

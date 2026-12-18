@@ -9,6 +9,8 @@ export interface Account {
   displayName: string;
   role: Role;
   active: boolean;
+  /** 관리자 목록에서만 온다: 로그인 시도 제한으로 잠겼는가 */
+  locked?: boolean;
 }
 
 export interface Classroom {
@@ -73,5 +75,6 @@ export const api = {
   accounts: () => call<Account[]>("GET", "/api/accounts"),
   createAccount: (a: NewAccount) => call<Account>("POST", "/api/accounts", a),
   updateAccount: (id: number, patch: { displayName?: string; active?: boolean }) => call<Account>("PATCH", `/api/accounts/${id}`, patch),
+  unlock: (id: number) => call<void>("POST", `/api/accounts/${id}/unlock`),
   setPassword: (id: number, password: string) => call<void>("PUT", `/api/accounts/${id}/password`, { password }),
 };

@@ -29,7 +29,7 @@
 | `GET /api/classrooms/{id}/members` | 관리자·강사(자기 반만) | 구성원 목록. 학생은 403 |
 | `POST /api/classrooms` `{name}` | 관리자 | 반 만들기(이름 중복 409) |
 | `PUT·DELETE /api/classrooms/{id}/members/{userId}` | 관리자 | 반에 넣기·빼기 |
-| `GET /api/accounts[?role=]` · `GET /api/accounts/{id}` | 관리자 | 학원의 계정 |
+| `GET /api/accounts[?role=]` · `GET /api/accounts/{id}` | 관리자 | 학원의 계정(`locked`: 로그인 시도 제한으로 잠김) |
 | `POST /api/accounts` `{username, password, displayName, role, classroomIds?}` | 관리자 | 계정 만들기(아이디 중복 409, 비밀번호 8자 미만 400) |
 | `PATCH /api/accounts/{id}` `{displayName?, active?}` | 관리자 | 이름 바꾸기·계정 끄기(자기 자신은 못 끈다) |
 | `PUT /api/accounts/{id}/password` `{password}` | 관리자 | 비밀번호 다시 정하기(잠금도 풀린다) |

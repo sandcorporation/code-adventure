@@ -76,6 +76,20 @@ class LoginLockApiTest extends ApiTestBase {
     }
 
     @Test
+    void adminListShowsLockedFlagAndOthersDoNotSeeIt() throws Exception {
+        failTimes("stud-a1", MAX);
+        var admin = login("admin-a");
+        mvc.perform(get("/api/accounts?role=STUDENT").session(admin))
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath("$[?(@.username=='stud-a1')].locked").value(true))
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath("$[?(@.username=='stud-a2')].locked").value(false));
+        mvc.perform(post("/api/accounts/" + studentA1 + "/unlock").session(admin).with(xsrf())).andExpect(status().isNoContent());
+        mvc.perform(get("/api/accounts/" + studentA1).session(admin))
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath("$.locked").value(false));
+        mvc.perform(get("/api/me").session(login("stud-a1")))
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath("$.locked").doesNotExist());
+    }
+
+    @Test
     void unlockIsAdminOnlyAndStaysInsideTheAcademy() throws Exception {
         failTimes("stud-a1", MAX);
         mvc.perform(post("/api/accounts/" + studentA1 + "/unlock").with(xsrf())).andExpect(status().isUnauthorized());

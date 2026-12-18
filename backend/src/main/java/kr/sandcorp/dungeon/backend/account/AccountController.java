@@ -51,12 +51,12 @@ class AccountController {
 
     @GetMapping
     List<AccountView> list(@AuthenticationPrincipal AccountPrincipal me, @RequestParam(required = false) Role role) {
-        return accounts.listByAcademy(me.academyId(), role).stream().map(AccountRow::view).toList();
+        return accounts.listByAcademy(me.academyId(), role).stream().map(this::adminView).toList();
     }
 
     @GetMapping("/{id}")
     AccountView get(@AuthenticationPrincipal AccountPrincipal me, @PathVariable long id) {
-        return own(me, id).view();
+        return adminView(own(me, id));
     }
 
     @PostMapping
@@ -95,7 +95,7 @@ class AccountController {
             if (body.displayName().isBlank()) throw ApiException.badRequest("이름이 비어 있다");
             accounts.setDisplayName(id, body.displayName().strip());
         }
-        return accounts.findById(id).orElseThrow().view();
+        return adminView(accounts.findById(id).orElseThrow());
     }
 
     @PutMapping("/{id}/password")
@@ -114,6 +114,12 @@ class AccountController {
     void unlock(@AuthenticationPrincipal AccountPrincipal me, @PathVariable long id) {
         own(me, id);
         accounts.clearLoginFailures(id);
+    }
+
+    private AccountView adminView(AccountRow row) {
+        AccountView v = row.view();
+        boolean locked = accounts.lockedUntil(row.id(), System.currentTimeMillis()).isPresent();
+        return new AccountView(v.id(), v.academyId(), v.username(), v.displayName(), v.role(), v.active(), locked);
     }
 
     private AccountRow own(AccountPrincipal me, long id) {
