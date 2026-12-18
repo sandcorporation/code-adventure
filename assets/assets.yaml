@@ -48,6 +48,22 @@ packs:
     page: https://kaylousberg.itch.io/kaykit-skeletons
     license: CC0 1.0
     licenseUrl: https://creativecommons.org/publicdomain/zero/1.0/
+  - id: kaykit-forest
+    edition: Forest Nature Pack 1.0 FREE
+    licenseFile: ../licenses/kaykit-forest.txt
+    name: KayKit Forest Nature Pack
+    author: Kay Lousberg
+    page: https://kaylousberg.itch.io/kaykit-forest
+    license: CC0 1.0
+    licenseUrl: https://creativecommons.org/publicdomain/zero/1.0/
+  - id: kaykit-halloween-bits
+    edition: Halloween Bits 1.0 FREE
+    licenseFile: ../licenses/kaykit-halloween-bits.txt
+    name: KayKit Halloween Bits
+    author: Kay Lousberg
+    page: https://kaylousberg.itch.io/halloween-bits
+    license: CC0 1.0
+    licenseUrl: https://creativecommons.org/publicdomain/zero/1.0/
   - id: kaykit-animations
     edition: Character Animations 1.1
     licenseFile: ../licenses/kaykit-animations.txt
@@ -134,3 +150,90 @@ assets:
     description: 기둥
     size: { fit: height, value: 1.0 }
     generator: { type: kaykit, pack: kaykit-dungeon, file: Assets/gltf/column.gltf }
+  # ── 장소: 1층 무너진 입구 · 2층 메아리 동굴 · 3층 갈림길 숲 ──
+  # 장소(web/regions.json)는 아래 ID 로만 모형을 부른다. 유료판·생성 모형으로 바꿀 때는 generator 칸만 고친다.
+  - id: ruined-floor
+    kind: tile
+    description: 1층 바닥. 금 간 작은 돌판
+    size: { fit: footprint, value: 1.0 }
+    generator: { type: kaykit, pack: kaykit-dungeon, file: Assets/gltf/floor_tile_small_broken_A.gltf }
+  - id: ruined-wall
+    kind: tile
+    description: 1층 벽. 윗부분이 무너진 벽
+    size: { fit: footprint, value: 1.0 }
+    generator: { type: kaykit, pack: kaykit-dungeon, file: Assets/gltf/wall.gltf }
+  - id: ruined-rubble
+    kind: prop
+    description: 1층 돌무더기
+    size: { fit: footprint, value: 0.9 }
+    generator: { type: kaykit, pack: kaykit-dungeon, file: Assets/gltf/rubble_half.gltf }
+  - id: ruined-barrel
+    kind: prop
+    description: 1층 작은 통
+    size: { fit: footprint, value: 0.55 }
+    generator: { type: kaykit, pack: kaykit-dungeon, file: Assets/gltf/barrel_small.gltf }
+  - id: ruined-box
+    kind: prop
+    description: 1층 나무 상자(소품)
+    size: { fit: footprint, value: 0.5 }
+    generator: { type: kaykit, pack: kaykit-dungeon, file: Assets/gltf/box_large.gltf }
+  - id: cave-floor
+    kind: tile
+    description: 2층 바닥. 돌이 박힌 흙바닥
+    size: { fit: footprint, value: 1.0 }
+    generator: { type: kaykit, pack: kaykit-dungeon, file: Assets/gltf/floor_dirt_large_rocky.gltf }
+  - id: cave-wall
+    kind: tile
+    description: 2층 벽. 동굴 바위 덩어리
+    size: { fit: footprint, value: 1.0 }
+    generator: { type: kaykit, pack: kaykit-forest, file: Assets/gltf/Rock_1_G_Color1.gltf }
+  - id: cave-rock-a
+    kind: prop
+    description: 2층 작은 바위
+    size: { fit: footprint, value: 0.5 }
+    generator: { type: kaykit, pack: kaykit-forest, file: Assets/gltf/Rock_1_A_Color1.gltf }
+  - id: cave-rock-b
+    kind: prop
+    description: 2층 큰 바위
+    size: { fit: footprint, value: 0.8 }
+    generator: { type: kaykit, pack: kaykit-forest, file: Assets/gltf/Rock_3_A_Color1.gltf }
+  - id: cave-rubble
+    kind: prop
+    description: 2층 부서진 돌더미
+    size: { fit: footprint, value: 0.85 }
+    generator: { type: kaykit, pack: kaykit-dungeon, file: Assets/gltf/rubble_half.gltf }
+  - id: forest-floor
+    kind: tile
+    description: 3층 바닥. 다져진 흙길
+    size: { fit: footprint, value: 1.0 }
+    generator: { type: kaykit, pack: kaykit-halloween-bits, file: Assets/gltf/floor_dirt.gltf }
+  - id: forest-wall
+    kind: tile
+    description: 3층 벽. 울타리 덤불
+    size: { fit: footprint, value: 1.0 }
+    generator: { type: kaykit, pack: kaykit-forest, file: Assets/gltf/Bush_4_A_Color1.gltf }
+  - id: forest-tree
+    kind: prop
+    description: 3층 나무
+    size: { fit: height, value: 1.2 }
+    generator: { type: kaykit, pack: kaykit-forest, file: Assets/gltf/Tree_1_A_Color1.gltf }
+  - id: forest-bush
+    kind: prop
+    description: 3층 덤불
+    size: { fit: footprint, value: 0.6 }
+    generator: { type: kaykit, pack: kaykit-forest, file: Assets/gltf/Bush_2_A_Color1.gltf }
+  - id: forest-rock
+    kind: prop
+    description: 3층 작은 돌
+    size: { fit: footprint, value: 0.4 }
+    generator: { type: kaykit, pack: kaykit-forest, file: Assets/gltf/Rock_2_A_Color1.gltf }
+  - id: forest-grass
+    kind: prop
+    description: 3층 풀포기
+    size: { fit: height, value: 0.6 }
+    generator: { type: kaykit, pack: kaykit-forest, file: Assets/gltf/Grass_1_A_Color1.gltf }
+  - id: forest-signpost
+    kind: prop
+    description: 3층 갈림길 팻말 기둥
+    size: { fit: height, value: 0.9 }
+    generator: { type: kaykit, pack: kaykit-halloween-bits, file: Assets/gltf/post.gltf }

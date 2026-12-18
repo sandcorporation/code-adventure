@@ -9,6 +9,7 @@ import { ServerProgressStore } from "./app/server-progress";
 import { loadCatalog } from "./app/catalog";
 import { BrowserProgressStore } from "./app/progress";
 import { loadAssets } from "./assets";
+import { regionAssetIds } from "./regions";
 import { applyTheme, defaultTheme } from "./theme";
 import { chooseRunner } from "./runner/choose";
 import { ServerRunner } from "./runner/server-runner";
@@ -32,7 +33,7 @@ if (app && location.pathname.replace(/\/$/, "") === "/admin") {
   void runner.warmUp?.().catch((e) => console.error("실행기 데우기 실패", e));
   if (import.meta.env.DEV) (window as unknown as { __runner?: unknown }).__runner = runner;
 
-  await loadAssets();
+  await loadAssets(undefined, regionAssetIds());
   const brand = { name: __BRAND_NAME__ };
   const catalog = loadCatalog();
   const store = new BrowserProgressStore();

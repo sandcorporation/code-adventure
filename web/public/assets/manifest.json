@@ -160,6 +160,210 @@
       "triangles": 44,
       "actions": [],
       "generator": "kaykit"
+    },
+    "ruined-floor": {
+      "file": "models/ruined-floor.glb",
+      "kind": "tile",
+      "size": [
+        1,
+        0.075,
+        1
+      ],
+      "triangles": 94,
+      "actions": [],
+      "generator": "kaykit"
+    },
+    "ruined-wall": {
+      "file": "models/ruined-wall.glb",
+      "kind": "tile",
+      "size": [
+        0.25,
+        1,
+        1
+      ],
+      "triangles": 494,
+      "actions": [],
+      "generator": "kaykit"
+    },
+    "ruined-rubble": {
+      "file": "models/ruined-rubble.glb",
+      "kind": "prop",
+      "size": [
+        0.675,
+        0.788,
+        0.9
+      ],
+      "triangles": 390,
+      "actions": [],
+      "generator": "kaykit"
+    },
+    "ruined-barrel": {
+      "file": "models/ruined-barrel.glb",
+      "kind": "prop",
+      "size": [
+        0.55,
+        0.559,
+        0.55
+      ],
+      "triangles": 207,
+      "actions": [],
+      "generator": "kaykit"
+    },
+    "ruined-box": {
+      "file": "models/ruined-box.glb",
+      "kind": "prop",
+      "size": [
+        0.5,
+        0.5,
+        0.5
+      ],
+      "triangles": 188,
+      "actions": [],
+      "generator": "kaykit"
+    },
+    "cave-floor": {
+      "file": "models/cave-floor.glb",
+      "kind": "tile",
+      "size": [
+        1,
+        0.098,
+        1
+      ],
+      "triangles": 187,
+      "actions": [],
+      "generator": "kaykit"
+    },
+    "cave-wall": {
+      "file": "models/cave-wall.glb",
+      "kind": "tile",
+      "size": [
+        0.946,
+        1.07,
+        1
+      ],
+      "triangles": 104,
+      "actions": [],
+      "generator": "kaykit"
+    },
+    "cave-rock-a": {
+      "file": "models/cave-rock-a.glb",
+      "kind": "prop",
+      "size": [
+        0.5,
+        0.444,
+        0.476
+      ],
+      "triangles": 48,
+      "actions": [],
+      "generator": "kaykit"
+    },
+    "cave-rock-b": {
+      "file": "models/cave-rock-b.glb",
+      "kind": "prop",
+      "size": [
+        0.676,
+        0.718,
+        0.8
+      ],
+      "triangles": 84,
+      "actions": [],
+      "generator": "kaykit"
+    },
+    "cave-rubble": {
+      "file": "models/cave-rubble.glb",
+      "kind": "prop",
+      "size": [
+        0.638,
+        0.744,
+        0.85
+      ],
+      "triangles": 390,
+      "actions": [],
+      "generator": "kaykit"
+    },
+    "forest-floor": {
+      "file": "models/forest-floor.glb",
+      "kind": "tile",
+      "size": [
+        1,
+        0.133,
+        1
+      ],
+      "triangles": 120,
+      "actions": [],
+      "generator": "kaykit"
+    },
+    "forest-wall": {
+      "file": "models/forest-wall.glb",
+      "kind": "tile",
+      "size": [
+        1,
+        0.753,
+        1
+      ],
+      "triangles": 44,
+      "actions": [],
+      "generator": "kaykit"
+    },
+    "forest-tree": {
+      "file": "models/forest-tree.glb",
+      "kind": "prop",
+      "size": [
+        0.938,
+        1.2,
+        0.917
+      ],
+      "triangles": 530,
+      "actions": [],
+      "generator": "kaykit"
+    },
+    "forest-bush": {
+      "file": "models/forest-bush.glb",
+      "kind": "prop",
+      "size": [
+        0.6,
+        0.6,
+        0.6
+      ],
+      "triangles": 44,
+      "actions": [],
+      "generator": "kaykit"
+    },
+    "forest-rock": {
+      "file": "models/forest-rock.glb",
+      "kind": "prop",
+      "size": [
+        0.4,
+        0.4,
+        0.4
+      ],
+      "triangles": 12,
+      "actions": [],
+      "generator": "kaykit"
+    },
+    "forest-grass": {
+      "file": "models/forest-grass.glb",
+      "kind": "prop",
+      "size": [
+        0.163,
+        0.6,
+        0.364
+      ],
+      "triangles": 44,
+      "actions": [],
+      "generator": "kaykit"
+    },
+    "forest-signpost": {
+      "file": "models/forest-signpost.glb",
+      "kind": "prop",
+      "size": [
+        0.427,
+        0.9,
+        0.116
+      ],
+      "triangles": 96,
+      "actions": [],
+      "generator": "kaykit"
     }
   }
 }
