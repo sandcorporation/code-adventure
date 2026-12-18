@@ -11,7 +11,7 @@ warmUp?()                                              // 화면이 뜨는 동�
 | 구현 | 어디서 | 시간 한도 |
 |---|---|---|
 | `TeaVmRunner` (`teavm-runner.ts`) | 브라우저. 컴파일 Worker(javac+TeaVM, 계속 떠 있음) + 실행마다 새 Worker | 실행 Worker 를 `terminate()` |
-| `JvmRunner` (`node/jvm-runner.ts`) | Node. `javac` + `java`(엔진 클래스 폴더 필요) — 계약 시험의 기준 | 프로세스를 죽임 |
+| `JvmRunner` (`node/jvm-runner.ts`) | Node. 상주 JVM(`TraceServer`) 하나가 javac·실행을 맡는다(엔진 클래스 폴더 필요) — 계약 시험의 기준 | 서버를 죽이고 다음 요청이 새로 띄움 |
 | `NodeTeaVmRunner` (`node/node-teavm.ts`) | Node. Worker 없이 같은 TeaVM 도구 | 못 건다 |
 | `ServerRunner` (`server-runner.ts`) | 백엔드의 별도 JVM(`POST /api/runner/run`). 로그인한 계정만 | 서버가 단계의 `timeLimitMs` 로 건다 |
 
