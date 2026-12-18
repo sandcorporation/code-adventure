@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { createModel, type Action, type AssetId, type Model } from "./assets";
-import type { Player } from "./player";
+import { placeAt, type Player } from "./player";
 import { onThemeChange, palette, type Palette } from "./theme";
 import type { LevelData } from "./trace";
 import { World } from "./world";
@@ -180,8 +180,7 @@ export class Stage {
 
     // 모험가
     const hero = this.hero.model;
-    hero.object.position.set(f.x, 0, f.y);
-    hero.object.rotation.y = -THREE.MathUtils.degToRad(f.angle);
+    placeAt(hero.object, f.x, f.y, f.angle);
     const pa = this.player.poseAt(f.a);
     const pb = this.player.poseAt(b);
     const heroWalks = f.t > 0 && (pa.x !== pb.x || pa.y !== pb.y);
@@ -194,10 +193,9 @@ export class Stage {
       if (!a || !c) continue;
       const x = a.x + (c.x - a.x) * f.t;
       const y = a.y + (c.y - a.y) * f.t;
-      m.model.object.position.set(x, 0, y);
       const moving = f.t > 0 && (a.x !== c.x || a.y !== c.y);
       if (a.x !== c.x || a.y !== c.y) m.facing = (Math.atan2(c.y - a.y, c.x - a.x) * 180) / Math.PI;
-      m.model.object.rotation.y = -THREE.MathUtils.degToRad(m.facing);
+      placeAt(m.model.object, x, y, m.facing);
       m.model.play(crashed === m.id ? "attack" : moving ? "walk" : "idle");
     }
 

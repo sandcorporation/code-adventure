@@ -1,6 +1,22 @@
 import type { Dir, Pose, Trace } from "./trace";
 
-const ANGLE: Record<Dir, number> = { E: 0, S: 90, W: 180, N: 270 };
+/** 방향 → 도(度). 칸 (x, y) 는 세계 (X, Z) 로 놓이므로 S(y 증가)가 +Z 다. 모델 정면은 +X(에셋 파이프라인이 맞춘다). */
+export const ANGLE: Record<Dir, number> = { E: 0, S: 90, W: 180, N: 270 };
+
+/** 그림 개체 중 자세에 필요한 부분만(three 의 Object3D 가 만족한다). */
+export interface Placeable {
+  position: { set(x: number, y: number, z: number): unknown };
+  rotation: { y: number };
+}
+
+/**
+ * 모험가·몬스터를 칸 좌표와 각도(도, ANGLE 기준)에 놓는 유일한 곳.
+ * three.js 의 rotation.y 는 +Y 둘레 반시계(+X → −Z)라서 부호를 뒤집어야 S(+Z)를 본다.
+ */
+export function placeAt(o: Placeable, x: number, y: number, angle: number): void {
+  o.position.set(x, 0, y);
+  o.rotation.y = (-angle * Math.PI) / 180;
+}
 
 export interface PlayerState {
   /** 지금 보이는 턴 (0 = 시작 전, trace.turns.length = 끝). 소수면 두 턴 사이. */
@@ -29,7 +45,13 @@ export class Player {
   private stopAt: number | null = null;
   private listeners = new Set<(s: PlayerState) => void>();
 
-  constructor(readonly trace: Trace, private readonly start: Pose) {}
+  readonly trace: Trace;
+  private readonly start: Pose;
+
+  constructor(trace: Trace, start: Pose) {
+    this.trace = trace;
+    this.start = start;
+  }
 
   get total(): number { return this.trace.turns.length; }
 

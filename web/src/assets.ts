@@ -43,14 +43,14 @@ export interface Model {
   color(): string;
 }
 
-type Spec = { anchor: "bottom" | "top"; yaw?: number; scale?: [number, number, number] };
-/** 에셋마다 한 번 맞추는 값: 바닥에 붙이는 쪽, 앞(+x)으로 돌리는 각, 칸을 채우는 배율. */
+type Spec = { anchor: "bottom" | "top"; scale?: [number, number, number] };
+/** 에셋마다 한 번 맞추는 값(모델 정면은 파이프라인이 +x 로 이미 맞췄으니 여기서 돌리지 않는다): 바닥에 붙이는 쪽, 칸을 채우는 배율. */
 const SPECS: Record<AssetId, Spec> = {
   floor: { anchor: "top" },
   wall: { anchor: "bottom", scale: [4, 1, 1] },
   "exit-stairs": { anchor: "bottom" },
-  hero: { anchor: "bottom", yaw: 90 },
-  "monster-skeleton": { anchor: "bottom", yaw: 90 },
+  hero: { anchor: "bottom" },
+  "monster-skeleton": { anchor: "bottom" },
   "monster-bat": { anchor: "bottom" },
   doorway: { anchor: "bottom" },
   spikes: { anchor: "bottom" },
@@ -168,7 +168,6 @@ function fromGlb(id: AssetId, gltf: GLTF): Model {
   const inner = new THREE.Group();
   inner.add(root);
   if (spec.scale) inner.scale.set(...spec.scale);
-  inner.rotation.y = THREE.MathUtils.degToRad(spec.yaw ?? 0);
   const outer = new THREE.Group();
   outer.add(inner);
   outer.updateMatrixWorld(true);
