@@ -321,6 +321,7 @@ public final class LexConcepts {
                     }
                     case "{" -> {
                         boolean cls = classHeader || classBraceNext;
+                        if (at(i - 1).equals("=")) used.add("array"); // int[] a = {…} — 배열 초기화
                         classHeader = false;
                         classBraceNext = false;
                         Ctx c = new Ctx(cls, parens.size());

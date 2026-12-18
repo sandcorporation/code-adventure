@@ -92,6 +92,19 @@ class StarsTest {
     }
 
     @Test
+    void arrayInitializerCountsAsArray() {
+        Concepts c = Concepts.analyze("""
+                public class A extends kr.sandcorp.dungeon.Adventure {
+                    public void run() {
+                        int[] a = {2, 3};
+                        for (int x : a) { hero.step(); }
+                    }
+                }
+                """);
+        assertTrue(c.used.contains("array"), c.used.toString());
+    }
+
+    @Test
     void emptyInfiniteLoopTimesOut() throws Exception {
         String src = "import kr.sandcorp.dungeon.Adventure;\npublic class L extends Adventure { public void run() { while (true) {} } }";
         long t0 = System.nanoTime();

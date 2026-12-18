@@ -7,6 +7,7 @@ import com.github.javaparser.ast.body.ClassOrInterfaceDeclaration;
 import com.github.javaparser.ast.body.MethodDeclaration;
 import com.github.javaparser.ast.expr.LambdaExpr;
 import com.github.javaparser.ast.expr.ArrayCreationExpr;
+import com.github.javaparser.ast.expr.ArrayInitializerExpr;
 import com.github.javaparser.ast.expr.VariableDeclarationExpr;
 import com.github.javaparser.ast.stmt.DoStmt;
 import com.github.javaparser.ast.stmt.ForEachStmt;
@@ -53,7 +54,7 @@ public final class Concepts {
         if (cu.findAll(SwitchStmt.class).size() > 0) c.used.add("switch");
         if (cu.findAll(MethodDeclaration.class).stream().anyMatch(m -> !m.getNameAsString().equals("run"))) c.used.add("method");
         if (cu.findAll(VariableDeclarationExpr.class).size() > 0) c.used.add("variable");
-        if (cu.findAll(ArrayCreationExpr.class).size() > 0) c.used.add("array");
+        if (cu.findAll(ArrayCreationExpr.class).size() > 0 || cu.findAll(ArrayInitializerExpr.class).size() > 0) c.used.add("array");
         if (cu.findAll(ReturnStmt.class).stream().anyMatch(r -> r.getExpression().isPresent())) c.used.add("return");
         if (cu.findAll(LambdaExpr.class).size() > 0) c.used.add("lambda");
         if (cu.findAll(ClassOrInterfaceDeclaration.class).size() > 1) c.used.add("class");
