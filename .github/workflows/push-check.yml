@@ -98,8 +98,10 @@ jobs:
       - run: npm ci
         working-directory: web
       # 실행기 계약 시험: TeaVM 구현의 Trace == JVM 직접 실행의 Trace
+      # push 에서는 다섯 단계마다 하나씩(전체는 full-check 가 돈다)
       - run: npm run test:runner
         working-directory: web
+        env: { CONTRACT_SAMPLE: "5" }
 
   repo-rules:
     runs-on: ubuntu-latest

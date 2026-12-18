@@ -42,3 +42,5 @@ JDK 21 이 필요하다(Gradle toolchain 이 홈 아래로 받는다).
 |---|---|---|
 | `push-check` | main push | `plan`(바뀐 모듈 판정, `scripts/ci/changed-modules.sh`) → `engine` `:engine:test` · `backend` `:backend:build` · `web` `npm ci && npm run build` · `repo-rules` `:test`(늘 돈다) → `result` |
 | `full-check` | `schedule` 30분 · `workflow_dispatch`(`force` 로 건너뛰기 무시) | `gate`(마지막 초록 커밋과 같으면 건너뜀, `scripts/ci/last-green.sh`) → `engine` `backend` `web` `repo-rules`(위와 같은 명령) → `full-check`(이 잡이 success 인 run 만 「마지막 초록」) · 빨강이면 `failure-report` 가 마지막 초록 이후 커밋 목록을 잡 요약에 남김 |
+
+`runner` 잡(실행기 계약 시험 `npm run test:runner`, `web/contract/`, 엔진 클래스가 필요): 단계 하나가 CI 에서 컴파일 4초라 push-check 는 `CONTRACT_SAMPLE=5`(다섯 단계마다 하나), full-check 는 모든 단계(잡 한도 30분)를 돈다. 로컬은 `CONTRACT_SAMPLE` 로 줄여 돌린다.
