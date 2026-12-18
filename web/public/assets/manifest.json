@@ -1,0 +1,165 @@
+{
+  "schema": 1,
+  "cell": 1,
+  "assets": {
+    "hero": {
+      "file": "models/hero.glb",
+      "kind": "character",
+      "size": [
+        0.411,
+        0.8,
+        0.611
+      ],
+      "triangles": 5800,
+      "actions": [
+        "idle",
+        "walk",
+        "attack",
+        "hit"
+      ],
+      "generator": "kaykit"
+    },
+    "monster-skeleton": {
+      "file": "models/monster-skeleton.glb",
+      "kind": "monster",
+      "size": [
+        0.451,
+        0.8,
+        0.6
+      ],
+      "triangles": 5934,
+      "actions": [
+        "idle",
+        "walk",
+        "attack",
+        "hit"
+      ],
+      "generator": "kaykit"
+    },
+    "monster-bat": {
+      "file": "models/monster-bat.glb",
+      "kind": "monster",
+      "size": [
+        0.253,
+        0.327,
+        0.8
+      ],
+      "triangles": 32,
+      "actions": [
+        "idle",
+        "walk",
+        "attack",
+        "hit"
+      ],
+      "generator": "shape"
+    },
+    "floor": {
+      "file": "models/floor.glb",
+      "kind": "tile",
+      "size": [
+        1,
+        0.038,
+        1
+      ],
+      "triangles": 188,
+      "actions": [],
+      "generator": "kaykit"
+    },
+    "wall": {
+      "file": "models/wall.glb",
+      "kind": "tile",
+      "size": [
+        0.25,
+        1,
+        1
+      ],
+      "triangles": 494,
+      "actions": [],
+      "generator": "kaykit"
+    },
+    "doorway": {
+      "file": "models/doorway.glb",
+      "kind": "tile",
+      "size": [
+        0.25,
+        1,
+        1
+      ],
+      "triangles": 1068,
+      "actions": [],
+      "generator": "kaykit"
+    },
+    "exit-stairs": {
+      "file": "models/exit-stairs.glb",
+      "kind": "tile",
+      "size": [
+        0.8,
+        1.02,
+        1
+      ],
+      "triangles": 358,
+      "actions": [],
+      "generator": "kaykit"
+    },
+    "spikes": {
+      "file": "models/spikes.glb",
+      "kind": "tile",
+      "size": [
+        1,
+        0.525,
+        1
+      ],
+      "triangles": 638,
+      "actions": [],
+      "generator": "kaykit"
+    },
+    "chest": {
+      "file": "models/chest.glb",
+      "kind": "prop",
+      "size": [
+        0.595,
+        0.535,
+        0.7
+      ],
+      "triangles": 728,
+      "actions": [],
+      "generator": "kaykit"
+    },
+    "key": {
+      "file": "models/key.glb",
+      "kind": "prop",
+      "size": [
+        0.079,
+        0.225,
+        0.5
+      ],
+      "triangles": 160,
+      "actions": [],
+      "generator": "kaykit"
+    },
+    "torch": {
+      "file": "models/torch.glb",
+      "kind": "prop",
+      "size": [
+        0.293,
+        0.6,
+        0.293
+      ],
+      "triangles": 270,
+      "actions": [],
+      "generator": "kaykit"
+    },
+    "pillar": {
+      "file": "models/pillar.glb",
+      "kind": "prop",
+      "size": [
+        0.5,
+        1,
+        0.5
+      ],
+      "triangles": 44,
+      "actions": [],
+      "generator": "kaykit"
+    }
+  }
+}

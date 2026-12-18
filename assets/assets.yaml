@@ -1,0 +1,128 @@
+# 에셋 목록. 게임은 여기의 ID 만 쓴다. `npm run build`(assets/) 한 번으로 전부 다시 만들고 검사한다.
+# generator 칸만 바꾸면 같은 ID 가 다른 길(KayKit 팩 ↔ 코드 도형)로 만들어진다.
+schema: 1
+output: ../web/public/assets        # web 이 읽는 자리: models/<id>.glb + manifest.json
+cell: 1                             # 한 칸의 한 변(미터). 정규화가 모든 에셋을 이 칸에 맞춘다
+actions: [idle, walk, attack, hit]  # 캐릭터 동작 이름(정규화 뒤 이름)
+
+style:
+  # 작가 부탁(원본 그대로 되팔지 않기)에 따라 정규화에서 색·재질을 바꾼다: 원본 색에 tint 를 곱하고 금속성은 없앤다.
+  prompt: "낮은 폴리, 무광, 따뜻한 횃불빛 던전, 채도를 낮춘 색"   # 생성기가 글로 만드는 길이 생기면 쓰는 공통 문구
+  tint:
+    tile: [0.78, 0.82, 0.95]
+    prop: [1.0, 0.9, 0.75]
+    character: [0.95, 0.9, 1.0]
+    monster: [0.8, 1.0, 0.85]
+  metallic: 0
+  minRoughness: 0.85
+
+limits:
+  # 검사 한도. 어기면 빌드가 실패한다.
+  maxTriangles: { tile: 4000, prop: 6000, character: 12000, monster: 12000 }
+  maxHeight: { tile: 2.0, prop: 1.5, character: 1.2, monster: 1.2 }   # 칸 단위
+  maxFootprint: 1.0                                                   # 칸 단위(x·z)
+
+# 제3자 팩. 설치본의 제3자 목록(THIRD_PARTY_NOTICES.md)이 이 목록에서 만들어진다.
+packs:
+  - id: kaykit-dungeon
+    name: KayKit Dungeon Pack
+    author: Kay Lousberg
+    page: https://kaylousberg.itch.io/kaykit-dungeon-pack
+    license: CC0 1.0
+    licenseUrl: https://creativecommons.org/publicdomain/zero/1.0/
+  - id: kaykit-adventurers
+    name: KayKit Character Pack - Adventurers
+    author: Kay Lousberg
+    page: https://kaylousberg.itch.io/kaykit-adventurers
+    license: CC0 1.0
+    licenseUrl: https://creativecommons.org/publicdomain/zero/1.0/
+  - id: kaykit-skeletons
+    name: KayKit Character Pack - Skeletons
+    author: Kay Lousberg
+    page: https://kaylousberg.itch.io/kaykit-skeletons
+    license: CC0 1.0
+    licenseUrl: https://creativecommons.org/publicdomain/zero/1.0/
+  - id: kaykit-animations
+    name: KayKit Character Animations
+    author: Kay Lousberg
+    page: https://kaylousberg.itch.io/kaykit-character-animations
+    license: CC0 1.0
+    licenseUrl: https://creativecommons.org/publicdomain/zero/1.0/
+
+# 동작 출처(Rig_Medium): 모험가·해골이 같은 뼈대를 쓴다.
+rigs:
+  medium:
+    pack: kaykit-animations
+    clips:
+      idle:   { file: Rig_Medium_General.glb,       clip: Idle_A }
+      walk:   { file: Rig_Medium_MovementBasic.glb, clip: Walking_A }
+      attack: { file: Rig_Medium_CombatMelee.glb,   clip: Melee_1H_Attack_Chop }
+      hit:    { file: Rig_Medium_General.glb,       clip: Hit_A }
+
+assets:
+  # ── 모험가·몬스터 ──
+  - id: hero
+    kind: character
+    description: 모험가(기사). 학생이 부리는 주인공
+    actions: [idle, walk, attack, hit]
+    size: { fit: height, value: 0.8 }
+    generator: { type: kaykit, pack: kaykit-adventurers, file: Characters/gltf/Knight.glb, rig: medium }
+  - id: monster-skeleton
+    kind: monster
+    description: 해골 전사. 가장 흔한 몬스터
+    actions: [idle, walk, attack, hit]
+    size: { fit: height, value: 0.8 }
+    generator: { type: kaykit, pack: kaykit-skeletons, file: characters/gltf/Skeleton_Warrior.glb, rig: medium }
+  - id: monster-bat
+    kind: monster
+    description: 박쥐. 팩에 없어 코드 도형으로 만든다
+    actions: [idle, walk, attack, hit]
+    size: { fit: footprint, value: 0.8 }
+    generator: { type: shape, preset: bat }
+  # ── 던전 칸 ──
+  - id: floor
+    kind: tile
+    description: 바닥 한 칸
+    size: { fit: footprint, value: 1.0 }
+    generator: { type: kaykit, pack: kaykit-dungeon, file: Assets/gltf/floor_tile_large.gltf }
+  - id: wall
+    kind: tile
+    description: 벽 한 칸
+    size: { fit: footprint, value: 1.0 }
+    generator: { type: kaykit, pack: kaykit-dungeon, file: Assets/gltf/wall.gltf }
+  - id: doorway
+    kind: tile
+    description: 문틀이 난 벽 한 칸
+    size: { fit: footprint, value: 1.0 }
+    generator: { type: kaykit, pack: kaykit-dungeon, file: Assets/gltf/wall_doorway.gltf }
+  - id: exit-stairs
+    kind: tile
+    description: 출구 계단
+    size: { fit: footprint, value: 1.0 }
+    generator: { type: kaykit, pack: kaykit-dungeon, file: Assets/gltf/stairs.gltf }
+  - id: spikes
+    kind: tile
+    description: 가시 함정 바닥
+    size: { fit: footprint, value: 1.0 }
+    generator: { type: kaykit, pack: kaykit-dungeon, file: Assets/gltf/floor_tile_big_spikes.gltf }
+  # ── 소품 ──
+  - id: chest
+    kind: prop
+    description: 보물 상자
+    size: { fit: footprint, value: 0.7 }
+    generator: { type: kaykit, pack: kaykit-dungeon, file: Assets/gltf/chest.gltf }
+  - id: key
+    kind: prop
+    description: 열쇠
+    size: { fit: footprint, value: 0.5 }
+    generator: { type: kaykit, pack: kaykit-dungeon, file: Assets/gltf/key.gltf }
+  - id: torch
+    kind: prop
+    description: 횃불
+    size: { fit: height, value: 0.6 }
+    generator: { type: kaykit, pack: kaykit-dungeon, file: Assets/gltf/torch_lit.gltf }
+  - id: pillar
+    kind: prop
+    description: 기둥
+    size: { fit: height, value: 1.0 }
+    generator: { type: kaykit, pack: kaykit-dungeon, file: Assets/gltf/column.gltf }
