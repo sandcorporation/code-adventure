@@ -1,0 +1,46 @@
+{
+  "schema": 1,
+  "id": "level-072",
+  "title": "소용돌이 길",
+  "map": [
+    "#########",
+    "#S......#",
+    "#######.#",
+    "#.....#.#",
+    "#.###.#T#",
+    "#.#E..#.#",
+    "#.#####.#",
+    "#.......#",
+    "#########"
+  ],
+  "heroDir": "E",
+  "turnLimit": 40,
+  "stars": {
+    "escape": true,
+    "treasure": null,
+    "code": {
+      "uses": [
+        "while"
+      ]
+    }
+  },
+  "startCode": "public void run() {\n    \n}",
+  "visible": "run",
+  "api": [
+    "hero.step",
+    "hero.turn",
+    "hero.turnLeft",
+    "hero.turnRight",
+    "Direction",
+    "for",
+    "if",
+    "else",
+    "hero.isBlocked",
+    "hero.canStep",
+    "hero.isTrapAhead",
+    "hero.isEnemyAhead",
+    "while",
+    "nested"
+  ],
+  "newApi": []
+}

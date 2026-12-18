@@ -1,0 +1,42 @@
+{
+  "schema": 1,
+  "id": "level-065",
+  "title": "뚫린 쪽을 찾아서",
+  "map": [
+    "#######",
+    "###S###",
+    "###.###",
+    "###T###",
+    "###..E#",
+    "#######"
+  ],
+  "heroDir": "N",
+  "turnLimit": 12,
+  "stars": {
+    "escape": true,
+    "treasure": null,
+    "code": {
+      "uses": [
+        "while"
+      ]
+    }
+  },
+  "startCode": "public void run() {\n    while (hero.isBlocked()) {\n        hero.turnRight();\n    }\n    while (hero.canStep()) {\n        hero.step();\n    }\n    // 막다른 길이다. 어느 쪽이 뚫렸을까?\n}",
+  "visible": "run",
+  "api": [
+    "hero.step",
+    "hero.turn",
+    "hero.turnLeft",
+    "hero.turnRight",
+    "Direction",
+    "for",
+    "if",
+    "else",
+    "hero.isBlocked",
+    "hero.canStep",
+    "hero.isTrapAhead",
+    "hero.isEnemyAhead",
+    "while"
+  ],
+  "newApi": []
+}

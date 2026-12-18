@@ -1,0 +1,53 @@
+{
+  "schema": 1,
+  "id": "level-069",
+  "title": "함정 앞에서 멈추기",
+  "map": [
+    "###########",
+    "####..T####",
+    "#S.......E#",
+    "###########"
+  ],
+  "heroDir": "E",
+  "turnLimit": 18,
+  "traps": [
+    {
+      "id": "t1",
+      "x": 5,
+      "y": 2,
+      "on": 1000,
+      "off": 1,
+      "phase": 0
+    }
+  ],
+  "stars": {
+    "escape": true,
+    "treasure": null,
+    "code": {
+      "uses": [
+        "while"
+      ]
+    }
+  },
+  "startCode": "public void run() {\n    while (true) {\n        if (hero.isTrapAhead()) {\n            // 여기서 반복을 끝내려면?\n        }\n        hero.step();\n    }\n}",
+  "visible": "run",
+  "api": [
+    "hero.step",
+    "hero.turn",
+    "hero.turnLeft",
+    "hero.turnRight",
+    "Direction",
+    "for",
+    "if",
+    "else",
+    "hero.isBlocked",
+    "hero.canStep",
+    "hero.isTrapAhead",
+    "hero.isEnemyAhead",
+    "while",
+    "break"
+  ],
+  "newApi": [
+    "break"
+  ]
+}

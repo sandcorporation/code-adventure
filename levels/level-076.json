@@ -1,0 +1,84 @@
+{
+  "schema": 1,
+  "id": "level-076",
+  "title": "순찰병 사이로",
+  "map": [
+    "##########",
+    "#S....T..#",
+    "###.####.#",
+    "###.####.#",
+    "########.#",
+    "######...#",
+    "########.#",
+    "########E#",
+    "##########"
+  ],
+  "heroDir": "E",
+  "turnLimit": 24,
+  "monsters": [
+    {
+      "id": "m1",
+      "path": [
+        [
+          3,
+          3
+        ],
+        [
+          3,
+          2
+        ],
+        [
+          3,
+          1
+        ]
+      ],
+      "mode": "pingpong"
+    },
+    {
+      "id": "m2",
+      "path": [
+        [
+          6,
+          5
+        ],
+        [
+          7,
+          5
+        ],
+        [
+          8,
+          5
+        ]
+      ],
+      "mode": "pingpong"
+    }
+  ],
+  "stars": {
+    "escape": true,
+    "treasure": null,
+    "code": {
+      "uses": [
+        "while"
+      ]
+    }
+  },
+  "startCode": "public void run() {\n    for (int i = 0; i < 2; i++) {\n        while (hero.canStep()) {\n            // 앞에 몬스터가 있으면 기다리고, 아니면 한 칸 간다\n        }\n        hero.turnRight();\n    }\n}",
+  "visible": "run",
+  "api": [
+    "hero.step",
+    "hero.turn",
+    "hero.turnLeft",
+    "hero.turnRight",
+    "Direction",
+    "for",
+    "if",
+    "else",
+    "hero.isBlocked",
+    "hero.canStep",
+    "hero.isTrapAhead",
+    "hero.isEnemyAhead",
+    "while",
+    "nested"
+  ],
+  "newApi": []
+}

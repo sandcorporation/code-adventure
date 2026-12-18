@@ -1,0 +1,45 @@
+{
+  "schema": 1,
+  "id": "level-071",
+  "title": "한 바퀴 돌기",
+  "map": [
+    "#######",
+    "#S....#",
+    "#####.#",
+    "#####.#",
+    "#E.T..#",
+    "#######"
+  ],
+  "heroDir": "E",
+  "turnLimit": 16,
+  "stars": {
+    "escape": true,
+    "treasure": null,
+    "code": {
+      "uses": [
+        "while"
+      ]
+    }
+  },
+  "startCode": "public void run() {\n    for (int i = 0; i < 3; i++) {\n        // 벽까지 걷기\n\n        hero.turnRight();\n    }\n}",
+  "visible": "run",
+  "api": [
+    "hero.step",
+    "hero.turn",
+    "hero.turnLeft",
+    "hero.turnRight",
+    "Direction",
+    "for",
+    "if",
+    "else",
+    "hero.isBlocked",
+    "hero.canStep",
+    "hero.isTrapAhead",
+    "hero.isEnemyAhead",
+    "while",
+    "nested"
+  ],
+  "newApi": [
+    "nested"
+  ]
+}

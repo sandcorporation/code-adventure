@@ -1,0 +1,45 @@
+{
+  "schema": 1,
+  "id": "level-067",
+  "title": "먼저 걷고 살피기",
+  "map": [
+    "########",
+    "#S..T..#",
+    "######.#",
+    "######.#",
+    "######E#",
+    "########"
+  ],
+  "heroDir": "E",
+  "turnLimit": 12,
+  "stars": {
+    "escape": true,
+    "treasure": null,
+    "code": {
+      "uses": [
+        "do"
+      ]
+    }
+  },
+  "startCode": "public void run() {\n    do {\n        hero.step();\n    } while (hero.isBlocked());\n}",
+  "visible": "run",
+  "api": [
+    "hero.step",
+    "hero.turn",
+    "hero.turnLeft",
+    "hero.turnRight",
+    "Direction",
+    "for",
+    "if",
+    "else",
+    "hero.isBlocked",
+    "hero.canStep",
+    "hero.isTrapAhead",
+    "hero.isEnemyAhead",
+    "while",
+    "do"
+  ],
+  "newApi": [
+    "do"
+  ]
+}
