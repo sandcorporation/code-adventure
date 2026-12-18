@@ -43,7 +43,7 @@ tasks.register<JavaExec>("play") {
     workingDir = rootProject.projectDir
 }
 
-// 세계 변형 후보 찾기·점검: ./gradlew -q :engine:variants --args='42-60 [check|apply]' (docs/level-format.md 「세계 변형」)
+// 세계 변형 후보 찾기·점검: ./gradlew -q :engine:variants --args='42-60 [check|apply|replay|force]' (docs/level-format.md 「세계 변형」)
 tasks.register<JavaExec>("variants") {
     classpath = sourceSets.main.get().runtimeClasspath
     mainClass = "kr.sandcorp.dungeon.VariantLab"

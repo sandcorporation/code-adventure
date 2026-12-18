@@ -42,7 +42,7 @@ public final class VariantLab {
             System.exit(2);
         }
         String range = args[0];
-        boolean check = false, apply = false, verbose = false, replay = false;
+        boolean check = false, apply = false, verbose = false, replay = false, force = false;
         int max = 3;
         for (int i = 1; i < args.length; i++) {
             switch (args[i]) {
@@ -50,6 +50,7 @@ public final class VariantLab {
                 case "apply" -> apply = true;
                 case "-v" -> verbose = true;
                 case "replay" -> replay = true;
+                case "force" -> force = true;
                 case "--max" -> max = Integer.parseInt(args[++i]);
                 default -> throw new IllegalArgumentException("모르는 인자 " + args[i]);
             }
@@ -73,8 +74,8 @@ public final class VariantLab {
             Student naive = compile(dir.resolve("naive"), LEVELS.resolve(id + ".naive.java"));
             if (!check && !(base.get("variants") instanceof List<?> l0 && !l0.isEmpty())) {
                 Trace nb = Simulation.run(level(base, null), naive.factory(), naive.source());
-                if (nb.star(Trace.Star.TREASURE) != Trace.StarState.EARNED) {
-                    System.out.println(id + ": 순진한 풀이가 기본 판에서 보물을 못 줍는다(" + nb.end.json + ")" + (replay ? " — 모범 답안 행동을 그대로 옮긴 풀이로 바꾼다" : ""));
+                if (force || nb.star(Trace.Star.TREASURE) != Trace.StarState.EARNED) {
+                    System.out.println(id + ": 순진한 풀이가 기본 판에서 보물을 " + (force ? "행동 그대로 옮긴 풀이로 바꾼다 (" : "못 줍는다(") + nb.end.json + ")" + (replay ? " — 모범 답안 행동을 그대로 옮긴 풀이로 바꾼다" : ""));
                     if (replay) {
                         Path nf = LEVELS.resolve(id + ".naive.java");
                         Files.writeString(nf, replaySource(level(base, null), sol));

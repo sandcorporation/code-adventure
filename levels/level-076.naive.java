@@ -3,14 +3,12 @@ import kr.sandcorp.dungeon.*;
 public class Naive extends Adventure {
     @Override
     public void run() {
-        for (int i = 0; i < 60; i++) {
-            if (hero.isEnemyAhead()) {
-                hero.rest(2);
-            } else if (hero.canStep()) {
-                hero.step();
-            } else {
-                hero.turnRight();
-            }
-        }
+        hero.step(1);
+        hero.rest(2);
+        hero.step(6);
+        hero.turnRight();
+        hero.step(3);
+        hero.rest(2);
+        hero.step(3);
     }
 }
