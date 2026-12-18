@@ -105,6 +105,15 @@ class AccountController {
         own(me, id);
         PasswordPolicy.checkPassword(body.password());
         accounts.setPasswordHash(id, encoder.encode(body.password()));
+        accounts.clearLoginFailures(id);
+    }
+
+    /** 로그인 시도 제한으로 잠긴 계정을 푼다(안 잠겼으면 아무 일도 없다). */
+    @PostMapping("/{id}/unlock")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    void unlock(@AuthenticationPrincipal AccountPrincipal me, @PathVariable long id) {
+        own(me, id);
+        accounts.clearLoginFailures(id);
     }
 
     private AccountRow own(AccountPrincipal me, long id) {
