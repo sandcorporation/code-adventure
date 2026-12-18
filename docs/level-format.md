@@ -78,8 +78,6 @@ public class Solution extends Adventure {
 
 `for` `foreach` `while` `do` `if` `else` `switch` `method`(run 밖 메서드 정의) `variable`(지역 변수) `array` `return`(값 반환) `lambda` `class`(클래스 추가). 소스를 구문 분석해 판정하므로 주석·문자열 속 낱말은 세지 않는다. 줄 수는 빈 줄·주석만 있는 줄·`run()` 바깥 `{ }` 를 뺀 코드 줄이다.
 
-`hero` 의 메서드: `step()` 한 칸 앞(벽이면 제자리에서 한 턴) · `turnLeft()` · `turnRight()`. 한 번 부르면 한 턴이다.
-
 ## 편집기 칸
 
 | 칸 | 뜻 |
