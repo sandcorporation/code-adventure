@@ -4,6 +4,8 @@ name: push-check
 on:
   push:
     branches: [main]
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 
 concurrency:
@@ -26,7 +28,7 @@ jobs:
         with:
           fetch-depth: 0
       - id: plan
-        run: scripts/ci/changed-modules.sh "${{ github.event.before }}" "${{ github.sha }}"
+        run: scripts/ci/changed-modules.sh "${{ github.event.before || github.event.pull_request.base.sha }}" "${{ github.sha }}"
 
   engine:
     needs: plan
