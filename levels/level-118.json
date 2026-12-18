@@ -1,0 +1,68 @@
+{
+  "schema": 1,
+  "id": "level-118",
+  "title": "조심해서 걷기 채우기",
+  "map": [
+    "#############",
+    "#S.....######",
+    "######.######",
+    "######.######",
+    "######.######",
+    "######T....E#",
+    "#############"
+  ],
+  "heroDir": "E",
+  "turnLimit": 60,
+  "stars": {
+    "escape": true,
+    "treasure": null,
+    "code": {
+      "uses": [
+        "method"
+      ]
+    }
+  },
+  "startCode": "void pause() {\n    hero.turn(Direction.LEFT);\n    hero.turn(Direction.RIGHT);\n}\n\nvoid safeStep() {\n    while (hero.isTrapAhead()) {\n        pause();\n    }\n    hero.step();\n}\n\nvoid safeWalk(int n) {\n    // 여기를 채우세요\n}\n\npublic void run() {\n    safeWalk(5);\n    hero.turn(Direction.RIGHT);\n    safeWalk(4);\n    hero.turn(Direction.LEFT);\n    safeWalk(5);\n}",
+  "visible": "method",
+  "api": [
+    "hero.step",
+    "hero.turn",
+    "hero.turnLeft",
+    "hero.turnRight",
+    "Direction",
+    "method",
+    "params",
+    "variable",
+    "operator",
+    "compare",
+    "logic",
+    "nested",
+    "for",
+    "while",
+    "if",
+    "hero.isTrapAhead",
+    "hero.isEnemyAhead"
+  ],
+  "traps": [
+    {
+      "id": "t1",
+      "x": 4,
+      "y": 1,
+      "on": 1,
+      "off": 2,
+      "phase": 0
+    },
+    {
+      "id": "t2",
+      "x": 6,
+      "y": 4,
+      "on": 1,
+      "off": 2,
+      "phase": 0
+    }
+  ],
+  "hints": {
+    "line": "safeWalk 가 비었다. n 번 safeStep 을 부른다.",
+    "skeleton": "void safeWalk(int n) {\n    for (int i = 0; i < n; i++) {\n        ▮\n    }\n}"
+  }
+}

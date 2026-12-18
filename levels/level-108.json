@@ -1,0 +1,48 @@
+{
+  "schema": 1,
+  "id": "level-108",
+  "title": "계단 채우기",
+  "map": [
+    "##########",
+    "#S..######",
+    "###.######",
+    "###...####",
+    "#####.####",
+    "#####T..##",
+    "#######.##",
+    "#######.E#",
+    "##########"
+  ],
+  "heroDir": "E",
+  "turnLimit": 25,
+  "stars": {
+    "escape": true,
+    "treasure": null,
+    "code": {
+      "uses": [
+        "method"
+      ]
+    }
+  },
+  "startCode": "void stair() {\n    // 여기를 채우세요\n}\n\npublic void run() {\n    for (int i = 0; i < 3; i++) {\n        stair();\n    }\n    hero.step(1);\n}",
+  "visible": "method",
+  "api": [
+    "hero.step",
+    "hero.turn",
+    "hero.turnLeft",
+    "hero.turnRight",
+    "Direction",
+    "method",
+    "params",
+    "variable",
+    "operator",
+    "compare",
+    "logic",
+    "nested",
+    "for"
+  ],
+  "hints": {
+    "line": "stair 가 비었다. 한 계단 = 두 칸 → 오른쪽 → 두 칸 → 왼쪽.",
+    "skeleton": "void stair() {\n    hero.step(▮);\n    hero.turn(▮);\n    ▮\n}"
+  }
+}

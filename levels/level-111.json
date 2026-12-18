@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "id": "level-111",
+  "title": "방향도 받기",
+  "map": [
+    "###########",
+    "#S...##..E#",
+    "####.##.###",
+    "####...T###",
+    "###########"
+  ],
+  "heroDir": "E",
+  "turnLimit": 22,
+  "stars": {
+    "escape": true,
+    "treasure": null,
+    "code": {
+      "uses": [
+        "method"
+      ]
+    }
+  },
+  "startCode": "void walkTurn(int n, Direction d) {\n    hero.step(n);\n    hero.turn(Direction.RIGHT);\n}\n\npublic void run() {\n    walkTurn(3, Direction.RIGHT);\n    walkTurn(2, Direction.LEFT);\n    walkTurn(3, Direction.LEFT);\n    walkTurn(2, Direction.RIGHT);\n    hero.step(2);\n}",
+  "visible": "method",
+  "api": [
+    "hero.step",
+    "hero.turn",
+    "hero.turnLeft",
+    "hero.turnRight",
+    "Direction",
+    "method",
+    "params",
+    "variable",
+    "operator",
+    "compare",
+    "logic",
+    "nested"
+  ],
+  "hints": {
+    "line": "walkTurn 은 늘 오른쪽으로 돈다. 받은 d 로 돌아야 한다.",
+    "skeleton": "void walkTurn(int n, Direction d) {\n    hero.step(n);\n    hero.turn(▮);\n}"
+  }
+}

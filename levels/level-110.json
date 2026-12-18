@@ -1,0 +1,45 @@
+{
+  "schema": 1,
+  "id": "level-110",
+  "title": "뱀 길",
+  "map": [
+    "######",
+    "#S...#",
+    "####.#",
+    "#....#",
+    "#.####",
+    "#...T#",
+    "####.#",
+    "####E#",
+    "######"
+  ],
+  "heroDir": "E",
+  "turnLimit": 26,
+  "stars": {
+    "escape": true,
+    "treasure": null,
+    "code": {
+      "maxLines": 6
+    }
+  },
+  "startCode": "void right(int n) {\n    hero.step(n);\n    hero.turn(Direction.RIGHT);\n}\n\npublic void run() {\n\n}",
+  "visible": "method",
+  "api": [
+    "hero.step",
+    "hero.turn",
+    "hero.turnLeft",
+    "hero.turnRight",
+    "Direction",
+    "method",
+    "params",
+    "variable",
+    "operator",
+    "compare",
+    "logic",
+    "nested"
+  ],
+  "hints": {
+    "line": "right 와 같은 모양으로 left 도 만든다. run 은 6줄 안에 끝난다.",
+    "skeleton": "void left(int n) {\n    hero.step(n);\n    hero.turn(Direction.▮);\n}"
+  }
+}

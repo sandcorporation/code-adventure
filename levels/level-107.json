@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "id": "level-107",
+  "title": "나선 길",
+  "map": [
+    "#######",
+    "#S....#",
+    "#####.#",
+    "###E#.#",
+    "###..T#",
+    "#######"
+  ],
+  "heroDir": "E",
+  "turnLimit": 19,
+  "stars": {
+    "escape": true,
+    "treasure": null,
+    "code": {
+      "uses": [
+        "method"
+      ]
+    }
+  },
+  "startCode": "void corner(int n) {\n    hero.step(n);\n    hero.turn(Direction.LEFT);\n}\n\npublic void run() {\n    corner(4);\n    corner(3);\n    corner(2);\n    hero.step(1);\n}",
+  "visible": "method",
+  "api": [
+    "hero.step",
+    "hero.turn",
+    "hero.turnLeft",
+    "hero.turnRight",
+    "Direction",
+    "method",
+    "params",
+    "variable",
+    "operator",
+    "compare",
+    "logic",
+    "nested"
+  ],
+  "hints": {
+    "line": "corner 가 왼쪽으로 돈다. 길은 오른쪽으로 감긴다.",
+    "skeleton": "void corner(int n) {\n    hero.step(n);\n    hero.turn(Direction.▮);\n}"
+  }
+}

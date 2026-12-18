@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "id": "level-105",
+  "title": "돌아서기 채우기",
+  "map": [
+    "#######",
+    "#E.S..#",
+    "#####.#",
+    "#####.#",
+    "#####T#",
+    "#######"
+  ],
+  "heroDir": "E",
+  "turnLimit": 22,
+  "stars": {
+    "escape": true,
+    "treasure": null,
+    "code": {
+      "uses": [
+        "method"
+      ]
+    }
+  },
+  "startCode": "void uTurn() {\n    // 여기를 채우세요\n}\n\npublic void run() {\n    hero.step(2);\n    hero.turn(Direction.RIGHT);\n    hero.step(3);\n    uTurn();\n    hero.step(3);\n    hero.turn(Direction.LEFT);\n    hero.step(4);\n}",
+  "visible": "method",
+  "api": [
+    "hero.step",
+    "hero.turn",
+    "hero.turnLeft",
+    "hero.turnRight",
+    "Direction",
+    "method",
+    "params",
+    "variable",
+    "operator",
+    "compare",
+    "logic",
+    "nested"
+  ],
+  "hints": {
+    "line": "uTurn 의 { } 안이 비었다.",
+    "skeleton": "void uTurn() {\n    hero.turn(▮);\n    hero.turn(▮);\n}"
+  }
+}

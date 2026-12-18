@@ -1,0 +1,132 @@
+{
+  "schema": 1,
+  "id": "level-906",
+  "title": "숨은 던전: 길 잃은 순찰",
+  "map": [
+    "########",
+    "#S.....#",
+    "##.###.#",
+    "##.#.#.#",
+    "####.#.#",
+    "#......#",
+    "#.######",
+    "#.######",
+    "#.######",
+    "#......#",
+    "####.#.#",
+    "####.#.#",
+    "######.#",
+    "#E....T#",
+    "########"
+  ],
+  "heroDir": "E",
+  "turnLimit": 160,
+  "stars": {
+    "escape": true,
+    "treasure": null,
+    "code": {
+      "maxLines": 7
+    }
+  },
+  "startCode": "public void run() {\n\n}",
+  "visible": "method",
+  "api": [
+    "hero.step",
+    "hero.turn",
+    "hero.turnLeft",
+    "hero.turnRight",
+    "Direction",
+    "method",
+    "params",
+    "variable",
+    "operator",
+    "compare",
+    "logic",
+    "nested",
+    "for",
+    "while",
+    "if",
+    "hero.isTrapAhead",
+    "hero.isEnemyAhead"
+  ],
+  "hidden": true,
+  "chapter": 6,
+  "traps": [
+    {
+      "id": "t1",
+      "x": 1,
+      "y": 7,
+      "on": 1,
+      "off": 2,
+      "phase": 2
+    },
+    {
+      "id": "t2",
+      "x": 3,
+      "y": 13,
+      "on": 1,
+      "off": 2,
+      "phase": 0
+    }
+  ],
+  "monsters": [
+    {
+      "id": "m1",
+      "path": [
+        [
+          2,
+          1
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          2,
+          3
+        ]
+      ],
+      "mode": "pingpong"
+    },
+    {
+      "id": "m2",
+      "path": [
+        [
+          4,
+          5
+        ],
+        [
+          4,
+          4
+        ],
+        [
+          4,
+          3
+        ]
+      ],
+      "mode": "pingpong"
+    },
+    {
+      "id": "m3",
+      "path": [
+        [
+          4,
+          9
+        ],
+        [
+          4,
+          10
+        ],
+        [
+          4,
+          11
+        ]
+      ],
+      "mode": "pingpong"
+    }
+  ],
+  "hints": {
+    "line": "이 챕터에서 만든 도우미를 모두 쓴다: pause, safeStep, safeWalk, bend.",
+    "skeleton": "void bend(int n, Direction d) {\n    safeWalk(▮);\n    hero.turn(▮);\n}"
+  }
+}

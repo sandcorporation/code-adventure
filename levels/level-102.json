@@ -1,0 +1,45 @@
+{
+  "schema": 1,
+  "id": "level-102",
+  "title": "걷기 도우미 채우기",
+  "map": [
+    "#######",
+    "#E#####",
+    "#.#####",
+    "#....T#",
+    "#####.#",
+    "#S....#",
+    "#######"
+  ],
+  "heroDir": "E",
+  "turnLimit": 21,
+  "stars": {
+    "escape": true,
+    "treasure": null,
+    "code": {
+      "uses": [
+        "method"
+      ]
+    }
+  },
+  "startCode": "void walk(int n) {\n    // 여기를 채우세요\n}\n\npublic void run() {\n    walk(4);\n    hero.turn(Direction.LEFT);\n    walk(2);\n    hero.turn(Direction.LEFT);\n    walk(4);\n    hero.turn(Direction.RIGHT);\n    walk(2);\n}",
+  "visible": "method",
+  "api": [
+    "hero.step",
+    "hero.turn",
+    "hero.turnLeft",
+    "hero.turnRight",
+    "Direction",
+    "method",
+    "params",
+    "variable",
+    "operator",
+    "compare",
+    "logic",
+    "nested"
+  ],
+  "hints": {
+    "line": "walk 의 { } 안이 비었다. 받은 n 만큼 걷게 한다.",
+    "skeleton": "void walk(int n) {\n    hero.step(▮);\n}"
+  }
+}

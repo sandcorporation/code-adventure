@@ -1,0 +1,68 @@
+{
+  "schema": 1,
+  "id": "level-119",
+  "title": "순찰 건너기",
+  "map": [
+    "###############",
+    "#S.......T...E#",
+    "#####.#########",
+    "#####.#########",
+    "###############"
+  ],
+  "heroDir": "E",
+  "turnLimit": 50,
+  "stars": {
+    "escape": true,
+    "treasure": null,
+    "code": {
+      "uses": [
+        "method"
+      ]
+    }
+  },
+  "startCode": "public void run() {\n    for (int i = 0; i < 12; i++) {\n        hero.step();\n    }\n}",
+  "visible": "method",
+  "api": [
+    "hero.step",
+    "hero.turn",
+    "hero.turnLeft",
+    "hero.turnRight",
+    "Direction",
+    "method",
+    "params",
+    "variable",
+    "operator",
+    "compare",
+    "logic",
+    "nested",
+    "for",
+    "while",
+    "if",
+    "hero.isTrapAhead",
+    "hero.isEnemyAhead"
+  ],
+  "monsters": [
+    {
+      "id": "m1",
+      "path": [
+        [
+          5,
+          1
+        ],
+        [
+          5,
+          2
+        ],
+        [
+          5,
+          3
+        ]
+      ],
+      "mode": "pingpong"
+    }
+  ],
+  "hints": {
+    "line": "몬스터가 앞 칸으로 올 때는 걷지 말고 기다린다. 기다리기와 걷기를 메서드로 묶는다.",
+    "skeleton": "void safeStep() {\n    while (hero.isEnemyAhead()) {\n        ▮\n    }\n    hero.step();\n}"
+  }
+}

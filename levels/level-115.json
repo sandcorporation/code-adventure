@@ -1,0 +1,41 @@
+{
+  "schema": 1,
+  "id": "level-115",
+  "title": "벽 돌아가기 채우기",
+  "map": [
+    "#########",
+    "#S.###.E#",
+    "##.###.##",
+    "##....T##",
+    "#########"
+  ],
+  "heroDir": "E",
+  "turnLimit": 20,
+  "stars": {
+    "escape": true,
+    "treasure": null,
+    "code": {
+      "maxLines": 3
+    }
+  },
+  "startCode": "void walk(int n) {\n    hero.step(n);\n}\n\nvoid detour(int n) {\n    // 여기를 채우세요\n}\n\npublic void run() {\n    walk(1);\n    detour(4);\n    walk(1);\n}",
+  "visible": "method",
+  "api": [
+    "hero.step",
+    "hero.turn",
+    "hero.turnLeft",
+    "hero.turnRight",
+    "Direction",
+    "method",
+    "params",
+    "variable",
+    "operator",
+    "compare",
+    "logic",
+    "nested"
+  ],
+  "hints": {
+    "line": "detour 가 비었다. 아래로 2칸 → 옆으로 n칸 → 위로 2칸 (돌 방향에 주의).",
+    "skeleton": "void detour(int n) {\n    hero.turn(Direction.RIGHT);\n    walk(▮);\n    ▮\n}"
+  }
+}

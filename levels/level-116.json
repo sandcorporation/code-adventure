@@ -1,0 +1,41 @@
+{
+  "schema": 1,
+  "id": "level-116",
+  "title": "벽 두 개 돌아가기",
+  "map": [
+    "############",
+    "#S.#...##.E#",
+    "##.#.#.##.##",
+    "##...#...T##",
+    "############"
+  ],
+  "heroDir": "E",
+  "turnLimit": 31,
+  "stars": {
+    "escape": true,
+    "treasure": null,
+    "code": {
+      "maxLines": 5
+    }
+  },
+  "startCode": "public void run() {\n    hero.step(1);\n    hero.turn(Direction.RIGHT);\n    hero.step(2);\n    hero.turn(Direction.LEFT);\n    hero.step(2);\n    hero.turn(Direction.LEFT);\n    hero.step(2);\n    hero.turn(Direction.RIGHT);\n    hero.step(2);\n    hero.turn(Direction.RIGHT);\n    hero.step(2);\n    hero.turn(Direction.LEFT);\n    hero.step(3);\n    hero.turn(Direction.LEFT);\n    hero.step(2);\n    hero.turn(Direction.RIGHT);\n    hero.step(1);\n}",
+  "visible": "method",
+  "api": [
+    "hero.step",
+    "hero.turn",
+    "hero.turnLeft",
+    "hero.turnRight",
+    "Direction",
+    "method",
+    "params",
+    "variable",
+    "operator",
+    "compare",
+    "logic",
+    "nested"
+  ],
+  "hints": {
+    "line": "벽을 도는 동작이 두 번 나오고 가운데 길이만 다르다. 그 길이를 n 으로 받는다.",
+    "skeleton": "void detour(int n) {\n    ▮\n}"
+  }
+}

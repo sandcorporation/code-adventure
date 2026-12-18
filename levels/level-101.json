@@ -1,0 +1,47 @@
+{
+  "schema": 1,
+  "id": "level-101",
+  "title": "걷기 도우미",
+  "map": [
+    "#########",
+    "#S...####",
+    "####.####",
+    "####T..E#",
+    "#########"
+  ],
+  "heroDir": "E",
+  "turnLimit": 16,
+  "stars": {
+    "escape": true,
+    "treasure": null,
+    "code": {
+      "uses": [
+        "method"
+      ]
+    }
+  },
+  "startCode": "void walk(int n) {\n    hero.step(1);\n}\n\npublic void run() {\n    walk(3);\n    hero.turn(Direction.RIGHT);\n    walk(2);\n    hero.turn(Direction.LEFT);\n    walk(3);\n}",
+  "visible": "method",
+  "api": [
+    "hero.step",
+    "hero.turn",
+    "hero.turnLeft",
+    "hero.turnRight",
+    "Direction",
+    "method",
+    "params",
+    "variable",
+    "operator",
+    "compare",
+    "logic",
+    "nested"
+  ],
+  "newApi": [
+    "method",
+    "params"
+  ],
+  "hints": {
+    "line": "walk 안의 hero.step(1) 이 n 을 쓰지 않는다.",
+    "skeleton": "void walk(int n) {\n    hero.step(▮);\n}"
+  }
+}

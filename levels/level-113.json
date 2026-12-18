@@ -1,0 +1,48 @@
+{
+  "schema": 1,
+  "id": "level-113",
+  "title": "계단 두 번",
+  "map": [
+    "##########",
+    "#S...#####",
+    "####.#####",
+    "####.#####",
+    "####T...##",
+    "#######.##",
+    "#######.##",
+    "#######.E#",
+    "##########"
+  ],
+  "heroDir": "E",
+  "turnLimit": 23,
+  "stars": {
+    "escape": true,
+    "treasure": null,
+    "code": {
+      "uses": [
+        "method"
+      ]
+    }
+  },
+  "startCode": "public void run() {\n    hero.step(3);\n    hero.turn(Direction.RIGHT);\n    hero.step(3);\n    hero.turn(Direction.LEFT);\n    hero.step(3);\n    hero.turn(Direction.RIGHT);\n    hero.step(3);\n    hero.turn(Direction.LEFT);\n    hero.step(1);\n}",
+  "visible": "method",
+  "api": [
+    "hero.step",
+    "hero.turn",
+    "hero.turnLeft",
+    "hero.turnRight",
+    "Direction",
+    "method",
+    "params",
+    "variable",
+    "operator",
+    "compare",
+    "logic",
+    "nested",
+    "for"
+  ],
+  "hints": {
+    "line": "두 번 되풀이되는 것은 for, 걷고 도는 묶음은 메서드.",
+    "skeleton": "void walkTurn(int n, Direction d) {\n    ▮\n}"
+  }
+}

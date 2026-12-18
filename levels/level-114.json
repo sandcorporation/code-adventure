@@ -1,0 +1,46 @@
+{
+  "schema": 1,
+  "id": "level-114",
+  "title": "메서드 안의 메서드",
+  "map": [
+    "###########",
+    "#S..#######",
+    "###.#######",
+    "###...#####",
+    "#####.#####",
+    "#####T...##",
+    "########.##",
+    "########.##",
+    "########.E#",
+    "###########"
+  ],
+  "heroDir": "E",
+  "turnLimit": 27,
+  "stars": {
+    "escape": true,
+    "treasure": null,
+    "code": {
+      "maxLines": 4
+    }
+  },
+  "startCode": "void corner(int n, Direction d) {\n    hero.step(n);\n    hero.turn(d);\n}\n\nvoid stair(int n) {\n    corner(n, Direction.RIGHT);\n    corner(n, Direction.RIGHT);\n}\n\npublic void run() {\n    stair(2);\n    stair(2);\n    stair(3);\n    hero.step(1);\n}",
+  "visible": "method",
+  "api": [
+    "hero.step",
+    "hero.turn",
+    "hero.turnLeft",
+    "hero.turnRight",
+    "Direction",
+    "method",
+    "params",
+    "variable",
+    "operator",
+    "compare",
+    "logic",
+    "nested"
+  ],
+  "hints": {
+    "line": "stair 의 두 번째 줄이 오른쪽으로 돈다. 계단은 오른쪽 다음 왼쪽이다.",
+    "skeleton": "void stair(int n) {\n    corner(n, Direction.RIGHT);\n    corner(n, Direction.▮);\n}"
+  }
+}

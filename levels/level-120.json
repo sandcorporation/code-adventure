@@ -1,0 +1,108 @@
+{
+  "schema": 1,
+  "id": "level-120",
+  "title": "보스방: 파수꾼의 복도",
+  "map": [
+    "####################",
+    "#S......############",
+    "#######.############",
+    "#######...##########",
+    "#######.############",
+    "#######.......######",
+    "#############.######",
+    "#############...####",
+    "#############.######",
+    "#############T....E#",
+    "####################"
+  ],
+  "heroDir": "E",
+  "turnLimit": 120,
+  "stars": {
+    "escape": true,
+    "treasure": null,
+    "code": {
+      "maxLines": 5
+    }
+  },
+  "startCode": "public void run() {\n\n}",
+  "visible": "method",
+  "api": [
+    "hero.step",
+    "hero.turn",
+    "hero.turnLeft",
+    "hero.turnRight",
+    "Direction",
+    "method",
+    "params",
+    "variable",
+    "operator",
+    "compare",
+    "logic",
+    "nested",
+    "for",
+    "while",
+    "if",
+    "hero.isTrapAhead",
+    "hero.isEnemyAhead"
+  ],
+  "traps": [
+    {
+      "id": "t1",
+      "x": 4,
+      "y": 1,
+      "on": 1,
+      "off": 2,
+      "phase": 0
+    },
+    {
+      "id": "t2",
+      "x": 10,
+      "y": 5,
+      "on": 1,
+      "off": 2,
+      "phase": 0
+    }
+  ],
+  "monsters": [
+    {
+      "id": "m1",
+      "path": [
+        [
+          7,
+          3
+        ],
+        [
+          8,
+          3
+        ],
+        [
+          9,
+          3
+        ]
+      ],
+      "mode": "pingpong"
+    },
+    {
+      "id": "m2",
+      "path": [
+        [
+          13,
+          7
+        ],
+        [
+          14,
+          7
+        ],
+        [
+          15,
+          7
+        ]
+      ],
+      "mode": "pingpong"
+    }
+  ],
+  "hints": {
+    "line": "걷기·기다리기·돌기를 메서드로 쪼갠다: pause → safeStep → safeWalk → bend.",
+    "skeleton": "void safeStep() {\n    while (▮ || ▮) {\n        pause();\n    }\n    hero.step();\n}"
+  }
+}

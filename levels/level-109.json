@@ -1,0 +1,47 @@
+{
+  "schema": 1,
+  "id": "level-109",
+  "title": "커지는 계단",
+  "map": [
+    "##########",
+    "#S.#######",
+    "##...#####",
+    "####.#####",
+    "####T...##",
+    "#######.##",
+    "#######.##",
+    "#######.E#",
+    "##########"
+  ],
+  "heroDir": "E",
+  "turnLimit": 25,
+  "stars": {
+    "escape": true,
+    "treasure": null,
+    "code": {
+      "uses": [
+        "method"
+      ]
+    }
+  },
+  "startCode": "public void run() {\n    hero.step(1);\n    hero.turn(Direction.RIGHT);\n    hero.step(1);\n    hero.turn(Direction.LEFT);\n    hero.step(2);\n    hero.turn(Direction.RIGHT);\n    hero.step(2);\n    hero.turn(Direction.LEFT);\n    hero.step(3);\n    hero.turn(Direction.RIGHT);\n    hero.step(3);\n    hero.turn(Direction.LEFT);\n    hero.step(1);\n}",
+  "visible": "method",
+  "api": [
+    "hero.step",
+    "hero.turn",
+    "hero.turnLeft",
+    "hero.turnRight",
+    "Direction",
+    "method",
+    "params",
+    "variable",
+    "operator",
+    "compare",
+    "logic",
+    "nested"
+  ],
+  "hints": {
+    "line": "계단이 1, 2, 3칸으로 커진다. 크기를 매개변수 n 으로 받는다.",
+    "skeleton": "void stair(int n) {\n    hero.step(▮);\n    ▮\n}"
+  }
+}

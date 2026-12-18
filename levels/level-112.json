@@ -1,0 +1,45 @@
+{
+  "schema": 1,
+  "id": "level-112",
+  "title": "방향도 받기 채우기",
+  "map": [
+    "#########",
+    "###..T###",
+    "###.#.###",
+    "###.#.###",
+    "###.#.###",
+    "#S..#..E#",
+    "#########"
+  ],
+  "heroDir": "E",
+  "turnLimit": 24,
+  "stars": {
+    "escape": true,
+    "treasure": null,
+    "code": {
+      "uses": [
+        "method"
+      ]
+    }
+  },
+  "startCode": "void walkTurn(int n, Direction d) {\n    // 여기를 채우세요\n}\n\npublic void run() {\n    walkTurn(2, Direction.LEFT);\n    walkTurn(4, Direction.RIGHT);\n    walkTurn(2, Direction.RIGHT);\n    walkTurn(4, Direction.LEFT);\n    hero.step(2);\n}",
+  "visible": "method",
+  "api": [
+    "hero.step",
+    "hero.turn",
+    "hero.turnLeft",
+    "hero.turnRight",
+    "Direction",
+    "method",
+    "params",
+    "variable",
+    "operator",
+    "compare",
+    "logic",
+    "nested"
+  ],
+  "hints": {
+    "line": "walkTurn 의 { } 안이 비었다. 걸은 뒤 d 쪽으로 돈다.",
+    "skeleton": "void walkTurn(int n, Direction d) {\n    hero.step(▮);\n    hero.turn(▮);\n}"
+  }
+}
