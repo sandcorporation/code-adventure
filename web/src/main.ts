@@ -1,6 +1,7 @@
 import "./style.css";
 import "./admin/admin.css";
 import { AdminView } from "./admin/view";
+import { applyTheme, defaultTheme } from "./theme";
 import { Editor, RUN_EVENT, type EditorLevel, type RunDetail } from "./editor";
 import { TeaVmRunner } from "./runner/teavm-runner";
 
@@ -20,6 +21,7 @@ function findLevel(id: string | null): LevelJson {
   return all.find((l) => l.id === id) ?? all.filter((l) => /^level-\d+$/.test(l.id)).sort((a, b) => a.id.localeCompare(b.id))[0];
 }
 
+applyTheme(defaultTheme);
 const app = document.getElementById("app");
 if (app && location.pathname.replace(/\/$/, "") === "/admin") {
   document.title = `${__BRAND_NAME__} 관리`;

@@ -1,0 +1,124 @@
+import type { Dir, Pose, Trace } from "./trace";
+
+const ANGLE: Record<Dir, number> = { E: 0, S: 90, W: 180, N: 270 };
+
+export interface PlayerState {
+  /** 지금 보이는 턴 (0 = 시작 전, trace.turns.length = 끝). 소수면 두 턴 사이. */
+  position: number;
+  /** 정수 턴(내림). 이 턴이 끝난 뒤의 상태를 화면이 본다. */
+  turn: number;
+  total: number;
+  playing: boolean;
+  speed: number;
+  finished: boolean;
+  hero: Pose;
+  endReason: string;
+}
+
+export interface Frame { x: number; y: number; angle: number }
+
+/**
+ * Trace 재생 상태기계. 그림은 모른다 — 화면·되감기·한 턴 실행이 이 API 만 쓴다.
+ * 시간은 tick(초) 로만 흐른다(화면이 requestAnimationFrame 으로 부른다).
+ */
+export class Player {
+  private pos = 0;
+  private isPlaying = false;
+  private speedValue = 2;
+  private stopAt: number | null = null;
+  private listeners = new Set<(s: PlayerState) => void>();
+
+  constructor(private readonly trace: Trace, private readonly start: Pose) {}
+
+  get total(): number { return this.trace.turns.length; }
+
+  /** n 턴이 끝난 뒤의 모험가. 0 은 시작. */
+  poseAt(n: number): Pose {
+    const k = Math.max(0, Math.min(this.total, n));
+    return k === 0 ? this.start : this.trace.turns[k - 1].hero;
+  }
+
+  /** 재생 속도: 초당 턴 수(0 초과). */
+  setSpeed(turnsPerSecond: number): void {
+    if (!(turnsPerSecond > 0)) throw new RangeError("속도는 0 보다 커야 한다");
+    this.speedValue = turnsPerSecond;
+    this.emit();
+  }
+
+  play(): void {
+    if (this.pos >= this.total) this.pos = 0;
+    this.stopAt = null;
+    this.isPlaying = true;
+    this.emit();
+  }
+
+  pause(): void {
+    this.isPlaying = false;
+    this.stopAt = null;
+    this.emit();
+  }
+
+  /** 특정 턴으로 간다(0..total). 재생 중이면 거기서부터 계속, 아니면 멈춘 채. */
+  goTo(turn: number): void {
+    this.pos = Math.max(0, Math.min(this.total, Math.round(turn)));
+    this.stopAt = null;
+    this.emit();
+  }
+
+  /** 다음 정수 턴까지만 움직이고 멈춘다(한 턴 실행). */
+  stepOnce(): void {
+    if (this.pos >= this.total) return;
+    this.stopAt = Math.floor(this.pos) + 1;
+    this.isPlaying = true;
+    this.emit();
+  }
+
+  /** 앞 정수 턴으로 간다(되감기 한 칸). */
+  stepBack(): void {
+    this.isPlaying = false;
+    this.goTo(Math.ceil(this.pos) - 1);
+  }
+
+  tick(dt: number): void {
+    if (!this.isPlaying) return;
+    const limit = this.stopAt ?? this.total;
+    this.pos = Math.min(limit, this.pos + dt * this.speedValue);
+    if (this.pos >= limit) this.isPlaying = false;
+    this.emit();
+  }
+
+  /** 그림용 보간 자세. 각도는 도(度), 짧은 쪽으로 돈다. */
+  frame(): Frame {
+    const a = Math.floor(this.pos);
+    const t = this.pos - a;
+    const p = this.poseAt(a);
+    const q = this.poseAt(Math.min(a + 1, this.total));
+    let da = ANGLE[q.dir] - ANGLE[p.dir];
+    da = ((da + 540) % 360) - 180;
+    return { x: p.x + (q.x - p.x) * t, y: p.y + (q.y - p.y) * t, angle: ANGLE[p.dir] + da * t };
+  }
+
+  state(): PlayerState {
+    const turn = Math.floor(this.pos);
+    return {
+      position: this.pos,
+      turn,
+      total: this.total,
+      playing: this.isPlaying,
+      speed: this.speedValue,
+      finished: this.pos >= this.total,
+      hero: this.poseAt(turn),
+      endReason: this.trace.end.reason,
+    };
+  }
+
+  subscribe(fn: (s: PlayerState) => void): () => void {
+    this.listeners.add(fn);
+    return () => this.listeners.delete(fn);
+  }
+
+  private emit(): void {
+    const s = this.state();
+    this.listeners.forEach((fn) => fn(s));
+  }
+}

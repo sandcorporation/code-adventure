@@ -10,12 +10,17 @@
     "e2e": "playwright test",
     "prepare:runner": "node scripts/prepare-runner.mjs",
     "prebuild": "node scripts/prepare-runner.mjs",
-    "test:runner": "npm run prepare:runner && node --experimental-strip-types --test test/runner-contract.test.ts"
+    "test:runner": "npm run prepare:runner && node --experimental-strip-types --test test/runner-contract.test.ts",
+    "test:colors": "node --test tests/no-hardcoded-colors.test.mjs"
   },
   "devDependencies": {
     "@playwright/test": "^1.65.0",
     "@types/node": "22.19.1",
+    "@types/three": "0.180.0",
     "typescript": "5.9.3",
     "vite": "7.1.12"
+  },
+  "dependencies": {
+    "three": "0.180.0"
   }
 }

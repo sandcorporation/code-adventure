@@ -87,6 +87,8 @@ jobs:
         working-directory: web
       - run: npm run build
         working-directory: web
+      - run: npm run test:colors
+        working-directory: web
       - id: pw
         run: echo "v=$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
         working-directory: web

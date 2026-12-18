@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>%BRAND_NAME%</title>
+  </head>
+  <body>
+    <div id="app">
+      <header>
+        <h1 id="brand"></h1>
+        <select id="themeSel" title="테마"></select>
+      </header>
+      <div id="view"></div>
+      <div id="controls">
+        <button id="back" title="앞 턴">◀</button>
+        <button id="play" class="primary" title="재생·일시 정지">▶</button>
+        <button id="next" title="한 턴">▶|</button>
+        <select id="speed" title="속도">
+          <option value="1">1×</option>
+          <option value="2" selected>2×</option>
+          <option value="4">4×</option>
+          <option value="8">8×</option>
+        </select>
+        <input id="seek" type="range" min="0" value="0" />
+        <span id="turn"></span>
+      </div>
+      <div id="result"></div>
+    </div>
+    <script type="module" src="/src/player-page.ts"></script>
+  </body>
+</html>

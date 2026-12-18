@@ -30,5 +30,9 @@ export default defineConfig({
       reuseExistingServer: false,
     },
   ],
-  use: { baseURL: "http://localhost:5199" },
+  use: {
+    baseURL: "http://localhost:5199",
+    // 3D 장면(WebGL)은 GPU 없는 러너에서 소프트웨어 렌더러로 돈다.
+    launchOptions: { executablePath: process.env.PW_CHROMIUM || undefined, args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] },
+  },
 });

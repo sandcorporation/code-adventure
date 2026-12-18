@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="ko" data-theme="forest">
+<head>
+<meta charset="utf-8">
+<title>Code Adventure 시안 2</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
+<style>
+  /* 색은 전부 테마 변수에서만 읽는다. 테마 값은 아래 THEMES(theme.json 자리) */
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body { font-family: Pretendard, system-ui, sans-serif; background: var(--bg); color: var(--ink); font-size: 14px; }
+  kbd { font: 11px ui-monospace, monospace; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4px; padding: 0 4px; color: var(--dim); background: var(--surface); }
+  .top { height: 52px; display: flex; align-items: center; gap: 14px; padding: 0 20px; background: var(--surface); border-bottom: 1px solid var(--line); }
+  .brand { font-weight: 700; font-size: 16px; display: flex; align-items: center; gap: 8px; }
+  .brand i { width: 22px; height: 22px; border-radius: 6px; background: var(--acc); display: inline-block; }
+  .sep { width: 1px; height: 18px; background: var(--line); }
+  .crumb { font-weight: 600; }
+  .tag { font-size: 11px; color: var(--dim); border: 1px solid var(--line); border-radius: 999px; padding: 1px 8px; }
+  .grow { flex: 1; }
+  .btn { border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 8px; padding: 6px 12px; font: inherit; font-size: 13px; cursor: pointer; }
+  .btn.on { border-color: var(--acc); color: var(--acc); }
+  .btn.primary { background: var(--acc); border-color: var(--acc); color: var(--on-acc); font-weight: 600; padding: 9px 26px; }
+  select.btn { padding: 5px 8px; }
+  .screen { display: none; height: calc(100% - 52px); }
+  .screen.on { display: flex; }
+
+  /* 1. 문제 목록 */
+  #list { justify-content: center; overflow: auto; }
+  .listbox { width: 720px; padding: 28px 0 40px; }
+  .listbox h1 { font-size: 22px; margin: 2px 0 16px; }
+  .eyebrow { font-size: 12px; color: var(--dim); }
+  .chtabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 18px; }
+  .chtabs span { font-size: 13px; padding: 6px 12px; border-radius: 8px; color: var(--dim); }
+  .chtabs span.on { background: var(--acc-soft); color: var(--acc); font-weight: 600; }
+  .chtabs span.lock { opacity: .5; }
+  .chinfo { display: flex; justify-content: space-between; color: var(--dim); font-size: 13px; margin-bottom: 10px; }
+  .grid { display: grid; grid-template-columns: repeat(10, 1fr); gap: 8px; }
+  .cell { height: 62px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; }
+  .cell b { font-size: 16px; font-weight: 600; }
+  .cell small { font-size: 11px; letter-spacing: 1px; color: var(--star); }
+  .cell small .off { color: var(--line); }
+  .cell.cur { border: 2px solid var(--acc); }
+  .cell.lock { background: var(--muted); color: var(--dim); border-color: transparent; }
+  .cell.lock small { color: var(--dim); letter-spacing: 0; }
+  .foot { margin-top: 16px; font-size: 12px; color: var(--dim); display: flex; gap: 16px; }
+
+  /* 2. 플레이 */
+  #game { }
+  .view { flex: 1; position: relative; overflow: hidden; background: var(--scene-bg); }
+  .view canvas { display: block; }
+  .chip { position: absolute; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; font-size: 12px; }
+  .goals { top: 14px; left: 14px; line-height: 1.8; }
+  .goals .s { color: var(--star); margin-right: 6px; }
+  .turnchip { top: 14px; right: 14px; color: var(--dim); }
+  .scrub { left: 14px; right: 14px; bottom: 14px; display: flex; gap: 8px; align-items: center; color: var(--dim); }
+  .scrub input { flex: 1; accent-color: var(--acc); }
+  .side { width: 520px; display: flex; flex-direction: column; background: var(--surface); border-left: 1px solid var(--line); }
+  .task { padding: 16px 18px; border-bottom: 1px solid var(--line); }
+  .task .eyebrow { margin-bottom: 4px; }
+  .task p { margin: 0; line-height: 1.6; }
+  .filebar { padding: 8px 18px; font: 12px ui-monospace, monospace; color: var(--dim); border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; }
+  .codewrap { flex: 1; position: relative; display: flex; font: 14px/24px ui-monospace, Consolas, monospace; padding-top: 10px; background: var(--code-bg); }
+  .gutter { width: 42px; text-align: right; padding-right: 12px; color: var(--dim); user-select: none; }
+  .code { white-space: pre; flex: 1; }
+  .code .kw { color: var(--kw); } .code .fn { color: var(--fn); } .code .num { color: var(--num); }
+  .runline { background: var(--acc-soft); display: inline-block; width: 100%; }
+  .caret { display: inline-block; width: 2px; height: 16px; background: var(--ink); vertical-align: -3px; animation: b 1s steps(1) infinite; }
+  @keyframes b { 50% { opacity: 0; } }
+  .ac { position: absolute; left: 96px; top: 250px; width: 300px; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 6px 20px rgba(0,0,0,.12); font-size: 13px; overflow: hidden; }
+  .ac div { display: flex; justify-content: space-between; padding: 3px 10px; }
+  .ac div.on { background: var(--acc-soft); }
+  .ac small { color: var(--dim); font-family: Pretendard, sans-serif; }
+  .ac small.new { color: var(--acc); font-weight: 600; }
+  .ac .doc { display: block; border-top: 1px solid var(--line); padding: 6px 10px; color: var(--dim); font-family: Pretendard, sans-serif; font-size: 12px; }
+  .apis { padding: 10px 18px; border-top: 1px solid var(--line); font-size: 12px; color: var(--dim); }
+  .apis code { color: var(--ink); }
+  .runbar { padding: 12px 18px; border-top: 1px solid var(--line); display: flex; align-items: center; gap: 10px; font-size: 12px; color: var(--dim); }
+
+  /* 3·4. 결과·힌트 */
+  .overlay { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; background: var(--scrim); }
+  .overlay.on { display: flex; }
+  .card { background: var(--surface); border-radius: 14px; padding: 24px 28px; width: 380px; box-shadow: 0 10px 40px rgba(0,0,0,.18); }
+  .card h3 { margin: 0 0 14px; font-size: 16px; }
+  .bigstars { font-size: 34px; letter-spacing: 6px; color: var(--star); text-align: center; margin: 4px 0 14px; }
+  .bigstars .off { color: var(--line); }
+  .rows { line-height: 2; }
+  .rows .ok { color: var(--ok); margin-right: 6px; }
+  .rows .miss { color: var(--acc); font-weight: 600; }
+  .act { display: flex; gap: 8px; justify-content: flex-end; margin-top: 18px; }
+  .step { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; line-height: 1.6; }
+  .step b { display: block; font-size: 12px; color: var(--dim); font-weight: 600; }
+  .step pre { margin: 6px 0 0; font: 13px/1.5 ui-monospace, monospace; }
+  .step.lock { color: var(--dim); background: var(--muted); border-color: transparent; }
+
+  /* 5. 강사 */
+  #teacher { justify-content: center; overflow: auto; }
+  .tbox { width: 900px; padding: 28px 0; }
+  .kpis { display: flex; gap: 10px; margin-bottom: 18px; }
+  .kpi { flex: 1; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); padding: 12px 14px; }
+  .kpi b { font-size: 22px; display: block; }
+  .kpi span { font-size: 12px; color: var(--dim); }
+  .kpi.alert b { color: var(--acc); }
+  table { width: 100%; border-collapse: collapse; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+  th { text-align: left; font-size: 12px; color: var(--dim); font-weight: 500; padding: 10px 14px; border-bottom: 1px solid var(--line); }
+  td { padding: 10px 14px; border-bottom: 1px solid var(--line); }
+  tr.raise td { background: var(--acc-soft); }
+  .pill { font-size: 12px; padding: 2px 8px; border-radius: 999px; background: var(--acc); color: var(--on-acc); }
+  .bar { width: 120px; height: 6px; background: var(--muted); border-radius: 3px; }
+  .bar i { display: block; height: 100%; background: var(--acc); border-radius: 3px; }
+</style>
+<script type="importmap">{ "imports": { "three": "https://unpkg.com/three@0.160.0/build/three.module.js" } }</script>
+</head>
+<body>
+<div class="top">
+  <div class="brand"><i></i><span id="brandName">Code Adventure</span></div>
+  <div class="sep"></div>
+  <span class="crumb" id="crumb">문제 목록</span>
+  <span class="tag">Java</span>
+  <div class="grow"></div>
+  <button class="btn" data-s="list">1 목록</button>
+  <button class="btn" data-s="game">2 풀이</button>
+  <button class="btn" data-s="result">3 결과</button>
+  <button class="btn" data-s="hint">4 힌트</button>
+  <button class="btn" data-s="teacher">5 강사</button>
+  <select class="btn" id="themeSel" title="테마 (T)"></select>
+</div>
+
+<!-- 1. 문제 목록 -->
+<section class="screen on" id="list">
+  <div class="listbox">
+    <div class="eyebrow">김하늘 · 3반</div>
+    <h1>문제 목록</h1>
+    <div class="chtabs" id="chtabs"></div>
+    <div class="chinfo"><span>반복의 복도</span><span>★ 31 / 60 · 20번은 ★ 36에서 열림</span></div>
+    <div class="grid" id="grid"></div>
+    <div class="foot"><span><kbd>←</kbd><kbd>→</kbd><kbd>↑</kbd><kbd>↓</kbd> 고르기</span><span><kbd>Enter</kbd> 열기</span><span><kbd>Tab</kbd> 챕터</span></div>
+  </div>
+</section>
+
+<!-- 2·3·4. 풀이 -->
+<section class="screen" id="game">
+  <div class="view" id="view">
+    <div class="chip goals"><span class="s">★</span>출구 도착<br><span class="s">★</span>상자 2개 열기<br><span class="s">★</span>4줄 이하</div>
+    <div class="chip turnchip" id="turn">턴 0 / 12</div>
+    <div class="chip scrub"><kbd>F10</kbd> 한 턴 <kbd>Shift</kbd>+<kbd>F10</kbd> 되감기 <input type="range" min="0" max="12" value="0" id="scrub"></div>
+    <div class="overlay" id="result">
+      <div class="card">
+        <h3>문제 2-7 · 긴 복도</h3>
+        <div class="bigstars">★★<span class="off">★</span></div>
+        <div class="rows">
+          <span class="ok">✓</span>출구 도착 · 12턴<br>
+          <span class="ok">✓</span>상자 2 / 2<br>
+          <span class="miss">4줄 이하면 ★ 하나 더 · 지금 9줄</span>
+        </div>
+        <div class="act"><button class="btn"><kbd>R</kbd> 다시</button><button class="btn primary">다음 <kbd>Enter</kbd></button></div>
+      </div>
+    </div>
+    <div class="overlay" id="hint">
+      <div class="card">
+        <h3>힌트</h3>
+        <div class="step"><b>1 · 막힌 곳</b>6번째 줄 <code>hero.step();</code> — 상자 앞에서 한 칸 더 갔어요.</div>
+        <div class="step"><b>2 · 뼈대</b><pre>for (int i = 0; i &lt; ▯; i++) {
+    hero.step();
+    ▯
+}</pre></div>
+        <div class="step lock"><b>3 · 선생님 부르기</b><kbd>H</kbd> 한 번 더</div>
+      </div>
+    </div>
+  </div>
+  <div class="side">
+    <div class="task">
+      <div class="eyebrow">문제 2-7 · 긴 복도</div>
+      <p>상자 두 개를 모두 열고 출구까지 가세요.</p>
+    </div>
+    <div class="filebar"><span>Hero.java</span><span>Java 17</span></div>
+    <div class="codewrap">
+      <div class="gutter">1<br>2<br>3<br>4<br>5<br>6<br>7<br>8<br>9</div>
+      <div class="code" id="code"></div>
+      <div class="ac" id="ac">
+        <div class="on"><span>step()</span><small>한 칸 앞으로</small></div>
+        <div><span>stepUntilBlocked()</span><small class="new">새로</small></div>
+        <div><span>turnLeft()</span><small>왼쪽으로</small></div>
+        <div><span>turnRight()</span><small>오른쪽으로</small></div>
+        <div><span>open()</span><small>열기</small></div>
+        <span class="doc">void step() — 바라보는 방향으로 한 칸</span>
+      </div>
+    </div>
+    <div class="apis">쓸 수 있는 명령 &nbsp;<code>hero.step()</code> · <code>hero.open()</code> · <code>for</code></div>
+    <div class="runbar"><span><kbd>Ctrl</kbd>+<kbd>Space</kbd> 목록</span><span><kbd>H</kbd> 힌트</span><span><kbd>Esc</kbd> 목록</span><div class="grow"></div><button class="btn primary">실행 <kbd>Ctrl</kbd>+<kbd>Enter</kbd></button></div>
+  </div>
+</section>
+
+<!-- 5. 강사 -->
+<section class="screen" id="teacher">
+  <div class="tbox">
+    <div class="eyebrow">3반 · 학생 12명 접속</div>
+    <h1 style="font-size:22px;margin:2px 0 16px">오늘 수업</h1>
+    <div class="kpis">
+      <div class="kpi alert"><b>2</b><span>선생님 호출</span></div>
+      <div class="kpi"><b>2-6</b><span>반 중간 진도</span></div>
+      <div class="kpi"><b>4명</b><span>한 문제 3번 이상 실패</span></div>
+      <div class="kpi"><b>41%</b><span>2-1–2-10 ★3 비율</span></div>
+    </div>
+    <table>
+      <thead><tr><th>학생</th><th>지금 문제</th><th>챕터 별</th><th>실패</th><th>힌트</th><th>상태</th></tr></thead>
+      <tbody>
+        <tr class="raise"><td>김하늘</td><td>2-7 긴 복도</td><td><div class="bar"><i style="width:52%"></i></div></td><td>4</td><td>2단계</td><td><span class="pill">호출 1분</span></td></tr>
+        <tr class="raise"><td>박지우</td><td>2-5 무늬 방</td><td><div class="bar"><i style="width:40%"></i></div></td><td>5</td><td>2단계</td><td><span class="pill">호출 3분</span></td></tr>
+        <tr><td>이서준</td><td>2-12 쌍둥이 복도</td><td><div class="bar"><i style="width:78%"></i></div></td><td>0</td><td>—</td><td>풀이 중</td></tr>
+        <tr><td>최민서</td><td>2-9 돌아오는 박쥐</td><td><div class="bar"><i style="width:61%"></i></div></td><td>3</td><td>1단계</td><td>6분째 같은 문제</td></tr>
+        <tr><td>정유나</td><td>2-20 보스방</td><td><div class="bar"><i style="width:95%"></i></div></td><td>1</td><td>—</td><td>풀이 중</td></tr>
+      </tbody>
+    </table>
+    <div class="foot"><span><kbd>↑</kbd><kbd>↓</kbd> 학생</span><span><kbd>Enter</kbd> 코드·턴 기록</span><span><kbd>C</kbd> 호출 끝내기</span></div>
+  </div>
+</section>
+
+<script type="module">
+import * as THREE from 'three';
+
+/* theme.json 자리: 테마를 더하거나 색을 바꾸면 화면·3D가 함께 바뀐다 */
+const THEMES = {
+  forest: { name: '숲',   bg:'#f6f7f5', surface:'#ffffff', muted:'#eef0ec', line:'#dfe3dc', ink:'#1f2a24', dim:'#7a857e', acc:'#2f7a5b', 'on-acc':'#ffffff', 'acc-soft':'#e6f1ec', star:'#e0a526', ok:'#2f7a5b', kw:'#a0369b', fn:'#1f5fbf', num:'#b4561c', 'code-bg':'#ffffff', scrim:'rgba(20,30,25,.35)', 'scene-bg':'#dfe8de', floor:'#c9d6c4', floor2:'#bfcdb9', wall:'#8e9f8a', hero:'#2f6fd0' },
+  sea:    { name: '바다', bg:'#f5f7fa', surface:'#ffffff', muted:'#edf1f6', line:'#dbe2ec', ink:'#1c2433', dim:'#7a8599', acc:'#2d6cdf', 'on-acc':'#ffffff', 'acc-soft':'#e7effc', star:'#f0a020', ok:'#1f9d6b', kw:'#8a3fbf', fn:'#2d6cdf', num:'#c2571b', 'code-bg':'#ffffff', scrim:'rgba(20,28,45,.35)', 'scene-bg':'#dde6f2', floor:'#c7d3e3', floor2:'#bccadc', wall:'#8796ad', hero:'#e0663a' },
+  night:  { name: '밤',   bg:'#16181d', surface:'#1e2128', muted:'#262a32', line:'#323742', ink:'#e6e8ec', dim:'#8a909c', acc:'#4cc38a', 'on-acc':'#0e1a14', 'acc-soft':'#20352b', star:'#f2b63c', ok:'#4cc38a', kw:'#d08ae6', fn:'#7fb0ff', num:'#f0956b', 'code-bg':'#1a1d23', scrim:'rgba(0,0,0,.5)', 'scene-bg':'#14161b', floor:'#2b2f38', floor2:'#262a32', wall:'#4a5160', hero:'#4f86e8' },
+};
+const sel = document.getElementById('themeSel');
+Object.entries(THEMES).forEach(([k, t]) => sel.insertAdjacentHTML('beforeend', `<option value="${k}">${t.name}</option>`));
+let theme = 'forest';
+function applyTheme(k) {
+  theme = k; sel.value = k;
+  Object.entries(THEMES[k]).forEach(([n, v]) => n !== 'name' && document.documentElement.style.setProperty('--' + n, v));
+  paint3D?.();
+}
+sel.onchange = () => applyTheme(sel.value);
+addEventListener('keydown', e => { if (e.key === 't' || e.key === 'T') { const ks = Object.keys(THEMES); applyTheme(ks[(ks.indexOf(theme) + 1) % ks.length]); } });
+
+/* 화면 전환: 숫자키 1–5 */
+const CRUMB = { list:'문제 목록', game:'문제 2-7', result:'문제 2-7', hint:'문제 2-7', teacher:'3반' };
+const show = id => {
+  const scr = id === 'result' || id === 'hint' ? 'game' : id;
+  document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === scr));
+  document.querySelectorAll('.top [data-s]').forEach(b => b.classList.toggle('on', b.dataset.s === id));
+  document.getElementById('result').classList.toggle('on', id === 'result');
+  document.getElementById('hint').classList.toggle('on', id === 'hint');
+  document.getElementById('crumb').textContent = CRUMB[id];
+  if (scr === 'game') resize();
+};
+document.querySelectorAll('.top [data-s]').forEach(b => b.onclick = () => show(b.dataset.s));
+addEventListener('keydown', e => { const m = { '1':'list','2':'game','3':'result','4':'hint','5':'teacher' }[e.key]; if (m) show(m); });
+
+/* 문제 목록 */
+['첫 걸음','반복의 복도','갈림길','끝없는 회랑','계산의 방','주문서','대답하는 장치','보물 목록','깨어나는 던전','골렘 공방']
+  .forEach((n, i) => document.getElementById('chtabs').insertAdjacentHTML('beforeend', `<span class="${i===1?'on':''} ${i>2?'lock':''}">${i+1} ${n}</span>`));
+const G = document.getElementById('grid');
+const st = [3,3,3,2,3,2,2,0];
+for (let n = 1; n <= 20; n++) {
+  const lock = n > 8, s = st[n-1] ?? 0;
+  const stars = '★'.repeat(s) + `<span class="off">${'★'.repeat(3-s)}</span>`;
+  G.insertAdjacentHTML('beforeend', `<div class="cell ${n===7?'cur':''} ${lock?'lock':''}"><b>${n}</b><small>${lock ? (n===20?'★36':'잠김') : stars}</small></div>`);
+}
+
+/* 코드 */
+const color = s => s.replace(/&/g,'&amp;').replace(/</g,'&lt;')
+  .replace(/\b(for|int|while|if)\b/g,'<span class="kw">$1</span>')
+  .replace(/\b(hero)\b/g,'<span class="fn">$1</span>').replace(/\b(\d+)\b/g,'<span class="num">$1</span>');
+const lines = ['hero.step();','hero.step();','hero.open();','hero.step();','hero.step();','hero.step();','hero.open();','hero.step();','hero.'];
+function renderCode(run) {
+  document.getElementById('code').innerHTML = lines.map((l, i) => {
+    const h = color(l) + (i === lines.length - 1 ? '<span class="caret"></span>' : '');
+    return i === run ? `<span class="runline">${h}</span>` : h;
+  }).join('\n');
+}
+renderCode(-1);
+
+/* 3D 던전 */
+const view = document.getElementById('view');
+const renderer = new THREE.WebGLRenderer({ antialias:true });
+renderer.setPixelRatio(devicePixelRatio); renderer.shadowMap.enabled = true;
+view.prepend(renderer.domElement);
+const scene = new THREE.Scene();
+const cam = new THREE.PerspectiveCamera(36, 1, .1, 100);
+scene.add(new THREE.HemisphereLight(0xffffff, 0x888888, 2.2));
+const sun = new THREE.DirectionalLight(0xffffff, 1.4); sun.position.set(4, 10, 6); sun.castShadow = true; sun.shadow.mapSize.set(1024,1024);
+Object.assign(sun.shadow.camera, { left:-10, right:10, top:10, bottom:-10 }); scene.add(sun);
+const M = (c, o = {}) => new THREE.MeshStandardMaterial({ color:c, flatShading:true, ...o });
+const MAP = ['wwwwwwwwwww','w.........w','wwwwwwwwwww'];
+const walls = [], floors = [];
+MAP.forEach((row, z) => [...row].forEach((ch, x) => {
+  const f = new THREE.Mesh(new THREE.BoxGeometry(1, .12, 1), M('#ccc')); f.position.set(x, -.06, z); f.receiveShadow = true; f.userData.alt = (x + z) % 2; floors.push(f); scene.add(f);
+  if (ch === 'w') { const b = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), M('#999', { transparent:true, opacity:.32, depthWrite:false })); b.position.set(x, .5, z); b.userData.front = z === 2; walls.push(b); scene.add(b); }
+}));
+function chest(x) { const g = new THREE.Group(); const b = new THREE.Mesh(new THREE.BoxGeometry(.6,.35,.42), M('#9a6a3a')); b.position.y=.18; const lid = new THREE.Mesh(new THREE.BoxGeometry(.62,.14,.44), M('#b07a44')); lid.position.y=.42; g.add(b,lid); g.position.set(x,0,1); g.traverse(m=>m.castShadow=true); g.userData.lid = lid; scene.add(g); return g; }
+const chests = [chest(3), chest(7)];
+const exit = new THREE.Mesh(new THREE.CylinderGeometry(.38,.38,.04,16), M('#999')); exit.position.set(9,.03,1); scene.add(exit);
+const hero = new THREE.Group();
+const body = new THREE.Mesh(new THREE.CylinderGeometry(.2,.26,.5,8), M('#999')); body.position.y=.3;
+const head = new THREE.Mesh(new THREE.IcosahedronGeometry(.19,0), M('#f1c9a0')); head.position.y=.72;
+hero.add(body, head); hero.traverse(m => m.castShadow = true); scene.add(hero);
+const bat = new THREE.Mesh(new THREE.OctahedronGeometry(.16,0), M('#6b4f7a')); scene.add(bat);
+cam.position.set(5, 6.4, 7.4); cam.lookAt(5, 0, 1);
+
+var paint3D = () => {
+  const t = THEMES[theme];
+  scene.background = new THREE.Color(t['scene-bg']);
+  floors.forEach(f => f.material.color.set(f.userData.alt ? t.floor2 : t.floor));
+  walls.forEach(w => w.material.color.set(t.wall));
+  exit.material.color.set(t.acc); body.material.color.set(t.hero);
+};
+applyTheme('forest');
+
+/* 턴 기록 재생 */
+const TRACE = []; { let x = 1, open = [false,false], bx = 5, bd = 1;
+  TRACE.push({ x, open:[...open], bx, line:-1 });
+  lines.slice(0, 8).forEach((l, i) => {
+    if (l === 'hero.step();') x++;
+    if (l === 'hero.open();') { if (x + 1 === 3) open[0] = true; if (x + 1 === 7) open[1] = true; }
+    bx += bd; if (bx >= 6 || bx <= 4) bd *= -1;
+    TRACE.push({ x, open:[...open], bx, line:i });
+  });
+  while (TRACE.length < 13) { const t = TRACE[TRACE.length-1]; x = Math.min(x+1, 9); TRACE.push({ ...t, x, line:-1 }); }
+}
+let tIdx = 0;
+const scrub = document.getElementById('scrub');
+function setTurn(i) {
+  tIdx = Math.max(0, Math.min(12, i)); scrub.value = tIdx;
+  document.getElementById('turn').textContent = `턴 ${tIdx} / 12`;
+  renderCode(TRACE[tIdx].line);
+}
+scrub.oninput = () => setTurn(+scrub.value);
+addEventListener('keydown', e => { if (e.key === 'F10') { e.preventDefault(); setTurn(tIdx + (e.shiftKey ? -1 : 1)); } });
+setInterval(() => { if (document.getElementById('game').classList.contains('on') && !document.querySelector('.overlay.on')) setTurn(tIdx >= 12 ? 0 : tIdx + 1); }, 900);
+
+function resize() { const w = view.clientWidth, h = view.clientHeight; if (!w) return; renderer.setSize(w, h); cam.aspect = w / h; cam.updateProjectionMatrix(); }
+addEventListener('resize', resize);
+function loop(t) {
+  const s = TRACE[tIdx];
+  hero.position.x += (s.x - hero.position.x) * .15; hero.position.z = 1; hero.position.y = Math.abs(Math.sin(t/160)) * .04;
+  bat.position.x += (s.bx - bat.position.x) * .15; bat.position.set(bat.position.x, .75 + Math.sin(t/140)*.08, 1); bat.rotation.y = t/300;
+  chests.forEach((c, i) => { const target = s.open[i] ? -1.1 : 0; c.userData.lid.rotation.x += (target - c.userData.lid.rotation.x) * .2; c.userData.lid.position.z = s.open[i] ? -.12 : 0; });
+  renderer.render(scene, cam); requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

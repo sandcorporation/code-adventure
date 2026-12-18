@@ -66,6 +66,8 @@ jobs:
         working-directory: web
       - run: npm run build
         working-directory: web
+      - run: npm run test:colors
+        working-directory: web
 
   assets:
     needs: plan

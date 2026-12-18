@@ -1,0 +1,53 @@
+{
+  "default": "forest",
+  "themes": {
+    "forest": {
+      "name": "숲",
+      "bg": "#f6f7f5",
+      "surface": "#ffffff",
+      "muted": "#eef0ec",
+      "line": "#dfe3dc",
+      "ink": "#1f2a24",
+      "dim": "#7a857e",
+      "acc": "#2f7a5b",
+      "on-acc": "#ffffff",
+      "acc-soft": "#e6f1ec",
+      "star": "#e0a526",
+      "ok": "#2f7a5b",
+      "kw": "#a0369b",
+      "fn": "#1f5fbf",
+      "num": "#b4561c",
+      "code-bg": "#ffffff",
+      "scrim": "rgba(20,30,25,.35)",
+      "scene-bg": "#dfe8de",
+      "floor": "#c9d6c4",
+      "floor2": "#bfcdb9",
+      "wall": "#8e9f8a",
+      "hero": "#2f6fd0"
+    },
+    "sea": {
+      "name": "바다",
+      "bg": "#f5f7fa",
+      "surface": "#ffffff",
+      "muted": "#edf1f6",
+      "line": "#dbe2ec",
+      "ink": "#1c2433",
+      "dim": "#7a8599",
+      "acc": "#2d6cdf",
+      "on-acc": "#ffffff",
+      "acc-soft": "#e7effc",
+      "star": "#f0a020",
+      "ok": "#1f9d6b",
+      "kw": "#8a3fbf",
+      "fn": "#2d6cdf",
+      "num": "#c2571b",
+      "code-bg": "#ffffff",
+      "scrim": "rgba(20,28,45,.35)",
+      "scene-bg": "#dde6f2",
+      "floor": "#c7d3e3",
+      "floor2": "#bccadc",
+      "wall": "#8796ad",
+      "hero": "#e0663a"
+    }
+  }
+}
