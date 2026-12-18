@@ -1,0 +1,59 @@
+// 설치 묶음 폴더를 채운다(zip 만들기 전까지). 사용: node scripts/install/stage.mjs <폴더> <버전> <이미지 이름>
+// 문서·제3자 목록·라이선스 전문·teavm-javac 소스 묶음을 한 폴더에 모은다.
+import { createHash } from "node:crypto";
+import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { gunzipSync } from "node:zlib";
+import { write as writeThirdParty } from "./third-party.mjs";
+
+const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
+const read = (p) => readFileSync(join(root, p), "utf8");
+export const SOURCE_NAME = "teavm-javac-source.tar.gz";
+
+export function runnerVersion() {
+  return JSON.parse(read("web/scripts/runner-version.json"));
+}
+
+// teavm-javac 소스를 받아 고정한 해시로 확인한다. 미러 순서는 SOURCE_MIRROR 환경 변수(시험·오프라인용 로컬 파일 경로)가 먼저.
+export async function fetchSource() {
+  const v = runnerVersion();
+  const local = process.env.TEAVM_JAVAC_SOURCE_FILE;
+  const buf = local
+    ? readFileSync(local)
+    : Buffer.from(await (async () => {
+        const res = await fetch(`https://codeload.github.com/konsoletyper/teavm-javac/tar.gz/${v.teavmJavacCommit}`);
+        if (!res.ok) throw new Error(`teavm-javac 소스 받기 실패: HTTP ${res.status}`);
+        return res.arrayBuffer();
+      })());
+  // gzip 껍질은 서버마다 다를 수 있어 풀어 쓴 tar 의 해시로 대조한다.
+  const got = createHash("sha256").update(gunzipSync(buf)).digest("hex");
+  if (got !== v.sourceTarSha256) throw new Error(`teavm-javac 소스 해시가 다르다: ${got} (기대 ${v.sourceTarSha256})`);
+  return buf;
+}
+
+export async function stage(out, version, image) {
+  mkdirSync(join(out, "source"), { recursive: true });
+  const tag = version.replace(/^v/, "");
+  writeFileSync(join(out, "compose.yaml"), read("deploy/compose.yaml").replaceAll("ghcr.io/sandcorporation/dungeon:latest", `${image}:${tag}`));
+  copyFileSync(join(root, "deploy/env.example"), join(out, "env.example"));
+  copyFileSync(join(root, "docs/install.md"), join(out, "INSTALL.md"));
+  copyFileSync(join(root, "docs/javac-notice.md"), join(out, "javac-notice.md"));
+  const contact = JSON.parse(read("brand.json")).sourceOfferContact;
+  if (!contact) throw new Error("brand.json 에 sourceOfferContact 칸이 없다");
+  writeFileSync(join(out, "SOURCE-OFFER.md"), read("docs/SOURCE-OFFER.md").replaceAll("{{연락처}}", contact));
+  writeThirdParty(out);
+  const v = runnerVersion();
+  writeFileSync(join(out, "source", SOURCE_NAME), await fetchSource());
+  writeFileSync(
+    join(out, "source", "VERSION.txt"),
+    `teavm-javac ${v.teavmJavacCommit}\n실행기 산출물 playground/${v.playground}\ntar SHA-256 ${v.sourceTarSha256}\n`,
+  );
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  const [out, version, image] = process.argv.slice(2);
+  if (!out || !version || !image) throw new Error("사용: node scripts/install/stage.mjs <폴더> <버전> <이미지 이름>");
+  await stage(out, version, image);
+  console.log(`설치 묶음 폴더: ${out}`);
+}

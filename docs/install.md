@@ -23,7 +23,7 @@ docker compose pull && docker compose up -d
 
 백업은 볼륨의 `dungeon.db` 한 파일이다: `docker compose cp dungeon:/data/dungeon.db ./dungeon.db.bak`. 지우기(데이터까지): `docker compose down -v`.
 
-설치 묶음에는 제3자 구성 요소 목록(`THIRD-PARTY-LICENSES.md`), 라이선스 전문(`licenses/`), javac 고지(`javac-notice.md`), 소스 제공 안내(`SOURCE-OFFER.md`)가 함께 든다.
+설치 묶음에는 제3자 구성 요소 목록(`THIRD-PARTY-LICENSES.md`), 라이선스 전문(`licenses/`), javac 고지(`javac-notice.md`), 소스 제공 안내(`SOURCE-OFFER.md`), teavm-javac 소스(`source/`)가 함께 든다.
 
 ## 백엔드 설정과 첫 관리자
 
