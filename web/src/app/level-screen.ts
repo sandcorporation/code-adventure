@@ -19,7 +19,7 @@ import { buildResult, goalLines } from "./result.ts";
 import { ResultView, type ResultAction } from "./result-view.ts";
 import { callTeacher, hintCards, pointLine, type PointedLine } from "./hints.ts";
 import { HintView } from "./hint-view.ts";
-import { chapterComplete, hiddenChapterOf, hiddenLevelId, hintState, unlockNews } from "./rules.ts";
+import { chapterComplete, hiddenChapterOf, hiddenLevelId, HINT_STEPS, hintState, unlockNews } from "./rules.ts";
 import type { Progress } from "./progress.ts";
 import { nextAfter } from "./unlock.ts";
 import type { AppContext, Screen } from "./screen.ts";
@@ -477,11 +477,20 @@ export class LevelScreen implements Screen {
       await this.ctx.revealHint(this.level.id);
       if (before.next === "teacher") callTeacher({ levelId: this.level.id, fails: before.fails });
       if (before.next === "line") void this.askAi();
+    } else if (!first && before.opened >= HINT_STEPS.length) {
+      await this.recall();
+      return;
     } else if (first && before.opened >= 1 && this.aiText === null) {
       void this.askAi();
     }
     if (this.disposed) return;
     this.renderHint();
+  }
+
+  /** 강사가 끝낸 호출을 같은 단계에서 다시 올린다. */
+  private async recall(): Promise<void> {
+    await this.ctx.recallTeacher(this.level.id);
+    if (!this.disposed) callTeacher({ levelId: this.level.id, fails: hintState(this.ctx.progress(), this.level.id).fails });
   }
 
   private async askAi(): Promise<void> {
@@ -496,6 +505,7 @@ export class LevelScreen implements Screen {
     this.hint?.root.remove();
     this.hint = new HintView(hintCards(this.level, s.opened, this.pointed, this.aiText), s.next !== null);
     this.hint.closeButton.onclick = () => this.closeHint();
+    if (this.hint.recallButton) this.hint.recallButton.onclick = () => void this.recall();
     this.view.append(this.hint.root);
     this.hint.focus();
   }

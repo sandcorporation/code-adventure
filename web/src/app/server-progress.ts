@@ -1,7 +1,7 @@
 // 로그인한 학생의 진도: 서버가 기억한다. 별은 서버가 낸 코드를 다시 컴파일·실행해 판정한 값만 담는다.
 import { STAR_KINDS } from "./levels.ts";
 import { emptyProgress, emptyStars, type LevelProgress, type Progress, type ProgressStore, type RunRecord } from "./progress.ts";
-import { HINT_STEPS, nextHintStep } from "./rules.ts";
+import { HINT_STEPS, hintState, nextHintStep } from "./rules.ts";
 
 /** 서버가 주는 단계 하나의 진도(`GET /api/progress` 의 원소·제출 응답의 `progress`·힌트 응답). */
 export interface ServerLevelProgress {
@@ -60,6 +60,12 @@ export class ServerProgressStore implements ProgressStore {
     if (next === null) return p;
     const res = (await this.send("POST", `/api/progress/levels/${encodeURIComponent(levelId)}/hints`, { stage: HINT_STEPS[next - 1] })) as ServerLevelProgress;
     return this.merge(res);
+  }
+
+  async recallTeacher(levelId: string): Promise<void> {
+    const p = await this.load();
+    if (hintState(p, levelId).opened < HINT_STEPS.length) return;
+    await this.send("POST", `/api/progress/levels/${encodeURIComponent(levelId)}/hints`, { stage: "teacher" });
   }
 
   private merge(s: ServerLevelProgress): Progress {

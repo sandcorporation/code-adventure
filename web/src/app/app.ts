@@ -152,6 +152,8 @@ export class App implements AppContext {
     return this.current;
   };
 
+  recallTeacher: ProgressStore["recallTeacher"] = (levelId) => this.store.recallTeacher(levelId);
+
   setCrumb = (text: string): void => {
     this.crumb.textContent = text;
   };

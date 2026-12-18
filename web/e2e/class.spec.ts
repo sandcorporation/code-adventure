@@ -87,6 +87,11 @@ test("학생 문맥에서 강사를 부르면 강사 문맥에 손든 표시가 
   await expect(t.locator("[data-role=call-pill]")).toHaveCount(0);
   await expect(t.locator('[data-kpi="calls"] b')).toHaveText("0");
 
+  // 같은 단계에서 다시 부르면 강사 화면에 다시 손든 표시가 뜬다
+  await hint.locator("[data-role=recall-teacher]").click();
+  await expect(mineRow.locator("[data-role=call-pill]")).toBeVisible({ timeout: 15_000 });
+  await expect(t.locator('[data-kpi="calls"] b')).toHaveText("1");
+
   await teacherCtx.close();
   await studentCtx.close();
 });

@@ -33,6 +33,8 @@ export interface ProgressStore {
   record(run: RunRecord): Promise<Progress>;
   /** 힌트를 한 단계 더 열고(열 수 있을 때만) 새 진도를 돌려준다. */
   revealHint(levelId: string): Promise<Progress>;
+  /** 강사 호출 단계를 이미 연 단계에서 다시 부른다(강사가 끝낸 호출을 다시 올린다) */
+  recallTeacher(levelId: string): Promise<void>;
 }
 
 export function emptyProgress(): Progress {
@@ -128,6 +130,8 @@ export class BrowserProgressStore implements ProgressStore {
     this.persist();
     return this.current;
   }
+
+  async recallTeacher(): Promise<void> {}
 
   async revealHint(levelId: string): Promise<Progress> {
     const p = await this.load();

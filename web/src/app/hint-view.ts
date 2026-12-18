@@ -20,6 +20,14 @@ export class HintView {
       if (!c.locked) {
         if (c.body) step.append(el("div", "hintbody", c.body));
         if (c.code) step.append(el("pre", "", c.code));
+        if (c.step === "teacher") {
+          const b = el("button", "btn");
+          b.type = "button";
+          b.dataset.role = "recall-teacher";
+          b.append("다시 부르기 ", kbd("H"));
+          step.append(b);
+          this.recallButton = b;
+        }
       } else if (canOpenNext && !nextShown) {
         nextShown = true;
         step.append(kbd("H"), " 한 번 더");
@@ -38,6 +46,8 @@ export class HintView {
   }
 
   readonly closeButton: HTMLButtonElement;
+  /** 강사 호출 카드가 열려 있을 때만 있다 */
+  recallButton?: HTMLButtonElement;
 
   focus(): void {
     this.root.focus({ preventScroll: true });

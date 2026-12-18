@@ -84,3 +84,16 @@ test("로그인 주소", () => {
   assert.deepEqual(parseRoute("#/login"), { name: "login" });
   assert.equal(routeHref({ name: "login" }), "#/login");
 });
+
+test("ServerProgressStore: 힌트를 다 연 단계에서만 강사를 다시 부른다(서버에 teacher 단계를 다시 보낸다)", async () => {
+  const sent: string[] = [];
+  const mk = (hints: string[]): Transport => async (method, path, body) => {
+    sent.push(`${method} ${path} ${JSON.stringify(body ?? null)}`);
+    if (method === "GET") return [row({ fails: 3, hints })];
+    return {};
+  };
+  await new ServerProgressStore(mk(["line", "skeleton"])).recallTeacher("level-003");
+  assert.equal(sent.filter((s) => s.startsWith("POST")).length, 0);
+  await new ServerProgressStore(mk(["line", "skeleton", "teacher"])).recallTeacher("level-003");
+  assert.deepEqual(sent.filter((s) => s.startsWith("POST")), ['POST /api/progress/levels/level-003/hints {"stage":"teacher"}']);
+});
