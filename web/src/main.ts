@@ -1,4 +1,6 @@
 import "./style.css";
+import "./admin/admin.css";
+import { AdminView } from "./admin/view";
 import { Editor, RUN_EVENT, type EditorLevel, type RunDetail } from "./editor";
 import { TeaVmRunner } from "./runner/teavm-runner";
 
@@ -19,7 +21,12 @@ function findLevel(id: string | null): LevelJson {
 }
 
 const app = document.getElementById("app");
-if (app) {
+if (app && location.pathname.replace(/\/$/, "") === "/admin") {
+  document.title = `${__BRAND_NAME__} 관리`;
+  const admin = new AdminView(__BRAND_NAME__);
+  app.replaceChildren(admin.root);
+  void admin.start();
+} else if (app) {
   document.title = __BRAND_NAME__;
   const level = findLevel(new URLSearchParams(location.search).get("level"));
   const editor = new Editor(level);

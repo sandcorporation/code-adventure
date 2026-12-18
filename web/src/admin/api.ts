@@ -1,0 +1,77 @@
+// 백엔드 API(docs/accounts.md). 화면과 API 는 같은 출처다. 바꾸는 요청은 XSRF 머리글을 붙인다.
+
+export type Role = "ACADEMY_ADMIN" | "INSTRUCTOR" | "STUDENT";
+
+export interface Account {
+  id: number;
+  academyId: number;
+  username: string;
+  displayName: string;
+  role: Role;
+  active: boolean;
+}
+
+export interface Classroom {
+  id: number;
+  academyId: number;
+  name: string;
+}
+
+export interface NewAccount {
+  username: string;
+  password: string;
+  displayName: string;
+  role: Role;
+  classroomIds?: number[];
+}
+
+export class ApiError extends Error {
+  constructor(
+    readonly status: number,
+    message: string,
+  ) {
+    super(message);
+  }
+}
+
+function xsrf(): string {
+  const m = document.cookie.match(/(?:^|;\s*)XSRF-TOKEN=([^;]*)/);
+  return m ? decodeURIComponent(m[1]) : "";
+}
+
+async function call<T>(method: string, path: string, body?: unknown): Promise<T> {
+  const headers: Record<string, string> = {};
+  if (method !== "GET") {
+    if (!xsrf()) await fetch("/api/me"); // XSRF 쿠키는 아무 요청에나 내려온다
+    headers["X-XSRF-TOKEN"] = xsrf();
+  }
+  if (body !== undefined) headers["Content-Type"] = "application/json";
+  const res = await fetch(path, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });
+  if (!res.ok) {
+    let message = `요청 실패(${res.status})`;
+    try {
+      const j = (await res.json()) as { message?: string };
+      if (j.message) message = j.message;
+    } catch {
+      /* 본문 없음 */
+    }
+    throw new ApiError(res.status, message);
+  }
+  return res.status === 204 ? (undefined as T) : ((await res.json()) as T);
+}
+
+export const api = {
+  login: (username: string, password: string) => call<Account>("POST", "/api/auth/login", { username, password }),
+  logout: () => call<void>("POST", "/api/auth/logout"),
+  me: () => call<Account>("GET", "/api/me"),
+  academy: () => call<{ id: number; name: string }>("GET", "/api/academy"),
+  classrooms: () => call<Classroom[]>("GET", "/api/classrooms"),
+  createClassroom: (name: string) => call<Classroom>("POST", "/api/classrooms", { name }),
+  members: (classroomId: number) => call<Account[]>("GET", `/api/classrooms/${classroomId}/members`),
+  addMember: (classroomId: number, userId: number) => call<void>("PUT", `/api/classrooms/${classroomId}/members/${userId}`),
+  removeMember: (classroomId: number, userId: number) => call<void>("DELETE", `/api/classrooms/${classroomId}/members/${userId}`),
+  accounts: () => call<Account[]>("GET", "/api/accounts"),
+  createAccount: (a: NewAccount) => call<Account>("POST", "/api/accounts", a),
+  updateAccount: (id: number, patch: { displayName?: string; active?: boolean }) => call<Account>("PATCH", `/api/accounts/${id}`, patch),
+  setPassword: (id: number, password: string) => call<void>("PUT", `/api/accounts/${id}/password`, { password }),
+};

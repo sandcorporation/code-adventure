@@ -1,8 +1,34 @@
 import { defineConfig } from "@playwright/test";
 
+// 화면 시험은 진짜 백엔드(빈 SQLite, 첫 관리자 하나)와 개발 서버를 함께 띄운다.
+const BACKEND_PORT = 18080;
+
 export default defineConfig({
   testDir: "e2e",
   timeout: 15_000,
-  webServer: { command: "npx vite --port 5199 --strictPort", port: 5199, reuseExistingServer: false },
+  workers: 1,
+  webServer: [
+    {
+      // 러너에는 JDK 21 이 미리 깔려 있다(JAVA_HOME_21_X64). 없으면 지금 JAVA_HOME 을 쓴다.
+      command: "JAVA_HOME=${JAVA_HOME_21_X64:-$JAVA_HOME} ../gradlew -p .. :backend:bootRun --console=plain",
+      env: {
+        SERVER_PORT: String(BACKEND_PORT),
+        DUNGEON_DATA_DIR: `${process.env.TMPDIR ?? "/tmp"}/dungeon-e2e-${process.pid}`,
+        DUNGEON_ACADEMY_NAME: "시험 학원",
+        DUNGEON_ADMIN_USERNAME: "owner",
+        DUNGEON_ADMIN_PASSWORD: "owner-pass-1",
+        DUNGEON_ADMIN_DISPLAY_NAME: "원장",
+      },
+      url: `http://localhost:${BACKEND_PORT}/api/me`,
+      timeout: 180_000,
+      reuseExistingServer: false,
+    },
+    {
+      command: "npx vite --port 5199 --strictPort",
+      env: { DUNGEON_API: `http://localhost:${BACKEND_PORT}` },
+      port: 5199,
+      reuseExistingServer: false,
+    },
+  ],
   use: { baseURL: "http://localhost:5199" },
 });

@@ -1,0 +1,57 @@
+import { expect, test, type Page } from "@playwright/test";
+
+async function login(page: Page, username: string, password: string) {
+  await page.goto("/admin");
+  await page.getByLabel("아이디").fill(username);
+  await page.getByLabel("비밀번호").fill(password);
+  await page.keyboard.press("Enter");
+}
+
+test("반 하나·학생 셋을 만들고 학생으로 로그인한다, 끈 계정은 로그인하지 못한다", async ({ page, browser }) => {
+  await login(page, "owner", "owner-pass-1");
+  await expect(page.getByTestId("me")).toContainText("원장");
+
+  // 반 만들기: 키보드만
+  await page.getByLabel("반 이름").fill("1반");
+  await page.keyboard.press("Enter");
+  await expect(page.getByTestId("notice")).toContainText("1반");
+  await expect(page.getByRole("list", { name: "반 목록" })).toContainText("1반");
+
+  // 학생 셋: 표 붙여넣기
+  await page.getByRole("tab", { name: "학생" }).click();
+  await page.getByLabel("붙여넣은 학생을 넣을 반").selectOption({ label: "1반" });
+  await page.getByLabel(/^이름 · 아이디/).fill("김하늘\tha-neul\tpassword1\n이바다\tba-da\tpassword2\n박나무\tna-mu\tpassword3\n");
+  await page.getByRole("button", { name: "한 번에 만들기" }).click();
+  await expect(page.getByTestId("notice")).toContainText("3명 만들었다");
+  const table = page.getByRole("table", { name: "학생 목록" });
+  await expect(table.getByRole("row")).toHaveCount(4);
+  await expect(table.getByRole("row", { name: /ha-neul/ })).toContainText("1반");
+
+  // 학생으로 로그인(다른 브라우저 맥락)
+  const student = await browser.newContext({ baseURL: "http://localhost:5199" });
+  const sp = await student.newPage();
+  await login(sp, "ha-neul", "password1");
+  await expect(sp.getByTestId("me")).toContainText("김하늘 · 학생");
+  await expect(sp.getByRole("tab")).toHaveCount(0);
+
+  // 비활성화: 로그인하지 못하고, 기록(행)은 남는다
+  await table.getByRole("row", { name: /ba-da/ }).getByRole("button", { name: "끄기" }).click();
+  await expect(table.getByRole("row", { name: /ba-da/ })).toContainText("꺼짐");
+  const other = await browser.newContext({ baseURL: "http://localhost:5199" });
+  const op = await other.newPage();
+  await login(op, "ba-da", "password2");
+  await expect(op.getByRole("alert")).toContainText("맞지 않는다");
+  await expect(op.getByTestId("me")).toHaveCount(0);
+  await page.reload();
+  await page.getByRole("tab", { name: "학생" }).click();
+  await expect(page.getByRole("table", { name: "학생 목록" }).getByRole("row", { name: /ba-da/ })).toContainText("꺼짐");
+});
+
+test("붙여넣은 표에 잘못된 줄이 있으면 아무도 만들지 않는다", async ({ page }) => {
+  await login(page, "owner", "owner-pass-1");
+  await page.getByRole("tab", { name: "학생" }).click();
+  await page.getByLabel(/^이름 · 아이디/).fill("가나다\tga-na-da\tpassword1\n라마바\tonly-two");
+  await page.getByRole("button", { name: "한 번에 만들기" }).click();
+  await expect(page.getByRole("list", { name: "만들기 결과" })).toContainText("2줄");
+  await expect(page.getByRole("table", { name: "학생 목록" }).getByRole("row", { name: /ga-na-da/ })).toHaveCount(0);
+});

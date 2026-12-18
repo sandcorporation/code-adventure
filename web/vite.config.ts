@@ -5,6 +5,8 @@ import { defineConfig } from "vite";
 const brand: { name: string } = JSON.parse(readFileSync(new URL("../brand.json", import.meta.url), "utf8"));
 
 export default defineConfig({
+  // 화면과 API 는 같은 출처다: 개발 서버는 /api 를 백엔드로 넘긴다.
+  server: { proxy: { "/api": process.env.DUNGEON_API ?? "http://localhost:8080" } },
   define: { __BRAND_NAME__: JSON.stringify(brand.name) },
   plugins: [
     {

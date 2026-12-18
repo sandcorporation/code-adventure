@@ -1,0 +1,39 @@
+/* 색은 테마 변수(--bg --surface --ink --dim --line --acc --acc-soft --on-acc --danger)에서만 읽는다. */
+body:has(.adm) { background: var(--bg); color: var(--ink); font-family: system-ui, sans-serif; font-size: 14px; margin: 0; }
+.adm { min-height: 100vh; }
+.adm button, .adm input, .adm select, .adm textarea { font: inherit; color: inherit; }
+.adm-top { display: flex; align-items: center; gap: 14px; height: 52px; padding: 0 20px; background: var(--surface); border-bottom: 1px solid var(--line); }
+.adm-grow { flex: 1; }
+.adm-dim { color: var(--dim); }
+.adm-tag { font-size: 11px; color: var(--dim); border-width: 1px; border-style: solid; border-color: var(--line); border-radius: 999px; padding: 1px 8px; }
+.adm-main { max-width: 960px; margin: 0 auto; padding: 20px; }
+.adm-center { display: flex; justify-content: center; padding: 80px 20px; }
+.adm-card { background: var(--surface); border-width: 1px; border-style: solid; border-color: var(--line); border-radius: 10px; padding: 16px; margin-bottom: 16px; }
+.adm-card h1, .adm-card h2 { margin: 0 0 12px; font-size: 18px; }
+.adm-login { width: 320px; display: flex; flex-direction: column; gap: 12px; }
+.adm label { display: flex; flex-direction: column; gap: 4px; color: var(--dim); font-size: 12px; }
+.adm input, .adm select, .adm textarea { background: var(--surface); border-width: 1px; border-style: solid; border-color: var(--line); border-radius: 6px; padding: 6px 8px; }
+.adm input:focus-visible, .adm select:focus-visible, .adm textarea:focus-visible, .adm-btn:focus-visible, .adm-tab:focus-visible, .adm-item:focus-visible { outline: 2px solid var(--acc); outline-offset: 1px; }
+.adm-btn { background: var(--surface); border-width: 1px; border-style: solid; border-color: var(--line); border-radius: 8px; padding: 6px 12px; cursor: pointer; }
+.adm-btn.primary { background: var(--acc); border-color: var(--acc); color: var(--on-acc); font-weight: 600; }
+.adm-btn:disabled { opacity: .5; cursor: default; }
+.adm-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; }
+.adm-row.adm-card { margin-bottom: 16px; }
+.adm-tabs { display: flex; gap: 6px; margin-bottom: 12px; }
+.adm-tab { background: none; border: 0; border-radius: 8px; padding: 6px 12px; color: var(--dim); cursor: pointer; }
+.adm-tab[aria-selected="true"] { background: var(--acc-soft); color: var(--acc); font-weight: 600; }
+.adm-notice { min-height: 1.4em; margin: 0 0 8px; color: var(--dim); }
+.adm-error { margin: 0; color: var(--danger); }
+.adm-error[hidden] { display: none; }
+.adm-split { display: grid; grid-template-columns: 280px 1fr; gap: 20px; align-items: start; }
+.adm-list { list-style: none; margin: 12px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.adm-item { width: 100%; display: flex; justify-content: space-between; background: var(--surface); border-width: 1px; border-style: solid; border-color: var(--line); border-radius: 8px; padding: 8px 12px; cursor: pointer; text-align: left; }
+.adm-item[aria-current="true"] { border-color: var(--acc); }
+.adm-table { width: 100%; border-collapse: collapse; background: var(--surface); }
+.adm-table th, .adm-table td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); }
+.adm-table th { color: var(--dim); font-weight: 500; font-size: 12px; }
+.adm-table tr[data-active="false"] td { color: var(--dim); }
+.adm-actions { display: flex; gap: 6px; justify-content: flex-end; }
+.adm textarea { width: 100%; box-sizing: border-box; font-family: ui-monospace, Consolas, monospace; }
+.adm-results { list-style: none; margin: 12px 0 0; padding: 0; }
+.adm-results .bad { color: var(--danger); }
