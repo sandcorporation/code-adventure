@@ -1,6 +1,25 @@
 {
-  "_": "실행기에 실린 teavm-javac 산출물의 판. 받는 주소(prepare-runner.mjs)와 설치 묶음의 소스(scripts/install/stage.mjs)가 이 파일 하나에서 읽는다. 판을 올리면 prepare-runner.mjs 의 파일 해시도 같이 바꾼다.",
+  "_": "실행기에 실린 teavm-javac 산출물의 판. 받는 주소(prepare-runner.mjs)와 설치 묶음의 소스(scripts/install/stage.mjs)가 이 파일 하나에서 읽는다. 판을 올리면 files·build 도 같이 바꾼다(build-runner.mjs 가 새 커밋을 빌드해 build 값을 보여 준다).",
   "playground": "4",
   "teavmJavacCommit": "b89345ad7448692ca06fc5e77dfef96eccdbea88",
-  "sourceTarSha256": "7eb5e20536a617a7e962e434df4e895eabb1add70e85a0c5ebcb52f4c1fc422d"
+  "sourceTarSha256": "7eb5e20536a617a7e962e434df4e895eabb1add70e85a0c5ebcb52f4c1fc422d",
+  "files": {
+    "compiler.wasm": "f266a67498ca3ac190be2c447e509ca132494feac5061c4c7e8ddc8fc12c6cbd",
+    "compiler.wasm-runtime.js": "82975b5e1ee8b97e563974b7906578892a12b1d6c9d7666b93e808884c7ecf91",
+    "compile-classlib-teavm.bin": "b97852e0294463ad1ab4854391b92d74bed421e8af34e024c9ee803d385a73c9",
+    "runtime-classlib-teavm.bin": "9527cbab986c4f87cd64eb9eeaa73b44aa035484548103a4df18cea172e8138b"
+  },
+  "build": {
+    "_": "teavmJavacCommit 의 소스를 JDK 25 로 `./gradlew :compiler:generateWasmGC :compiler:copyWasmGCRuntime :compiler:generateClassLib :compiler:buildTeaVMClassLib` 해 얻은 산출물(2026-12-18). 셋은 files 와 바이트까지 같고, compile-classlib-teavm.bin 은 클래스 항목 순서만 다르다(압축 푼 내용의 바이트 분포 해시 orderFreeSha256 가 같다).",
+    "jdk": 25,
+    "files": {
+      "compiler.wasm": "f266a67498ca3ac190be2c447e509ca132494feac5061c4c7e8ddc8fc12c6cbd",
+      "compiler.wasm-runtime.js": "82975b5e1ee8b97e563974b7906578892a12b1d6c9d7666b93e808884c7ecf91",
+      "compile-classlib-teavm.bin": "9b4acba822b347524ca07944366e2ddb55b68db482c81b0ef6aebfc1c872d5b4",
+      "runtime-classlib-teavm.bin": "9527cbab986c4f87cd64eb9eeaa73b44aa035484548103a4df18cea172e8138b"
+    },
+    "orderFreeSha256": {
+      "compile-classlib-teavm.bin": "bacd777006cdb86396d1c7816d3f25592fb300597c7978e30e52d54539c54d4f"
+    }
+  }
 }

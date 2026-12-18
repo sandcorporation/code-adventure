@@ -16,7 +16,7 @@ warmUp?()                                              // 화면이 뜨는 동�
 
 ## TeaVM 구현의 속
 
-- 자산 `web/public/teavm/`(gitignore): `npm run prepare:runner` 가 teavm-javac 산출물을 받아 SHA-256 으로 확인하고(`scripts/prepare-runner.mjs`에 고정, 판은 `scripts/runner-version.json`), 엔진 소스 묶음 `engine-sources.json` 을 만든다. `npm run build` 앞에서 저절로 돈다.
+- 자산 `web/public/teavm/`(gitignore): `npm run prepare:runner` 가 teavm-javac 산출물을 받아 SHA-256 으로 확인하고(받는 곳은 teavm.org 하나, 해시·판은 `scripts/runner-version.json`), 엔진 소스 묶음 `engine-sources.json` 을 만든다. `npm run build` 앞에서 저절로 돈다.
 - 컴파일마다 엔진 소스 + 학생 소스 + 진입점(`RunnerMain`, 단계 JSON 이 문자열로 박힘)을 javac 로 컴파일하고 TeaVM 으로 wasm 을 만든다. wasm 의 stdout 한 줄이 Trace JSON 이다.
 - 엔진 소스 중 브라우저에 없는 것은 `engine/src/browser/java/` 의 대역이 같은 경로를 덮는다: `JvmLines`(호출 스택 줄 번호 → 늘 -1), `Concepts`(JavaParser 가 브라우저에 없다).
 - 브라우저는 `Simulation.runInline`(스레드 없음)을 부른다.
@@ -32,3 +32,7 @@ warmUp?()                                              // 화면이 뜨는 동�
 ## 재측정
 
 `node web/scripts/measure-warm.mjs` — 주 스레드에서 CPU 4배 감속(CDP 감속은 Worker 에 안 걸린다), 새 컨텍스트마다 3회.
+
+## 산출물의 출처
+
+`runner-version.json` 의 `teavmJavacCommit` 하나가 실행기 산출물과 설치 묶음의 소스(`scripts/install/stage.mjs`)의 판이다. 고정 커밋의 소스를 JDK 25 로 직접 빌드하면 `compiler.wasm`·`compiler.wasm-runtime.js`·`runtime-classlib-teavm.bin` 이 받는 파일과 바이트까지 같고, `compile-classlib-teavm.bin` 은 클래스 항목 순서만 다르다(압축 푼 내용의 바이트 분포 해시가 같다). 그 기록이 `build` 칸이고 `web/test/runner-provenance.test.mjs` 가 실제 산출물과 대조한다. 다시 확인하거나 teavm.org 에서 못 받을 때: `node web/scripts/build-runner.mjs [--install]` (`RUNNER_JAVA_HOME` = JDK 25). 판을 올리면 이 스크립트가 보여 주는 값으로 `files`·`build` 를 같이 바꾼다.
