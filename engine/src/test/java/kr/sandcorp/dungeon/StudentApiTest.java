@@ -22,6 +22,20 @@ class StudentApiTest {
         return Simulation.run(Level.parse(lvl), JavaSource.load(source), source);
     }
 
+    private static final String ENUM_SWITCH = "switch (hero.getFacing()) { case NORTH: hero.step(); break; case EAST: hero.step(4); break; default: hero.step(); }";
+
+    @Test
+    void enumSwitchOnFacingCompilesAndRuns() throws Exception {
+        Trace t = run(level(CORRIDOR, ""), src("", ENUM_SWITCH));
+        assertEquals(Trace.End.ESCAPED, t.end, t.message);
+    }
+
+    @Test
+    void enumSwitchPassesApiCheck() {
+        var api = java.util.List.of("hero.step", "hero.getFacing", "Compass", "Compass.NORTH", "Compass.EAST", "switch", "break");
+        assertEquals(java.util.List.of(), ApiCheck.check(src("", ENUM_SWITCH), api));
+    }
+
     @Test
     void stepWithCountIsThatManyTurnsAndStepWithoutIsOne() throws Exception {
         Trace t = run(level(CORRIDOR, ""), src("", "hero.step(2); hero.step(); hero.step(1);"));

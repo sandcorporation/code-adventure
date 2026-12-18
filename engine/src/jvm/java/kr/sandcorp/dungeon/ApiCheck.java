@@ -253,6 +253,8 @@ public final class ApiCheck {
         for (NameExpr n : cu.findAll(NameExpr.class)) {
             String name = n.getNameAsString();
             if (!Character.isUpperCase(name.charAt(0)) || declared.contains(name)) continue;
+            // enum switch 의 case 라벨(case NORTH:)은 형 이름이 아니라 상수 이름이다
+            if (n.getParentNode().orElse(null) instanceof com.github.javaparser.ast.stmt.SwitchEntry se && se.getLabels().contains(n)) continue;
             typeName(name, n);
         }
         for (FieldAccessExpr f : cu.findAll(FieldAccessExpr.class)) {

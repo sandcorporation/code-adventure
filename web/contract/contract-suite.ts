@@ -76,7 +76,7 @@ export function defineContract(shard: number, shards: number): void {
 
     const extra = shard === 0 ? test : () => {};
     const level = levelOf(ids[0]);
-    const wrap = (body: string) => `import kr.sandcorp.dungeon.Adventure;\npublic class Student extends Adventure {\n    public void run() {\n${body}\n    }\n}\n`;
+    const wrap = (body: string) => `import kr.sandcorp.dungeon.*;\npublic class Student extends Adventure {\n    public void run() {\n${body}\n    }\n}\n`;
 
     extra("코드가 출구 전에 끝나면 failed", async () => {
       const src = wrap("        hero.step();");
@@ -116,6 +116,15 @@ export function defineContract(shard: number, shards: number): void {
       assert.deepEqual(t, j);
       const lines = new Set(t.turns.map((x) => x.line));
       for (const l of [4, 6, 9, 14, 15, 16]) assert.ok(lines.has(l), `줄 ${l} 이 Trace 에 없다: ${[...lines]}`);
+    });
+
+    extra("enum switch(case NORTH:)와 배열 초기화 {…} 도 두 구현이 같다", async () => {
+      const src = wrap(
+        "        int[] a = {2, 3};\n        for (int x : a) {\n            switch (hero.getFacing()) {\n                case NORTH: hero.step(x); break;\n                case EAST: hero.step(x); break;\n                default: hero.turnLeft();\n            }\n        }",
+      );
+      const [j, t] = await Promise.all([traceOf(jvm, src, level), traceOf(teavm, src, level)]);
+      assert.ok(j.turns.length > 0);
+      assert.deepEqual(t, j);
     });
 
     extra("학생 코드 예외는 exception", async () => {
