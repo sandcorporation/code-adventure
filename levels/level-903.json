@@ -33,7 +33,5 @@
   "stars": { "escape": true, "treasure": null, "code": {"uses": ["if", "else"]} },
   "startCode": "public void run() {\n    \n}",
   "visible": "run",
-  "api": ["hero.step", "hero.turn", "hero.turnLeft", "hero.turnRight", "hero.rest", "Direction", "for", "if", "hero.isBlocked", "else", "hero.canStep", "hero.isTrapAhead", "hero.isEnemyAhead"],
-  "hidden": true,
-  "chapter": 3
+  "api": ["hero.step", "hero.turn", "hero.turnLeft", "hero.turnRight", "hero.rest", "Direction", "for", "if", "hero.isBlocked", "else", "hero.canStep", "hero.isTrapAhead", "hero.isEnemyAhead"]
 }

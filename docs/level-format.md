@@ -1,6 +1,6 @@
 # 단계 데이터 형식
 
-단계 하나 = 파일 셋. 모두 `levels/` 에 둔다. 파일을 더하면 `LevelsTest` 가 저절로 시험한다. 뒤 티켓이 칸을 더한다 — 엔진은 모르는 칸을 무시한다.
+단계 하나 = 파일 셋. 모두 `levels/` 에 둔다. 파일을 더하면 `LevelsTest` 가 저절로 시험한다. 칸의 정본은 `levels/level.schema.json` 이고 `LevelSchemaTest` 가 모든 단계를 그것으로 검사한다 — 문서·스키마에 없는 칸(`hidden`·`chapter` 같은)은 실패한다. 칸을 더하려면 스키마·이 문서·읽는 쪽 코드를 함께 고친다.
 
 | 파일 | 내용 |
 |---|---|
@@ -34,7 +34,8 @@
 | `timeLimitMs` | 실행 시간 한도(밀리초, 기본 2000). 넘으면 `timeout` (`while(true) {}` 처럼 `hero` 를 안 부르는 코드도) |
 | `stars` | 별 조건. 탈출은 늘 판정. 보물 별은 지도에 `T` 가 있으면 판정(보물 칸을 밟고 탈출). 코드 별은 `code` 가 `{"maxLines": N}`(`run()` 안 코드 줄 수 N 이하) 또는 `{"uses": ["for"]}`(개념을 쓴다) — 둘 다 적으면 하나만 맞아도 받는다. `null` 은 자리만(`pending`) |
 | `api` | 열린 API·문법 id 목록([student-api.md](student-api.md)). 단계 시험이 모범 답안·순진한 풀이가 이 안의 것만 쓰는지, 그리고 id 가 이 단계 번호 이하에 열리는 것인지 본다. 꼭 적는다 |
-| `startCode` · `visible` | 편집기가 쓴다(뒤 티켓). 엔진은 읽지 않는다 |
+| `startCode` · `visible` | 편집기가 쓴다(아래 「편집기 칸」). 엔진은 읽지 않는다 |
+| `newApi` · `hints` | 편집기·힌트가 쓴다(아래 「편집기 칸」) |
 
 ## 몬스터·문·함정
 
@@ -90,7 +91,25 @@ public class Solution extends Adventure {
 | `api` | 열린 API. 멤버는 `hero.step`, 뼈대 항목은 `for` 처럼 적는다. 자동완성 목록은 이 가운데 학생 API 표(`student-api.json`)에 snippet 이 있는 것만 보인다 |
 | `newApi` | (선택) `api` 중 이 단계에서 새로 열린 것. 목록에서 ✨ 로 위에 보인다 |
 | `hints` | (선택) `{ line, skeleton }`. `line` 은 힌트 1단계(줄 짚기)에 막힌 줄과 함께 보이는 설명, `skeleton` 은 힌트 2단계(답안 뼈대) 글(▮ 가 빈칸). 챕터 1–3(1–60단계)은 모두 `skeleton` 이 있다 |
-| `startCode` | `run()` 메서드 글. 편집기가 학생 파일 틀(import·클래스)을 씌운다 |
+| `startCode` | 시작 코드. 담는 법은 `visible` 별로 아래 표 |
+
+`startCode` 를 담는 법(`LevelSchemaTest` 가 본다. 편집기 `buildSource` 가 틀을 씌운다):
+
+| `visible` | `startCode` 에 담는 것 |
+|---|---|
+| `run` | `public void run() { … }` 메서드 하나(`@Override` 는 쓰지 않아도 된다). import·클래스 머리 없음 |
+| `method` · `class` | 클래스 안쪽 멤버들(메서드·필드·`@Override` 이벤트 메서드)과 `run()`. import·클래스 머리 없음. 주석만 있어도 된다 |
+| `file` | 파일 전체 — `import kr.sandcorp.dungeon.*;` 로 시작해 클래스 머리까지(클래스를 더 둘 수 있다) |
+
+모든 `startCode` 에 `void run()` 이 있다.
+
+### 힌트 단계 `hints`
+
+`{ "line": …, "skeleton": … }` 둘 다 선택이고 모르는 칸은 없다. 학생이 3번 실패하면 열리는 힌트가 이 순서로 보인다: ① 줄 짚기 — 막힌 줄과 `line` ② 답안 뼈대 — `skeleton`(▮ 가 빈칸) ③ 강사 호출. 읽는 곳은 `web/src/app/hints.ts`.
+
+### 숨은 던전
+
+챕터 `c` 의 숨은 던전은 `level-(900+c)` 하나다(`level-901`~`level-910`). 일반 단계와 같은 형식이고 숨은 던전임을 알리는 칸은 없다 — 이름 규칙만이 표시다(진행 규칙 `rules.ts`·서버 `UnlockRules` 가 번호로 안다). 챕터 목록에는 두지 않는다.
 
 화면 시험: `cd web && npm run e2e` (Playwright, 키 입력만). 시험용 단계는 `web/e2e/fixtures/`(`/?level=<id>`). 만들어 둔 Trace 를 단계 화면에서 재생하는 개발 서버 전용 주소는 `/?replay=level-001|world|world-fail`.
 

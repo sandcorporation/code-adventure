@@ -23,6 +23,8 @@ sourceSets.main { java.srcDir("src/jvm/java") }
 tasks.test {
     useJUnitPlatform()
     systemProperty("levels.dir", rootProject.file("levels").absolutePath)
+    // 단계 파일을 더하거나 고치면 캐시 없이도 시험이 다시 돈다.
+    inputs.dir(rootProject.file("levels")).withPropertyName("levels")
     systemProperty("student.api.doc", rootProject.file("docs/student-api.md").absolutePath)
 }
 

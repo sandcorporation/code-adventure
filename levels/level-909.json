@@ -121,6 +121,5 @@
     "onTreasure",
     "onEnemySeen"
   ],
-  "newApi": [],
-  "hidden": 9
+  "newApi": []
 }

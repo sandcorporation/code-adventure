@@ -50,8 +50,6 @@
     "hero.isTrapAhead",
     "hero.isEnemyAhead"
   ],
-  "hidden": true,
-  "chapter": 6,
   "traps": [
     {
       "id": "t1",
