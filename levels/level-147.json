@@ -13,6 +13,58 @@
     "#########E#",
     "###########"
   ],
+  "variants": [
+    {
+      "name": "긴 복도",
+      "map": [
+        "############",
+        "#S....######",
+        "#####.######",
+        "#####.######",
+        "###...##...#",
+        "###.####.#.#",
+        "###.####.#T#",
+        "###......#.#",
+        "##########E#",
+        "############"
+      ],
+      "heroDir": "E",
+      "turnLimit": 39
+    },
+    {
+      "name": "셋째 줄이 길다",
+      "map": [
+        "##########",
+        "#S...#####",
+        "####.#####",
+        "#....#####",
+        "#.####...#",
+        "#.####.#.#",
+        "#......#T#",
+        "########E#",
+        "##########"
+      ],
+      "heroDir": "E",
+      "turnLimit": 36
+    },
+    {
+      "name": "깊은 복도",
+      "map": [
+        "############",
+        "#S...#######",
+        "####.#######",
+        "####.#######",
+        "####.#######",
+        "##...###...#",
+        "##.#####.#T#",
+        "##.......#.#",
+        "##########E#",
+        "############"
+      ],
+      "heroDir": "E",
+      "turnLimit": 37
+    }
+  ],
   "heroDir": "E",
   "turnLimit": 30,
   "stars": {
@@ -22,7 +74,7 @@
       "maxLines": 8
     }
   },
-  "startCode": "public void run() {\n    int[] lens = new int[]{3, 2, 2, 3, 5, 2, 2, 3};\n    Direction[] turns = new Direction[]{Direction.RIGHT, Direction.RIGHT, Direction.LEFT, Direction.LEFT, Direction.LEFT, Direction.RIGHT, Direction.RIGHT};\n    // lens[i] 칸 걷고 turns[i] 쪽으로 돈다. 마지막 구간은 돌지 않는다\n}",
+  "startCode": "void walk() {\n    while (hero.canStep()) {\n        hero.step();\n    }\n}\n\npublic void run() {\n    Direction[] turns = new Direction[]{Direction.RIGHT, Direction.RIGHT, Direction.LEFT, Direction.LEFT, Direction.LEFT, Direction.RIGHT, Direction.RIGHT};\n    // walk() 로 막힐 때까지 걷고 turns[i] 쪽으로 돈다. 마지막 구간은 돌지 않는다\n}",
   "visible": "method",
   "api": [
     "hero.step",

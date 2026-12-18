@@ -15,7 +15,7 @@ public class Solution extends Adventure {
         }
         List<Enemy> side = east;
         Direction toward = Direction.LEFT;
-        if (west.size() < 4) {
+        if (west.size() < east.size()) {
             side = west;
             toward = Direction.RIGHT;
         }

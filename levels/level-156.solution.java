@@ -11,7 +11,9 @@ public class Solution extends Adventure {
         }
         hero.step(lane - 1);
         hero.turn(Direction.LEFT);
-        hero.step(7);
+        while (hero.canStep()) {
+            hero.step();
+        }
     }
 
     boolean hasSentry(List<Enemy> es, int y) {

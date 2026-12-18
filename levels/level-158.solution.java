@@ -28,6 +28,8 @@ public class Solution extends Adventure {
                 hero.turnRight();
             }
         }
-        hero.step(4);
+        while (hero.canStep()) {
+            hero.step();
+        }
     }
 }

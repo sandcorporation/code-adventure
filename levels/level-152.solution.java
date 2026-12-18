@@ -10,7 +10,9 @@ public class Solution extends Adventure {
             hero.step(gates[i] - hero.getX());
             cross(sides[i]);
         }
-        hero.step(14 - hero.getX());
+        while (hero.canStep()) {
+            hero.step();
+        }
     }
 
     void cross(int side) {

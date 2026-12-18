@@ -9,6 +9,47 @@
     "####T..E#",
     "#########"
   ],
+  "variants": [
+    {
+      "name": "긴 복도",
+      "map": [
+        "############",
+        "#S.....#####",
+        "######.#####",
+        "######.#####",
+        "######...TE#",
+        "############"
+      ],
+      "heroDir": "E",
+      "turnLimit": 999
+    },
+    {
+      "name": "첫 줄이 짧다",
+      "map": [
+        "###########",
+        "#S..#######",
+        "###.#######",
+        "###.#######",
+        "###.#######",
+        "###....T.E#",
+        "###########"
+      ],
+      "heroDir": "E",
+      "turnLimit": 999
+    },
+    {
+      "name": "마지막이 짧다",
+      "map": [
+        "#########",
+        "#S....###",
+        "#####.###",
+        "#####.TE#",
+        "#########"
+      ],
+      "heroDir": "E",
+      "turnLimit": 999
+    }
+  ],
   "heroDir": "E",
   "turnLimit": 14,
   "stars": {
@@ -20,7 +61,7 @@
       ]
     }
   },
-  "startCode": "public void run() {\n    int[] lens = new int[]{3, 2, 3};\n    hero.step(lens[1]);\n    hero.turn(Direction.RIGHT);\n    hero.step(lens[2]);\n    hero.turn(Direction.LEFT);\n    hero.step(lens[3]);\n}",
+  "startCode": "public void run() {\n    Direction[] turns = new Direction[]{Direction.RIGHT, Direction.LEFT};\n    int[] lens = new int[3];\n    for (int i = 0; i < lens.length; i++) {\n        while (hero.canStep()) {\n            hero.step();\n            lens[i + 1]++;\n        }\n        if (i < turns.length) {\n            hero.turn(turns[i]);\n        }\n    }\n}",
   "visible": "method",
   "api": [
     "hero.step",

@@ -14,6 +14,59 @@
     "#####E#",
     "#######"
   ],
+  "variants": [
+    {
+      "name": "긴 복도",
+      "map": [
+        "##########",
+        "#S....####",
+        "#####.####",
+        "#####....#",
+        "########.#",
+        "########.#",
+        "########T#",
+        "########.#",
+        "########E#",
+        "##########"
+      ],
+      "heroDir": "E",
+      "turnLimit": 999
+    },
+    {
+      "name": "둘째 줄이 길다",
+      "map": [
+        "########",
+        "#S...###",
+        "####.###",
+        "####.###",
+        "####.###",
+        "####...#",
+        "######T#",
+        "######E#",
+        "########"
+      ],
+      "heroDir": "E",
+      "turnLimit": 999
+    },
+    {
+      "name": "첫 줄이 한 칸",
+      "map": [
+        "#######",
+        "#S.####",
+        "##.####",
+        "##.####",
+        "##.####",
+        "##.####",
+        "##....#",
+        "#####T#",
+        "#####.#",
+        "#####E#",
+        "#######"
+      ],
+      "heroDir": "E",
+      "turnLimit": 999
+    }
+  ],
   "heroDir": "E",
   "turnLimit": 18,
   "stars": {
@@ -25,7 +78,7 @@
       ]
     }
   },
-  "startCode": "public void run() {\n    int[] lens = new int[4];\n    lens[0] = 0;\n    lens[1] = 0;\n    lens[2] = 0;\n    lens[3] = 0;\n    hero.step(lens[0]);\n    hero.turn(Direction.RIGHT);\n    hero.step(lens[1]);\n    hero.turn(Direction.LEFT);\n    hero.step(lens[2]);\n    hero.turn(Direction.RIGHT);\n    hero.step(lens[3]);\n}",
+  "startCode": "public void run() {\n    Direction[] turns = new Direction[]{Direction.RIGHT, Direction.LEFT, Direction.RIGHT};\n    int[] lens = new int[4];\n    for (int i = 0; i < lens.length; i++) {\n        // 막힐 때까지 걸으며 lens[i] 에 칸 수를 센다\n        // 돌 차례면 turns[i] 쪽으로 돈다\n    }\n}",
   "visible": "method",
   "api": [
     "hero.step",

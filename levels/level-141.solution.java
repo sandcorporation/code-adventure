@@ -1,14 +1,18 @@
 import kr.sandcorp.dungeon.*;
-import java.util.*;
 
 public class Solution extends Adventure {
     @Override
     public void run() {
-        int[] lens = new int[]{3, 2, 3};
-        hero.step(lens[0]);
-        hero.turn(Direction.RIGHT);
-        hero.step(lens[1]);
-        hero.turn(Direction.LEFT);
-        hero.step(lens[2]);
+        Direction[] turns = new Direction[]{Direction.RIGHT, Direction.LEFT};
+        int[] lens = new int[3];
+        for (int i = 0; i < lens.length; i++) {
+            while (hero.canStep()) {
+                hero.step();
+                lens[i]++;
+            }
+            if (i < turns.length) {
+                hero.turn(turns[i]);
+            }
+        }
     }
 }

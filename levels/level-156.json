@@ -12,6 +12,194 @@
     "#........#",
     "##########"
   ],
+  "variants": [
+    {
+      "name": "둘째 줄이 빈다",
+      "map": [
+        "##########",
+        "#S.......#",
+        "#.....T.E#",
+        "#........#",
+        "#........#",
+        "#........#",
+        "#........#",
+        "##########"
+      ],
+      "heroDir": "S",
+      "turnLimit": 999,
+      "monsters": [
+        {
+          "id": "g1",
+          "path": [
+            [
+              4,
+              1
+            ]
+          ]
+        },
+        {
+          "id": "g3",
+          "path": [
+            [
+              4,
+              3
+            ]
+          ]
+        },
+        {
+          "id": "g4",
+          "path": [
+            [
+              4,
+              4
+            ]
+          ]
+        },
+        {
+          "id": "g5",
+          "path": [
+            [
+              4,
+              5
+            ]
+          ]
+        },
+        {
+          "id": "g6",
+          "path": [
+            [
+              4,
+              6
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "name": "맨 아랫줄이 빈다",
+      "map": [
+        "############",
+        "#S.........#",
+        "#..........#",
+        "#..........#",
+        "#..........#",
+        "#..........#",
+        "#.......T.E#",
+        "############"
+      ],
+      "heroDir": "S",
+      "turnLimit": 999,
+      "monsters": [
+        {
+          "id": "g1",
+          "path": [
+            [
+              4,
+              1
+            ]
+          ]
+        },
+        {
+          "id": "g2",
+          "path": [
+            [
+              4,
+              2
+            ]
+          ]
+        },
+        {
+          "id": "g3",
+          "path": [
+            [
+              4,
+              3
+            ]
+          ]
+        },
+        {
+          "id": "g4",
+          "path": [
+            [
+              4,
+              4
+            ]
+          ]
+        },
+        {
+          "id": "g5",
+          "path": [
+            [
+              4,
+              5
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "name": "셋째 줄이 빈다",
+      "map": [
+        "###########",
+        "#S........#",
+        "#.........#",
+        "#......T.E#",
+        "#.........#",
+        "#.........#",
+        "#.........#",
+        "###########"
+      ],
+      "heroDir": "S",
+      "turnLimit": 999,
+      "monsters": [
+        {
+          "id": "g1",
+          "path": [
+            [
+              4,
+              1
+            ]
+          ]
+        },
+        {
+          "id": "g2",
+          "path": [
+            [
+              4,
+              2
+            ]
+          ]
+        },
+        {
+          "id": "g4",
+          "path": [
+            [
+              4,
+              4
+            ]
+          ]
+        },
+        {
+          "id": "g5",
+          "path": [
+            [
+              4,
+              5
+            ]
+          ]
+        },
+        {
+          "id": "g6",
+          "path": [
+            [
+              4,
+              6
+            ]
+          ]
+        }
+      ]
+    }
+  ],
   "heroDir": "S",
   "turnLimit": 16,
   "sight": 8,
@@ -72,7 +260,7 @@
       ]
     }
   },
-  "startCode": "public void run() {\n    List<Enemy> es = hero.scanList();\n    int lane = 1;\n    while (hasSentry(es, lane)) {\n        lane++;\n    }\n    hero.step(lane - 1);\n    hero.turn(Direction.LEFT);\n    hero.step(7);\n}\n\nboolean hasSentry(List<Enemy> es, int y) {\n    // es 에 세로 칸 번호가 y 인 경비병이 있으면 true, 없으면 false\n    return false;\n}",
+  "startCode": "public void run() {\n    List<Enemy> es = hero.scanList();\n    int lane = 1;\n    while (hasSentry(es, lane)) {\n        lane++;\n    }\n    hero.step(lane - 1);\n    hero.turn(Direction.LEFT);\n    while (hero.canStep()) {\n        hero.step();\n    }\n}\n\nboolean hasSentry(List<Enemy> es, int y) {\n    // es 에 세로 칸 번호가 y 인 경비병이 있으면 true, 없으면 false\n    return false;\n}",
   "visible": "method",
   "api": [
     "hero.step",

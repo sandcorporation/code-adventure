@@ -12,6 +12,56 @@
     "#T.......#",
     "##########"
   ],
+  "variants": [
+    {
+      "name": "넓은 로비",
+      "map": [
+        "############",
+        "#S.........#",
+        "##########.#",
+        "#........#.#",
+        "#.######E#.#",
+        "#.########.#",
+        "#T.........#",
+        "############"
+      ],
+      "heroDir": "E",
+      "turnLimit": 999
+    },
+    {
+      "name": "긴 로비",
+      "map": [
+        "###########",
+        "#S........#",
+        "#########.#",
+        "#.......#.#",
+        "#.#####E#.#",
+        "#.#######.#",
+        "#.#######.#",
+        "#T........#",
+        "###########"
+      ],
+      "heroDir": "E",
+      "turnLimit": 999
+    },
+    {
+      "name": "깊은 로비",
+      "map": [
+        "#########",
+        "#S......#",
+        "#######.#",
+        "#.....#.#",
+        "#.###E#.#",
+        "#.#####.#",
+        "#.#####.#",
+        "#.#####.#",
+        "#T......#",
+        "#########"
+      ],
+      "heroDir": "E",
+      "turnLimit": 999
+    }
+  ],
   "heroDir": "E",
   "turnLimit": 36,
   "stars": {
@@ -23,7 +73,7 @@
       ]
     }
   },
-  "startCode": "public void run() {\n    int[] lens = new int[]{7, 5, 7, 3, 5, 1};\n    for (int len : lens) {\n        hero.step(len);\n        // 다음 구간으로 가려면 돌아야 한다\n    }\n}",
+  "startCode": "public void run() {\n    Direction[] turns = new Direction[]{Direction.RIGHT, Direction.RIGHT, Direction.RIGHT, Direction.RIGHT, Direction.RIGHT};\n    for (Direction t : turns) {\n        while (hero.canStep()) {\n            hero.step();\n        }\n        // 다음 구간으로 가려면 돌아야 한다\n    }\n    // 마지막 구간\n}",
   "visible": "method",
   "api": [
     "hero.step",

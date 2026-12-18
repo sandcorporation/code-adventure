@@ -15,6 +15,176 @@
     "#.....T.E#",
     "##########"
   ],
+  "variants": [
+    {
+      "name": "일곱째 줄이 빈다",
+      "map": [
+        "##########",
+        "#S.......#",
+        "#.########",
+        "#........#",
+        "#.########",
+        "#........#",
+        "#.########",
+        "#.....T.E#",
+        "#.########",
+        "#........#",
+        "##########"
+      ],
+      "heroDir": "S",
+      "turnLimit": 20,
+      "monsters": [
+        {
+          "id": "g1",
+          "path": [
+            [
+              3,
+              1
+            ]
+          ]
+        },
+        {
+          "id": "g3",
+          "path": [
+            [
+              3,
+              3
+            ]
+          ]
+        },
+        {
+          "id": "g5",
+          "path": [
+            [
+              3,
+              5
+            ]
+          ]
+        },
+        {
+          "id": "g9",
+          "path": [
+            [
+              3,
+              9
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "name": "긴 줄",
+      "map": [
+        "############",
+        "#S.........#",
+        "#.##########",
+        "#..........#",
+        "#.##########",
+        "#..........#",
+        "#.##########",
+        "#..........#",
+        "#.##########",
+        "#........TE#",
+        "############"
+      ],
+      "heroDir": "S",
+      "turnLimit": 24,
+      "monsters": [
+        {
+          "id": "g1",
+          "path": [
+            [
+              3,
+              1
+            ]
+          ]
+        },
+        {
+          "id": "g3",
+          "path": [
+            [
+              3,
+              3
+            ]
+          ]
+        },
+        {
+          "id": "g5",
+          "path": [
+            [
+              3,
+              5
+            ]
+          ]
+        },
+        {
+          "id": "g7",
+          "path": [
+            [
+              3,
+              7
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "name": "긴 줄 일곱째",
+      "map": [
+        "#############",
+        "#S..........#",
+        "#.###########",
+        "#...........#",
+        "#.###########",
+        "#...........#",
+        "#.###########",
+        "#.........TE#",
+        "#.###########",
+        "#...........#",
+        "#############"
+      ],
+      "heroDir": "S",
+      "turnLimit": 23,
+      "monsters": [
+        {
+          "id": "g1",
+          "path": [
+            [
+              3,
+              1
+            ]
+          ]
+        },
+        {
+          "id": "g3",
+          "path": [
+            [
+              3,
+              3
+            ]
+          ]
+        },
+        {
+          "id": "g5",
+          "path": [
+            [
+              3,
+              5
+            ]
+          ]
+        },
+        {
+          "id": "g9",
+          "path": [
+            [
+              3,
+              9
+            ]
+          ]
+        }
+      ]
+    }
+  ],
   "heroDir": "S",
   "turnLimit": 20,
   "sight": 4,
@@ -66,7 +236,7 @@
       ]
     }
   },
-  "startCode": "public void run() {\n    List<Enemy> seen = new ArrayList<>();\n    for (Enemy e : hero.scanList()) {\n        seen.add(e);\n    }\n    hero.step(6);\n    // 여기서도 훑어서 seen 에 더한다\n    boolean[] taken = new boolean[10];\n    for (Enemy e : seen) {\n        taken[e.getY()] = true;\n    }\n    int lane = 1;\n    while (taken[lane]) {\n        lane += 2;\n    }\n    hero.step(lane - hero.getY());\n    hero.turn(Direction.LEFT);\n    hero.step(7);\n}",
+  "startCode": "public void run() {\n    List<Enemy> seen = new ArrayList<>();\n    for (Enemy e : hero.scanList()) {\n        seen.add(e);\n    }\n    hero.step(6);\n    // 여기서도 훑어서 seen 에 더한다\n    boolean[] taken = new boolean[10];\n    for (Enemy e : seen) {\n        taken[e.getY()] = true;\n    }\n    int lane = 1;\n    while (taken[lane]) {\n        lane += 2;\n    }\n    hero.step(lane - hero.getY());\n    hero.turn(Direction.LEFT);\n    while (hero.canStep()) {\n        hero.step();\n    }\n}",
   "visible": "method",
   "api": [
     "hero.step",
