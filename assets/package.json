@@ -7,7 +7,7 @@
     "build": "node pipeline/build.mjs",
     "fetch": "node pipeline/fetch-kaykit.mjs",
     "check": "node pipeline/verify.mjs",
-    "test": "node --test pipeline/"
+    "test": "node --test \"pipeline/**/*.test.mjs\""
   },
   "dependencies": {
     "@gltf-transform/core": "4.2.1",
