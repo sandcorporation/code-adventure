@@ -40,3 +40,11 @@ test("검사가 실제로 색을 잡는다", () => {
   const bad = ['color: #fff;', "x.set('#123456')", "new Color(0xff0000)", "background: rgb(1,2,3);", 'new Color("red")', "border: 1px solid black;"];
   for (const line of bad) assert.ok(PATTERNS.some(([, re]) => re.test(line)), line);
 });
+
+test("theme.json: 숲·바다·밤, 이름 말고 토큰 21개씩", () => {
+  const theme = JSON.parse(readFileSync(join(ROOT, "..", "theme.json"), "utf8"));
+  assert.deepEqual(Object.keys(theme.themes), ["forest", "sea", "night"]);
+  const tokens = Object.keys(theme.themes.forest).filter((k) => k !== "name");
+  assert.equal(tokens.length, 21);
+  for (const t of Object.values(theme.themes)) assert.deepEqual(Object.keys(t), ["name", ...tokens]);
+});

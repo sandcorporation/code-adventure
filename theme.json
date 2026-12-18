@@ -48,6 +48,30 @@
       "floor2": "#bccadc",
       "wall": "#8796ad",
       "hero": "#e0663a"
+    },
+    "night": {
+      "name": "밤",
+      "bg": "#16181d",
+      "surface": "#1e2128",
+      "muted": "#262a32",
+      "line": "#323742",
+      "ink": "#e6e8ec",
+      "dim": "#8a909c",
+      "acc": "#4cc38a",
+      "on-acc": "#0e1a14",
+      "acc-soft": "#20352b",
+      "star": "#f2b63c",
+      "ok": "#4cc38a",
+      "kw": "#d08ae6",
+      "fn": "#7fb0ff",
+      "num": "#f0956b",
+      "code-bg": "#1a1d23",
+      "scrim": "rgba(0,0,0,.5)",
+      "scene-bg": "#14161b",
+      "floor": "#2b2f38",
+      "floor2": "#262a32",
+      "wall": "#4a5160",
+      "hero": "#4f86e8"
     }
   }
 }
