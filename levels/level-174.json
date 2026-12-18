@@ -1,0 +1,120 @@
+{
+  "schema": 1,
+  "id": "level-174",
+  "title": "쉬는 메서드",
+  "map": [
+    "#############",
+    "#########E###",
+    "#########.###",
+    "######......#",
+    "#########.###",
+    "#S..T.....###",
+    "#############"
+  ],
+  "heroDir": "E",
+  "turnLimit": 50,
+  "sight": 3,
+  "monsters": [
+    {
+      "id": "m1",
+      "path": [
+        [
+          11,
+          3
+        ],
+        [
+          10,
+          3
+        ],
+        [
+          9,
+          3
+        ],
+        [
+          8,
+          3
+        ],
+        [
+          7,
+          3
+        ],
+        [
+          6,
+          3
+        ],
+        [
+          7,
+          3
+        ],
+        [
+          8,
+          3
+        ],
+        [
+          9,
+          3
+        ],
+        [
+          10,
+          3
+        ]
+      ],
+      "mode": "loop"
+    }
+  ],
+  "stars": {
+    "escape": true,
+    "treasure": null,
+    "code": {
+      "maxLines": 1
+    }
+  },
+  "startCode": "void pause(int turns) {\n    for (int i = 0; i < turns / 2; i++) {\n        hero.turnLeft();\n        hero.turnRight();\n    }\n}\n\n@Override\npublic void onBlocked() {\n    hero.turnLeft();\n}\n\n@Override\npublic void onEnemySeen(Enemy e) {\n    \n}\n\n@Override\npublic void run() {\n    hero.step(50);\n}",
+  "visible": "class",
+  "api": [
+    "hero.step",
+    "hero.turn",
+    "hero.turnLeft",
+    "hero.turnRight",
+    "Direction",
+    "for",
+    "if",
+    "else",
+    "hero.isBlocked",
+    "hero.canStep",
+    "hero.isTrapAhead",
+    "hero.isEnemyAhead",
+    "while",
+    "do",
+    "nested",
+    "break",
+    "continue",
+    "variable",
+    "operator",
+    "compare",
+    "logic",
+    "hero.getX",
+    "hero.getY",
+    "hero.getFacing",
+    "hero.getTurn",
+    "Compass",
+    "method",
+    "params",
+    "return",
+    "array",
+    "foreach",
+    "Enemy",
+    "Enemy.getX",
+    "Enemy.getY",
+    "Enemy.getDistance",
+    "hero.scan",
+    "hero.scanList",
+    "List",
+    "ArrayList",
+    "onBlocked",
+    "field",
+    "onTreasure",
+    "onEnemySeen"
+  ],
+  "newApi": []
+}

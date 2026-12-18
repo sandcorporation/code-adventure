@@ -1,0 +1,150 @@
+{
+  "schema": 1,
+  "id": "level-175",
+  "title": "두 번째 순찰은 더 오래",
+  "map": [
+    "#################",
+    "#####.#####.#####",
+    "#####.#####.#####",
+    "#S......T......E#",
+    "#####.#####.#####",
+    "#####.#####.#####",
+    "#################"
+  ],
+  "heroDir": "E",
+  "turnLimit": 60,
+  "sight": 2,
+  "monsters": [
+    {
+      "id": "m1",
+      "path": [
+        [
+          5,
+          3
+        ],
+        [
+          5,
+          4
+        ],
+        [
+          5,
+          5
+        ],
+        [
+          5,
+          4
+        ],
+        [
+          5,
+          3
+        ],
+        [
+          5,
+          2
+        ],
+        [
+          5,
+          1
+        ],
+        [
+          5,
+          2
+        ]
+      ],
+      "mode": "loop"
+    },
+    {
+      "id": "m2",
+      "path": [
+        [
+          11,
+          4
+        ],
+        [
+          11,
+          5
+        ],
+        [
+          11,
+          4
+        ],
+        [
+          11,
+          3
+        ],
+        [
+          11,
+          2
+        ],
+        [
+          11,
+          1
+        ],
+        [
+          11,
+          2
+        ],
+        [
+          11,
+          3
+        ]
+      ],
+      "mode": "loop"
+    }
+  ],
+  "stars": {
+    "escape": true,
+    "treasure": null,
+    "code": {
+      "maxLines": 1
+    }
+  },
+  "startCode": "int sightings = 0;\n\n@Override\npublic void onEnemySeen(Enemy e) {\n    sightings++;\n    if (sightings == 1) {\n        hero.turnLeft();\n        hero.turnRight();\n    } else {\n        hero.turnLeft();\n        hero.turnRight();\n    }\n}\n\n@Override\npublic void run() {\n    hero.step(60);\n}",
+  "visible": "class",
+  "api": [
+    "hero.step",
+    "hero.turn",
+    "hero.turnLeft",
+    "hero.turnRight",
+    "Direction",
+    "for",
+    "if",
+    "else",
+    "hero.isBlocked",
+    "hero.canStep",
+    "hero.isTrapAhead",
+    "hero.isEnemyAhead",
+    "while",
+    "do",
+    "nested",
+    "break",
+    "continue",
+    "variable",
+    "operator",
+    "compare",
+    "logic",
+    "hero.getX",
+    "hero.getY",
+    "hero.getFacing",
+    "hero.getTurn",
+    "Compass",
+    "method",
+    "params",
+    "return",
+    "array",
+    "foreach",
+    "Enemy",
+    "Enemy.getX",
+    "Enemy.getY",
+    "Enemy.getDistance",
+    "hero.scan",
+    "hero.scanList",
+    "List",
+    "ArrayList",
+    "onBlocked",
+    "field",
+    "onTreasure",
+    "onEnemySeen"
+  ],
+  "newApi": []
+}

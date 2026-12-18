@@ -1,0 +1,71 @@
+{
+  "schema": 1,
+  "id": "level-161",
+  "title": "벽에 부딪히면",
+  "map": [
+    "#########",
+    "#S......#",
+    "#######.#",
+    "#....E#.#",
+    "#.#####.#",
+    "#...T...#",
+    "#########"
+  ],
+  "heroDir": "E",
+  "turnLimit": 40,
+  "sight": 3,
+  "stars": {
+    "escape": true,
+    "treasure": null,
+    "code": {
+      "maxLines": 1
+    }
+  },
+  "startCode": "@Override\npublic void onBlocked() {\n    hero.turnLeft();\n}\n\n@Override\npublic void run() {\n    hero.step(40);\n}",
+  "visible": "class",
+  "api": [
+    "hero.step",
+    "hero.turn",
+    "hero.turnLeft",
+    "hero.turnRight",
+    "Direction",
+    "for",
+    "if",
+    "else",
+    "hero.isBlocked",
+    "hero.canStep",
+    "hero.isTrapAhead",
+    "hero.isEnemyAhead",
+    "while",
+    "do",
+    "nested",
+    "break",
+    "continue",
+    "variable",
+    "operator",
+    "compare",
+    "logic",
+    "hero.getX",
+    "hero.getY",
+    "hero.getFacing",
+    "hero.getTurn",
+    "Compass",
+    "method",
+    "params",
+    "return",
+    "array",
+    "foreach",
+    "Enemy",
+    "Enemy.getX",
+    "Enemy.getY",
+    "Enemy.getDistance",
+    "hero.scan",
+    "hero.scanList",
+    "List",
+    "ArrayList",
+    "onBlocked"
+  ],
+  "newApi": [
+    "onBlocked"
+  ]
+}
