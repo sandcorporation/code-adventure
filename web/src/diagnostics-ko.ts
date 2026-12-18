@@ -1,0 +1,111 @@
+// 실행기의 컴파일 진단(javac·TeaVM 원문)을 학생이 읽을 쉬운 한국어로 바꾼다. 순수 함수만 둔다(DOM 없음).
+// 줄 번호: 실행기 진단은 파일 전체 기준(첫 줄 = 1)이다. 학생 편집기는 보이는 범위(shown)만 보여 주므로
+// 감춘 줄을 뺀 줄 번호로 바꾼다. 감춘 줄에서 난 오류는 줄 번호 없이 알린다.
+
+import type { Diagnostic } from "./runner/types.ts";
+import type { Range } from "./layout.ts";
+
+export interface FriendlyDiagnostic {
+  severity: "error" | "warning";
+  /** 편집기 기준 줄(1부터). 보이지 않는 줄이거나 모르면 -1 */
+  line: number;
+  /** 학생에게 보일 한 줄 문구(줄 번호 머리말 포함) */
+  text: string;
+  /** 원본 메시지(자세히 보기용) */
+  raw: string;
+}
+
+const T = "[A-Za-z_][\\w.<>\\[\\],? ]*";
+
+/** [원본 패턴, 문구]. 문구의 $1 $2 는 패턴 묶음. 위에서부터 처음 맞는 것을 쓴다. */
+const RULES: Array<[RegExp, string]> = [
+  [/^'?;'? expected/i, "줄 끝에 ; 가 빠졌어요"],
+  [/^'?\)'? expected/i, "닫는 ) 가 빠졌어요. ( 와 ) 의 짝을 맞춰 보세요"],
+  [/^'?\('? expected/i, "여는 ( 가 빠졌어요"],
+  [/^'?\]'? expected/i, "닫는 ] 가 빠졌어요"],
+  [/^'?\['? expected/i, "여는 [ 가 빠졌어요"],
+  [/^'?\{'? expected/i, "여는 { 가 빠졌어요"],
+  [/^'?\}'? expected/i, "닫는 } 가 빠졌어요"],
+  [/^reached end of file while parsing/i, "} 가 모자라요. 여는 { 마다 닫는 } 가 하나씩 있어야 해요"],
+  [/^class, interface, enum, or record expected/i, "} 가 너무 많거나, 코드가 클래스 밖에 있어요"],
+  [/^<identifier> expected/i, "이름이 빠졌어요. 변수나 메서드 이름을 써 주세요"],
+  [/^illegal start of expression/i, "여기에는 이 코드를 쓸 수 없어요. 앞줄의 ; 나 } 를 확인해 보세요"],
+  [/^illegal start of type/i, "여기에는 이 코드를 쓸 수 없어요. 앞줄의 } 를 확인해 보세요"],
+  [/^not a statement/i, "명령이 아니에요. 값만 쓰지 말고 hero.step() 처럼 명령을 써 보세요"],
+  [/^unclosed string literal/i, "글자를 감싸는 닫는 \" 가 빠졌어요"],
+  [/^unclosed character literal/i, "글자 하나를 감싸는 닫는 ' 가 빠졌어요"],
+  [/^unclosed comment/i, "주석이 끝나지 않았어요. */ 로 닫아 주세요"],
+  [/^'else' without 'if'|^else without if/i, "else 앞에 짝이 되는 if 가 없어요"],
+  [/^unreachable statement/i, "이 줄은 절대 실행되지 않아요. 앞의 return 이나 break 를 확인해 보세요"],
+  [/^missing return statement/i, "return 이 빠졌어요. 값을 돌려주는 메서드는 return 으로 끝나야 해요"],
+  [/^invalid method declaration; return type required/i, "메서드 앞에 돌려주는 형(void, int 등)이 빠졌어요"],
+  [new RegExp(`^variable (\\w+) is already defined`, "i"), "$1 이름을 이미 썼어요. 다른 이름을 쓰거나 int 를 빼고 값만 넣어 보세요"],
+  [new RegExp(`^variable (\\w+) might not have been initialized`, "i"), "$1 에 값을 넣기 전에 썼어요. 먼저 값을 정해 주세요"],
+  [new RegExp(`^cannot assign a value to final variable (\\w+)`, "i"), "$1 은 final 이라 값을 바꿀 수 없어요"],
+  [/^incompatible types: possible lossy conversion from (\w+) to (\w+)/i, "$1 값을 $2 에 넣으면 소수점이 잘려요. 형을 맞춰 주세요"],
+  [new RegExp(`^incompatible types: (${T}) cannot be converted to (${T})$`, "i"), "$1 값을 $2 칸에 넣을 수 없어요. 형을 맞춰 주세요"],
+  [/^incompatible types/i, "값의 형이 맞지 않아요"],
+  [/^bad operand types for binary operator '([^']+)'/i, "'$1' 로 계산할 수 없는 값이에요. 양쪽 값의 형을 확인해 보세요"],
+  [/^incomparable types/i, "서로 비교할 수 없는 값이에요"],
+  [new RegExp(`^(\\w+) cannot be dereferenced`, "i"), "$1 값에는 . 으로 부를 명령이 없어요"],
+  [/^array required, but (\w+) found/i, "[ ] 는 배열에만 쓸 수 있어요. $1 값이에요"],
+  [/^non-static (method|variable) (\w+).* cannot be referenced from a static context/i, "$2 은 이 자리에서 바로 쓸 수 없어요"],
+  [/^(\w+) has private access in (\w+)/i, "$1 은 private 이라 밖에서 쓸 수 없어요"],
+  [/^unreported exception (\w+)/i, "$1 예외를 처리하지 않았어요. try-catch 로 감싸 보세요"],
+  [/^method (\w+) in class \w+ cannot be applied to given types/i, "$1 에 넣은 값의 개수나 형이 맞지 않아요"],
+  [/^constructor (\w+) in class \w+ cannot be applied to given types/i, "$1 을 만들 때 넣은 값의 개수나 형이 맞지 않아요"],
+  [/^no suitable (method|constructor) found for (\w+)/i, "$2 에 넣은 값이 맞지 않아요. 값의 개수와 형을 확인해 보세요"],
+  [/^class (\w+) is public, should be declared in a file/i, "클래스 이름 $1 은 바꿀 수 없어요"],
+  [/^unexpected type/i, "여기에는 이 값을 쓸 수 없어요. 변수가 와야 해요"],
+  [/^public class 선언이 없다/, "public class 선언이 없어요"],
+];
+
+/** `cannot find symbol` 은 뒷줄의 `symbol:` 에서 종류와 이름을 읽어 나눠 말한다. */
+function cannotFindSymbol(raw: string): string | null {
+  if (!/^cannot find symbol/i.test(raw)) return null;
+  const m = /symbol:\s+(method|variable|class)\s+([\w$]+)/.exec(raw);
+  if (!m) return "없는 이름을 썼어요. 철자를 확인해 보세요";
+  const [, kind, name] = m;
+  if (kind === "method") return `${name} 라는 명령이 없어요. 철자와 대소문자를 확인해 보세요`;
+  if (kind === "variable") return `${name} 라는 변수가 없어요. 먼저 선언했는지, 철자가 맞는지 확인해 보세요`;
+  return `${name} 라는 형(클래스)을 몰라요. 철자를 확인해 보세요`;
+}
+
+/** 문구를 못 정한 오류는 원문을 짧게 보인다. */
+const RAW_MAX = 80;
+
+export function friendlyMessage(raw: string): string {
+  const first = raw.trim();
+  const sym = cannotFindSymbol(first);
+  if (sym) return sym;
+  const head = first.split("\n")[0].trim();
+  for (const [re, text] of RULES) {
+    const m = re.exec(head);
+    if (m) return text.replace(/\$(\d)/g, (_, i: string) => m[Number(i)] ?? "");
+  }
+  const short = head.length > RAW_MAX ? head.slice(0, RAW_MAX - 1) + "…" : head;
+  return `알 수 없는 오류예요: ${short}`;
+}
+
+function lineOf(src: string, pos: number): number {
+  let n = 1;
+  for (let i = src.indexOf("\n"); i >= 0 && i < pos; i = src.indexOf("\n", i + 1)) n++;
+  return n;
+}
+
+/** 파일 전체 기준 줄 → 편집기 줄. 보이는 범위 밖이면 -1. */
+export function toEditorLine(fullLine: number, full: string, shown: Range): number {
+  if (fullLine < 1 || shown.end <= shown.start) return -1;
+  const first = lineOf(full, shown.start);
+  const last = lineOf(full, shown.end - 1);
+  return fullLine >= first && fullLine <= last ? fullLine - first + 1 : -1;
+}
+
+export function explainDiagnostics(diagnostics: Diagnostic[], full: string, shown: Range): FriendlyDiagnostic[] {
+  return diagnostics.map((d) => {
+    const line = toEditorLine(d.line, full, shown);
+    const msg = friendlyMessage(d.message);
+    const text = line > 0 ? `${line}번째 줄: ${msg}` : d.line > 0 ? `보이지 않는 부분에서 오류가 났어요: ${msg}` : msg;
+    return { severity: d.severity, line, text, raw: d.message };
+  });
+}

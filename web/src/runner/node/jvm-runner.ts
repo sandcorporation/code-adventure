@@ -83,7 +83,7 @@ export class JvmRunner implements Runner {
 
 function parseJavac(stderr: string): Diagnostic[] {
   const out: Diagnostic[] = [];
-  for (const m of stderr.matchAll(/^[^:\n]+\.java:(\d+): (error|warning): (.*)$/gm)) {
+  for (const m of stderr.matchAll(/^[^:\n]+\.java:(\d+): (error|warning): (.*(?:\n {2,}(?:symbol|location|required|found|reason):.*)*)$/gm)) {
     out.push({ severity: m[2] as "error" | "warning", line: Number(m[1]), column: -1, message: m[3] });
   }
   return out.length ? out : [{ severity: "error", line: -1, column: -1, message: stderr.trim() }];

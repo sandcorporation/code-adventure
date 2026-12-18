@@ -1,0 +1,75 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { explainDiagnostics, friendlyMessage, toEditorLine } from "../src/diagnostics-ko.ts";
+import { buildSource, computeLayout } from "../src/layout.ts";
+
+const sym = (kind: string, name: string) => `cannot find symbol\n  symbol:   ${kind} ${name}\n  location: class Solution`;
+
+// 원본 진단 → 문구
+const TABLE: Array<[string, string]> = [
+  ["';' expected", "줄 끝에 ; 가 빠졌어요"],
+  ["')' expected", "닫는 ) 가 빠졌어요. ( 와 ) 의 짝을 맞춰 보세요"],
+  ["'(' expected", "여는 ( 가 빠졌어요"],
+  ["']' expected", "닫는 ] 가 빠졌어요"],
+  ["reached end of file while parsing", "} 가 모자라요. 여는 { 마다 닫는 } 가 하나씩 있어야 해요"],
+  ["class, interface, enum, or record expected", "} 가 너무 많거나, 코드가 클래스 밖에 있어요"],
+  ["<identifier> expected", "이름이 빠졌어요. 변수나 메서드 이름을 써 주세요"],
+  ["illegal start of expression", "여기에는 이 코드를 쓸 수 없어요. 앞줄의 ; 나 } 를 확인해 보세요"],
+  ["not a statement", "명령이 아니에요. 값만 쓰지 말고 hero.step() 처럼 명령을 써 보세요"],
+  ["unclosed string literal", "글자를 감싸는 닫는 \" 가 빠졌어요"],
+  ["'else' without 'if'", "else 앞에 짝이 되는 if 가 없어요"],
+  ["unreachable statement", "이 줄은 절대 실행되지 않아요. 앞의 return 이나 break 를 확인해 보세요"],
+  ["missing return statement", "return 이 빠졌어요. 값을 돌려주는 메서드는 return 으로 끝나야 해요"],
+  [sym("method", "stepp()"), "stepp 라는 명령이 없어요. 철자와 대소문자를 확인해 보세요"],
+  [sym("variable", "count"), "count 라는 변수가 없어요. 먼저 선언했는지, 철자가 맞는지 확인해 보세요"],
+  [sym("class", "Strng"), "Strng 라는 형(클래스)을 몰라요. 철자를 확인해 보세요"],
+  ["incompatible types: String cannot be converted to int", "String 값을 int 칸에 넣을 수 없어요. 형을 맞춰 주세요"],
+  ["incompatible types: possible lossy conversion from double to int", "double 값을 int 에 넣으면 소수점이 잘려요. 형을 맞춰 주세요"],
+  ["variable x is already defined in method run()", "x 이름을 이미 썼어요. 다른 이름을 쓰거나 int 를 빼고 값만 넣어 보세요"],
+  ["variable n might not have been initialized", "n 에 값을 넣기 전에 썼어요. 먼저 값을 정해 주세요"],
+  ["cannot assign a value to final variable k", "k 은 final 이라 값을 바꿀 수 없어요"],
+  ["bad operand types for binary operator '&&'", "'&&' 로 계산할 수 없는 값이에요. 양쪽 값의 형을 확인해 보세요"],
+  ["int cannot be dereferenced", "int 값에는 . 으로 부를 명령이 없어요"],
+  ["array required, but int found", "[ ] 는 배열에만 쓸 수 있어요. int 값이에요"],
+  ["method turn in class Adventure cannot be applied to given types;\n  required: no arguments\n  found:    int", "turn 에 넣은 값의 개수나 형이 맞지 않아요"],
+  ["unreported exception InterruptedException; must be caught or declared to be thrown", "InterruptedException 예외를 처리하지 않았어요. try-catch 로 감싸 보세요"],
+];
+
+for (const [raw, want] of TABLE) {
+  test(`문구: ${raw.split("\n")[0]}`, () => assert.equal(friendlyMessage(raw), want));
+}
+
+test("모르는 오류는 원문을 짧게", () => {
+  const long = "some brand new compiler complaint ".repeat(10);
+  const m = friendlyMessage(long);
+  assert.match(m, /^알 수 없는 오류예요: some brand new/);
+  assert.ok(m.length < 120 && m.endsWith("…"));
+  assert.equal(friendlyMessage("weird"), "알 수 없는 오류예요: weird");
+});
+
+test("보이는 범위가 run() 안쪽일 때 줄 번호가 편집기 줄과 맞는다", () => {
+  const full = buildSource("public void run() {\n    hero.step()\n    hero.step();\n}\n");
+  const lay = computeLayout(full, "run");
+  assert.equal(full.split("\n")[5].trim(), "hero.step()"); // 전체 6째 줄
+  assert.equal(toEditorLine(6, full, lay.shown), 1); // 편집기 1째 줄
+  assert.equal(toEditorLine(7, full, lay.shown), 2);
+  assert.equal(toEditorLine(1, full, lay.shown), -1); // import — 감춘 줄
+  assert.equal(toEditorLine(8, full, lay.shown), -1); // run 의 닫는 중괄호
+  const [d] = explainDiagnostics([{ severity: "error", line: 6, column: -1, message: "';' expected" }], full, lay.shown);
+  assert.deepEqual([d.line, d.text], [1, "1번째 줄: 줄 끝에 ; 가 빠졌어요"]);
+});
+
+test("감춘 줄의 오류는 줄 번호 없이 알린다", () => {
+  const full = buildSource("public void run() {\n    hero.step();\n}\n");
+  const lay = computeLayout(full, "run");
+  const [d] = explainDiagnostics([{ severity: "error", line: 1, column: -1, message: sym("class", "Adventure") }], full, lay.shown);
+  assert.equal(d.line, -1);
+  assert.match(d.text, /^보이지 않는 부분에서 오류가 났어요: /);
+});
+
+test("file 범위는 전체 줄 그대로, 줄을 모르면 문구만", () => {
+  const full = "a\nb\nc\n";
+  assert.equal(toEditorLine(3, full, { start: 0, end: full.length }), 3);
+  const [d] = explainDiagnostics([{ severity: "error", line: -1, column: -1, message: "public class 선언이 없다" }], full, { start: 0, end: full.length });
+  assert.equal(d.text, "public class 선언이 없어요");
+});

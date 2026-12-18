@@ -11,6 +11,7 @@
     "prepare:runner": "node scripts/prepare-runner.mjs",
     "prebuild": "node scripts/prepare-runner.mjs",
     "test:runner": "npm run prepare:runner && node --experimental-strip-types --test test/runner-contract.test.ts",
+    "test:diagnostics": "node --experimental-strip-types --test test/diagnostics-ko.test.ts",
     "test:colors": "node --test tests/no-hardcoded-colors.test.mjs"
   },
   "devDependencies": {
