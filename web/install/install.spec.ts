@@ -61,6 +61,10 @@ async function signIn(page: Page, username: string, who: string) {
 
 test("설치본: 학생 1단계부터 힌트까지, 강사 반 진도와 호출까지", async ({ browser, baseURL }) => {
   expect(ADMIN_PASSWORD, "INSTALL_ADMIN_PASSWORD 가 필요하다(설치본 .env 의 관리자 비밀번호)").not.toBe("");
+  // 관리자 화면(/admin)은 경로 기반이라 백엔드가 index.html 로 넘겨야 한다(개발 서버 위 시험은 이걸 못 본다).
+  const admin = await fetch(`${baseURL}/admin`);
+  expect(admin.status, "/admin 이 열려야 한다").toBe(200);
+  expect(await admin.text()).toContain('id="app"');
   await seedAccounts(browser, baseURL);
 
   const studentCtx = await browser.newContext({ baseURL });
