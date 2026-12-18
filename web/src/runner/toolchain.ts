@@ -1,4 +1,5 @@
 // TeaVM 위의 javac: 학생 소스 + 엔진 소스 → javac 진단 → wasm. 주 스레드·Worker·Node 어디서나 같은 코드가 돈다.
+import { instrumentLines } from "./instrument.ts";
 import type { Diagnostic } from "./types.ts";
 
 /** 이름으로 자산 바이트를 가져오는 함수(브라우저는 fetch, Node 는 파일). */
@@ -68,7 +69,7 @@ export class Toolchain {
     c.clearSourceFiles();
     c.clearOutputFiles();
     for (const [path, text] of Object.entries(this.engine)) c.addSourceFile(path, text);
-    c.addSourceFile(`${name}.java`, source);
+    c.addSourceFile(`${name}.java`, instrumentLines(source));
     c.addSourceFile("RunnerMain.java", mainSource(name, levelJson));
     const ok = c.compile();
     const diagnostics = this.pending.filter((d) => d.fileName?.endsWith(`${name}.java`) || d.fileName == null).map(toDiagnostic);

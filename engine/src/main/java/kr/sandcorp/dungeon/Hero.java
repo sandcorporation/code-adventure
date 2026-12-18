@@ -9,8 +9,23 @@ import java.util.Map;
 public final class Hero {
     private final Simulation sim;
 
+    /** 브라우저 실행기가 소스를 고쳐 넣는 줄 번호(다음 행동 한 번에만 쓴다). 스택 줄 번호를 못 읽는 곳에서만 쓰인다. */
+    private int markedLine = -1;
+
     Hero(Simulation sim) {
         this.sim = sim;
+    }
+
+    /** 실행기가 넣는 표시: {@code hero.at(7).step()} 의 7 이 이 행동의 줄이다. 학생이 직접 쓸 일은 없다. */
+    public Hero at(int line) {
+        markedLine = line;
+        return this;
+    }
+
+    private int line() {
+        int marked = markedLine;
+        markedLine = -1;
+        return marked > 0 ? marked : JvmLines.callerLine();
     }
 
     /** 바라보는 방향으로 한 칸 간다. {@code step(1)} 과 같다. */
@@ -21,22 +36,22 @@ public final class Hero {
     /** n칸 앞으로 간다. 한 칸이 한 턴이다. 벽·닫힌 문이면 그 칸은 제자리에서 한 턴을 쓴다. n 은 0 이상. */
     public void step(int n) {
         if (n < 0) throw new IllegalArgumentException("step 에는 0 이상의 수를 넣는다: " + n);
-        int line = JvmLines.callerLine();
+        int line = line();
         for (int i = 0; i < n; i++) sim.act("step", line);
     }
 
     /** d 쪽으로 돈다(Direction.LEFT·RIGHT). 한 번에 한 턴. */
     public void turn(Direction d) {
         if (d == null) throw new IllegalArgumentException("turn 에는 Direction.LEFT 나 Direction.RIGHT 를 넣는다");
-        sim.act(d == Direction.LEFT ? "turnLeft" : "turnRight", JvmLines.callerLine());
+        sim.act(d == Direction.LEFT ? "turnLeft" : "turnRight", line());
     }
 
     public void turnLeft() {
-        sim.act("turnLeft", JvmLines.callerLine());
+        sim.act("turnLeft", line());
     }
 
     public void turnRight() {
-        sim.act("turnRight", JvmLines.callerLine());
+        sim.act("turnRight", line());
     }
 
     /** 바라보는 앞 칸이 벽이거나 닫힌 문이면 true. 턴을 쓰지 않는다. */

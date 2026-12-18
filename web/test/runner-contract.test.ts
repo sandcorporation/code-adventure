@@ -19,11 +19,6 @@ const jvm = new JvmRunner({
 });
 const teavm = new NodeTeaVmRunner(join(here, "..", "public", "teavm"));
 
-/** TeaVM 은 호출 스택의 줄 번호를 못 읽어 line 이 늘 -1 이다(docs/trace-format.md). 줄 번호만 빼고 모두 같아야 한다. */
-function withoutLines(t: Trace): Trace {
-  return { ...t, turns: t.turns.map((x) => ({ ...x, line: -1 })) };
-}
-
 async function traceOf(r: Runner, source: string, level: LevelSource): Promise<Trace> {
   const c = await r.compile(source, level);
   assert.deepEqual(c.diagnostics.filter((d) => d.severity === "error"), [], `${r.name} 컴파일 진단`);
@@ -57,7 +52,7 @@ describe("실행기 계약: TeaVM == JVM", () => {
         const source = readFileSync(join(levelsDir, `${id}.${kind}.java`), "utf8");
         const expected = await traceOf(jvm, source, level);
         const actual = await traceOf(teavm, source, level);
-        assert.deepEqual(actual, withoutLines(expected));
+        assert.deepEqual(actual, expected);
         // JVM 쪽은 줄 번호가 학생 소스의 hero 호출 줄을 가리킨다(되감기·한 턴 실행이 쓴다). 상수나 엔진 안쪽 줄이면 안 된다.
         const lines = source.split("\n");
         for (const t of expected.turns) {
@@ -79,7 +74,35 @@ describe("실행기 계약: TeaVM == JVM", () => {
     const src = wrap("        while (true) { hero.turnLeft(); }");
     const a = await traceOf(teavm, src, level);
     assert.equal(a.end.reason, "timeout");
-    assert.deepEqual(a, withoutLines(await traceOf(jvm, src, level)));
+    assert.deepEqual(a, await traceOf(jvm, src, level));
+  });
+
+  test("메서드·이벤트 핸들러·여러 줄 호출 안의 호출도 그 줄을 가리킨다", async () => {
+    const src = [
+      "import kr.sandcorp.dungeon.*;",
+      "public class Student extends Adventure {",
+      "    void spin() {",
+      "        hero.turnLeft();",
+      "        hero",
+      "            .turnRight();",
+      "    }",
+      "    public void onBlocked() {",
+      "        hero.turn(Direction.LEFT); // hero.step()",
+      '        String s = "hero.step()";',
+      "    }",
+      "    public void run() {",
+      "        spin();",
+      "        for (int i = 0; i < 3; i++) hero.step();",
+      "        this.hero.step(2);",
+      "        hero.step(40);",
+      "    }",
+      "}",
+      "",
+    ].join("\n");
+    const [j, t] = await Promise.all([traceOf(jvm, src, level), traceOf(teavm, src, level)]);
+    assert.deepEqual(t, j);
+    const lines = new Set(t.turns.map((x) => x.line));
+    for (const l of [4, 6, 9, 14, 15, 16]) assert.ok(lines.has(l), `줄 ${l} 이 Trace 에 없다: ${[...lines]}`);
   });
 
   test("학생 코드 예외는 exception", async () => {
