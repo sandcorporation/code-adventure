@@ -189,14 +189,18 @@ public final class Simulation {
 
     /**
      * 스레드 없이 호출한 스레드에서 돌린다 — 스레드가 없는 브라우저(TeaVM)용. 시간 한도는 실행기가 Worker 를 끊어 지킨다.
-     * 코드 별 판정에 쓰는 구문 분석기(JavaParser)는 브라우저에 없어서 소스를 받지 않는다(코드 별은 pending).
+     * 소스를 모르면 코드 별은 pending. 소스를 주면 브라우저용 Concepts(낱말 분석)가 코드 별을 판정한다.
      */
     public static Trace runInline(Level level, Adventure student) {
+        return runInline(level, student, null);
+    }
+
+    public static Trace runInline(Level level, Adventure student, String source) {
         Simulation sim = new Simulation(level);
         student.attach(new Hero(sim));
         sim.student = student;
         sim.execute(student);
-        return sim.judge(null);
+        return sim.judge(source);
     }
 
     /** 행동 하나. 잠금 안에서 세계를 나아가게 하고, 잠금 밖에서 이벤트 핸들러를 부른다(핸들러가 멈추지 않아도 시간 한도가 끊을 수 있게). */

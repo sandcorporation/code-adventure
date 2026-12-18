@@ -16,7 +16,7 @@ public final class TraceCli {
         Level level = Level.parse(Files.readString(Path.of(args[0])));
         try (URLClassLoader cl = new URLClassLoader(new URL[] {Path.of(args[1]).toUri().toURL()}, TraceCli.class.getClassLoader())) {
             Adventure student = (Adventure) cl.loadClass(args[2]).getDeclaredConstructor().newInstance();
-            System.out.println(Simulation.run(level, student).toJson());
+            System.out.println(Simulation.run(level, student, args.length > 3 ? Files.readString(Path.of(args[3])) : null).toJson());
         }
     }
 }

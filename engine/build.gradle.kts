@@ -40,3 +40,13 @@ tasks.register<JavaExec>("play") {
     systemProperty("levels.dir", rootProject.file("levels").absolutePath)
     workingDir = rootProject.projectDir
 }
+
+// 웹의 실행기 계약 시험(JvmRunner)이 JVM 기준을 돌릴 때 쓰는 클래스 경로(JavaParser 포함). testClasses 뒤에 저절로 쓴다.
+val testClasspathFile = layout.buildDirectory.file("test-classpath.txt")
+val writeTestClasspath = tasks.register("writeTestClasspath") {
+    val cp = sourceSets.test.get().runtimeClasspath
+    inputs.files(cp)
+    outputs.file(testClasspathFile)
+    doLast { testClasspathFile.get().asFile.writeText(cp.files.joinToString(File.pathSeparator) { it.absolutePath }) }
+}
+tasks.named("testClasses") { finalizedBy(writeTestClasspath) }

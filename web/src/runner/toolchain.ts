@@ -70,7 +70,8 @@ export class Toolchain {
     c.clearOutputFiles();
     for (const [path, text] of Object.entries(this.engine)) c.addSourceFile(path, text);
     c.addSourceFile(`${name}.java`, instrumentLines(source));
-    c.addSourceFile("RunnerMain.java", mainSource(name, levelJson));
+    // 코드 별은 학생이 쓴 원문으로 판정한다(줄 번호를 넣은 사본이 아니라).
+    c.addSourceFile("RunnerMain.java", mainSource(name, levelJson, source));
     const ok = c.compile();
     const diagnostics = this.pending.filter((d) => d.fileName?.endsWith(`${name}.java`) || d.fileName == null).map(toDiagnostic);
     if (!ok || diagnostics.some((d) => d.severity === "error")) {
@@ -135,7 +136,28 @@ function javaString(json: string): string {
   return out + '"';
 }
 
-function mainSource(studentClass: string, levelJson: string): string {
+/**
+ * 학생 소스를 Java 문자열 리터럴로(코드 별 판정이 줄·낱말을 읽는다). 비 ASCII 는 \\uXXXX 한 번 이스케이프라
+ * javac 가 소스를 읽을 때 원래 글자로 풀린다. 따옴표·줄바꿈 글자는 ASCII 라 먼저 이스케이프한다.
+ */
+function javaSourceString(src: string): string {
+  let out = '"';
+  for (let i = 0; i < src.length; i++) {
+    const ch = src[i];
+    const c = src.charCodeAt(i);
+    if (ch === '"') out += '\\"';
+    else if (ch === "\\") out += "\\\\";
+    else if (ch === "\n") out += "\\n";
+    else if (ch === "\r") out += "\\r";
+    else if (ch === "\t") out += "\\t";
+    else if (c < 0x20) out += "\\" + c.toString(8).padStart(3, "0");
+    else if (c > 0x7e) out += "\\u" + c.toString(16).padStart(4, "0");
+    else out += ch;
+  }
+  return out + '"';
+}
+
+function mainSource(studentClass: string, levelJson: string, source: string): string {
   return `import kr.sandcorp.dungeon.Level;
 import kr.sandcorp.dungeon.Simulation;
 import kr.sandcorp.dungeon.Trace;
@@ -143,7 +165,7 @@ import kr.sandcorp.dungeon.Trace;
 public class RunnerMain {
     public static void main(String[] args) {
         Level level = Level.parse(${javaString(levelJson)});
-        Trace trace = Simulation.runInline(level, new ${studentClass}());
+        Trace trace = Simulation.runInline(level, new ${studentClass}(), ${javaSourceString(source)});
         System.out.println(trace.toJson());
     }
 }

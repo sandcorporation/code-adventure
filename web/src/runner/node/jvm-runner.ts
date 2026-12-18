@@ -59,7 +59,7 @@ export class JvmRunner implements Runner {
     const levelFile = join(dir, "level.json");
     await writeFile(levelFile, level.json);
     return new Promise<Trace>((resolve, reject) => {
-      const p = spawn(this.opts.java ?? "java", ["-classpath", this.opts.classpath.join(":"), "kr.sandcorp.dungeon.TraceCli", levelFile, compiled.dir, compiled.className]);
+      const p = spawn(this.opts.java ?? "java", ["-classpath", this.opts.classpath.join(":"), "kr.sandcorp.dungeon.TraceCli", levelFile, compiled.dir, compiled.className, join(compiled.dir, `${compiled.className}.java`)]);
       let out = "";
       let err = "";
       p.stdout.on("data", (d) => (out += d));
