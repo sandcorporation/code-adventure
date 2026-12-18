@@ -1,0 +1,62 @@
+import { expect, test, type Page } from "@playwright/test";
+
+// 마우스 없이 키 입력만으로 1단계를 풀고, 결과 화면에서 Enter 로 2단계에 간다.
+const area = (page: Page) => page.locator(".editor-area");
+const resultCard = (page: Page) => page.locator("[data-screen=result]");
+
+async function solveLevel1(page: Page, code: "three-stars" | "two-stars") {
+  await page.goto("/");
+  await expect(page.locator("[data-role=next-level]")).toContainText("1-1 첫 걸음");
+  await page.keyboard.press("Enter");
+  await expect(area(page)).toBeFocused();
+  // 시작 코드는 `hero.step(1);` — 지울 글자 셋(`;` `)` `1`)을 지우고 3칸으로 고친다.
+  expect(await area(page).inputValue()).toContain("hero.step(1);");
+  await page.keyboard.press("Control+Home");
+  await page.keyboard.press("End");
+  for (let i = 0; i < 3; i++) await page.keyboard.press("Backspace");
+  await page.keyboard.type("3);");
+  if (code === "two-stars") {
+    // 코드 별(4줄 이하)을 놓치도록 줄을 늘린다.
+    await page.keyboard.type("\n// a\nhero.rest();\nhero.rest();");
+  }
+  await page.keyboard.press("Control+Enter");
+}
+
+test("키보드만으로 1단계를 풀고 결과 화면에서 Enter 로 2단계에 간다", async ({ page }) => {
+  await solveLevel1(page, "three-stars");
+  await expect(resultCard(page)).toBeVisible({ timeout: 45_000 });
+  await expect(resultCard(page).locator(".bigstars")).toHaveAttribute("data-stars", "3");
+  await page.keyboard.press("Enter");
+  await expect(page.locator("[data-role=level-title]")).toContainText("1-2");
+  await expect(area(page)).toBeFocused();
+});
+
+test("놓친 별은 단계 지도에서 빈 칸으로 남는다", async ({ page }) => {
+  await solveLevel1(page, "two-stars");
+  await expect(resultCard(page)).toBeVisible({ timeout: 45_000 });
+  await expect(resultCard(page).locator(".bigstars")).toHaveAttribute("data-stars", "2");
+  await page.keyboard.press("Escape");
+  const cell = page.locator('[data-level="level-001"]');
+  await expect(cell.locator(".stars")).toHaveAttribute("data-stars", "2");
+  await expect(cell.locator(".stars .off")).toHaveCount(1);
+  await expect(cell.locator('.stars [data-star="code"]')).toHaveClass(/off/);
+});
+
+test("T 키로 테마가 바뀐다", async ({ page }) => {
+  await page.goto("/");
+  const before = await page.locator("#themeSel").inputValue();
+  await page.keyboard.press("t");
+  await expect(page.locator("#themeSel")).not.toHaveValue(before);
+});
+
+test("컴파일 오류는 쉬운 한국어로 보이고 실행하지 않는다", async ({ page }) => {
+  await page.goto("/#/level/level-001");
+  await expect(area(page)).toBeFocused();
+  await page.keyboard.press("Control+Home");
+  await page.keyboard.press("End");
+  await page.keyboard.press("Backspace");
+  await page.keyboard.press("Control+Enter");
+  await expect(page.locator(".diag")).toBeVisible({ timeout: 45_000 });
+  await expect(page.locator(".diag")).toContainText("줄");
+  await expect(resultCard(page)).toHaveCount(0);
+});

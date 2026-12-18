@@ -1,0 +1,27 @@
+import type { Catalog } from "./levels.ts";
+import type { Progress, ProgressStore } from "./progress.ts";
+import type { Route } from "./router.ts";
+import type { Runner } from "../runner/types.ts";
+
+/** 화면이 앱에서 받는 것. 진도·실행기·이동은 모두 여기로만 들어온다. */
+export interface AppContext {
+  brand: string;
+  catalog: Catalog;
+  runner: Runner;
+  store: ProgressStore;
+  /** 지금 진도(저장소에서 읽어 둔 것) */
+  progress(): Progress;
+  /** 실행 결과를 저장하고 새 진도를 받는다 */
+  record: ProgressStore["record"];
+  go(route: Route): void;
+  /** 위 막대의 경로 글 */
+  setCrumb(text: string): void;
+}
+
+export interface Screen {
+  readonly root: HTMLElement;
+  /** 화면이 뜬 뒤 키 입력을 받을 곳에 포커스를 둔다 */
+  focus(): void;
+  /** 키 감시·그림판 같은 것을 정리한다 */
+  dispose(): void;
+}

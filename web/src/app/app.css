@@ -1,0 +1,95 @@
+/* 앱 틀·첫 화면·단계 지도·단계 화면·결과 화면. 색은 테마 변수(theme.json 토큰)에서만 읽는다. */
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body { font-family: Pretendard, system-ui, "Noto Sans KR", sans-serif; background: var(--bg); color: var(--ink); font-size: 14px; }
+#app { height: 100%; display: flex; flex-direction: column; }
+kbd { font: 11px ui-monospace, monospace; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4px; padding: 0 4px; color: var(--dim); background: var(--surface); }
+.dim { color: var(--dim); }
+.grow { flex: 1; }
+
+.top { height: 52px; flex: none; display: flex; align-items: center; gap: 14px; padding: 0 20px; background: var(--surface); border-bottom: 1px solid var(--line); }
+.brand { font-weight: 700; font-size: 16px; display: flex; align-items: center; gap: 8px; }
+.brand i { width: 22px; height: 22px; border-radius: 6px; background: var(--acc); display: inline-block; }
+.sep { width: 1px; height: 18px; background: var(--line); }
+.crumb { font-weight: 600; }
+.tag { font-size: 11px; color: var(--dim); border: 1px solid var(--line); border-radius: 999px; padding: 1px 8px; }
+
+.btn { border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 8px; padding: 6px 12px; font: inherit; font-size: 13px; cursor: pointer; }
+.btn:hover { background: var(--muted); }
+.btn:disabled { color: var(--dim); cursor: default; }
+.btn.primary { background: var(--acc); border-color: var(--acc); color: var(--on-acc); font-weight: 600; padding: 9px 26px; }
+.btn.primary:hover { background: var(--acc); }
+.btn.primary kbd { background: transparent; color: var(--on-acc); border-color: var(--on-acc); }
+select.btn { padding: 5px 8px; }
+.btn:focus-visible, .cell:focus-visible, .tab:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
+
+.screens { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.screen { flex: 1; min-height: 0; display: flex; }
+.eyebrow { font-size: 12px; color: var(--dim); }
+.foot { margin-top: 16px; font-size: 12px; color: var(--dim); display: flex; gap: 16px; flex-wrap: wrap; }
+
+/* 첫 화면 */
+.start { align-items: center; justify-content: center; }
+.startbox { width: 420px; padding: 32px 36px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; }
+.startbox h1 { font-size: 26px; margin: 0 0 20px; }
+.startinfo { display: flex; flex-direction: column; gap: 2px; padding: 12px 14px; margin-bottom: 20px; border: 1px solid var(--line); border-radius: 10px; }
+.startinfo b { font-size: 16px; }
+.startbox .act { display: flex; gap: 8px; }
+
+/* 단계 지도 */
+.map { justify-content: center; overflow: auto; }
+.listbox { width: 720px; padding: 28px 0 40px; }
+.listbox h1 { font-size: 22px; margin: 2px 0 16px; }
+.chtabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 18px; }
+.tab { font: inherit; font-size: 13px; padding: 6px 12px; border: 0; border-radius: 8px; background: none; color: var(--dim); cursor: pointer; }
+.tab.on { background: var(--acc-soft); color: var(--acc); font-weight: 600; }
+.tab.lock { opacity: .5; }
+.chinfo { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 10px; }
+.grid { display: grid; grid-template-columns: repeat(10, 1fr); gap: 8px; }
+.cell { height: 62px; padding: 0; font: inherit; color: var(--ink); border: 1px solid var(--line); border-radius: 10px; background: var(--surface); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; cursor: pointer; }
+.cell b { font-size: 16px; font-weight: 600; }
+.cell small { font-size: 11px; letter-spacing: 1px; color: var(--dim); }
+.cell.cur { border: 2px solid var(--acc); }
+.cell.lock { background: var(--muted); color: var(--dim); border-color: transparent; cursor: default; }
+.cell.lock.cur { border-color: var(--acc); }
+.stars { font-size: 11px; letter-spacing: 1px; }
+.stars .on { color: var(--star); }
+.stars .off { color: var(--line); }
+
+/* 단계 화면 */
+.view { flex: 1; min-width: 0; position: relative; overflow: hidden; background: var(--scene-bg); }
+.view canvas { position: absolute; inset: 0; display: block; }
+.chip { position: absolute; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; font-size: 12px; }
+.chip[hidden] { display: none; }
+.goals { top: 14px; left: 14px; line-height: 1.8; }
+.goals .s { color: var(--star); margin-right: 6px; }
+.turnchip { top: 14px; right: 14px; color: var(--dim); font-variant-numeric: tabular-nums; }
+.turnchip:empty { display: none; }
+.scrub { left: 14px; right: 14px; bottom: 14px; display: flex; gap: 8px; align-items: center; color: var(--dim); }
+.scrub input { flex: 1; accent-color: var(--acc); }
+.side { width: 520px; flex: none; display: flex; flex-direction: column; min-height: 0; background: var(--surface); border-left: 1px solid var(--line); }
+.task { padding: 16px 18px; border-bottom: 1px solid var(--line); }
+.task .eyebrow { margin-bottom: 4px; }
+.task h2 { margin: 0; font-size: 16px; }
+.filebar { padding: 8px 18px; font: 12px ui-monospace, monospace; color: var(--dim); border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; }
+.side .editor { min-height: 0; border: 0; border-bottom: 1px solid var(--line); }
+.diag { margin: 0; padding: 10px 18px; list-style: none; border-bottom: 1px solid var(--line); background: var(--acc-soft); line-height: 1.7; max-height: 9em; overflow: auto; }
+.diag[hidden] { display: none; }
+.apis { padding: 10px 18px; border-bottom: 1px solid var(--line); font-size: 12px; color: var(--dim); line-height: 1.8; max-height: 6.5em; overflow: auto; }
+.apis code { color: var(--ink); }
+.apis code.new { color: var(--acc); font-weight: 600; }
+.runbar { padding: 12px 18px; display: flex; align-items: center; gap: 12px; font-size: 12px; color: var(--dim); }
+
+/* 결과 */
+.overlay { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; background: var(--scrim); z-index: 2; outline: none; }
+.overlay.on { display: flex; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 24px 28px; width: 380px; }
+.card h3 { margin: 0 0 14px; font-size: 16px; }
+.bigstars { display: block; font-size: 34px; letter-spacing: 6px; text-align: center; margin: 4px 0 14px; }
+.bigstars .on { color: var(--star); }
+.bigstars .off { color: var(--line); }
+.rows { line-height: 2; }
+.row .mark { color: var(--ok); margin-right: 6px; }
+.row.miss { color: var(--acc); font-weight: 600; }
+.row.note { color: var(--dim); }
+.card .act { display: flex; gap: 8px; justify-content: flex-end; margin-top: 18px; }

@@ -1,31 +1,45 @@
-// 자동완성이 읽는 학생 API 표. 읽는 자리는 readApiTable() 한 곳이다.
-// 임시: 엔진 Hero 클래스의 공개 메서드와 뼈대 항목을 손으로 옮겼다. 학생 API 표(#6)가 생기면 이 함수만 그 표를 읽게 바꾼다.
+// 자동완성이 읽는 학생 API 표. 정본은 엔진의 student-api.json(docs/student-api.md) 하나이고, 읽는 자리는 readApiTable() 한 곳이다.
+import table from "../../engine/src/main/resources/kr/sandcorp/dungeon/student-api.json";
 
 export interface ApiEntry {
   /** 단계 데이터 `api`·`newApi` 에 적는 이름. 멤버는 `hero.step`, 키워드는 `for` */
   id: string;
-  /** `.` 앞 이름(멤버일 때). 키워드는 없음 */
+  /** `.` 뒤 목록에 보일 줄이면 `.` 앞 이름(`hero`·`Direction`). 키워드·형·이벤트는 없음 */
   owner?: string;
   /** 목록에 보이는 글(이름과 매개변수: `step(int n)`) */
   label: string;
   detail: string;
   /** 고르면 들어가는 글. `▮` 는 커서 자리(하나) */
   snippet: string;
+  /** `true` 면 owner 형이 열려 있을 때 api 에 따로 안 적어도 열린다 */
+  free?: boolean;
 }
 
-const TEMP_TABLE: ApiEntry[] = [
-  // 인자를 받는 멤버는 괄호 안(▮)에 커서가 선다. 설명 줄에 매개변수 이름과 뜻을 둔다.
-  { id: "hero.step", owner: "hero", label: "step(int n)", detail: "n칸 앞으로", snippet: "step(▮);" },
-  { id: "hero.turn", owner: "hero", label: "turn(Direction d)", detail: "d 쪽으로 돈다 (Direction.LEFT·RIGHT)", snippet: "turn(▮);" },
-  { id: "hero.turnLeft", owner: "hero", label: "turnLeft()", detail: "왼쪽으로 돈다", snippet: "turnLeft();▮" },
-  { id: "hero.turnRight", owner: "hero", label: "turnRight()", detail: "오른쪽으로 돈다", snippet: "turnRight();▮" },
-  { id: "hero.rest", owner: "hero", label: "rest()", detail: "제자리에서 한 턴 쉰다 (rest(1) 과 같다)", snippet: "rest();▮" },
-  { id: "hero.rest", owner: "hero", label: "rest(int n)", detail: "제자리에서 n턴 쉰다 (n: 쉬는 턴 수)", snippet: "rest(▮);" },
-  { id: "for", label: "for", detail: "정해진 횟수만큼 반복", snippet: "for (int i = 0; i < ▮; i++) { }" },
-  { id: "while", label: "while", detail: "조건이 참인 동안 반복", snippet: "while (▮) { }" },
-  { id: "if", label: "if", detail: "조건이 참이면 실행", snippet: "if (▮) { }" },
-];
+interface RawEntry {
+  id: string;
+  kind: string;
+  owner?: string;
+  label: string;
+  detail: string;
+  snippet: string | null;
+  free?: boolean;
+}
+
+/** `.` 으로 부르는 것(메서드·enum 상수)만 owner 를 갖는다. 이벤트·구현할 메서드는 낱말로 고른다. */
+const MEMBER_KINDS = new Set(["method", "constant"]);
+
+// snippet 이 없는 줄(변수·연산자 같은 문법)은 목록에 안 보인다.
+const ENTRIES: ApiEntry[] = (table.entries as RawEntry[])
+  .filter((e): e is RawEntry & { snippet: string } => e.snippet !== null)
+  .map((e) => ({
+    id: e.id,
+    owner: MEMBER_KINDS.has(e.kind) ? e.owner : undefined,
+    label: e.label,
+    detail: e.detail,
+    snippet: e.snippet,
+    free: e.free,
+  }));
 
 export function readApiTable(): ApiEntry[] {
-  return TEMP_TABLE;
+  return ENTRIES;
 }

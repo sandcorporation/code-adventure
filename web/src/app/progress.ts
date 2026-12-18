@@ -1,0 +1,104 @@
+// 진도. 화면은 ProgressStore 인터페이스만 안다. 지금 구현은 브라우저 저장소이고, 서버 저장(#17)이 같은 인터페이스를 채운다.
+import { STAR_KINDS, type StarKind } from "./levels.ts";
+
+export interface LevelProgress {
+  /** 한 번 받은 별은 다시 풀어 놓쳐도 남는다 */
+  stars: Record<StarKind, boolean>;
+  /** 실행한 횟수(컴파일 오류는 세지 않는다) */
+  tries: number;
+}
+
+export interface Progress {
+  levels: Record<string, LevelProgress>;
+}
+
+/** 실행 한 번이 남기는 것. trace.stars 의 `earned` 만 별로 친다. */
+export interface RunRecord {
+  levelId: string;
+  stars: Partial<Record<StarKind, "earned" | "missed" | "pending">>;
+}
+
+export interface ProgressStore {
+  load(): Promise<Progress>;
+  /** 실행 결과를 합쳐 저장하고 새 진도를 돌려준다. */
+  record(run: RunRecord): Promise<Progress>;
+}
+
+export function emptyProgress(): Progress {
+  return { levels: {} };
+}
+
+export function emptyStars(): Record<StarKind, boolean> {
+  return { escape: false, treasure: false, code: false };
+}
+
+/** 저장된 글에서 읽는다. 모양이 틀리면 빈 진도. */
+export function parseProgress(text: string | null): Progress {
+  if (!text) return emptyProgress();
+  try {
+    const raw = JSON.parse(text) as { levels?: Record<string, { stars?: Partial<Record<StarKind, unknown>>; tries?: unknown }> };
+    const out = emptyProgress();
+    for (const [id, v] of Object.entries(raw.levels ?? {})) {
+      const stars = emptyStars();
+      for (const k of STAR_KINDS) stars[k] = v.stars?.[k] === true;
+      out.levels[id] = { stars, tries: typeof v.tries === "number" ? v.tries : 0 };
+    }
+    return out;
+  } catch {
+    return emptyProgress();
+  }
+}
+
+/** 실행 결과를 진도에 합친다(원본은 건드리지 않는다). */
+export function applyRun(p: Progress, run: RunRecord): Progress {
+  const before = p.levels[run.levelId];
+  const stars = { ...(before?.stars ?? emptyStars()) };
+  for (const k of STAR_KINDS) if (run.stars[k] === "earned") stars[k] = true;
+  return { levels: { ...p.levels, [run.levelId]: { stars, tries: (before?.tries ?? 0) + 1 } } };
+}
+
+export function starsOf(p: Progress, id: string): Record<StarKind, boolean> {
+  return p.levels[id]?.stars ?? emptyStars();
+}
+
+export function starCount(p: Progress, id: string): number {
+  return STAR_KINDS.filter((k) => starsOf(p, id)[k]).length;
+}
+
+/** 탈출한 적이 있으면 푼 단계다. */
+export function isCleared(p: Progress, id: string): boolean {
+  return starsOf(p, id).escape;
+}
+
+/** 브라우저 저장소(localStorage) 뒤의 진도. 저장소를 못 쓰면 이 화면이 열려 있는 동안만 기억한다. */
+export class BrowserProgressStore implements ProgressStore {
+  private current: Progress | null = null;
+  private readonly key: string;
+
+  constructor(key = "dungeon.progress") {
+    this.key = key;
+  }
+
+  async load(): Promise<Progress> {
+    if (!this.current) {
+      let text: string | null = null;
+      try {
+        text = localStorage.getItem(this.key);
+      } catch {
+        // 저장소가 막힌 브라우저
+      }
+      this.current = parseProgress(text);
+    }
+    return this.current;
+  }
+
+  async record(run: RunRecord): Promise<Progress> {
+    this.current = applyRun(await this.load(), run);
+    try {
+      localStorage.setItem(this.key, JSON.stringify(this.current));
+    } catch {
+      // 저장하지 못해도 화면은 계속된다
+    }
+    return this.current;
+  }
+}

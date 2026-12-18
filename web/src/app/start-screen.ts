@@ -1,0 +1,72 @@
+// 첫 화면: 이어서 풀기(Enter) · 단계 지도(M).
+import { el, keyHint } from "./dom.ts";
+import { chapterOf, CHAPTERS, levelLabel, levelNumber } from "./levels.ts";
+import { starCount } from "./progress.ts";
+import { nextToPlay } from "./unlock.ts";
+import type { AppContext, Screen } from "./screen.ts";
+
+export class StartScreen implements Screen {
+  readonly root = el("section", "screen start");
+  private readonly onKey = (e: KeyboardEvent) => this.key(e);
+  private readonly target;
+
+  constructor(private readonly ctx: AppContext) {
+    const p = ctx.progress();
+    this.target = nextToPlay(ctx.catalog, p);
+    const total = ctx.catalog.numbers.reduce((sum, n) => sum + starCount(p, ctx.catalog.byNo(n)!.id), 0);
+    const started = Object.keys(p.levels).length > 0;
+
+    const box = el("div", "startbox");
+    box.append(el("h1", "", ctx.brand));
+    if (this.target) {
+      const n = levelNumber(this.target.id);
+      const c = n === null ? null : chapterOf(n);
+      const where = c === null ? "" : `${CHAPTERS[c - 1].name} · `;
+      const info = el("div", "startinfo");
+      info.append(el("span", "eyebrow", started ? "이어서" : "처음"), el("b", "", `${levelLabel(this.target.id)} ${this.target.title}`), el("span", "dim", `${where}★ ${total}`));
+      info.dataset.role = "next-level";
+      box.append(info);
+    }
+    const act = el("div", "act");
+    const go = el("button", "btn primary", started ? "이어하기 " : "시작하기 ");
+    go.type = "button";
+    go.append(el("kbd", "", "Enter"));
+    go.onclick = () => this.play();
+    const map = el("button", "btn", "단계 지도 ");
+    map.type = "button";
+    map.append(el("kbd", "", "M"));
+    map.onclick = () => ctx.go({ name: "map" });
+    act.append(go, map);
+    box.append(act);
+    const foot = el("div", "foot");
+    foot.append(keyHint(["T"], "테마"));
+    box.append(foot);
+    this.root.append(box);
+    ctx.setCrumb("");
+    document.addEventListener("keydown", this.onKey);
+  }
+
+  private play(): void {
+    if (this.target) this.ctx.go({ name: "level", id: this.target.id });
+    else this.ctx.go({ name: "map" });
+  }
+
+  private key(e: KeyboardEvent): void {
+    if (e.ctrlKey || e.altKey || e.metaKey || e.repeat) return;
+    if (e.key === "Enter") {
+      e.preventDefault();
+      this.play();
+    } else if (e.key === "m" || e.key === "M") {
+      e.preventDefault();
+      this.ctx.go({ name: "map" });
+    }
+  }
+
+  focus(): void {
+    (this.root.querySelector(".primary") as HTMLElement | null)?.focus();
+  }
+
+  dispose(): void {
+    document.removeEventListener("keydown", this.onKey);
+  }
+}

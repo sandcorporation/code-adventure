@@ -28,9 +28,10 @@ async function at(page: import("@playwright/test").Page, n: number) {
 
 test.describe("순찰·문·함정 Trace", () => {
   test.beforeEach(async ({ page }) => {
-    await page.goto("/player.html?fixture=world");
+    await page.goto("/?replay=world");
     await page.waitForFunction(() => !!window.dungeon);
-    await page.evaluate(() => window.dungeon.player.pause());
+    await page.evaluate(() => { window.dungeon.player.pause(); window.dungeon.player.goTo(0); });
+    await page.waitForFunction(() => window.dungeon.stage.entities().find((e) => e.id === "hero")?.action === "idle");
   });
 
   test("에셋 파일 모형으로 그린다", async ({ page }) => {
@@ -71,7 +72,7 @@ test.describe("순찰·문·함정 Trace", () => {
 
   test("끝까지 재생하면 탈출", async ({ page }) => {
     await page.evaluate(() => { window.dungeon.player.setSpeed(40); window.dungeon.player.goTo(0); window.dungeon.player.play(); });
-    await page.locator("#app[data-finished=true]").waitFor();
+    await page.locator(".screen.game[data-finished=true]").waitFor();
     expect(find(await ents(page), "hero")).toMatchObject({ x: 7, z: 1 });
   });
 
@@ -88,10 +89,10 @@ test.describe("순찰·문·함정 Trace", () => {
 });
 
 test("몬스터에 닿으면 몬스터 attack · 모험가 hit", async ({ page }) => {
-  await page.goto("/player.html?fixture=world-fail");
+  await page.goto("/?replay=world-fail");
   await page.waitForFunction(() => !!window.dungeon);
   await page.evaluate(() => { window.dungeon.player.setSpeed(40); });
-  await page.locator("#app[data-finished=true]").waitFor();
+  await page.locator(".screen.game[data-finished=true]").waitFor();
   await page.waitForFunction(() => window.dungeon.stage.entities().find((e) => e.id === "hero")?.action === "hit");
   const l = await ents(page);
   expect(find(l, "m1").action).toBe("attack");
@@ -101,7 +102,7 @@ test("에셋 파일이 빠지면 코드 도형으로 대신 그리고 콘솔에 
   const warnings: string[] = [];
   page.on("console", (m) => warnings.push(m.text()));
   await page.route("**/models/monster-bat.glb", (r) => r.abort());
-  await page.goto("/player.html?fixture=world");
+  await page.goto("/?replay=world");
   await page.waitForFunction(() => !!window.dungeon);
   const l = await ents(page);
   expect(find(l, "m2")).toMatchObject({ asset: "monster-bat", source: "shape" });
@@ -110,7 +111,7 @@ test("에셋 파일이 빠지면 코드 도형으로 대신 그리고 콘솔에 
 });
 
 test("3D 색이 테마 토큰을 따른다: 숲·바다·밤", async ({ page }) => {
-  await page.goto("/player.html?fixture=world");
+  await page.goto("/?replay=world");
   await page.waitForFunction(() => !!window.dungeon);
   const hex = (v: string) => v.replace("#", "").toLowerCase();
   const seen = new Set<string>();

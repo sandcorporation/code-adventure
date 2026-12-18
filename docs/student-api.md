@@ -77,7 +77,7 @@
 | 종류 | id | 모양 | 단계 | 설명 |
 |---|---|---|---|---|
 | method | `hero.step` | `hero.step()` | 1 | 앞으로 한 칸 간다 (step(1) 과 같다) |
-| method | `hero.step` | `hero.step(int n)` | 1 | n칸 앞으로 간다 (n: 걸음 수, 한 칸이 한 턴) |
+| method | `hero.step` | `hero.step(int n)` | 1 | n칸 앞으로 간다 (n: 걸음 수, 한 칸이 한 턴). 앞이 막혀 있으면 그 자리에서 기다리고, 그 걸음도 n 에 센다 |
 | method | `hero.turn` | `hero.turn(Direction d)` | 1 | d 쪽으로 돈다 (d: Direction.LEFT 또는 Direction.RIGHT) |
 | method | `hero.turnLeft` | `hero.turnLeft()` | 1 | 왼쪽으로 돈다 |
 | method | `hero.turnRight` | `hero.turnRight()` | 1 | 오른쪽으로 돈다 |

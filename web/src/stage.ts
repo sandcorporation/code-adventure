@@ -34,11 +34,13 @@ export class Stage {
   private readonly hero: Mover;
   private readonly monsters: Mover[] = [];
   private readonly fixtures: Fixture[] = [];
-  private readonly world: World;
+  private world: World;
   private readonly tracked: Record<string, Model> = {};
   private lastTime = performance.now();
+  private readonly offTheme: () => void;
+  private readonly resizer: ResizeObserver;
 
-  constructor(private readonly host: HTMLElement, private readonly level: LevelData, private readonly player: Player) {
+  constructor(private readonly host: HTMLElement, private readonly level: LevelData, private player: Player) {
     this.world = new World(player.trace);
     // 그림자는 어디서도 쓰지 않는다(벽이 그림자를 드리우지 않는다).
     this.renderer.shadowMap.enabled = false;
@@ -84,11 +86,30 @@ export class Stage {
     this.scene.add(this.hero.model.object);
     this.tracked.hero = this.hero.model;
 
-    onThemeChange((p) => this.paint(p));
+    this.offTheme = onThemeChange((p) => this.paint(p));
     this.paint(palette());
     this.fitCamera();
-    new ResizeObserver(() => this.resize()).observe(host);
+    this.resizer = new ResizeObserver(() => this.resize());
+    this.resizer.observe(host);
     this.resize();
+  }
+
+  /**
+   * 같은 단계의 다른 Trace 를 재생한다(실행할 때마다). 몬스터·문·함정의 처음 모습은 단계 데이터가 정하므로
+   * 장면의 개체는 그대로 두고 재생 상태기계와 세계만 바꾼다.
+   */
+  setPlayer(player: Player): void {
+    this.player = player;
+    this.world = new World(player.trace);
+  }
+
+  /** 화면을 떠날 때: 그림판·구독을 정리한다. */
+  dispose(): void {
+    this.offTheme();
+    this.resizer.disconnect();
+    this.renderer.dispose();
+    this.renderer.forceContextLoss();
+    this.renderer.domElement.remove();
   }
 
   private place(id: AssetId, x: number, y: number, alt = false): Model {

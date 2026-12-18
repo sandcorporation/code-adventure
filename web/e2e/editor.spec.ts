@@ -13,18 +13,19 @@ test("hero. → 목록 → ↓ → Tab 으로 넣는다", async ({ page }) => {
   await open(page, "e2e-run");
   await page.keyboard.press("End");
   await page.keyboard.type("hero.");
-  await expect(items(page)).toHaveCount(3);
+  await expect(items(page)).toHaveCount(4);
   // 설명 줄에 매개변수와 뜻
-  await expect(items(page).nth(1)).toContainText("step(int n)");
-  await expect(items(page).nth(1)).toContainText("n칸 앞으로");
+  await expect(items(page).nth(2)).toContainText("step(int n)");
+  await expect(items(page).nth(2)).toContainText("n칸 앞으로");
   // 새로 열린 항목(✨)이 위에
   await expect(items(page).first()).toContainText("✨ turnLeft()");
   await expect(items(page).first()).toHaveAttribute("data-new", "true");
   await page.keyboard.press("ArrowDown");
-  await expect(items(page).nth(1)).toHaveAttribute("aria-selected", "true");
+  await page.keyboard.press("ArrowDown");
+  await expect(items(page).nth(2)).toHaveAttribute("aria-selected", "true");
   await page.keyboard.press("Tab");
   await expect(page.locator(".editor-popup")).toBeHidden();
-  // 고른 항목은 열린 순서 2번째: turnLeft 가 ✨ 로 위에 있으므로 ↓ 한 번이면 step()
+  // turnLeft 가 ✨ 로 맨 위, 다음이 step() 이므로 ↓ 두 번이면 step(int n)
   await expect(area(page)).toHaveValue("        hero.step();\n");
   // 인자를 받는 멤버는 괄호 안에 커서가 선다
   await page.keyboard.type("3");
@@ -94,7 +95,6 @@ test("Ctrl+Enter 는 실행 사건을 낸다", async ({ page }) => {
   await open(page, "e2e-run");
   await page.keyboard.press("End");
   await page.keyboard.type("hero.step();");
-  await page.keyboard.press("Escape");
   await page.keyboard.press("Control+Enter");
   const run = await page.evaluate(() => (window as unknown as { __lastRun: { source: string } }).__lastRun);
   expect(run.source).toContain("public class Solution extends Adventure");

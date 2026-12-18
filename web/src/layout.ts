@@ -65,7 +65,7 @@ export function buildSource(startCode: string): string {
     .map((l) => (l ? "    " + l : l))
     .join("\n");
   return (
-    "import kr.sandcorp.dungeon.Adventure;\n\n" +
+    "import kr.sandcorp.dungeon.*;\n\n" +
     "public class Solution extends Adventure {\n" +
     "    @Override\n" +
     body +
@@ -107,7 +107,7 @@ export function computeLayout(full: string, visible: Visible): Layout {
     locks.push(lockLines(full, run.index, runOpen));
   } else {
     shown = { start: 0, end: full.length };
-    const imp = /^import\s+kr\.sandcorp\.dungeon\.Adventure;[ \t]*$/m.exec(full);
+    const imp = /^import\s+kr\.sandcorp\.dungeon\.(?:Adventure|\*);[ \t]*$/m.exec(full);
     if (imp) locks.push(lockLines(full, imp.index, imp.index));
     locks.push(lockLines(full, cls.index, clsOpen));
     locks.push(lockLines(full, run.index, runOpen));

@@ -2,7 +2,7 @@
   "schema": 1,
   "entries": [
     {"id": "hero.step", "kind": "method", "owner": "hero", "label": "step()", "detail": "앞으로 한 칸 간다 (step(1) 과 같다)", "snippet": "step();▮", "since": 1, "returns": "void"},
-    {"id": "hero.step", "kind": "method", "owner": "hero", "label": "step(int n)", "detail": "n칸 앞으로 간다 (n: 걸음 수, 한 칸이 한 턴)", "snippet": "step(▮);", "since": 1, "params": [{"name": "n", "type": "int", "meaning": "걸음 수"}], "returns": "void"},
+    {"id": "hero.step", "kind": "method", "owner": "hero", "label": "step(int n)", "detail": "n칸 앞으로 간다 (n: 걸음 수, 한 칸이 한 턴). 앞이 막혀 있으면 그 자리에서 기다리고, 그 걸음도 n 에 센다", "snippet": "step(▮);", "since": 1, "params": [{"name": "n", "type": "int", "meaning": "걸음 수"}], "returns": "void"},
     {"id": "hero.turn", "kind": "method", "owner": "hero", "label": "turn(Direction d)", "detail": "d 쪽으로 돈다 (d: Direction.LEFT 또는 Direction.RIGHT)", "snippet": "turn(Direction.▮);", "since": 1, "params": [{"name": "d", "type": "Direction", "meaning": "돌 방향"}], "returns": "void"},
     {"id": "hero.turnLeft", "kind": "method", "owner": "hero", "label": "turnLeft()", "detail": "왼쪽으로 돈다", "snippet": "turnLeft();▮", "since": 1, "returns": "void"},
     {"id": "hero.turnRight", "kind": "method", "owner": "hero", "label": "turnRight()", "detail": "오른쪽으로 돈다", "snippet": "turnRight();▮", "since": 1, "returns": "void"},

@@ -1,5 +1,6 @@
 /* 색은 테마 변수(--ink --code-bg --dim --line --acc-soft)에서만 읽는다. */
 .editor {
+  --gutter: 42px;
   position: relative;
   flex: 1;
   min-height: 12em;
@@ -12,7 +13,7 @@
   position: absolute;
   inset: 0;
   margin: 0;
-  padding: 10px 12px;
+  padding: 10px 12px 10px calc(var(--gutter) + 12px);
   border: 0;
   font: inherit;
   letter-spacing: 0;
@@ -20,6 +21,22 @@
   white-space: pre;
   overflow: auto;
   box-sizing: border-box;
+}
+.editor-gutter {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: var(--gutter);
+  margin: 0;
+  padding: 10px 10px 10px 0;
+  box-sizing: border-box;
+  overflow: hidden;
+  text-align: right;
+  font: inherit;
+  color: var(--dim);
+  user-select: none;
+  pointer-events: none;
 }
 .editor-back { color: var(--ink); pointer-events: none; }
 .editor-back .lock { color: var(--dim); }

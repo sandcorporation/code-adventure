@@ -1,0 +1,119 @@
+// 앱 틀: 위 막대(이름·경로·테마) + 화면 하나. 주소(해시)가 바뀌면 화면을 갈아 끼운다.
+import { applyTheme, currentTheme, nextTheme, themeKeys, themeName } from "../theme.ts";
+import type { Runner } from "../runner/types.ts";
+import { el, isTyping } from "./dom.ts";
+import { LevelScreen } from "./level-screen.ts";
+import type { Catalog, LevelJson } from "./levels.ts";
+import type { Trace as ViewTrace } from "../trace.ts";
+import { MapScreen } from "./map-screen.ts";
+import { emptyProgress, type Progress, type ProgressStore } from "./progress.ts";
+import { parseRoute, routeHref, sameRoute, type Route } from "./router.ts";
+import type { AppContext, Screen } from "./screen.ts";
+import { StartScreen } from "./start-screen.ts";
+
+export interface AppDeps {
+  brand: string;
+  catalog: Catalog;
+  runner: Runner;
+  store: ProgressStore;
+}
+
+export class App implements AppContext {
+  readonly brand: string;
+  readonly catalog: Catalog;
+  readonly runner: Runner;
+  readonly store: ProgressStore;
+  private current: Progress = emptyProgress();
+  private screen: Screen | null = null;
+  private route: Route | null = null;
+  private readonly crumb = el("span", "crumb");
+  private readonly host = el("main", "screens");
+
+  constructor(private readonly root: HTMLElement, deps: AppDeps) {
+    this.brand = deps.brand;
+    this.catalog = deps.catalog;
+    this.runner = deps.runner;
+    this.store = deps.store;
+  }
+
+  progress = (): Progress => this.current;
+
+  record: ProgressStore["record"] = async (run) => {
+    this.current = await this.store.record(run);
+    return this.current;
+  };
+
+  setCrumb = (text: string): void => {
+    this.crumb.textContent = text;
+  };
+
+  go = (route: Route): void => {
+    const href = routeHref(route);
+    if (location.hash === href) this.show(route);
+    else location.hash = href;
+  };
+
+  /** 위 막대를 세우고 T 로 테마를 바꾸게 한다. */
+  private async boot(): Promise<void> {
+    this.current = await this.store.load();
+    this.root.replaceChildren(this.topBar(), this.host);
+    document.addEventListener("keydown", (e) => {
+      // T 는 테마. 글을 치는 중에는 Alt+T 만.
+      if (e.key.toLowerCase() !== "t" || e.ctrlKey || e.metaKey || e.repeat) return;
+      if (isTyping(e.target) && !e.altKey) return;
+      e.preventDefault();
+      this.setTheme(nextTheme());
+    });
+  }
+
+  async start(): Promise<void> {
+    await this.boot();
+    window.addEventListener("hashchange", () => this.show(parseRoute(location.hash, location.search)));
+    this.show(parseRoute(location.hash, location.search));
+  }
+
+  /** 시험용: 실행 없이 만들어 둔 Trace 를 단계 화면에서 바로 재생한다. */
+  async startReplay(level: LevelJson, trace: ViewTrace): Promise<void> {
+    await this.boot();
+    this.mount(new LevelScreen(this, level, { trace }));
+  }
+
+  private topBar(): HTMLElement {
+    const top = el("header", "top");
+    const brand = el("div", "brand");
+    brand.append(el("i"), el("span", "", this.brand));
+    const select = el("select", "btn");
+    select.id = "themeSel";
+    select.title = "테마 (T)";
+    select.setAttribute("aria-label", "테마");
+    themeKeys.forEach((k) => select.add(new Option(themeName(k), k)));
+    select.value = currentTheme();
+    select.onchange = () => this.setTheme(select.value);
+    top.append(brand, el("div", "sep"), this.crumb, el("span", "tag", "Java"), el("div", "grow"), select);
+    return top;
+  }
+
+  private setTheme(key: string): void {
+    applyTheme(key);
+    (this.root.querySelector("#themeSel") as HTMLSelectElement).value = key;
+  }
+
+  private show(route: Route): void {
+    if (this.route && this.screen && sameRoute(route, this.route) && route.name !== "map") return;
+    this.route = route;
+    this.screen?.dispose();
+    this.screen = null;
+    const level = route.name === "level" ? this.catalog.get(route.id) : undefined;
+    let screen: Screen;
+    if (route.name === "level" && level) screen = new LevelScreen(this, level);
+    else if (route.name === "map" || route.name === "level") screen = new MapScreen(this, route.name === "map" ? route.chapter : undefined, route.name === "level" ? route.id : undefined);
+    else screen = new StartScreen(this);
+    this.mount(screen);
+  }
+
+  private mount(screen: Screen): void {
+    this.screen = screen;
+    this.host.replaceChildren(screen.root);
+    screen.focus();
+  }
+}

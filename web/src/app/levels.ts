@@ -1,0 +1,128 @@
+// 단계 데이터와 챕터 묶음. 순수 모듈(DOM·vite 없음) — 단계 파일을 읽어 오는 일은 catalog.ts 가 한다.
+
+export type StarKind = "escape" | "treasure" | "code";
+export const STAR_KINDS: readonly StarKind[] = ["escape", "treasure", "code"];
+
+export interface CodeRule {
+  maxLines?: number;
+  uses?: string[];
+}
+
+/** levels/level-NNN.json (docs/level-format.md). 편집기 시험용 단계는 map 이 없다. */
+export interface LevelJson {
+  id: string;
+  title: string;
+  map?: string[];
+  heroDir?: "N" | "E" | "S" | "W";
+  turnLimit?: number;
+  timeLimitMs?: number;
+  stars?: { escape?: boolean | null; treasure?: boolean | null; code?: CodeRule | null };
+  startCode: string;
+  visible: "run" | "method" | "class" | "file";
+  api: string[];
+  newApi?: string[];
+  hints?: { line?: string; skeleton?: string };
+  monsters?: { id?: string; kind?: string; path: [number, number][] }[];
+  doors?: { id?: string; x: number; y: number; open: number; closed: number; phase?: number }[];
+  traps?: { id?: string; x: number; y: number; on: number; off: number; phase?: number }[];
+}
+
+export const LEVELS_PER_CHAPTER = 20;
+export const CHAPTER_COUNT = 10;
+/** 챕터 별(단계마다 셋)이 이만큼 모이면 20번째(보스방)가 열린다. */
+export const BOSS_GATE_RATIO = 0.6;
+
+export interface ChapterMeta {
+  name: string;
+  concept: string;
+}
+
+export const CHAPTERS: readonly ChapterMeta[] = [
+  { name: "첫 걸음", concept: "순차 명령·방향" },
+  { name: "반복의 복도", concept: "횟수 반복 for" },
+  { name: "갈림길", concept: "조건 if / else" },
+  { name: "끝없는 회랑", concept: "조건 반복 while·중첩 반복" },
+  { name: "계산의 방", concept: "변수·연산자·논리" },
+  { name: "주문서", concept: "메서드 정의·매개변수" },
+  { name: "대답하는 장치", concept: "반환값" },
+  { name: "보물 목록", concept: "배열·리스트" },
+  { name: "깨어나는 던전", concept: "이벤트 핸들러" },
+  { name: "골렘 공방", concept: "객체·클래스·상속" },
+];
+
+/** `level-027` → 27. 챕터 밖 번호(숨은 던전 9xx 등)도 숫자는 그대로 돌려준다. 모르는 이름이면 null. */
+export function levelNumber(id: string): number | null {
+  const m = /^level-(\d+)$/.exec(id);
+  return m ? Number(m[1]) : null;
+}
+
+/** 챕터 1–10 에 드는 번호면 챕터, 아니면 null(숨은 던전·시험용 단계). */
+export function chapterOf(n: number): number | null {
+  return n >= 1 && n <= CHAPTER_COUNT * LEVELS_PER_CHAPTER ? Math.ceil(n / LEVELS_PER_CHAPTER) : null;
+}
+
+/** 챕터 안의 번호(1–20). */
+export function indexInChapter(n: number): number {
+  return ((n - 1) % LEVELS_PER_CHAPTER) + 1;
+}
+
+/** 화면에 쓰는 단계 이름표: 27 → `2-7`. 챕터 밖이면 id. */
+export function levelLabel(id: string): string {
+  const n = levelNumber(id);
+  const c = n === null ? null : chapterOf(n);
+  return n !== null && c !== null ? `${c}-${indexInChapter(n)}` : id;
+}
+
+export function isBossNumber(n: number): boolean {
+  return n % LEVELS_PER_CHAPTER === 0;
+}
+
+export function bossGateStars(): number {
+  return Math.ceil(LEVELS_PER_CHAPTER * STAR_KINDS.length * BOSS_GATE_RATIO);
+}
+
+export function levelNumberId(n: number): string {
+  return `level-${String(n).padStart(3, "0")}`;
+}
+
+/** 챕터 1–10 에 드는 단계들을 번호 순으로 모은 목록. */
+export class Catalog {
+  private readonly byId = new Map<string, LevelJson>();
+  private readonly byNumber = new Map<number, LevelJson>();
+  /** 있는 단계 번호(오름차순) */
+  readonly numbers: number[];
+
+  constructor(levels: LevelJson[]) {
+    for (const l of levels) {
+      this.byId.set(l.id, l);
+      const n = levelNumber(l.id);
+      if (n !== null && chapterOf(n) !== null) this.byNumber.set(n, l);
+    }
+    this.numbers = [...this.byNumber.keys()].sort((a, b) => a - b);
+  }
+
+  get(id: string | null | undefined): LevelJson | undefined {
+    return id ? this.byId.get(id) : undefined;
+  }
+
+  byNo(n: number): LevelJson | undefined {
+    return this.byNumber.get(n);
+  }
+
+  /** 챕터 c(1–10)의 번호 20칸. 아직 없는 단계는 null. */
+  chapter(c: number): (LevelJson | null)[] {
+    const first = (c - 1) * LEVELS_PER_CHAPTER + 1;
+    return Array.from({ length: LEVELS_PER_CHAPTER }, (_, i) => this.byNumber.get(first + i) ?? null);
+  }
+
+  /** 번호 n 바로 앞에 있는 단계 번호(없으면 null). 비어 있는 번호는 건너뛴다. */
+  prevNumber(n: number): number | null {
+    let best: number | null = null;
+    for (const m of this.numbers) if (m < n) best = m;
+    return best;
+  }
+
+  nextNumber(n: number): number | null {
+    return this.numbers.find((m) => m > n) ?? null;
+  }
+}

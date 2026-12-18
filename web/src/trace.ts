@@ -32,6 +32,8 @@ export interface Trace {
   turns: TraceTurn[];
   end: { reason: string; turns: number; message: string | null };
   stars: Record<string, "earned" | "missed" | "pending">;
+  /** 놓친 별마다 빠진 이유 한 줄(엔진이 적는다) */
+  missed?: Record<string, string>;
 }
 
 export interface LevelData {

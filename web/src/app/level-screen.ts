@@ -1,0 +1,352 @@
+// 단계 화면: 3D 장면 + 편집기. Ctrl+Enter 로 실행하면 컴파일 → 실행 → 재생 → 결과 화면.
+//
+// 뒤 티켓이 붙는 자리:
+//  - 한 턴 실행·되감기(#14): 재생은 `player`(Player)가 한다. 키는 onKey 의 `phase` 에 맞는 갈래에 더한다.
+//  - 숨은 던전·힌트(#15): 결과 화면의 `actions`·`notes`(showResult) 와 `hints`(단계 데이터)를 쓴다.
+//  - 진도 저장(#17): ctx.record 한 곳. 이 화면은 저장소가 무엇인지 모른다.
+import { Editor, RUN_EVENT, type RunDetail } from "../editor.ts";
+import { readApiTable } from "../api-table.ts";
+import { Player } from "../player.ts";
+import { Stage } from "../stage.ts";
+import { startPose, type Trace as ViewTrace } from "../trace.ts";
+import type { Trace } from "../runner/types.ts";
+import { el, keyHint } from "./dom.ts";
+import { chapterOf, CHAPTERS, levelLabel, levelNumber, type LevelJson, type StarKind } from "./levels.ts";
+import { playOnce } from "./play.ts";
+import { previewTrace, toLevelData } from "./preview.ts";
+import { buildResult, goalLines } from "./result.ts";
+import { ResultView, type ResultAction } from "./result-view.ts";
+import { nextAfter } from "./unlock.ts";
+import type { AppContext, Screen } from "./screen.ts";
+
+/** 재생 속도(초당 턴 수). */
+const PLAYBACK_SPEED = 4;
+
+/** idle 글 쓰는 중 · busy 컴파일·실행 중 · playing 재생 중 · result 결과 화면 */
+type Phase = "idle" | "busy" | "playing" | "result";
+
+export interface ReplayOptions {
+  /** 시험용: 실행 없이 이 Trace 를 바로 재생한다(진도·결과 화면 없음) */
+  trace: ViewTrace;
+}
+
+export class LevelScreen implements Screen {
+  readonly root = el("section", "screen game");
+  readonly editor: Editor;
+  private readonly view = el("div", "view");
+  private readonly status = el("span", "status");
+  private readonly turnChip = el("div", "chip turnchip");
+  private readonly scrub = el("div", "chip scrub");
+  private readonly seek = el("input");
+  private readonly diag = el("ul", "diag");
+  private readonly runButton = el("button", "btn primary");
+  private readonly stage: Stage | null = null;
+  private player: Player;
+  private phase: Phase = "idle";
+  private result: ResultView | null = null;
+  private raf = 0;
+  private last = performance.now();
+  private disposed = false;
+  private readonly onKeyBound = (e: KeyboardEvent) => this.onKey(e);
+
+  constructor(private readonly ctx: AppContext, private readonly level: LevelJson, private readonly replay?: ReplayOptions) {
+    const hasMap = !!level.map && level.map.length > 0;
+    this.player = new Player(previewTrace(level) as ViewTrace, hasMap ? startPose(toLevelData(level)) : { x: 0, y: 0, dir: "E" });
+    this.player.setSpeed(PLAYBACK_SPEED);
+    this.editor = new Editor(level);
+
+    // 3D 장면
+    if (hasMap) this.stage = new Stage(this.view, toLevelData(level), this.player);
+    this.view.append(this.goalsChip(), this.turnChip, this.scrubChip());
+
+    // 오른쪽: 과제 · 파일 · 편집기 · 오류 · 열린 명령 · 실행 줄
+    const side = el("div", "side");
+    side.append(this.taskBlock(), this.fileBar(), this.editor.root, this.diag, this.apisBlock(), this.runBar());
+    this.diag.setAttribute("role", "alert");
+    this.diag.hidden = true;
+    this.root.append(this.view, side);
+
+    const n = levelNumber(level.id);
+    const c = n === null ? null : chapterOf(n);
+    ctx.setCrumb(`단계 ${levelLabel(level.id)}${c ? ` · ${CHAPTERS[c - 1].name}` : ""}`);
+
+    this.editor.root.addEventListener(RUN_EVENT, (e) => {
+      const detail = (e as CustomEvent<RunDetail>).detail;
+      (window as unknown as { __lastRun?: RunDetail }).__lastRun = detail;
+      void this.run(detail.source);
+    });
+    document.addEventListener("keydown", this.onKeyBound);
+
+    this.syncTurn();
+    this.player.subscribe(() => this.syncTurn());
+    if (import.meta.env.DEV) {
+      // 시험·되감기·한 턴 실행이 쓰는 문
+      const self = this;
+      (window as unknown as { dungeon: unknown }).dungeon = {
+        get player() { return self.player; },
+        get stage() { return self.stage; },
+      };
+    }
+    this.raf = requestAnimationFrame((t) => this.frame(t));
+    if (replay) this.startPlayback(replay.trace as ViewTrace);
+  }
+
+  // ── 조립 ──────────────────────────────────────────────
+
+  private goalsChip(): HTMLElement {
+    const chip = el("div", "chip goals");
+    for (const g of goalLines(this.level)) {
+      const line = el("div", "goal");
+      line.dataset.star = g.star;
+      line.append(el("span", "s", "★"), g.text);
+      chip.append(line);
+    }
+    return chip;
+  }
+
+  private scrubChip(): HTMLElement {
+    this.seek.type = "range";
+    this.seek.min = "0";
+    this.seek.max = "0";
+    this.seek.value = "0";
+    this.seek.setAttribute("aria-label", "턴");
+    this.seek.oninput = () => this.player.goTo(Number(this.seek.value));
+    this.scrub.append(this.seek);
+    this.scrub.hidden = true;
+    return this.scrub;
+  }
+
+  private taskBlock(): HTMLElement {
+    const n = levelNumber(this.level.id);
+    const c = n === null ? null : chapterOf(n);
+    const task = el("div", "task");
+    task.append(el("div", "eyebrow", c ? `${CHAPTERS[c - 1].name} · ${CHAPTERS[c - 1].concept}` : "시험용 단계"));
+    const h = el("h2", "", `${levelLabel(this.level.id)} ${this.level.title}`);
+    h.dataset.role = "level-title";
+    task.append(h);
+    return task;
+  }
+
+  private fileBar(): HTMLElement {
+    const bar = el("div", "filebar");
+    const cls = /public\s+class\s+(\w+)/.exec(this.editor.source())?.[1] ?? "Solution";
+    bar.append(el("span", "", `${cls}.java`), this.status);
+    return bar;
+  }
+
+  /** 이 단계에서 열린 명령. 새로 열린 것은 표시한다. */
+  private apisBlock(): HTMLElement {
+    const open = new Set(this.level.api);
+    const fresh = new Set(this.level.newApi ?? []);
+    const seen = new Set<string>();
+    const box = el("div", "apis");
+    box.append("쓸 수 있는 명령 ");
+    for (const e of readApiTable()) {
+      if (!open.has(e.id) || seen.has(e.id) || e.free) continue;
+      seen.add(e.id);
+      const name = e.label.split("(")[0];
+      const text = e.owner ? `${e.owner}.${name}${e.label.includes("(") ? "()" : ""}` : e.label;
+      const code = el("code", fresh.has(e.id) ? "new" : "", text);
+      code.dataset.api = e.id;
+      box.append(code, " ");
+    }
+    return box;
+  }
+
+  private runBar(): HTMLElement {
+    const bar = el("div", "runbar");
+    bar.append(keyHint(["Tab"], "자동완성"), keyHint(["Esc"], "단계 지도"));
+    bar.append(el("div", "grow"));
+    this.runButton.type = "button";
+    this.runButton.append("실행 ", el("kbd", "", "Ctrl"), "+", el("kbd", "", "Enter"));
+    this.runButton.onclick = () => void this.run(this.editor.source());
+    bar.append(this.runButton);
+    return bar;
+  }
+
+  focus(): void {
+    this.editor.focus();
+  }
+
+  // ── 실행 ──────────────────────────────────────────────
+
+  private setStatus(text: string): void {
+    this.status.textContent = text;
+  }
+
+  private showDiag(lines: { text: string; raw?: string }[]): void {
+    this.diag.replaceChildren(
+      ...lines.map((l) => {
+        const li = el("li", "", l.text);
+        if (l.raw) li.title = l.raw;
+        return li;
+      }),
+    );
+    this.diag.hidden = lines.length === 0;
+  }
+
+  private async run(source: string): Promise<void> {
+    if (this.disposed || this.phase === "busy" || this.phase === "result") return;
+    if (!this.level.map) return;
+    this.cancelPlayback();
+    this.phase = "busy";
+    this.showDiag([]);
+    this.editor.setLocked(true);
+    this.runButton.disabled = true;
+    try {
+      const out = await playOnce(this.ctx.runner, this.level, source, this.editor.shownRange(), (p) => this.setStatus(p === "compile" ? "컴파일 중…" : "실행 중…"));
+      if (this.disposed) return;
+      if (out.kind === "compile-error") {
+        this.showDiag(out.diagnostics.map((d) => ({ text: d.text, raw: d.raw })));
+        this.setStatus("");
+        this.backToEditing();
+        return;
+      }
+      await this.finishRun(out.trace);
+    } catch (err) {
+      if (this.disposed) return;
+      this.showDiag([{ text: `실행하지 못했어요: ${err instanceof Error ? err.message : String(err)}` }]);
+      this.setStatus("");
+      this.backToEditing();
+    }
+  }
+
+  private async finishRun(trace: Trace): Promise<void> {
+    const stars: Partial<Record<StarKind, "earned" | "missed" | "pending">> = {};
+    for (const k of ["escape", "treasure", "code"] as const) stars[k] = trace.stars[k];
+    await this.ctx.record({ levelId: this.level.id, stars });
+    if (this.disposed) return;
+    this.runButton.disabled = false;
+    this.startPlayback(trace as unknown as ViewTrace);
+  }
+
+  private startPlayback(trace: ViewTrace): void {
+    const hasMap = !!this.level.map && this.level.map.length > 0;
+    this.player = new Player(trace, hasMap ? startPose(toLevelData(this.level)) : { x: 0, y: 0, dir: "E" });
+    this.player.setSpeed(PLAYBACK_SPEED);
+    this.player.subscribe(() => this.syncTurn());
+    this.stage?.setPlayer(this.player);
+    this.seek.max = String(this.player.total);
+    this.scrub.hidden = false;
+    this.phase = this.replay ? "idle" : "playing";
+    this.editor.blur();
+    this.setStatus(this.replay ? "" : "재생 중");
+    this.player.play();
+    this.syncTurn();
+  }
+
+  /** 재생을 멈추고 처음 모습으로 돌린다. */
+  private cancelPlayback(): void {
+    this.player.pause();
+    this.resetScene();
+  }
+
+  private resetScene(): void {
+    this.player = new Player(previewTrace(this.level) as ViewTrace, this.level.map ? startPose(toLevelData(this.level)) : { x: 0, y: 0, dir: "E" });
+    this.player.setSpeed(PLAYBACK_SPEED);
+    this.player.subscribe(() => this.syncTurn());
+    this.stage?.setPlayer(this.player);
+    this.scrub.hidden = true;
+    this.syncTurn();
+  }
+
+  private backToEditing(): void {
+    this.phase = "idle";
+    this.result?.root.remove();
+    this.result = null;
+    this.runButton.disabled = false;
+    this.editor.setLocked(false);
+    this.editor.focus();
+  }
+
+  private showResult(trace: Trace): void {
+    const progress = this.ctx.progress();
+    const model = buildResult(this.level, trace);
+    const n = levelNumber(this.level.id);
+    const next = model.escaped ? nextAfter(this.ctx.catalog, progress, this.level.id, n) : null;
+    const retry = () => {
+      this.resetScene();
+      this.backToEditing();
+      this.setStatus("");
+    };
+    const toMap = () => this.ctx.go({ name: "map", chapter: n === null ? undefined : (chapterOf(n) ?? undefined) });
+    const actions: ResultAction[] = [{ keys: ["Escape"], kbd: "Esc", label: "단계 지도", run: toMap }];
+    if (next) {
+      actions.push({ keys: ["r"], kbd: "R", label: "다시", run: retry });
+      actions.push({ keys: ["Enter"], kbd: "Enter", label: "다음", primary: true, run: () => this.ctx.go({ name: "level", id: next.id }) });
+    } else if (model.escaped) {
+      actions.push({ keys: ["r"], kbd: "R", label: "다시", run: retry });
+      actions.push({ keys: ["Enter"], kbd: "Enter", label: "단계 지도", primary: true, run: toMap });
+    } else {
+      actions.push({ keys: ["r", "Enter"], kbd: "R", label: "다시", primary: true, run: retry });
+    }
+    this.phase = "result";
+    this.result = new ResultView({ title: `${levelLabel(this.level.id)} · ${this.level.title}`, model, actions });
+    this.view.append(this.result.root);
+    this.result.focus();
+    this.setStatus("");
+    this.root.dataset.result = String(model.earned);
+  }
+
+  // ── 재생 ──────────────────────────────────────────────
+
+  private frame(now: number): void {
+    if (this.disposed) return;
+    this.player.tick((now - this.last) / 1000);
+    this.last = now;
+    this.stage?.render();
+    if (this.phase === "playing") {
+      const s = this.player.state();
+      if (s.finished && !s.playing) this.showResult(this.player.trace as unknown as Trace);
+    }
+    this.raf = requestAnimationFrame((t) => this.frame(t));
+  }
+
+  private syncTurn(): void {
+    const s = this.player.state();
+    const ran = this.player.trace.end.reason !== "pending";
+    this.turnChip.textContent = ran ? `턴 ${s.turn} / ${s.total}` : this.level.turnLimit ? `턴 한도 ${this.level.turnLimit}` : "";
+    this.seek.value = String(s.turn);
+    this.root.dataset.turn = String(s.turn);
+    this.root.dataset.total = String(s.total);
+    this.root.dataset.finished = String(ran && s.finished);
+    this.root.dataset.playing = String(s.playing);
+  }
+
+  // ── 키 ────────────────────────────────────────────────
+
+  private onKey(e: KeyboardEvent): void {
+    if (e.defaultPrevented || this.disposed) return;
+    if (this.phase === "result") {
+      if (this.result?.handleKey(e)) e.preventDefault();
+      return;
+    }
+    if (this.phase === "playing") {
+      if (e.key === "Enter" || e.key === " ") {
+        // 재생을 건너뛰고 바로 결과로
+        e.preventDefault();
+        this.player.pause();
+        this.player.goTo(this.player.total);
+      } else if (e.key === "Escape") {
+        e.preventDefault();
+        this.cancelPlayback();
+        this.backToEditing();
+        this.setStatus("");
+      }
+      return;
+    }
+    if (this.phase === "busy") return;
+    if (e.key === "Escape" && !e.ctrlKey && !e.altKey && !e.metaKey) {
+      e.preventDefault();
+      const n = levelNumber(this.level.id);
+      this.ctx.go({ name: "map", chapter: n === null ? undefined : (chapterOf(n) ?? undefined) });
+    }
+  }
+
+  dispose(): void {
+    this.disposed = true;
+    cancelAnimationFrame(this.raf);
+    document.removeEventListener("keydown", this.onKeyBound);
+    this.stage?.dispose();
+  }
+}

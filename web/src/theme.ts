@@ -35,6 +35,13 @@ export function applyTheme(key: string): void {
   listeners.forEach((fn) => fn(file.themes[key]));
 }
 
-export function onThemeChange(fn: (p: Palette) => void): void {
+/** 구독을 끊는 함수를 돌려준다. */
+export function onThemeChange(fn: (p: Palette) => void): () => void {
   listeners.add(fn);
+  return () => listeners.delete(fn);
+}
+
+/** 다음 테마 이름(숲 → 바다 → 밤 → 숲). */
+export function nextTheme(key = currentKey): string {
+  return themeKeys[(themeKeys.indexOf(key) + 1) % themeKeys.length];
 }

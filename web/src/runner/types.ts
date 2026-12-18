@@ -38,6 +38,8 @@ export interface Trace {
   }>;
   end: { reason: "escaped" | "failed" | "timeout" | "exception"; turns: number; message: string | null };
   stars: Record<string, "earned" | "missed" | "pending">;
+  /** 놓친 별마다 빠진 이유 한 줄 */
+  missed?: Record<string, string>;
 }
 
 /** 단계 데이터(levels/level-NNN.json)를 읽은 것. 실행기는 `id` 와, 엔진에 그대로 넘길 원문만 쓴다. */

@@ -26,7 +26,8 @@ const WORD = /(?:^|[^.\w])([A-Za-z_]\w*)$/;
  * `open` 은 단계에서 열린 항목 id, `fresh` 는 그중 새로 열린 것(✨).
  */
 export function complete(before: string, open: string[], fresh: string[]): Completion | null {
-  const table = readApiTable().filter((e) => open.includes(e.id));
+  // 단계에서 열린 항목 + 형이 열려 있으면 따라 열리는 항목(Direction.LEFT 같은 상수)
+  const table = readApiTable().filter((e) => open.includes(e.id) || (e.free === true && e.owner !== undefined && open.includes(e.owner)));
   const m = MEMBER.exec(before);
   let from: number;
   let list: ApiEntry[];

@@ -1,0 +1,79 @@
+// 결과 화면: 별 셋, 빠진 이유 한 줄, 다음 동작(키). 단계 화면 위에 덮인다.
+// 동작(ResultAction)은 목록이다 — 숨은 던전 열림 알림·들어가기(#15)는 notes 와 actions 에 줄을 더해 붙인다.
+import { el, kbd, starRow } from "./dom.ts";
+import type { ResultModel } from "./result.ts";
+
+export interface ResultAction {
+  /** 이 동작을 부르는 `KeyboardEvent.key` 들(글자는 소문자) */
+  keys: string[];
+  /** 버튼에 보이는 키 이름 */
+  kbd: string;
+  label: string;
+  primary?: boolean;
+  run(): void;
+}
+
+export interface ResultViewOptions {
+  /** `1-1 · 첫 걸음` */
+  title: string;
+  model: ResultModel;
+  /** 결과 아래에 덧붙는 알림 줄(열림 소식 등) */
+  notes?: string[];
+  actions: ResultAction[];
+}
+
+export class ResultView {
+  readonly root = el("div", "overlay on");
+  private readonly actions: ResultAction[];
+
+  constructor(opts: ResultViewOptions) {
+    this.actions = opts.actions;
+    this.root.dataset.screen = "result";
+    this.root.setAttribute("role", "dialog");
+    this.root.setAttribute("aria-label", "결과");
+    this.root.tabIndex = -1;
+
+    const card = el("div", "card");
+    card.append(el("h3", "", opts.title));
+    const big = starRow(opts.model.stars, "bigstars");
+    big.setAttribute("aria-label", `별 ${opts.model.earned}개`);
+    card.append(big);
+
+    const rows = el("div", "rows");
+    for (const r of opts.model.rows) {
+      const row = el("div", `row ${r.kind}`);
+      row.dataset.kind = r.kind;
+      if (r.star) row.dataset.star = r.star;
+      if (r.kind === "ok") row.append(el("span", "mark", "✓"));
+      row.append(r.text);
+      rows.append(row);
+    }
+    for (const n of opts.notes ?? []) rows.append(el("div", "row note", n));
+    card.append(rows);
+
+    const act = el("div", "act");
+    for (const a of opts.actions) {
+      const b = el("button", `btn${a.primary ? " primary" : ""}`);
+      b.type = "button";
+      b.append(`${a.label} `, kbd(a.kbd));
+      b.onclick = () => a.run();
+      act.append(b);
+    }
+    card.append(act);
+    this.root.append(card);
+  }
+
+  focus(): void {
+    this.root.focus({ preventScroll: true });
+  }
+
+  /** 맞는 동작이 있으면 실행하고 true. */
+  handleKey(e: KeyboardEvent): boolean {
+    if (e.ctrlKey || e.altKey || e.metaKey) return false;
+    const key = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+    const hit = this.actions.find((a) => a.keys.includes(key));
+    if (!hit) return false;
+    if (!e.repeat) hit.run();
+    return true;
+  }
+}

@@ -23,6 +23,7 @@ export class Editor {
   readonly root: HTMLElement;
   private readonly area: HTMLTextAreaElement;
   private readonly back: HTMLPreElement;
+  private readonly gutter: HTMLPreElement;
   private readonly popup: HTMLUListElement;
   private readonly prefix: string;
   private readonly suffix: string;
@@ -44,6 +45,9 @@ export class Editor {
     this.back = document.createElement("pre");
     this.back.className = "editor-back";
     this.back.setAttribute("aria-hidden", "true");
+    this.gutter = document.createElement("pre");
+    this.gutter.className = "editor-gutter";
+    this.gutter.setAttribute("aria-hidden", "true");
     this.area = document.createElement("textarea");
     this.area.className = "editor-area";
     this.area.spellcheck = false;
@@ -55,7 +59,7 @@ export class Editor {
     this.popup.className = "editor-popup";
     this.popup.setAttribute("role", "listbox");
     this.popup.hidden = true;
-    this.root.append(this.back, this.area, this.popup);
+    this.root.append(this.gutter, this.back, this.area, this.popup);
     this.prev = this.area.value;
     // 처음 커서: 고칠 수 있는 첫 줄의 끝
     const first = this.editable[0]?.start ?? 0;
@@ -72,12 +76,28 @@ export class Editor {
     this.area.addEventListener("scroll", () => {
       this.back.scrollTop = this.area.scrollTop;
       this.back.scrollLeft = this.area.scrollLeft;
+      this.gutter.scrollTop = this.area.scrollTop;
     });
     this.paintBack();
   }
 
   focus(): void {
     this.area.focus();
+  }
+
+  blur(): void {
+    this.area.blur();
+  }
+
+  /** 실행하는 동안 글을 못 고치게 잠근다. */
+  setLocked(locked: boolean): void {
+    this.area.readOnly = locked;
+    this.closePopup();
+  }
+
+  /** 지금 편집기에 보이는 글이 학생 파일 전체 글(source())에서 차지하는 구간. 컴파일 오류의 줄 번호를 편집기 기준으로 바꾸는 데 쓴다. */
+  shownRange(): Range {
+    return { start: this.prefix.length, end: this.prefix.length + this.area.value.length };
   }
 
   /** 학생 파일 전체 글(보이지 않는 틀 포함) */
@@ -148,6 +168,7 @@ export class Editor {
     if (at < v.length) frag.append(span("lock", v.slice(at)));
     frag.append("\n");
     this.back.replaceChildren(frag);
+    this.gutter.textContent = Array.from({ length: v.split("\n").length }, (_, i) => i + 1).join("\n");
   }
 
   // ── 자동완성 ──────────────────────────────────────────
@@ -179,8 +200,8 @@ export class Editor {
     this.popup.hidden = false;
     // 커서 줄 아래에 둔다.
     const upto = this.area.value.slice(0, this.area.selectionStart).split("\n");
-    this.popup.style.top = `calc(${upto.length} * 1.5em + 4px)`;
-    this.popup.style.left = `calc(${upto[upto.length - 1].length}ch + 8px)`;
+    this.popup.style.top = `calc(${upto.length} * 24px + 10px)`;
+    this.popup.style.left = `calc(var(--gutter) + 12px + ${upto[upto.length - 1].length}ch)`;
   }
 
   private closePopup(): void {
@@ -196,8 +217,9 @@ export class Editor {
     const sel = this.area.selectionStart;
     this.closePopup();
     this.replace(from, sel - from, text, from + caret);
-    // 뼈대를 넣은 뒤에는 목록을 다시 띄우지 않는다.
+    // 뼈대를 넣은 뒤에는 목록을 다시 띄우지 않는다. 단, `Direction.` 처럼 점에서 끝나면 이어서 고르게 연다.
     this.closePopup();
+    if (this.area.value.slice(0, from + caret).endsWith(".")) this.updatePopup(from + caret);
   }
 
   // ── 키 ────────────────────────────────────────────────

@@ -89,6 +89,7 @@ public class Solution extends Adventure {
 | `visible` | 보이는 범위. `run`(run() 안쪽만) · `method`(메서드 정의들) · `class`(클래스 전체) · `file`(파일 전체). 보이는 글 가운데 클래스 머리·`run()` 머리·`import kr.sandcorp.dungeon.*;`(141단계부터 `import java.util.*;` 도) 줄은 잠겨 고칠 수 없다 |
 | `api` | 열린 API. 멤버는 `hero.step`, 뼈대 항목은 `for` 처럼 적는다. 자동완성 목록은 이 가운데 학생 API 표(`student-api.json`)에 snippet 이 있는 것만 보인다 |
 | `newApi` | (선택) `api` 중 이 단계에서 새로 열린 것. 목록에서 ✨ 로 위에 보인다 |
+| `hints` | (선택) `{ line, skeleton }`. `line` 은 단계 화면에 보이는 한 줄 설명, `skeleton` 은 힌트로 보여 줄 뼈대 글(▮ 가 빈칸) |
 | `startCode` | `run()` 메서드 글. 편집기가 학생 파일 틀(import·클래스)을 씌운다 |
 
-편집기 시험: `cd web && npm run e2e` (Playwright, 키 입력만). 시험용 단계는 `web/e2e/fixtures/`.
+화면 시험: `cd web && npm run e2e` (Playwright, 키 입력만). 시험용 단계는 `web/e2e/fixtures/`(`/?level=<id>`). 만들어 둔 Trace 를 단계 화면에서 재생하는 개발 서버 전용 주소는 `/?replay=level-001|world|world-fail`.

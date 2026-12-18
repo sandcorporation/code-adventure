@@ -1,0 +1,188 @@
+// 단계 지도: 챕터 탭 아래 번호 격자(1–20). 단계마다 받은 별(놓친 별은 빈 자리)과 잠김. 키보드로 모두 된다.
+import { el, keyHint, starRow } from "./dom.ts";
+import {
+  bossGateStars,
+  chapterOf,
+  CHAPTER_COUNT,
+  CHAPTERS,
+  isBossNumber,
+  LEVELS_PER_CHAPTER,
+  levelNumber,
+  type LevelJson,
+} from "./levels.ts";
+import { starsOf } from "./progress.ts";
+import { chapterMaxStars, chapterStars, isOpen } from "./unlock.ts";
+import type { AppContext, Screen } from "./screen.ts";
+
+const COLS = 10;
+
+export class MapScreen implements Screen {
+  readonly root = el("section", "screen map");
+  private readonly onKey = (e: KeyboardEvent) => this.key(e);
+  private chapter: number;
+  private cursor = 0;
+  private tabs!: HTMLElement;
+  private info!: HTMLElement;
+  private grid!: HTMLElement;
+
+  constructor(private readonly ctx: AppContext, chapter?: number, focusId?: string) {
+    const here = focusId ? levelNumber(focusId) : null;
+    const hereChapter = here === null ? null : chapterOf(here);
+    this.chapter = Math.min(CHAPTER_COUNT, Math.max(1, chapter ?? hereChapter ?? this.defaultChapter()));
+    this.cursor = here !== null && hereChapter === this.chapter ? (here - 1) % LEVELS_PER_CHAPTER : this.firstOpenIndex();
+
+    const box = el("div", "listbox");
+    box.append(el("h1", "", "단계 지도"));
+    this.tabs = el("div", "chtabs");
+    this.tabs.setAttribute("role", "tablist");
+    this.info = el("div", "chinfo");
+    this.grid = el("div", "grid");
+    this.grid.setAttribute("role", "grid");
+    const foot = el("div", "foot");
+    foot.append(keyHint(["←", "→", "↑", "↓"], "고르기"), keyHint(["Enter"], "열기"), keyHint(["Tab"], "챕터"), keyHint(["Esc"], "처음"), keyHint(["T"], "테마"));
+    box.append(this.tabs, this.info, this.grid, foot);
+    this.root.append(box);
+    ctx.setCrumb("단계 지도");
+    this.paint();
+    document.addEventListener("keydown", this.onKey);
+  }
+
+  /** 이어서 풀 단계가 있는 챕터. */
+  private defaultChapter(): number {
+    const p = this.ctx.progress();
+    for (const n of this.ctx.catalog.numbers) {
+      const l = this.ctx.catalog.byNo(n)!;
+      if (isOpen(this.ctx.catalog, p, n) && !starsOf(p, l.id).escape) return chapterOf(n) ?? 1;
+    }
+    return 1;
+  }
+
+  private firstOpenIndex(): number {
+    const p = this.ctx.progress();
+    const slots = this.ctx.catalog.chapter(this.chapter);
+    let idx = 0;
+    slots.forEach((l, i) => {
+      if (l && isOpen(this.ctx.catalog, p, (this.chapter - 1) * LEVELS_PER_CHAPTER + i + 1) && !starsOf(p, l.id).escape && idx === 0) idx = i;
+    });
+    return idx;
+  }
+
+  private chapterHasLevels(c: number): boolean {
+    return this.ctx.catalog.chapter(c).some(Boolean);
+  }
+
+  private paint(): void {
+    const { catalog } = this.ctx;
+    const p = this.ctx.progress();
+
+    this.tabs.replaceChildren(
+      ...CHAPTERS.map((ch, i) => {
+        const c = i + 1;
+        const first = catalog.chapter(c).findIndex(Boolean);
+        const locked = first < 0 || !isOpen(catalog, p, (c - 1) * LEVELS_PER_CHAPTER + first + 1);
+        const b = el("button", `tab${c === this.chapter ? " on" : ""}${locked ? " lock" : ""}`, `${c} ${ch.name}`);
+        b.type = "button";
+        b.tabIndex = -1;
+        b.setAttribute("role", "tab");
+        b.setAttribute("aria-selected", String(c === this.chapter));
+        b.dataset.chapter = String(c);
+        b.onclick = () => this.setChapter(c);
+        return b;
+      }),
+    );
+
+    const meta = CHAPTERS[this.chapter - 1];
+    const got = chapterStars(catalog, p, this.chapter);
+    const bossOpen = got >= bossGateStars();
+    const left = el("span", "", meta.name);
+    left.append(el("span", "dim", ` · ${meta.concept}`));
+    const right = el("span", "", `★ ${got} / ${chapterMaxStars()}`);
+    right.dataset.role = "chapter-stars";
+    if (!bossOpen) right.append(el("span", "dim", ` · ${LEVELS_PER_CHAPTER}번은 ★ ${bossGateStars()}에서 열림`));
+    this.info.replaceChildren(left, right);
+
+    const slots = catalog.chapter(this.chapter);
+    this.grid.replaceChildren(
+      ...slots.map((level, i) => {
+        const n = (this.chapter - 1) * LEVELS_PER_CHAPTER + i + 1;
+        return this.cell(level, n, i);
+      }),
+    );
+    (this.grid.children[this.cursor] as HTMLElement | undefined)?.focus({ preventScroll: true });
+  }
+
+  private cell(level: LevelJson | null, n: number, i: number): HTMLElement {
+    const p = this.ctx.progress();
+    const open = level !== null && isOpen(this.ctx.catalog, p, n);
+    const stars = level ? starsOf(p, level.id) : null;
+    const b = el("button", `cell${i === this.cursor ? " cur" : ""}${open ? "" : " lock"}${isBossNumber(n) ? " boss" : ""}`);
+    b.type = "button";
+    b.tabIndex = i === this.cursor ? 0 : -1;
+    b.setAttribute("role", "gridcell");
+    b.dataset.n = String(i + 1);
+    if (level) b.dataset.level = level.id;
+    b.dataset.open = String(open);
+    b.append(el("b", "", String(i + 1)));
+    if (!level) b.append(el("small", "", "준비 중"));
+    else if (!open) b.append(el("small", "", isBossNumber(n) ? `★ ${bossGateStars()}` : "잠김"));
+    else if (stars) b.append(starRow(stars));
+    if (level) b.title = level.title;
+    b.onclick = () => {
+      this.cursor = i;
+      this.openCell();
+    };
+    return b;
+  }
+
+  private setChapter(c: number): void {
+    if (c < 1 || c > CHAPTER_COUNT) return;
+    this.chapter = c;
+    this.cursor = this.firstOpenIndex();
+    this.paint();
+  }
+
+  private openCell(): void {
+    const level = this.ctx.catalog.chapter(this.chapter)[this.cursor];
+    const n = (this.chapter - 1) * LEVELS_PER_CHAPTER + this.cursor + 1;
+    if (level && isOpen(this.ctx.catalog, this.ctx.progress(), n)) this.ctx.go({ name: "level", id: level.id });
+  }
+
+  private moveTo(i: number): void {
+    this.cursor = Math.max(0, Math.min(LEVELS_PER_CHAPTER - 1, i));
+    this.grid.querySelectorAll<HTMLElement>(".cell").forEach((c, k) => {
+      c.classList.toggle("cur", k === this.cursor);
+      c.tabIndex = k === this.cursor ? 0 : -1;
+    });
+    (this.grid.children[this.cursor] as HTMLElement).focus({ preventScroll: true });
+  }
+
+  private key(e: KeyboardEvent): void {
+    if (e.ctrlKey || e.altKey || e.metaKey) return;
+    const step: Record<string, number> = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -COLS, ArrowDown: COLS };
+    if (e.key in step) {
+      e.preventDefault();
+      this.moveTo(this.cursor + step[e.key]);
+    } else if (e.key === "Enter") {
+      e.preventDefault();
+      this.openCell();
+    } else if (e.key === "Tab") {
+      e.preventDefault();
+      const dir = e.shiftKey ? -1 : 1;
+      let c = this.chapter;
+      do c = ((c - 1 + dir + CHAPTER_COUNT) % CHAPTER_COUNT) + 1;
+      while (!this.chapterHasLevels(c) && c !== this.chapter);
+      this.setChapter(c);
+    } else if (e.key === "Escape") {
+      e.preventDefault();
+      this.ctx.go({ name: "start" });
+    }
+  }
+
+  focus(): void {
+    (this.grid.children[this.cursor] as HTMLElement | undefined)?.focus({ preventScroll: true });
+  }
+
+  dispose(): void {
+    document.removeEventListener("keydown", this.onKey);
+  }
+}

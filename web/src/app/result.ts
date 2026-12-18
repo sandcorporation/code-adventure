@@ -1,0 +1,73 @@
+// 실행 결과 → 결과 화면에 보일 것. Trace 만 읽는다(순수 함수).
+import { STAR_KINDS, type CodeRule, type LevelJson, type StarKind } from "./levels.ts";
+
+type StarState = "earned" | "missed" | "pending";
+
+/** 결과 화면이 읽는 Trace 의 부분. */
+export interface TraceSummary {
+  stars: Record<string, StarState>;
+  missed?: Record<string, string>;
+  end: { reason: string; turns: number; message: string | null };
+}
+
+export interface ResultRow {
+  /** ok 받은 별 · miss 놓친 별과 빠진 이유 · note 끝난 이유 */
+  kind: "ok" | "miss" | "note";
+  star?: StarKind;
+  text: string;
+}
+
+export interface ResultModel {
+  stars: Record<StarKind, boolean>;
+  earned: number;
+  escaped: boolean;
+  turns: number;
+  rows: ResultRow[];
+}
+
+/** 별 조건 글: `4줄 이하` · `for 쓰기` · 둘 다면 `4줄 이하 또는 for 쓰기`. */
+export function codeGoal(rule: CodeRule | null | undefined): string | null {
+  if (!rule) return null;
+  const parts: string[] = [];
+  if (rule.maxLines !== undefined) parts.push(`${rule.maxLines}줄 이하`);
+  if (rule.uses?.length) parts.push(`${rule.uses.join("·")} 쓰기`);
+  return parts.length ? parts.join(" 또는 ") : null;
+}
+
+/** 단계 화면 위쪽에 보이는 별 조건들. */
+export function goalLines(level: LevelJson): { star: StarKind; text: string }[] {
+  const out: { star: StarKind; text: string }[] = [{ star: "escape", text: "출구 도착" }];
+  if (level.stars?.treasure === true || level.map?.some((row) => row.includes("T"))) out.push({ star: "treasure", text: "보물 얻기" });
+  const code = codeGoal(level.stars?.code);
+  if (code) out.push({ star: "code", text: code });
+  return out;
+}
+
+/** 엔진 문구의 장식 이모지를 글자 별로 바꾼다. */
+export function plainStar(text: string): string {
+  return text.replace(/⭐️?/g, "★");
+}
+
+export function buildResult(level: LevelJson, trace: TraceSummary): ResultModel {
+  const stars = { escape: false, treasure: false, code: false } as Record<StarKind, boolean>;
+  for (const k of STAR_KINDS) stars[k] = trace.stars[k] === "earned";
+  const escaped = trace.end.reason === "escaped";
+  const rows: ResultRow[] = [];
+  const reasonOf = (k: StarKind, fallback: string) => plainStar(trace.missed?.[k] ?? fallback);
+
+  if (!escaped) {
+    const reason = reasonOf("escape", "출구에 닿으면 ★ 하나 더");
+    const msg = trace.end.message ? plainStar(trace.end.message) : "";
+    // 시간 초과는 엔진 문구가 이미 「너무 오래 걸렸다」로 시작한다.
+    if (msg && !reason.startsWith(msg.slice(0, 6))) rows.push({ kind: "note", text: msg });
+    rows.push({ kind: "miss", star: "escape", text: reason });
+  } else {
+    const goal = { escape: `출구 도착 · ${trace.end.turns}턴`, treasure: "보물 얻기", code: codeGoal(level.stars?.code) ?? "코드 조건" };
+    for (const k of STAR_KINDS) {
+      const s = trace.stars[k];
+      if (s === "earned") rows.push({ kind: "ok", star: k, text: goal[k] });
+      else if (s === "missed") rows.push({ kind: "miss", star: k, text: reasonOf(k, `${goal[k]} 를 채우면 ★ 하나 더`) });
+    }
+  }
+  return { stars, earned: STAR_KINDS.filter((k) => stars[k]).length, escaped, turns: trace.end.turns, rows };
+}

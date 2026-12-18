@@ -17,13 +17,13 @@ type Dungeon = {
 declare global { interface Window { dungeon: Dungeon } }
 
 test.beforeEach(async ({ page }) => {
-  await page.goto("/player.html");
+  await page.goto("/?replay=level-001");
   await page.waitForFunction(() => !!window.dungeon);
   await page.evaluate(() => window.dungeon.player.setSpeed(40));
 });
 
 test("level-001 Trace 를 끝까지 재생하고 마지막 턴 상태가 된다", async ({ page }) => {
-  await page.locator("#app[data-finished=true]").waitFor();
+  await page.locator(".screen.game[data-finished=true]").waitFor();
   const s = await page.evaluate(() => window.dungeon.player.state());
   expect(s.turn).toBe(6);
   expect(s.total).toBe(6);
