@@ -12,6 +12,8 @@ services:
     security_opt:
       - no-new-privileges:true
     init: true
+    # 서버 실행기(DUNGEON_RUNNER=server)도 이 상한 안에서 돈다: 학생 코드마다 자식 JVM 하나(힙 128m·메타스페이스 128m·동시 3개까지),
+    # 백엔드 힙은 메모리의 절반까지만 쓴다(Dockerfile). 학급(30명)이 한꺼번에 눌러도 상한을 넘지 않게 자식 JVM 수로 막는다.
     mem_limit: ${DUNGEON_MEMORY:-2g}
     memswap_limit: ${DUNGEON_MEMORY:-2g}
     cpus: ${DUNGEON_CPUS:-2}
@@ -24,6 +26,8 @@ services:
       DUNGEON_ADMIN_PASSWORD: ${DUNGEON_ADMIN_PASSWORD:-}
       DUNGEON_ADMIN_DISPLAY_NAME: ${DUNGEON_ADMIN_DISPLAY_NAME:-}
       DUNGEON_ACADEMY_NAME: ${DUNGEON_ACADEMY_NAME:-}
+      # 기본 실행기: teavm(브라우저에서 컴파일·실행, 기본) 또는 server(백엔드가 별도 JVM 에서 실행, 로그인한 계정만)
+      DUNGEON_RUNNER: ${DUNGEON_RUNNER:-teavm}
     volumes:
       - dungeon-data:/data
     healthcheck:

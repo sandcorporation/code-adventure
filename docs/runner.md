@@ -13,6 +13,32 @@ warmUp?()                                              // 화면이 뜨는 동�
 | `TeaVmRunner` (`teavm-runner.ts`) | 브라우저. 컴파일 Worker(javac+TeaVM, 계속 떠 있음) + 실행마다 새 Worker | 실행 Worker 를 `terminate()` |
 | `JvmRunner` (`node/jvm-runner.ts`) | Node. `javac` + `java`(엔진 클래스 폴더 필요) — 계약 시험의 기준 | 프로세스를 죽임 |
 | `NodeTeaVmRunner` (`node/node-teavm.ts`) | Node. Worker 없이 같은 TeaVM 도구 | 못 건다 |
+| `ServerRunner` (`server-runner.ts`) | 백엔드의 별도 JVM(`POST /api/runner/run`). 로그인한 계정만 | 서버가 단계의 `timeLimitMs` 로 건다 |
+
+## 기본 실행기 선택
+
+설치 설정 `DUNGEON_RUNNER`(`teavm` 기본 · `server`)를 백엔드가 `GET /api/config`(로그인 전에도 읽힘) 로 알려 주고, `main.ts` 가 `chooseRunner`(`runner/choose.ts`)로 한 번 읽어 `Runner` 하나를 만든다. 게임 코드(`App`·`playOnce`)는 `Runner` 계약만 보고 종류를 모른다. 설정을 못 읽거나 모르는 값이면 브라우저(TeaVM). `brand.json` 에는 두지 않는다. 기본이 브라우저인 까닭: 데운 뒤 CPU 4배 감속 첫 컴파일이 2초를 넘을 때만 서버를 기본으로 삼기로 했다(#2·#10 의 측정).
+
+## 서버 실행기의 속
+
+```mermaid
+sequenceDiagram
+    participant W as 화면(ServerRunner)
+    participant S as 백엔드(RunnerController)
+    participant J as 자식 JVM(JudgeCli)
+    W->>S: POST /api/runner/run {levelId, code}
+    S->>S: 로그인 확인 · 한 사람 한 건(아니면 429) · 코드 길이(413)
+    S->>J: 빈 환경·-Xmx128m·보안 관리자, 자리 대기(동시 3개, 아니면 503)
+    J->>J: 컴파일 → 클래스 허용 목록 → 초기화·생성자 → Simulation.run
+    J-->>S: judged(Trace) · compile-error · forbidden
+    S-->>W: 결과 JSON 그대로
+```
+
+- 컴파일과 실행이 서버에서 한 번에 끝나서 `compile` 이 Trace 를 쥐고 `run` 은 그것을 돌려준다(`RunLimits.wallMs` 는 안 쓴다).
+- 격리는 진도 재판정(`docs/progress.md`「판정 격리」)과 같은 자식 JVM·같은 동시 상한(`dungeon.judge.concurrency`)을 쓴다. 이 길은 진도를 적지 않는다.
+- 응답: `{"status":"judged","trace":{…}}` · `{"status":"compile-error","diagnostics":[{line,message}]}` · `{"status":"forbidden","classes":[…]}`. 시간 한도(단계의 `timeLimitMs`, 클래스 초기화·생성자 포함)를 넘으면 `end.reason = "timeout"` 인 Trace. 로그인 안 함 401 · 없는 단계 404 · 코드 너무 김 413 · 이미 실행 중 429 · 자리가 안 남 503.
+- 계약 시험: 백엔드 `RunnerApiTest.serverTraceEqualsDirectJvmTrace` 가 서버가 돌려준 Trace 를 같은 코드를 JVM 에서 직접 돌린 Trace 와 글자까지 비교한다(기본은 열 번째 단계마다, `RUNNER_CONTRACT_EVERY=1` 이면 모든 단계). 막히는 코드(파일·소켓·프로세스·`System.exit`·반사·스레드)·무한 루프·메모리 폭주도 같은 시험이 본다.
+- 부하 시험: `node scripts/load/runner-load.mjs <주소> [학생 수] [단계]`.
 
 ## TeaVM 구현의 속
 
@@ -25,7 +51,7 @@ warmUp?()                                              // 화면이 뜨는 동�
 
 ## 계약 시험
 
-`npm run test:runner`(`web/contract/` — `contract-suite.ts` 를 세 조각 파일이 나눠 나란히 돈다, 단위 시험 `npm test` 와 따로 — 엔진 클래스가 필요하다. 먼저 `./gradlew :engine:testClasses`): `levels/` 의 모든 단계의 모범 답안·순진한 풀이에서 TeaVM 의 Trace 가 JVM 의 Trace 와 같다(줄 번호까지 같다). 끝난 이유 넷(탈출·미도달·턴 한도·예외)과 컴파일 오류 줄도 비교한다. 새 실행기는 같은 시험을 통과해야 한다.
+`npm run test:runner`(`web/contract/` — `contract-suite.ts` 를 세 조각 파일이 나눠 나란히 돈다, 단위 시험 `npm test` 와 따로 — 엔진 클래스가 필요하다. 먼저 `./gradlew :engine:testClasses`): `levels/` 의 모든 단계의 모범 답안·순진한 풀이에서 TeaVM 의 Trace 가 JVM 의 Trace 와 같다(줄 번호까지 같다). 끝난 이유 넷(탈출·미도달·턴 한도·예외)과 컴파일 오류 줄도 비교한다. 새 실행기는 같은 시험을 통과해야 한다(서버 실행기는 위 백엔드 시험).
 
 `web/e2e/runner.spec.ts`(Playwright): `while(true)` 가 주 스레드를 멈추지 않고 한도 안에 시간 초과로 돌아온다.
 
