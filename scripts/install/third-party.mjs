@@ -1,6 +1,6 @@
 // 제3자 구성 요소 목록을 의존성에서 뽑는다.
 // 입력: 각 모듈의 build/runtime-deps.txt(`./gradlew runtimeDeps`), web/package-lock.json 의 운영 의존성,
-//       web/scripts/prepare-runner.mjs 의 실행기 파일 표, THIRD_PARTY_NOTICES.md 의 에셋 팩 표, licenses/components.json.
+//       web/scripts/runner-version.json 의 실행기 파일 표, THIRD_PARTY_NOTICES.md 의 에셋 팩 표, licenses/components.json.
 // 표(components.json)에 없는 의존성이 있으면 실패한다.
 // 사용: node scripts/install/third-party.mjs <나갈 폴더>
 import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -40,9 +40,9 @@ export function collect() {
     else add(entry, `${name}@${pkg.version}`);
   }
 
-  // 실행기 파일: prepare-runner.mjs 가 해시를 고정한 파일 전부
-  const runnerFiles = [...read("web/scripts/prepare-runner.mjs").matchAll(/^\s*"([^"]+)":\s*"([0-9a-f]{64})",?\s*$/gm)].map((m) => ({ name: m[1], sha256: m[2] }));
-  if (runnerFiles.length === 0) throw new Error("prepare-runner.mjs 에서 실행기 파일 표를 못 읽었다");
+  // 실행기 파일: runner-version.json 이 해시를 고정한 파일 전부
+  const runnerFiles = Object.entries(JSON.parse(read("web/scripts/runner-version.json")).files).map(([name, sha256]) => ({ name, sha256 }));
+  if (runnerFiles.length === 0) throw new Error("runner-version.json 에서 실행기 파일 표를 못 읽었다");
   for (const f of runnerFiles) {
     const entries = table.runner.filter((e) => e.files.includes(f.name));
     if (entries.length === 0) missing.push(`runner ${f.name}`);

@@ -42,8 +42,7 @@ test("빌드 파일에 적힌 의존성이 목록에 있다(표와 별개로 빌
 test("npm 운영 의존성과 실행기 파일이 목록에 있다", () => {
   const pkg = JSON.parse(readFileSync(join(root, "web", "package.json"), "utf8"));
   for (const name of Object.keys(pkg.dependencies)) assert.ok(text.includes(`${name}@`), `npm ${name} 이 없다`);
-  const runner = readFileSync(join(root, "web", "scripts", "prepare-runner.mjs"), "utf8");
-  for (const m of runner.matchAll(/^\s*"([^"]+)":\s*"[0-9a-f]{64}"/gm)) assert.ok(text.includes(m[1]), `실행기 파일 ${m[1]} 이 없다`);
+  for (const name of Object.keys(JSON.parse(readFileSync(join(root, "web", "scripts", "runner-version.json"), "utf8")).files)) assert.ok(text.includes(name), `실행기 파일 ${name} 이 없다`);
 });
 
 test("에셋 팩이 모두 있고 라이선스 전문 파일이 나간다", () => {
