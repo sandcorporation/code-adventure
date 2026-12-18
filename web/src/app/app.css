@@ -94,6 +94,10 @@ select.btn { padding: 5px 8px; }
 .row.note { color: var(--dim); }
 .row .worlds { display: inline-flex; gap: 4px; margin-left: 6px; }
 .row .world { border: 1px solid var(--acc); border-radius: 10px; padding: 0 8px; font-size: 12px; line-height: 1.6; }
+.overlay[data-screen=result] { align-items: flex-start; justify-content: flex-end; padding: 14px; background: none; pointer-events: none; }
+.overlay[data-screen=result] .card { pointer-events: auto; width: min(320px, 46%); max-height: calc(100% - 28px); overflow: auto; padding: 16px 20px; box-shadow: 0 6px 24px rgba(0, 0, 0, .35); }
+.overlay[data-screen=result] .bigstars { font-size: 28px; margin-bottom: 8px; }
+.overlay[data-screen=result] .rows { line-height: 1.7; }
 .card .act { display: flex; gap: 8px; justify-content: flex-end; margin-top: 18px; }
 
 /* 힌트 */
