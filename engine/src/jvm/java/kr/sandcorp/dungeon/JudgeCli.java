@@ -121,7 +121,7 @@ public final class JudgeCli {
             if (failed[0] instanceof Exception e) throw e;
             if (failed[0] != null) throw new IllegalStateException(failed[0]);
             Adventure student = made[0];
-            Trace trace = Simulation.run(level, student, source);
+            Trace trace = Simulation.run(level, StudentFactory.of(cl, name, student), source);
             return "{\"status\":\"judged\",\"trace\":" + trace.toJson() + "}";
         } finally {
             try (var walk = Files.walk(dir)) {

@@ -48,8 +48,7 @@ public final class Play {
         List<ApiCheck.Violation> bad = ApiCheck.check(source, level.api);
         Trace t;
         try (URLClassLoader cl = new URLClassLoader(new URL[] {dir.toUri().toURL()}, Play.class.getClassLoader())) {
-            Adventure student = (Adventure) cl.loadClass(name).getDeclaredConstructor().newInstance();
-            t = Simulation.run(level, student, source);
+            t = Simulation.run(level, StudentFactory.of(cl, name), source);
         }
         System.out.println("별: " + t.earnedStars() + "/3 (탈출 " + state(t, Trace.Star.ESCAPE) + ", 보물 " + state(t, Trace.Star.TREASURE)
                 + ", 코드 " + state(t, Trace.Star.CODE) + ")");
@@ -58,6 +57,7 @@ public final class Play {
         for (Trace.Star s : Trace.Star.values()) {
             if (t.starReason(s) != null) missed.append(missed.length() > 0 ? " / " : "").append(s.json).append(": ").append(t.starReason(s));
         }
+        if (!t.missedWorlds.isEmpty()) System.out.println("놓친 판: " + String.join(", ", t.missedWorlds));
         System.out.println("빠진 별: " + (missed.length() == 0 ? "없음" : missed));
         System.out.println("턴: " + t.turns.size() + " / 한도 " + level.turnLimit);
         if (!bad.isEmpty()) System.out.println("열리지 않은 API: " + bad);

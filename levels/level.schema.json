@@ -50,6 +50,24 @@
         "skeleton": { "type": "string", "minLength": 1 }
       }
     },
+    "variants": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "map"],
+        "properties": {
+          "name": { "type": "string", "minLength": 1 },
+          "map": { "type": "array", "minItems": 1, "items": { "type": "string", "pattern": "^[#.STE]+$" } },
+          "heroDir": { "enum": ["N", "E", "S", "W"] },
+          "turnLimit": { "type": "integer", "minimum": 1 },
+          "monsters": { "$ref": "#/properties/monsters" },
+          "doors": { "$ref": "#/properties/doors" },
+          "traps": { "$ref": "#/properties/traps" }
+        }
+      }
+    },
     "monsters": {
       "type": "array",
       "items": {

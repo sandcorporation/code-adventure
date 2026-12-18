@@ -27,11 +27,13 @@ function levelOf(id: string): LevelSource {
 
 // CONTRACT_SAMPLE=N: N 번째 단계마다 하나만(push 검사용). 비우면 모든 단계(전체 검사 full-check). 단계 하나당 컴파일이 CI 에서 4초라 모두 돌면 한도를 넘는다.
 const every = Number(process.env.CONTRACT_SAMPLE ?? 1) || 1;
+const hasVariants = (id: string) => ((JSON.parse(readFileSync(join(levelsDir, `${id}.json`), "utf8")) as { variants?: unknown[] }).variants?.length ?? 0) > 0;
+// 세계 변형이 있는 단계는 표본에서 빠지지 않는다: 판마다 같은 판정을 하는지(TeaVM==JVM)는 이 시험이 지킨다.
 const ids = readdirSync(levelsDir)
   .filter((n) => /^level-\d{3}\.json$/.test(n))
   .map((n) => n.replace(/\.json$/, ""))
   .sort()
-  .filter((_, i) => i % every === 0);
+  .filter((id, i) => i % every === 0 || hasVariants(id));
 
 /**
  * 계약 시험 한 조각: 단계를 shards 조각으로 나눠 shard 번째만 돈다(별도 파일 = 별도 프로세스라 node --test 가 나란히 돌린다).
@@ -62,6 +64,14 @@ export function defineContract(shard: number, shards: number): void {
           const expected = await traceOf(jvm, source, level);
           const actual = await traceOf(teavm, source, level);
           assert.deepEqual(actual, expected);
+          // 세계 변형: 모범 답안은 모든 판에서 보물, 순진한 풀이는 보물 별을 놓치고 놓친 판 이름이 Trace 에 실린다(두 구현 모두).
+          if (hasVariants(id)) {
+            if (kind === "solution") assert.equal(actual.missedWorlds, undefined, `모범 답안이 놓친 판 ${actual.missedWorlds}`);
+            else {
+              assert.equal(actual.stars.treasure, "missed");
+              assert.ok((actual.missedWorlds?.length ?? 0) > 0, "순진한 풀이가 놓친 판 이름이 없다");
+            }
+          }
           // 코드 별이 있는 단계는 브라우저에서도 판정한다(pending 이 아니다). 판정 자체는 위 deepEqual 이 JVM 과 맞춘다.
           const hasCodeStar = (JSON.parse(level.json) as { stars?: { code?: unknown } }).stars?.code != null;
           assert.equal(actual.stars.code === "pending", !hasCodeStar, `코드 별 ${actual.stars.code}`);

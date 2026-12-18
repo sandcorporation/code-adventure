@@ -8,6 +8,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.stream.Stream;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
 
@@ -31,7 +32,7 @@ class LevelsTest {
         Level level = Level.parse(Files.readString(LEVELS.resolve(id + ".json")));
         assertEquals(id, level.id, "파일 이름과 id 가 다르다");
         String source = Files.readString(LEVELS.resolve(id + "." + kind + ".java"));
-        return Simulation.run(level, JavaSource.load(source), source);
+        return Simulation.run(level, JavaSource.factory(source), source);
     }
 
     @ParameterizedTest(name = "{0} 열린 API 는 표가 허락한 것만")
@@ -76,5 +77,68 @@ class LevelsTest {
         assertTrue(t.earnedStars() <= 2, "순진한 풀이가 " + t.earnedStars() + "별: " + t.toJson());
         assertEquals(Trace.StarState.MISSED, t.star(Trace.Star.CODE),
                 "순진한 풀이가 놓친 별에 코드 별이 없다: " + t.toJson());
+    }
+
+    // ---- 세계 변형(docs/level-format.md 「세계 변형」) ----
+
+    /** 변형은 챕터 3–10(41–200단계)만 둔다. 챕터 1–2 는 감지가 없어 모든 풀이가 정해진 행동 줄과 같으므로 변형 없이 보물을 주우면 보물 별이다. */
+    private static final int FIRST_VARIANT_LEVEL = 41;
+    private static final int LAST_VARIANT_LEVEL = 200;
+
+    private static int number(String id) {
+        return Integer.parseInt(id.substring("level-".length()));
+    }
+
+    private static boolean inVariantChapters(String id) {
+        return number(id) >= FIRST_VARIANT_LEVEL && number(id) <= LAST_VARIANT_LEVEL;
+    }
+
+    private static boolean hasVariants(String id) throws IOException {
+        return !Level.parse(Files.readString(LEVELS.resolve(id + ".json"))).variants.isEmpty();
+    }
+
+    static Stream<String> levelsWithVariants() throws IOException {
+        return levelIds().filter(id -> {
+            try {
+                return hasVariants(id);
+            } catch (IOException e) {
+                throw new java.io.UncheckedIOException(e);
+            }
+        });
+    }
+
+    @ParameterizedTest(name = "{0} 변형은 챕터 3–10 단계에만")
+    @MethodSource("levelsWithVariants")
+    void variantsOnlyInChapters3To10(String id) {
+        assertTrue(inVariantChapters(id), id + ": 변형은 " + FIRST_VARIANT_LEVEL + "–" + LAST_VARIANT_LEVEL + "단계(챕터 3–10)에만 둔다");
+    }
+
+    @ParameterizedTest(name = "{0} 변형: 모범 답안은 모든 판에서 보물, 순진한 풀이는 보물 별 MISSED")
+    @MethodSource("levelsWithVariants")
+    void solutionTakesTheTreasureInEveryWorldAndNaiveMissesSome(String id) throws Exception {
+        Trace solution = run(id, "solution");
+        assertEquals(Trace.StarState.EARNED, solution.star(Trace.Star.TREASURE), "모범 답안이 어느 판에서 보물을 놓친다: " + solution.missedWorlds + " " + solution.toJson());
+        assertTrue(solution.missedWorlds.isEmpty(), id + ": 모범 답안이 놓친 판 " + solution.missedWorlds);
+        Trace naive = run(id, "naive");
+        assertEquals(Trace.StarState.MISSED, naive.star(Trace.Star.TREASURE), id + ": 순진한 풀이가 모든 판에서 보물을 줍는다 — 변형이 순진한 풀이를 못 깬다: " + naive.toJson());
+        assertTrue(!naive.missedWorlds.isEmpty(), id + ": 순진한 풀이는 기본 판에서 보물을 줍고 변형 판에서 놓쳐야 한다(놓친 판 이름이 비었다): " + naive.toJson());
+    }
+
+    /** 변형이 아직 없는 챕터 3–10 단계는 위 시험을 건너뛴다. 건너뛴 수를 출력과 engine/build/levels-without-variants.txt 에 남긴다(변형을 채우는 뒤 티켓이 0 으로 줄인다). */
+    @Test
+    void reportLevelsWithoutVariantsInChapters3To10() throws Exception {
+        List<String> without = new java.util.ArrayList<>();
+        int total = 0;
+        for (String id : levelIds().toList()) {
+            if (!inVariantChapters(id)) continue;
+            total++;
+            if (!hasVariants(id)) without.add(id);
+        }
+        String report = "변형 없는 챕터 3–10 단계 " + without.size() + "/" + total + " 건너뜀 (변형 시험 " + (total - without.size()) + "개 단계)\n"
+                + String.join("\n", without) + "\n";
+        System.out.print(report.lines().findFirst().orElse("") + "\n");
+        Path out = Path.of("build", "levels-without-variants.txt");
+        Files.createDirectories(out.getParent());
+        Files.writeString(out, report);
     }
 }

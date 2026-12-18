@@ -20,10 +20,10 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
 import java.util.stream.Stream;
 import javax.tools.ToolProvider;
-import kr.sandcorp.dungeon.Adventure;
 import kr.sandcorp.dungeon.Json;
 import kr.sandcorp.dungeon.Level;
 import kr.sandcorp.dungeon.Simulation;
+import kr.sandcorp.dungeon.StudentFactory;
 import org.junit.jupiter.api.Test;
 import org.springframework.mock.web.MockHttpSession;
 import org.springframework.test.web.servlet.ResultActions;
@@ -230,8 +230,7 @@ class RunnerApiTest extends ApiTestBase {
             int rc = javac.run(null, null, null, "-g", "-proc:none", "-classpath", System.getProperty("java.class.path"), "-d", dir.toString(), file.toString());
             assertEquals(0, rc, name + " 컴파일");
             try (URLClassLoader cl = new URLClassLoader(new URL[] {dir.toUri().toURL()}, RunnerApiTest.class.getClassLoader())) {
-                Adventure a = (Adventure) cl.loadClass(name).getDeclaredConstructor().newInstance();
-                return Simulation.run(Level.parse(levelJson), a, source).toJson();
+                return Simulation.run(Level.parse(levelJson), StudentFactory.of(cl, name), source).toJson();
             }
         } finally {
             try (var walk = Files.walk(dir)) {

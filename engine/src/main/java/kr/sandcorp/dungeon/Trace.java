@@ -74,6 +74,8 @@ public final class Trace {
     public final StarState[] stars = {StarState.PENDING, StarState.PENDING, StarState.PENDING};
     /** 놓친 별의 빠진 이유 한 줄. 놓치지 않은 별은 null. */
     public final String[] starReasons = new String[3];
+    /** 보물을 못 주운 세계 변형 판의 이름(없으면 빈 목록). 기본 판에서 보물 별 조건을 채웠을 때만 변형 판을 돌린다. */
+    public final List<String> missedWorlds = new ArrayList<>();
 
     Trace(String levelId) {
         this.levelId = levelId;
@@ -118,7 +120,16 @@ public final class Trace {
             first = false;
             b.append(Json.quote(s.json)).append(':').append(Json.quote(starReasons[s.ordinal()]));
         }
-        return b.append("}}").toString();
+        b.append('}');
+        if (!missedWorlds.isEmpty()) {
+            b.append(",\"missedWorlds\":[");
+            for (int k = 0; k < missedWorlds.size(); k++) {
+                if (k > 0) b.append(',');
+                b.append(Json.quote(missedWorlds.get(k)));
+            }
+            b.append(']');
+        }
+        return b.append('}').toString();
     }
 
     public String starReason(Star s) {

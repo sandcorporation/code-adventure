@@ -26,6 +26,16 @@
 }
 ```
 
+세계 변형이 있는 단계에서 다른 판의 보물을 놓치면:
+
+```json
+{
+  "stars": { "escape": "earned", "treasure": "missed", "code": "earned" },
+  "missed": { "treasure": "다른 판(긴 복도)에서는 보물을 못 주웠다 — 모든 판에서 보물을 주우면 ⭐ 하나 더" },
+  "missedWorlds": ["긴 복도"]
+}
+```
+
 | 칸 | 뜻 |
 |---|---|
 | `schema` | 형식 판. 지금 1 |
@@ -41,6 +51,7 @@
 | `end.message` | 사람이 읽을 보충(없으면 `null`). `timeout` 은 「너무 오래 걸렸다 …」 |
 | `stars` | 별마다 `earned` 받음 · `missed` 놓침 · `pending` 판정 규칙이 아직 없는 자리 |
 | `missed` | 놓친(`missed`) 별마다 빠진 이유 한 줄. 놓치지 않은 별은 없다 |
+| `missedWorlds` | (선택) 보물을 못 주운 세계 변형 판의 이름 목록([level-format.md](level-format.md) 「세계 변형」). 변형이 없거나 모든 판에서 주웠거나 기본 판에서 이미 보물 별을 놓쳤으면 칸 자체가 없다. 있으면 `stars.treasure` 는 `missed` |
 
 `changes[].type`:
 

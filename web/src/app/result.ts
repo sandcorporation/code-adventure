@@ -7,6 +7,7 @@ type StarState = "earned" | "missed" | "pending";
 export interface TraceSummary {
   stars: Record<string, StarState>;
   missed?: Record<string, string>;
+  missedWorlds?: string[];
   end: { reason: string; turns: number; message: string | null };
 }
 
@@ -15,6 +16,8 @@ export interface ResultRow {
   kind: "ok" | "miss" | "note";
   star?: StarKind;
   text: string;
+  /** 보물을 놓친 판 이름들(보물 별을 놓친 줄에만) */
+  worlds?: string[];
 }
 
 export interface ResultModel {
@@ -37,7 +40,7 @@ export function codeGoal(rule: CodeRule | null | undefined): string | null {
 /** 단계 화면 위쪽에 보이는 별 조건들. */
 export function goalLines(level: LevelJson): { star: StarKind; text: string }[] {
   const out: { star: StarKind; text: string }[] = [{ star: "escape", text: "출구 도착" }];
-  if (level.stars?.treasure === true || level.map?.some((row) => row.includes("T"))) out.push({ star: "treasure", text: "보물 얻기" });
+  if (level.stars?.treasure === true || level.map?.some((row) => row.includes("T"))) out.push({ star: "treasure", text: level.variants?.length ? "보물 얻기 · 모든 판" : "보물 얻기" });
   const code = codeGoal(level.stars?.code);
   if (code) out.push({ star: "code", text: code });
   return out;
@@ -66,7 +69,9 @@ export function buildResult(level: LevelJson, trace: TraceSummary): ResultModel 
     for (const k of STAR_KINDS) {
       const s = trace.stars[k];
       if (s === "earned") rows.push({ kind: "ok", star: k, text: goal[k] });
-      else if (s === "missed") rows.push({ kind: "miss", star: k, text: reasonOf(k, `${goal[k]} 를 채우면 ★ 하나 더`) });
+      else if (s === "missed" && k === "treasure" && trace.missedWorlds?.length) {
+        rows.push({ kind: "miss", star: k, text: "모든 판에서 보물을 주우면 ★ 하나 더 · 놓친 판", worlds: trace.missedWorlds });
+      } else if (s === "missed") rows.push({ kind: "miss", star: k, text: reasonOf(k, `${goal[k]} 를 채우면 ★ 하나 더`) });
     }
   }
   return { stars, earned: STAR_KINDS.filter((k) => stars[k]).length, escaped, turns: trace.end.turns, rows };

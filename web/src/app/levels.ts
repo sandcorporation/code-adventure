@@ -22,6 +22,8 @@ export interface LevelJson {
   api: string[];
   newApi?: string[];
   hints?: { line?: string; skeleton?: string };
+  /** 세계 변형(길이·보물 위치를 바꾼 판). 화면에는 기본 판을 보이고 실행기가 모든 판에서 보물을 줍는지 본다 */
+  variants?: { name: string; map: string[] }[];
   monsters?: { id?: string; kind?: string; path: [number, number][] }[];
   doors?: { id?: string; x: number; y: number; open: number; closed: number; phase?: number }[];
   traps?: { id?: string; x: number; y: number; on: number; off: number; phase?: number }[];

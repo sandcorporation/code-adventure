@@ -46,6 +46,15 @@ export class ResultView {
       if (r.star) row.dataset.star = r.star;
       if (r.kind === "ok") row.append(el("span", "mark", "✓"));
       row.append(r.text);
+      if (r.worlds?.length) {
+        const worlds = el("span", "worlds");
+        for (const w of r.worlds) {
+          const chip = el("span", "world", w);
+          chip.dataset.world = w;
+          worlds.append(chip);
+        }
+        row.append(worlds);
+      }
       rows.append(row);
     }
     for (const n of opts.notes ?? []) rows.append(el("div", "row note", n));

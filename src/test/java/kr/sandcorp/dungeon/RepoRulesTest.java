@@ -55,7 +55,7 @@ class RepoRulesTest {
     private static boolean isText(Path p) {
         String n = p.getFileName().toString();
         if (n.equals("gradle-wrapper.jar") || n.equals("package-lock.json")) return false;
-        return !n.matches(".*\\.(png|jpg|jpeg|gif|webp|glb|gltf|bin|jar|ico|woff2?)$");
+        return !n.matches(".*\\.(png|jpg|jpeg|gif|webp|glb|gltf|bin|wasm|jar|ico|woff2?)$");
     }
 
     /** brand.json 의 "name" 값만 꺼내는 최소 읽기(엔진 Json 을 쓰지 않아 모듈 경계를 지킨다). */

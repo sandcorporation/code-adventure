@@ -165,7 +165,7 @@ import kr.sandcorp.dungeon.Trace;
 public class RunnerMain {
     public static void main(String[] args) {
         Level level = Level.parse(${javaString(levelJson)});
-        Trace trace = Simulation.runInline(level, new ${studentClass}(), ${javaSourceString(source)});
+        Trace trace = Simulation.runInline(level, () -> new ${studentClass}(), ${javaSourceString(source)});
         System.out.println(trace.toJson());
     }
 }

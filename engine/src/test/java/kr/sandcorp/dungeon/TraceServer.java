@@ -51,8 +51,7 @@ public final class TraceServer {
         ByteArrayOutputStream captured = new ByteArrayOutputStream();
         System.setOut(new PrintStream(captured, true, StandardCharsets.UTF_8));
         try (URLClassLoader cl = new URLClassLoader(new URL[] {Path.of(dir).toUri().toURL()}, TraceServer.class.getClassLoader())) {
-            Adventure student = (Adventure) cl.loadClass(className).getDeclaredConstructor().newInstance();
-            System.out.println(Simulation.run(level, student, Files.readString(Path.of(srcFile))).toJson());
+            System.out.println(Simulation.run(level, StudentFactory.of(cl, className), Files.readString(Path.of(srcFile))).toJson());
         } finally {
             System.setOut(real);
         }

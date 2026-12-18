@@ -40,6 +40,8 @@ export interface Trace {
   stars: Record<string, "earned" | "missed" | "pending">;
   /** 놓친 별마다 빠진 이유 한 줄 */
   missed?: Record<string, string>;
+  /** 보물을 못 주운 세계 변형 판의 이름. 없으면 칸이 없다 */
+  missedWorlds?: string[];
 }
 
 /** 단계 데이터(levels/level-NNN.json)를 읽은 것. 실행기는 `id` 와, 엔진에 그대로 넘길 원문만 쓴다. */

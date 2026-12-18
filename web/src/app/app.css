@@ -92,6 +92,8 @@ select.btn { padding: 5px 8px; }
 .row .mark { color: var(--ok); margin-right: 6px; }
 .row.miss { color: var(--acc); font-weight: 600; }
 .row.note { color: var(--dim); }
+.row .worlds { display: inline-flex; gap: 4px; margin-left: 6px; }
+.row .world { border: 1px solid var(--acc); border-radius: 10px; padding: 0 8px; font-size: 12px; line-height: 1.6; }
 .card .act { display: flex; gap: 8px; justify-content: flex-end; margin-top: 18px; }
 
 /* 힌트 */

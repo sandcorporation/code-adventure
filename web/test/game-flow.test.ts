@@ -137,6 +137,31 @@ test("결과: 탈출하고 코드 별을 놓치면 빈 칸 하나와 이유", ()
   assert.equal(r.rows[2].text, "출구에 닿은 뒤 4줄 이하로 줄이면 ★ 하나 더");
 });
 
+test("세계 변형: 목표 줄에 「모든 판」, 결과에 놓친 판 이름", () => {
+  const base = { ...lv(1), map: ["#####", "#S.T#", "####E"], stars: { escape: true, treasure: null, code: null } } as LevelJson;
+  assert.equal(goalLines(base).find((g) => g.star === "treasure")?.text, "보물 얻기");
+  const withVariants = { ...base, variants: [{ name: "긴 복도", map: ["######", "#S.T.E"] }] } as LevelJson;
+  assert.equal(goalLines(withVariants).find((g) => g.star === "treasure")?.text, "보물 얻기 · 모든 판");
+  const r = buildResult(withVariants, {
+    stars: { escape: "earned", treasure: "missed", code: "pending" },
+    missed: { treasure: "다른 판(긴 복도)에서는 보물을 못 주웠다 — 모든 판에서 보물을 주우면 ⭐ 하나 더" },
+    missedWorlds: ["긴 복도"],
+    end: { reason: "escaped", turns: 4, message: null },
+  });
+  const miss = r.rows.find((x) => x.kind === "miss");
+  assert.equal(miss?.star, "treasure");
+  assert.deepEqual(miss?.worlds, ["긴 복도"]);
+  assert.equal(r.earned, 1);
+  // 놓친 판 이름이 없으면(변형이 없거나 기본 판에서 이미 놓침) 엔진 문구 그대로
+  const plain = buildResult(base, {
+    stars: { escape: "earned", treasure: "missed", code: "pending" },
+    missed: { treasure: "보물을 밟고 출구에 닿으면 ⭐ 하나 더" },
+    end: { reason: "escaped", turns: 4, message: null },
+  });
+  assert.equal(plain.rows.find((x) => x.kind === "miss")?.worlds, undefined);
+  assert.equal(plain.rows.find((x) => x.kind === "miss")?.text, "보물을 밟고 출구에 닿으면 ★ 하나 더");
+});
+
 test("결과: 탈출 못 하면 별 0 과 끝난 이유", () => {
   const r = buildResult(lv(1), {
     stars: { escape: "missed", treasure: "missed", code: "missed" },

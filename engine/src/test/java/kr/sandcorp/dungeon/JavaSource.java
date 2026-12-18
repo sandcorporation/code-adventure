@@ -17,6 +17,11 @@ final class JavaSource {
     private JavaSource() {}
 
     static Adventure load(String source) throws Exception {
+        return factory(source).get();
+    }
+
+    /** 한 번 컴파일해 두고 부를 때마다 새 인스턴스를 주는 공급자(세계 변형 판마다 새로 만든다). */
+    static java.util.function.Supplier<Adventure> factory(String source) throws Exception {
         Matcher m = CLASS.matcher(source);
         if (!m.find()) throw new IllegalArgumentException("public class 선언이 없다");
         String name = m.group(1);
@@ -37,7 +42,7 @@ final class JavaSource {
                     if (f.endsWith(".class")) cl.loadClass(f.substring(0, f.length() - ".class".length()));
                 }
             }
-            return (Adventure) cl.loadClass(name).getDeclaredConstructor().newInstance();
+            return StudentFactory.of(cl, name);
         } finally {
             try (var walk = Files.walk(dir)) {
                 walk.sorted(java.util.Comparator.reverseOrder()).forEach(p -> p.toFile().delete());

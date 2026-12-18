@@ -26,10 +26,14 @@ public final class Level {
     public final int sight;
     /** 열린 API·문법 id 목록(docs/student-api.md). 모범 답안은 이 안의 것만 쓴다. */
     public final List<String> api;
+    /** 세계 변형(길이·보물 위치를 바꾼 판). 각각 기본 판에 칸을 덮어쓴 완전한 단계다. 없으면 빈 목록. 변형 자신은 변형을 갖지 않는다. */
+    public final List<Level> variants;
+    /** 변형 판의 이름(결과에 「놓친 판」으로 보인다). 기본 판은 null. */
+    public final String variantName;
 
     private Level(String id, String title, boolean[][] wall, Pos start, Dir startDir, Pos exit, int turnLimit,
             World world, Pos treasure, long timeLimitMs, int maxLines, List<String> usesConcepts, int sight,
-            List<String> api) {
+            List<String> api, List<Level> variants, String variantName) {
         this.id = id;
         this.title = title;
         this.height = wall.length;
@@ -46,6 +50,8 @@ public final class Level {
         this.usesConcepts = usesConcepts;
         this.sight = sight;
         this.api = api;
+        this.variants = variants;
+        this.variantName = variantName;
     }
 
     public boolean hasCodeStar() {
@@ -58,11 +64,18 @@ public final class Level {
         return wall[p.y()][p.x()];
     }
 
+    /** 변형 칸이 기본 판 위에 덮어쓸 수 있는 칸. 그 밖의 칸(별 조건·api·시작 코드 …)은 단계 하나에 하나뿐이다. */
+    private static final List<String> VARIANT_KEYS = List.of("map", "heroDir", "turnLimit", "monsters", "doors", "traps");
+
     @SuppressWarnings("unchecked")
     public static Level parse(String json) {
         Object root = Json.parse(json);
         if (!(root instanceof Map)) throw new IllegalArgumentException("단계 데이터는 JSON 객체여야 한다");
-        Map<String, Object> m = (Map<String, Object>) root;
+        return parse((Map<String, Object>) root, true);
+    }
+
+    @SuppressWarnings("unchecked")
+    private static Level parse(Map<String, Object> m, boolean withVariants) {
         String id = str(m, "id");
         String title = m.get("title") instanceof String t ? t : id;
         Object rawMap = m.get("map");
@@ -101,7 +114,35 @@ public final class Level {
         }
         int sight = m.get("sight") instanceof Long n ? n.intValue() : 3;
         List<String> api = m.get("api") instanceof List<?> l ? l.stream().map(String::valueOf).toList() : List.of();
-        return new Level(id, title, wall, start, dir, exit, limit, world, treasure, timeMs, maxLines, uses, sight, api);
+        List<Level> variants = List.of();
+        if (withVariants && m.get("variants") instanceof List<?> raw && !raw.isEmpty()) {
+            if (treasure == null) throw new IllegalArgumentException(id + ": variants 가 있으면 기본 판 map 에 보물 T 가 있어야 한다");
+            List<Level> built = new java.util.ArrayList<>();
+            java.util.Set<String> names = new java.util.HashSet<>();
+            for (Object o : raw) {
+                if (!(o instanceof Map<?, ?> vm)) throw new IllegalArgumentException(id + ": variants 항목은 JSON 객체여야 한다");
+                String name = str((Map<String, Object>) vm, "name");
+                if (!names.add(name)) throw new IllegalArgumentException(id + ": 변형 이름 '" + name + "' 이 겹친다");
+                Map<String, Object> merged = new java.util.LinkedHashMap<>(m);
+                merged.remove("variants");
+                for (Map.Entry<?, ?> e : vm.entrySet()) {
+                    String key = String.valueOf(e.getKey());
+                    if (key.equals("name")) continue;
+                    if (!VARIANT_KEYS.contains(key)) throw new IllegalArgumentException(id + ": 변형 '" + name + "' 에 덮어쓸 수 없는 칸 " + key);
+                    merged.put(key, e.getValue());
+                }
+                Level v = parse(merged, false).named(name);
+                if (v.treasure == null) throw new IllegalArgumentException(id + ": 변형 '" + name + "' map 에 보물 T 가 없다");
+                built.add(v);
+            }
+            variants = java.util.Collections.unmodifiableList(built);
+        }
+        return new Level(id, title, wall, start, dir, exit, limit, world, treasure, timeMs, maxLines, uses, sight, api, variants, null);
+    }
+
+    private Level named(String name) {
+        return new Level(id, title, wall, start, startDir, exit, turnLimit, world, treasure, timeLimitMs, maxLines, usesConcepts, sight,
+                api, List.of(), name);
     }
 
     private static Pos unique(String id, Pos old, Pos now, String ch) {

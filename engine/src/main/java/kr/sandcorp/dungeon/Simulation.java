@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.function.Supplier;
 
 /** 단계 + 학생 코드 → Trace. 한 번 쓰고 버린다. */
 public final class Simulation {
@@ -151,16 +152,25 @@ public final class Simulation {
         return run(level, student, null);
     }
 
+    /** 학생 인스턴스 하나를 모든 판에 다시 쓴다(필드 값이 판 사이에 남는다). 변형이 있는 단계는 판마다 새로 만드는 {@link Supplier} 쪽을 쓴다. */
+    public static Trace run(Level level, Adventure student, String source) {
+        return run(level, () -> student, source);
+    }
+
     /**
      * 학생 코드는 따로 만든 스레드에서 돌고, level.timeLimitMs 안에 끝나지 않으면 timeout 으로 끝낸다.
      * JVM 은 돌고 있는 스레드를 죽일 수 없어 멈추지 않는 코드의 스레드는 낮은 우선순위 데몬으로 버려 둔다
      * (브라우저 실행기는 Worker 를 끊는다).
+     * <p>세계 변형이 있으면 같은 코드를 기본 판 뒤에 변형 판마다 한 번씩 더 돌린다({@code factory} 가 판마다 새 인스턴스를 준다 —
+     * 컴파일은 한 번이다). 판정은 {@link #judge}.
      */
-    public static Trace run(Level level, Adventure student, String source) {
+    public static Trace run(Level level, Supplier<? extends Adventure> factory, String source) {
+        return runWorlds(level, source, w -> runThreaded(w, factory));
+    }
+
+    private static Simulation runThreaded(Level level, Supplier<? extends Adventure> factory) {
         Simulation sim = new Simulation(level);
-        student.attach(new Hero(sim));
-        sim.student = student;
-        Thread t = new Thread(() -> sim.execute(student), "student-code");
+        Thread t = new Thread(() -> sim.execute(factory), "student-code");
         t.setDaemon(true);
         t.setPriority(1); // Thread.MIN_PRIORITY (TeaVM 의 Thread 에는 상수가 없다)
         t.start();
@@ -170,12 +180,28 @@ public final class Simulation {
             Thread.currentThread().interrupt();
         }
         sim.finishIfOpen(Trace.End.TIMEOUT, "너무 오래 걸렸다 (실행 시간 " + level.timeLimitMs + "ms 초과)");
-        return sim.judge(source);
+        return sim;
     }
 
-    /** 학생 코드를 이 스레드에서 끝까지 돌리고 끝난 이유를 기록한다. */
-    private void execute(Adventure student) {
+    /**
+     * 기본 판을 돌리고, 기본 판에서 보물 별 조건(보물을 밟고 탈출)을 채웠을 때만 변형 판을 돌려 보물을 줍는지 본다
+     * (기본 판에서 이미 놓쳤으면 변형을 돌려도 결과가 같다 — 멈추지 않는 코드가 판 수만큼 시간을 쓰지 않게).
+     */
+    private static Trace runWorlds(Level level, String source, java.util.function.Function<Level, Simulation> runner) {
+        Simulation base = runner.apply(level);
+        List<String> missed = new ArrayList<>();
+        if (!level.variants.isEmpty() && base.treasureEarned()) {
+            for (Level v : level.variants) if (!runner.apply(v).treasureTaken()) missed.add(v.variantName);
+        }
+        return base.judge(source, missed);
+    }
+
+    /** 학생 코드를 이 스레드에서 끝까지 돌리고 끝난 이유를 기록한다. 학생 인스턴스를 만드는 일(필드 초기화)도 이 안이다. */
+    private void execute(Supplier<? extends Adventure> factory) {
         try {
+            Adventure student = factory.get();
+            student.attach(new Hero(this));
+            this.student = student;
             dispatchEvents(false, false);
             student.run();
             finishIfOpen(Trace.End.FAILED, "출구에 닿기 전에 코드가 끝났다");
@@ -196,11 +222,16 @@ public final class Simulation {
     }
 
     public static Trace runInline(Level level, Adventure student, String source) {
-        Simulation sim = new Simulation(level);
-        student.attach(new Hero(sim));
-        sim.student = student;
-        sim.execute(student);
-        return sim.judge(source);
+        return runInline(level, () -> student, source);
+    }
+
+    /** {@link #run(Level, Supplier, String)} 의 스레드 없는 판. 브라우저 실행기는 학생 클래스를 한 번 컴파일하고 판마다 {@code new} 한다. */
+    public static Trace runInline(Level level, Supplier<? extends Adventure> factory, String source) {
+        return runWorlds(level, source, w -> {
+            Simulation sim = new Simulation(w);
+            sim.execute(factory);
+            return sim;
+        });
     }
 
     /** 행동 하나. 잠금 안에서 세계를 나아가게 하고, 잠금 밖에서 이벤트 핸들러를 부른다(핸들러가 멈추지 않아도 시간 한도가 끊을 수 있게). */
@@ -307,7 +338,7 @@ public final class Simulation {
     }
 
     /** 끝난 뒤 별을 판정한다. 버려진 학생 스레드가 더는 trace 를 못 바꾸게 잠근 채 한다. */
-    private synchronized Trace judge(String source) {
+    private synchronized Trace judge(String source, List<String> missedWorlds) {
         over = true;
         boolean escaped = trace.end == Trace.End.ESCAPED;
         setStar(Trace.Star.ESCAPE, escaped, switch (trace.end) {
@@ -316,8 +347,10 @@ public final class Simulation {
             default -> "출구에 닿으면 ⭐ 하나 더";
         });
         if (level.treasure != null) {
-            setStar(Trace.Star.TREASURE, escaped && gotTreasure,
-                    "보물을 밟고 출구에 닿으면 ⭐ 하나 더");
+            trace.missedWorlds.addAll(missedWorlds);
+            setStar(Trace.Star.TREASURE, escaped && gotTreasure && missedWorlds.isEmpty(),
+                    missedWorlds.isEmpty() ? "보물을 밟고 출구에 닿으면 ⭐ 하나 더"
+                            : "다른 판(" + String.join("·", missedWorlds) + ")에서는 보물을 못 주웠다 — 모든 판에서 보물을 주우면 ⭐ 하나 더");
         }
         if (level.hasCodeStar() && source != null) judgeCode(source, escaped);
         return trace;
@@ -342,6 +375,18 @@ public final class Simulation {
         String reason = c == null ? "코드를 읽지 못했다 — 문법을 고치고 " + how + " ⭐ 하나 더"
                 : escaped ? how + " ⭐ 하나 더" : "출구에 닿은 뒤 " + how + " ⭐ 하나 더";
         setStar(Trace.Star.CODE, escaped && (linesOk || usesOk), reason);
+    }
+
+    /** 기본 판 판정: 탈출했고 보물을 주웠나(변형 판을 돌려 볼 값어치가 있나). 끝난 판을 잠가 버려진 학생 스레드가 더는 바꾸지 못하게 한다. */
+    private synchronized boolean treasureEarned() {
+        over = true;
+        return trace.end == Trace.End.ESCAPED && gotTreasure;
+    }
+
+    /** 이 판에서 보물을 주웠나(탈출은 따지지 않는다). */
+    private synchronized boolean treasureTaken() {
+        over = true;
+        return gotTreasure;
     }
 
     private void setStar(Trace.Star star, boolean earned, String missedReason) {

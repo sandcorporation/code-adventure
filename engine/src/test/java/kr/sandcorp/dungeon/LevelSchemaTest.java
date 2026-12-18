@@ -19,15 +19,18 @@ import org.junit.jupiter.params.provider.MethodSource;
 /**
  * levels/level.schema.json(정본)으로 모든 단계 파일을 검사한다. 모르는 칸은 실패.
  * 검사기는 이 스키마가 쓰는 JSON Schema 부분집합만 안다: type·enum·const·oneOf·properties·required·
- * additionalProperties·items·minItems·maxItems·minProperties·minimum·minLength·pattern.
+ * additionalProperties·items·$ref(`#/properties/…` 꼴)·minItems·maxItems·minProperties·minimum·minLength·pattern.
  */
 class LevelSchemaTest {
     private static final Path LEVELS = Path.of(System.getProperty("levels.dir"));
     private static final Pattern CLASS_HEADER = Pattern.compile("\\bclass\\s+\\w+[^{]*\\{");
 
+    private static Map<String, Object> ROOT;
+
     @SuppressWarnings("unchecked")
     private static Map<String, Object> schema() throws IOException {
-        return (Map<String, Object>) Json.parse(Files.readString(LEVELS.resolve("level.schema.json")));
+        ROOT = (Map<String, Object>) Json.parse(Files.readString(LEVELS.resolve("level.schema.json")));
+        return ROOT;
     }
 
     static Stream<String> levelFiles() throws IOException {
@@ -79,6 +82,11 @@ class LevelSchemaTest {
 
     @SuppressWarnings("unchecked")
     private static void validate(Map<String, Object> s, Object v, String at, List<String> err) {
+        if (s.get("$ref") instanceof String ref) { // "#/properties/monsters" 꼴만 안다
+            Object target = ROOT;
+            for (String part : ref.substring(2).split("/")) target = ((Map<String, Object>) target).get(part);
+            s = (Map<String, Object>) target;
+        }
         if (s.containsKey("const") && !s.get("const").equals(v)) err.add(at + " 은 " + s.get("const") + " 이어야 한다");
         if (s.get("enum") instanceof List<?> e && !e.contains(v)) err.add(at + " 은 " + e + " 중 하나여야 한다 (" + v + ")");
         if (s.containsKey("type") && !typeOk(s.get("type"), v)) {

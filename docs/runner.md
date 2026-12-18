@@ -45,7 +45,7 @@ sequenceDiagram
 - 자산 `web/public/teavm/`(gitignore): `npm run prepare:runner` 가 teavm-javac 산출물을 받아 SHA-256 으로 확인하고(받는 곳은 teavm.org 하나, 해시·판은 `scripts/runner-version.json`), 엔진 소스 묶음 `engine-sources.json` 을 만든다. `npm run build` 앞에서 저절로 돈다.
 - 컴파일마다 엔진 소스 + 학생 소스 + 진입점(`RunnerMain`, 단계 JSON 이 문자열로 박힘)을 javac 로 컴파일하고 TeaVM 으로 wasm 을 만든다. wasm 의 stdout 한 줄이 Trace JSON 이다.
 - 엔진 소스 중 브라우저에 없는 것은 `engine/src/browser/java/` 의 대역이 같은 경로를 덮는다: `JvmLines`(호출 스택 줄 번호 → 늘 -1), `Concepts`(JavaParser 가 브라우저에 없다).
-- 브라우저는 `Simulation.runInline`(스레드 없음)을 부른다.
+- 브라우저는 `Simulation.runInline`(스레드 없음)을 부른다. 진입점은 학생 클래스를 `() -> new <이름>()` 공급자로 넘긴다 — 세계 변형(`docs/level-format.md`)이 있는 단계는 같은 wasm 안에서 기본 판 뒤에 변형 판마다 새 인스턴스로 다시 돌 뿐 컴파일은 한 번이다.
 - 줄 번호: 스택에서 못 읽으니 컴파일 전에 `instrument.ts` 가 `<이름>.step()` · `turn` · `turnLeft` · `turnRight` 호출을 `Hero.at(<줄>, hero).step()` 으로 고친다(받는 쪽이 `h` 같은 다른 이름이어도 같고, 모험가가 아니면 `Hero.at` 이 그대로 돌려준다)(주석·문자열 안은 그대로, 줄바꿈은 안 늘린다). 모험가면 다음 행동 한 번의 줄을 기억한다. 줄은 `compile` 에 넘긴 소스 기준(첫 줄 = 1, 컴파일 오류 줄과 같다)이고 메서드·이벤트 핸들러 안의 호출도 같다. 받는 쪽이 `a.b` 꼴 이름이 아닌 식(`get(x).step()`)이면 -1 이다.
 - 코드 별: 진입점이 학생이 쓴 원문(줄 번호를 넣기 전)을 `runInline` 에 문자열로 넘기고, 브라우저용 `Concepts` 대역이 낱말 분석기 `LexConcepts`(JDK 만)로 개념·줄 수를 읽는다. JVM 은 JavaParser(`Concepts`). 두 분석기가 같은 답을 내는지는 `ConceptsParityTest`(모든 단계 답안 + 주석·문자열·do-while·switch 식·람다 같은 까다로운 조각)가 보고, Trace 의 별 전체는 아래 계약 시험이 비교한다.
 
