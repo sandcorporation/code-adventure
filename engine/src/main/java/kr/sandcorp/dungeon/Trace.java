@@ -72,6 +72,8 @@ public final class Trace {
     public End end;
     public String message;
     public final StarState[] stars = {StarState.PENDING, StarState.PENDING, StarState.PENDING};
+    /** 놓친 별의 빠진 이유 한 줄. 놓치지 않은 별은 null. */
+    public final String[] starReasons = new String[3];
 
     Trace(String levelId) {
         this.levelId = levelId;
@@ -108,7 +110,19 @@ public final class Trace {
             if (s.ordinal() > 0) b.append(',');
             b.append(Json.quote(s.json)).append(':').append(Json.quote(stars[s.ordinal()].name().toLowerCase()));
         }
+        b.append("},\"missed\":{");
+        boolean first = true;
+        for (Star s : Star.values()) {
+            if (starReasons[s.ordinal()] == null) continue;
+            if (!first) b.append(',');
+            first = false;
+            b.append(Json.quote(s.json)).append(':').append(Json.quote(starReasons[s.ordinal()]));
+        }
         return b.append("}}").toString();
+    }
+
+    public String starReason(Star s) {
+        return starReasons[s.ordinal()];
     }
 
     private static String pos(Pos p) {

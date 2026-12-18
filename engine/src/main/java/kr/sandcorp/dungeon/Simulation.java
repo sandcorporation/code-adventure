@@ -17,6 +17,7 @@ public final class Simulation {
     private Pos pos;
     private Dir dir;
     private boolean over;
+    private boolean gotTreasure;
 
     private Simulation(Level level) {
         this.level = level;
@@ -62,25 +63,46 @@ public final class Simulation {
         return level.isWall(p) || level.world.isClosedDoor(p, t);
     }
 
+    /** 소스를 모르면 코드 별은 판정하지 않는다(pending). */
     public static Trace run(Level level, Adventure student) {
-        Simulation sim = new Simulation(level);
-        student.attach(new Hero(sim));
-        try {
-            student.run();
-            if (sim.trace.end == null) sim.finish(Trace.End.FAILED, "출구에 닿기 전에 코드가 끝났다");
-        } catch (Stop stop) {
-            // 탈출 또는 턴 한도로 끝남. 이유는 이미 기록됨
-        } catch (Throwable t) {
-            sim.finish(Trace.End.EXCEPTION, t.getClass().getSimpleName() + (t.getMessage() == null ? "" : ": " + t.getMessage()));
-        }
-        sim.judgeStars();
-        return sim.trace;
+        return run(level, student, null);
     }
 
-    void act(String action, int line) {
+    /**
+     * 학생 코드는 따로 만든 스레드에서 돌고, level.timeLimitMs 안에 끝나지 않으면 timeout 으로 끝낸다.
+     * JVM 은 돌고 있는 스레드를 죽일 수 없어 멈추지 않는 코드의 스레드는 낮은 우선순위 데몬으로 버려 둔다
+     * (브라우저 실행기는 Worker 를 끊는다).
+     */
+    public static Trace run(Level level, Adventure student, String source) {
+        Simulation sim = new Simulation(level);
+        student.attach(new Hero(sim));
+        Thread t = new Thread(() -> {
+            try {
+                student.run();
+                sim.finishIfOpen(Trace.End.FAILED, "출구에 닿기 전에 코드가 끝났다");
+            } catch (Stop stop) {
+                // 탈출 또는 턴 한도로 끝남. 이유는 이미 기록됨
+            } catch (Throwable e) {
+                sim.finishIfOpen(Trace.End.EXCEPTION,
+                        e.getClass().getSimpleName() + (e.getMessage() == null ? "" : ": " + e.getMessage()));
+            }
+        }, "student-code");
+        t.setDaemon(true);
+        t.setPriority(Thread.MIN_PRIORITY);
+        t.start();
+        try {
+            t.join(level.timeLimitMs);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
+        sim.finishIfOpen(Trace.End.TIMEOUT, "너무 오래 걸렸다 (실행 시간 " + level.timeLimitMs + "ms 초과)");
+        return sim.judge(source);
+    }
+
+    synchronized void act(String action, int line) {
         if (over) throw new Stop();
         if (trace.turns.size() >= level.turnLimit) {
-            finish(Trace.End.TIMEOUT, "턴 한도 " + level.turnLimit + " 를 넘었다");
+            finish(Trace.End.TIMEOUT, "너무 오래 걸렸다 (턴 한도 " + level.turnLimit + " 초과)");
             throw new Stop();
         }
         int t = trace.turns.size();
@@ -103,6 +125,7 @@ public final class Simulation {
         changes = new ArrayList<>(changes);
         String hit = advanceWorld(t, before, changes);
         trace.turns.add(new Trace.Turn(t + 1, line, action, pos, dir, changes));
+        if (pos.equals(level.treasure)) gotTreasure = true;
         if (hit != null) {
             finish(Trace.End.FAILED, hit);
             throw new Stop();
@@ -157,15 +180,56 @@ public final class Simulation {
         return List.of(c);
     }
 
+    private synchronized void finishIfOpen(Trace.End end, String message) {
+        if (!over) finish(end, message);
+    }
+
     private void finish(Trace.End end, String message) {
         over = true;
         trace.end = end;
         trace.message = message;
     }
 
-    /** 이 티켓에서는 탈출 별만 판정한다. 보물·코드 별은 자리만(PENDING). */
-    private void judgeStars() {
-        trace.stars[Trace.Star.ESCAPE.ordinal()] =
-                trace.end == Trace.End.ESCAPED ? Trace.StarState.EARNED : Trace.StarState.MISSED;
+    /** 끝난 뒤 별을 판정한다. 버려진 학생 스레드가 더는 trace 를 못 바꾸게 잠근 채 한다. */
+    private synchronized Trace judge(String source) {
+        over = true;
+        boolean escaped = trace.end == Trace.End.ESCAPED;
+        setStar(Trace.Star.ESCAPE, escaped, switch (trace.end) {
+            case TIMEOUT -> "너무 오래 걸렸다 — 더 적은 턴으로 출구에 닿으면 ⭐ 하나 더";
+            case EXCEPTION -> "코드에서 예외가 나서 멈췄다 — 고쳐서 출구에 닿으면 ⭐ 하나 더";
+            default -> "출구에 닿으면 ⭐ 하나 더";
+        });
+        if (level.treasure != null) {
+            setStar(Trace.Star.TREASURE, escaped && gotTreasure,
+                    "보물을 밟고 출구에 닿으면 ⭐ 하나 더");
+        }
+        if (level.hasCodeStar() && source != null) judgeCode(source, escaped);
+        return trace;
+    }
+
+    private void judgeCode(String source, boolean escaped) {
+        Concepts c = Concepts.analyze(source);
+        boolean linesOk = false;
+        boolean usesOk = false;
+        if (c != null) {
+            linesOk = level.maxLines >= 0 && c.lines <= level.maxLines;
+            usesOk = !level.usesConcepts.isEmpty() && c.used.containsAll(level.usesConcepts);
+        }
+        String how;
+        if (level.maxLines >= 0 && !level.usesConcepts.isEmpty()) {
+            how = level.maxLines + "줄 이하로 줄이거나 " + String.join("·", level.usesConcepts) + " 를 쓰면";
+        } else if (level.maxLines >= 0) {
+            how = level.maxLines + "줄 이하로 줄이면";
+        } else {
+            how = String.join("·", level.usesConcepts) + " 를 쓰면";
+        }
+        String reason = c == null ? "코드를 읽지 못했다 — 문법을 고치고 " + how + " ⭐ 하나 더"
+                : escaped ? how + " ⭐ 하나 더" : "출구에 닿은 뒤 " + how + " ⭐ 하나 더";
+        setStar(Trace.Star.CODE, escaped && (linesOk || usesOk), reason);
+    }
+
+    private void setStar(Trace.Star star, boolean earned, String missedReason) {
+        trace.stars[star.ordinal()] = earned ? Trace.StarState.EARNED : Trace.StarState.MISSED;
+        trace.starReasons[star.ordinal()] = earned ? null : missedReason;
     }
 }

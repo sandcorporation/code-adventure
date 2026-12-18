@@ -15,8 +15,16 @@ public final class Level {
     public final Pos exit;
     public final int turnLimit;
     public final World world;
+    /** 보물 칸(없으면 null). 있으면 보물 별을 판정한다. */
+    public final Pos treasure;
+    /** 실행 시간 한도(ms). 넘으면 timeout. */
+    public final long timeLimitMs;
+    /** 코드 별 조건: 줄 수 한도(없으면 -1)와 써야 할 개념(없으면 빈 목록). 둘 다 없으면 코드 별은 자리만. */
+    public final int maxLines;
+    public final List<String> usesConcepts;
 
-    private Level(String id, String title, boolean[][] wall, Pos start, Dir startDir, Pos exit, int turnLimit, World world) {
+    private Level(String id, String title, boolean[][] wall, Pos start, Dir startDir, Pos exit, int turnLimit,
+            World world, Pos treasure, long timeLimitMs, int maxLines, List<String> usesConcepts) {
         this.id = id;
         this.title = title;
         this.height = wall.length;
@@ -27,6 +35,14 @@ public final class Level {
         this.exit = exit;
         this.turnLimit = turnLimit;
         this.world = world;
+        this.treasure = treasure;
+        this.timeLimitMs = timeLimitMs;
+        this.maxLines = maxLines;
+        this.usesConcepts = usesConcepts;
+    }
+
+    public boolean hasCodeStar() {
+        return maxLines >= 0 || !usesConcepts.isEmpty();
     }
 
     /** 지도 밖은 벽이다. */
@@ -48,6 +64,7 @@ public final class Level {
         boolean[][] wall = new boolean[rows.size()][w];
         Pos start = null;
         Pos exit = null;
+        Pos treasure = null;
         for (int y = 0; y < rows.size(); y++) {
             String row = (String) rows.get(y);
             if (row.length() != w) throw new IllegalArgumentException(id + ": map " + (y + 1) + "번째 줄 길이가 다르다");
@@ -57,6 +74,7 @@ public final class Level {
                     case '#' -> wall[y][x] = true;
                     case '.' -> { }
                     case 'S' -> start = unique(id, start, new Pos(x, y), "S");
+                    case 'T' -> treasure = unique(id, treasure, new Pos(x, y), "T");
                     case 'E' -> exit = unique(id, exit, new Pos(x, y), "E");
                     default -> throw new IllegalArgumentException(id + ": map 에 알 수 없는 글자 '" + c + "'");
                 }
@@ -67,7 +85,14 @@ public final class Level {
         Dir dir = Dir.valueOf(m.get("heroDir") instanceof String d ? d : "E");
         int limit = m.get("turnLimit") instanceof Long n ? n.intValue() : 100;
         World world = World.parse(id, m, p -> p.x() < 0 || p.y() < 0 || p.y() >= wall.length || p.x() >= w || wall[p.y()][p.x()]);
-        return new Level(id, title, wall, start, dir, exit, limit, world);
+        long timeMs = m.get("timeLimitMs") instanceof Long n ? n : 2000L;
+        int maxLines = -1;
+        List<String> uses = List.of();
+        if (m.get("stars") instanceof Map<?, ?> stars && stars.get("code") instanceof Map<?, ?> code) {
+            if (code.get("maxLines") instanceof Long n) maxLines = n.intValue();
+            if (code.get("uses") instanceof List<?> l) uses = l.stream().map(String::valueOf).toList();
+        }
+        return new Level(id, title, wall, start, dir, exit, limit, world, treasure, timeMs, maxLines, uses);
     }
 
     private static Pos unique(String id, Pos old, Pos now, String ch) {

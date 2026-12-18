@@ -21,7 +21,8 @@
     }
   ],
   "end": { "reason": "escaped", "turns": 5, "message": null },
-  "stars": { "escape": "earned", "treasure": "pending", "code": "pending" }
+  "stars": { "escape": "earned", "treasure": "pending", "code": "missed" },
+  "missed": { "code": "4줄 이하로 줄이면 ⭐ 하나 더" }
 }
 ```
 
@@ -35,10 +36,11 @@
 | `turns[].action` | `step` · `turnLeft` · `turnRight` |
 | `turns[].hero` | 이 턴이 끝난 뒤 모험가의 칸 `x`(오른쪽 +)·`y`(아래쪽 +)와 방향 `N`·`E`·`S`·`W` |
 | `turns[].changes[]` | 세계 변화. `type` 별 칸이 다르다 |
-| `end.reason` | `escaped` 탈출 · `failed` 출구에 못 닿고 코드가 끝남 또는 몬스터·함정·문에 닿음(`message` 에 이유) · `timeout` 턴 한도 초과 · `exception` 학생 코드 예외 |
+| `end.reason` | `escaped` 탈출 · `failed` 출구에 못 닿고 코드가 끝남 또는 몬스터·함정·문에 닿음(`message` 에 이유) · `timeout` 턴 한도 또는 실행 시간 한도 초과 · `exception` 학생 코드 예외 |
 | `end.turns` | 쓴 턴 수 |
-| `end.message` | 사람이 읽을 보충(없으면 `null`) |
+| `end.message` | 사람이 읽을 보충(없으면 `null`). `timeout` 은 「너무 오래 걸렸다 …」 |
 | `stars` | 별마다 `earned` 받음 · `missed` 놓침 · `pending` 판정 규칙이 아직 없는 자리 |
+| `missed` | 놓친(`missed`) 별마다 빠진 이유 한 줄. 놓치지 않은 별은 없다 |
 
 `changes[].type`:
 
@@ -54,4 +56,4 @@
 
 세계 변화는 모험가 자신의 변화(`move`·`blocked`·`turn`) 뒤에 이어 담긴다.
 
-벽 시간 한도(무한 루프로 `hero` 를 안 부르는 경우)는 실행기가 끊는다 — Trace 가 아니라 실행기 계약의 몫이다(뒤 티켓).
+실행 시간 한도는 엔진이 JVM 실행에서 직접 건다(`Simulation.run`, 단계의 `timeLimitMs`). 브라우저 실행기는 Worker 를 끊어 같은 `timeout` 으로 끝낸다(뒤 티켓).

@@ -30,8 +30,8 @@ class LevelsTest {
     private static Trace run(String id, String kind) throws Exception {
         Level level = Level.parse(Files.readString(LEVELS.resolve(id + ".json")));
         assertEquals(id, level.id, "파일 이름과 id 가 다르다");
-        Adventure student = JavaSource.load(Files.readString(LEVELS.resolve(id + "." + kind + ".java")));
-        return Simulation.run(level, student);
+        String source = Files.readString(LEVELS.resolve(id + "." + kind + ".java"));
+        return Simulation.run(level, JavaSource.load(source), source);
     }
 
     @ParameterizedTest(name = "{0} 모범 답안은 3별")
@@ -40,8 +40,7 @@ class LevelsTest {
         Trace t = run(id, "solution");
         assertEquals(Trace.End.ESCAPED, t.end, t.message);
         assertEquals(Trace.StarState.EARNED, t.star(Trace.Star.ESCAPE));
-        // 판정 규칙이 아직 없는 별(PENDING)은 자리만 있다. 놓친 별(MISSED)이 없어야 3별이다.
-        assertEquals(0, t.missedStars(), t.toJson());
+        assertEquals(3, t.earnedStars(), t.toJson());
     }
 
     @ParameterizedTest(name = "{0} 순진한 풀이는 2별 이하")

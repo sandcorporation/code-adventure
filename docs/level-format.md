@@ -26,11 +26,12 @@
 | 칸 | 뜻 |
 |---|---|
 | `id` | 파일 이름 `level-NNN` 과 같아야 한다 |
-| `map` | 줄마다 같은 길이. `#` 벽 · `.` 바닥 · `S` 모험가 시작(하나) · `E` 출구(하나). 지도 밖은 벽 |
+| `map` | 줄마다 같은 길이. `#` 벽 · `.` 바닥 · `S` 모험가 시작(하나) · `E` 출구(하나) · `T` 보물(없거나 하나). 지도 밖은 벽 |
 | `heroDir` | 시작 방향 `N`·`E`·`S`·`W` (기본 `E`) |
 | `turnLimit` | 턴 한도. 넘으면 `timeout` (기본 100) |
 | `monsters` · `doors` · `traps` | 움직이는 것들. 아래 「몬스터·문·함정」 (없으면 빈 단계) |
-| `stars` | 별 조건. 지금은 `escape` 만 판정한다. `null` 은 자리만 |
+| `timeLimitMs` | 실행 시간 한도(밀리초, 기본 2000). 넘으면 `timeout` (`while(true) {}` 처럼 `hero` 를 안 부르는 코드도) |
+| `stars` | 별 조건. 탈출은 늘 판정. 보물 별은 지도에 `T` 가 있으면 판정(보물 칸을 밟고 탈출). 코드 별은 `code` 가 `{"maxLines": N}`(`run()` 안 코드 줄 수 N 이하) 또는 `{"uses": ["for"]}`(개념을 쓴다) — 둘 다 적으면 하나만 맞아도 받는다. `null` 은 자리만(`pending`) |
 | `startCode` · `visible` · `api` | 편집기가 쓴다(뒤 티켓). 엔진은 읽지 않는다 |
 
 ## 몬스터·문·함정
@@ -72,3 +73,7 @@ public class Solution extends Adventure {
 ```
 
 `hero` 의 메서드: `step()` 한 칸 앞(벽·닫힌 문이면 제자리에서 한 턴) · `turnLeft()` · `turnRight()` — 한 번 부르면 한 턴이다. `isBlocked()` 는 앞 칸이 벽이거나 닫힌 문이면 `true`, 턴을 쓰지 않는다.
+
+## 코드 별의 개념 이름
+
+`for` `foreach` `while` `do` `if` `else` `switch` `method`(run 밖 메서드 정의) `variable`(지역 변수) `array` `return`(값 반환) `lambda` `class`(클래스 추가). 소스를 구문 분석해 판정하므로 주석·문자열 속 낱말은 세지 않는다. 줄 수는 빈 줄·주석만 있는 줄·`run()` 바깥 `{ }` 를 뺀 코드 줄이다.
