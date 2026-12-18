@@ -16,7 +16,7 @@ warmUp?()                                              // 화면이 뜨는 동�
 
 ## TeaVM 구현의 속
 
-- 자산 `web/public/teavm/`(gitignore): `npm run prepare:runner` 가 teavm-javac 산출물을 받아 SHA-256 으로 확인하고(`scripts/prepare-runner.mjs`에 고정), 엔진 소스 묶음 `engine-sources.json` 을 만든다. `npm run build` 앞에서 저절로 돈다.
+- 자산 `web/public/teavm/`(gitignore): `npm run prepare:runner` 가 teavm-javac 산출물을 받아 SHA-256 으로 확인하고(`scripts/prepare-runner.mjs`에 고정, 판은 `scripts/runner-version.json`), 엔진 소스 묶음 `engine-sources.json` 을 만든다. `npm run build` 앞에서 저절로 돈다.
 - 컴파일마다 엔진 소스 + 학생 소스 + 진입점(`RunnerMain`, 단계 JSON 이 문자열로 박힘)을 javac 로 컴파일하고 TeaVM 으로 wasm 을 만든다. wasm 의 stdout 한 줄이 Trace JSON 이다.
 - 엔진 소스 중 브라우저에 없는 것은 `engine/src/browser/java/` 의 대역이 같은 경로를 덮는다: `JvmLines`(호출 스택 줄 번호 → 늘 -1), `Concepts`(JavaParser 가 브라우저에 없다).
 - 브라우저는 `Simulation.runInline`(스레드 없음)을 부른다.

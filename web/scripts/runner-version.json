@@ -1,0 +1,6 @@
+{
+  "_": "실행기에 실린 teavm-javac 산출물의 판. 받는 주소(prepare-runner.mjs)와 설치 묶음의 소스(scripts/install/stage.mjs)가 이 파일 하나에서 읽는다. 판을 올리면 prepare-runner.mjs 의 파일 해시도 같이 바꾼다.",
+  "playground": "4",
+  "teavmJavacCommit": "b89345ad7448692ca06fc5e77dfef96eccdbea88",
+  "sourceTarSha256": "7eb5e20536a617a7e962e434df4e895eabb1add70e85a0c5ebcb52f4c1fc422d"
+}

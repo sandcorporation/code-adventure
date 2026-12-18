@@ -9,12 +9,14 @@ const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, "..", "..");
 const out = join(here, "..", "public", "teavm");
 // 위쪽 주소는 같은 이름으로 내용이 바뀐 적이 있어(CI 에서 해시가 달랐다) 우리 릴리스 사본을 먼저 쓰고, 해시가 맞는 쪽만 받아들인다.
+// 판은 runner-version.json 하나에서 읽는다(설치 묶음의 소스 묶음도 같은 판).
+const { playground } = JSON.parse(readFileSync(join(here, "runner-version.json"), "utf8"));
 const BASES = [
-  "https://github.com/sandcorporation/code-adventure/releases/download/teavm-playground-4/",
-  "https://teavm.org/playground/4/",
+  `https://github.com/sandcorporation/code-adventure/releases/download/teavm-playground-${playground}/`,
+  `https://teavm.org/playground/${playground}/`,
 ];
 
-// teavm-javac 공개 산출물(playground/4, 2026-12-18 받음). 판을 올리면 해시를 같이 바꾼다.
+// teavm-javac 공개 산출물(판은 runner-version.json, 2026-12-18 받음). 판을 올리면 해시를 같이 바꾼다.
 const FILES = {
   "compiler.wasm": "f266a67498ca3ac190be2c447e509ca132494feac5061c4c7e8ddc8fc12c6cbd",
   "compiler.wasm-runtime.js": "82975b5e1ee8b97e563974b7906578892a12b1d6c9d7666b93e808884c7ecf91",

@@ -3,10 +3,13 @@ import assert from "node:assert/strict";
 import { readFileSync, readdirSync, existsSync } from "node:fs";
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join, dirname } from "node:path";
+import { join, dirname, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { test } from "node:test";
+import { createHash } from "node:crypto";
+import { gunzipSync } from "node:zlib";
 import { write } from "./third-party.mjs";
+import { stage } from "./stage.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const out = mkdtempSync(join(tmpdir(), "third-party-"));
@@ -49,9 +52,44 @@ test("에셋 팩이 모두 있고 라이선스 전문 파일이 나간다", () =
   for (const f of ["kaykit-dungeon.txt", "Apache-2.0.txt", "GPL-2.0-with-Classpath-Exception.txt", "MIT-three.js.txt"]) assert.ok(existsSync(join(out, "licenses", f)), `licenses/${f} 가 안 나간다`);
 });
 
-test("javac 고지와 소스 제공 안내 문서가 있다", () => {
-  for (const f of ["docs/install.md", "docs/SOURCE-OFFER.md", "docs/javac-notice.md"]) assert.ok(existsSync(join(root, f)), `${f} 가 없다`);
-  const offer = readFileSync(join(root, "docs", "SOURCE-OFFER.md"), "utf8");
-  assert.match(offer, /openjdk/i);
-  assert.match(offer, /teavm-playground-4/);
+const bundle = mkdtempSync(join(tmpdir(), "bundle-"));
+await stage(bundle, "v0.0.0-test", "example.invalid/dungeon");
+const walk = (d, base = d) => readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(join(d, e.name), base) : [relative(base, join(d, e.name))]));
+const files = walk(bundle);
+
+test("고지문이 가리키는 경로가 설치 묶음 안에 실제로 있다", () => {
+  for (const doc of ["javac-notice.md", "SOURCE-OFFER.md", "THIRD-PARTY-LICENSES.md"]) {
+    const text = readFileSync(join(bundle, doc), "utf8");
+    const paths = [...text.matchAll(/`([^`\s]+)`/g)].map((m) => m[1]).filter((t) => /\/|\.(md|txt|gz)$/.test(t) && !t.startsWith("http") && !t.includes("<") && !/^(docs|web|engine|backend|levels|assets|scripts)\//.test(t));
+    for (const p of paths) assert.ok(files.includes(p) || files.some((f) => f.startsWith(p)), `${doc} 가 가리키는 ${p} 가 묶음에 없다`);
+  }
+  assert.ok(files.includes("javac-notice.md") && files.includes("source/teavm-javac-source.tar.gz"));
+});
+
+test("제3자 목록 파일은 하나다", () => {
+  assert.deepEqual(files.filter((f) => /third.?party/i.test(f.split("/").pop()) && !f.includes("/")), ["THIRD-PARTY-LICENSES.md"]);
+  assert.ok(!existsSync(join(root, "THIRD-PARTY.md")), "저장소에 옛 THIRD-PARTY.md 가 남아 있다");
+});
+
+test("소스 묶음의 판이 실행기가 쓰는 판과 같다", () => {
+  const v = JSON.parse(readFileSync(join(root, "web", "scripts", "runner-version.json"), "utf8"));
+  assert.match(readFileSync(join(bundle, "source", "VERSION.txt"), "utf8"), new RegExp(`teavm-javac ${v.teavmJavacCommit}\\n실행기 산출물 playground/${v.playground}\\n`));
+  const tar = gunzipSync(readFileSync(join(bundle, "source", "teavm-javac-source.tar.gz")));
+  assert.equal(createHash("sha256").update(tar).digest("hex"), v.sourceTarSha256);
+  assert.ok(tar.subarray(0, 2048).toString("latin1").includes(`teavm-javac-${v.teavmJavacCommit}/`), "소스의 커밋이 다르다");
+  // 판 번호를 다른 곳에 손으로 적지 않는다.
+  const runner = readFileSync(join(root, "web", "scripts", "prepare-runner.mjs"), "utf8");
+  assert.ok(!/playground[-/]\d/.test(runner), "prepare-runner.mjs 에 판이 손으로 적혀 있다");
+  for (const f of ["docs/SOURCE-OFFER.md", "docs/javac-notice.md", "licenses/components.json"]) assert.ok(!/playground[-/]\d/.test(readFileSync(join(root, f), "utf8")), `${f} 에 판이 적혀 있다`);
+});
+
+test("서면 제공 연락처는 brand.json 에서 읽고 저장소 릴리스·이슈 주소가 없다", () => {
+  const contact = JSON.parse(readFileSync(join(root, "brand.json"), "utf8")).sourceOfferContact;
+  assert.ok(contact);
+  assert.ok(readFileSync(join(bundle, "SOURCE-OFFER.md"), "utf8").includes(contact));
+  assert.ok(!readFileSync(join(root, "docs", "SOURCE-OFFER.md"), "utf8").includes(contact), "문서에 연락처 값이 박혀 있다");
+  for (const f of files.filter((f) => f.endsWith(".md") || f.endsWith(".txt") && f.startsWith("source/"))) {
+    const t = readFileSync(join(bundle, f), "utf8");
+    assert.ok(!t.includes("github.com/sandcorporation") && !/\/(releases|issues)\b/.test(t), `${f} 에 저장소 주소가 있다`);
+  }
 });
