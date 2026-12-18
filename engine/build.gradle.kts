@@ -32,3 +32,11 @@ tasks.register<JavaExec>("apiDocs") {
     mainClass = "kr.sandcorp.dungeon.ApiDocs"
     args(rootProject.file("docs/student-api.md").absolutePath)
 }
+
+// AI 플레이 시험: ./gradlew -q :engine:play --args='<단계 번호> <학생 코드 파일>'
+tasks.register<JavaExec>("play") {
+    classpath = sourceSets.main.get().runtimeClasspath
+    mainClass = "kr.sandcorp.dungeon.Play"
+    systemProperty("levels.dir", rootProject.file("levels").absolutePath)
+    workingDir = rootProject.projectDir
+}
