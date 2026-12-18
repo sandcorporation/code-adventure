@@ -4,13 +4,16 @@ GPL 2.0(+ Classpath Exception) 로 배포되는 구성 요소의 대응 소스 �
 
 ## 설치 묶음 안의 소스
 
-`source/teavm-javac-source.tar.gz` — 이 설치본의 `compiler.wasm` 을 만든 teavm-javac 소스. 판(커밋)과 해시는 `source/VERSION.txt`.
+- `source/openjdk-javac-source.tar.gz` — `compiler.wasm` 안 javac 본체(OpenJDK, GPL 2.0 + Classpath Exception)의 소스. `jdk.compiler`·`java.compiler`·`jdk.internal.opt`·`java.base` 의 jdk/internal/jmod 와 빌드 도구 make/langtools/tools.
+- `source/teavm-javac-source.tar.gz` — 이 설치본의 `compiler.wasm` 을 만든 teavm-javac 소스(감싼 코드).
+
+두 소스의 판(커밋)과 해시는 `source/VERSION.txt`.
 
 ## 그 밖의 소스
 
 | 무엇 | 어디서 |
 |---|---|
-| OpenJDK 소스(javac 포함) | https://github.com/openjdk/jdk (teavm-javac 의 `gradle.properties` 의 `jdk.revision` 커밋) |
+| OpenJDK 전체 소스 | https://github.com/openjdk/jdk25u (커밋은 `source/VERSION.txt` 의 openjdk 줄) |
 | teavm-javac | https://github.com/konsoletyper/teavm-javac |
 | TeaVM(옮김 도구) | https://github.com/konsoletyper/teavm |
 | 이미지의 Java 개발 환경(Eclipse Temurin JDK 21) | https://github.com/adoptium/temurin21-binaries · 소스 https://github.com/openjdk/jdk21u |

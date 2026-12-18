@@ -16,7 +16,7 @@ import org.junit.jupiter.api.Test;
 /** 저장소 전체에 걸린 규칙. 모듈 시험이 아니라서 루트 프로젝트에 둔다. */
 class RepoRulesTest {
     private static final Path ROOT = Path.of(System.getProperty("repo.root"));
-    private static final Set<String> SKIP_DIRS = Set.of(".git", ".gradle", "build", "node_modules", "dist", "vendor");
+    private static final Set<String> SKIP_DIRS = Set.of(".git", ".gradle", ".cache", "build", "node_modules", "dist", "vendor");
     // 제품 이름(가제)의 꼴들. 저장소 주소 sandcorporation/code-adventure 는 이름이 아니라 주소라서 먼저 걷어낸다.
     private static final Pattern REPO_SLUG = Pattern.compile("sandcorporation/code-adventure");
     private static final Pattern PRODUCT_NAME = Pattern.compile("code[\\s_-]*adventure|코드\\s*어드벤처", Pattern.CASE_INSENSITIVE);

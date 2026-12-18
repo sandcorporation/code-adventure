@@ -8,3 +8,4 @@ web/playwright-report
 backend/data
 docs
 .github
+.cache
