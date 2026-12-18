@@ -1,0 +1,63 @@
+name: debug-a4f2
+
+# 임시 진단(#62): 컴파일 오류 e2e 의 탭 죽음을 CI 에서 잡는다. 끝나면 지운다.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  crash:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: main }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21, cache: gradle }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: web/package-lock.json }
+      - uses: actions/cache@v4
+        with:
+          path: web/public/teavm
+          key: runner-${{ hashFiles('web/scripts/runner-version.json') }}
+      - run: npm ci && node scripts/prepare-runner.mjs
+        working-directory: web
+      - run: npx playwright install --with-deps chromium
+        working-directory: web
+      - name: 메모리 표본 시작
+        run: |
+          nohup bash -c 'while true; do echo "== $(date +%T.%N)"; free -m | sed -n 2p; ps -eo rss,pid,args --sort=-rss | head -5 | cut -c1-150; sleep 1; done' > /tmp/mem.log 2>&1 &
+          echo $! > /tmp/mem.pid
+      - name: 전체 시험(탭이 14번째에 죽던 때와 같은 자리) + 오류 경로 반복
+        working-directory: web
+        env:
+          DEBUG_A4F2: "1"
+          DEBUG: "pw:browser"
+          CI: "1"
+        run: |
+          set +e
+          npx playwright test --retries=0 --reporter=list 2>&1 | tee /tmp/e2e.log
+          echo "exit=${PIPESTATUS[0]}"
+      - name: 증거 모으기
+        if: always()
+        run: |
+          kill "$(cat /tmp/mem.pid)" || true
+          echo "### 진단 줄" >> "$GITHUB_STEP_SUMMARY"
+          grep -a "DEBUG-a4f2" /tmp/e2e.log | cut -c1-300 | head -120 >> "$GITHUB_STEP_SUMMARY" || true
+          echo "### 브라우저 stderr 의 이상 줄" >> "$GITHUB_STEP_SUMMARY"
+          grep -a -i -E "fatal|out of memory|oom|check failed|sigsegv|sigabrt|received signal|crash|killed" /tmp/e2e.log | grep -v "DEBUG-a4f2" | cut -c1-300 | sort | uniq -c | sort -rn | head -40 >> "$GITHUB_STEP_SUMMARY" || true
+          echo "### dmesg" >> "$GITHUB_STEP_SUMMARY"
+          sudo dmesg 2>&1 | grep -i -E "oom|killed process|out of memory" | tail -20 >> "$GITHUB_STEP_SUMMARY" || true
+          echo "### 메모리 최댓값(MemFree 가장 낮은 때)" >> "$GITHUB_STEP_SUMMARY"
+          grep -a "^Mem:" /tmp/mem.log | sort -k4 -n | head -3 >> "$GITHUB_STEP_SUMMARY" || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: debug-a4f2
+          path: |
+            /tmp/e2e.log
+            /tmp/mem.log
+            web/test-results
+          retention-days: 3
