@@ -25,7 +25,7 @@ warmUp?()                                              // 화면이 뜨는 동�
 
 ## 계약 시험
 
-`npm run test:runner`(`web/contract/runner-contract.test.ts`, 단위 시험 `npm test` 와 따로 — 엔진 클래스가 필요하다. 먼저 `./gradlew :engine:testClasses`): `levels/` 의 모든 단계의 모범 답안·순진한 풀이에서 TeaVM 의 Trace 가 JVM 의 Trace 와 같다(줄 번호까지 같다). 끝난 이유 넷(탈출·미도달·턴 한도·예외)과 컴파일 오류 줄도 비교한다. 새 실행기는 같은 시험을 통과해야 한다.
+`npm run test:runner`(`web/contract/` — `contract-suite.ts` 를 세 조각 파일이 나눠 나란히 돈다, 단위 시험 `npm test` 와 따로 — 엔진 클래스가 필요하다. 먼저 `./gradlew :engine:testClasses`): `levels/` 의 모든 단계의 모범 답안·순진한 풀이에서 TeaVM 의 Trace 가 JVM 의 Trace 와 같다(줄 번호까지 같다). 끝난 이유 넷(탈출·미도달·턴 한도·예외)과 컴파일 오류 줄도 비교한다. 새 실행기는 같은 시험을 통과해야 한다.
 
 `web/e2e/runner.spec.ts`(Playwright): `while(true)` 가 주 스레드를 멈추지 않고 한도 안에 시간 초과로 돌아온다.
 
