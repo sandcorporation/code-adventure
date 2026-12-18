@@ -14,8 +14,9 @@ public final class Level {
     public final Dir startDir;
     public final Pos exit;
     public final int turnLimit;
+    public final World world;
 
-    private Level(String id, String title, boolean[][] wall, Pos start, Dir startDir, Pos exit, int turnLimit) {
+    private Level(String id, String title, boolean[][] wall, Pos start, Dir startDir, Pos exit, int turnLimit, World world) {
         this.id = id;
         this.title = title;
         this.height = wall.length;
@@ -25,6 +26,7 @@ public final class Level {
         this.startDir = startDir;
         this.exit = exit;
         this.turnLimit = turnLimit;
+        this.world = world;
     }
 
     /** 지도 밖은 벽이다. */
@@ -64,7 +66,8 @@ public final class Level {
         if (exit == null) throw new IllegalArgumentException(id + ": map 에 출구 E 가 없다");
         Dir dir = Dir.valueOf(m.get("heroDir") instanceof String d ? d : "E");
         int limit = m.get("turnLimit") instanceof Long n ? n.intValue() : 100;
-        return new Level(id, title, wall, start, dir, exit, limit);
+        World world = World.parse(id, m, p -> p.x() < 0 || p.y() < 0 || p.y() >= wall.length || p.x() >= w || wall[p.y()][p.x()]);
+        return new Level(id, title, wall, start, dir, exit, limit, world);
     }
 
     private static Pos unique(String id, Pos old, Pos now, String ch) {

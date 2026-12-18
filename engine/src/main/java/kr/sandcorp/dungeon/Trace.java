@@ -30,9 +30,16 @@ public final class Trace {
         EARNED, MISSED, PENDING
     }
 
-    public record Change(String type, Pos from, Pos to, Dir fromDir, Dir toDir) {
+    /** id·state 는 몬스터·문·함정 변화에만 쓴다(없으면 null). */
+    public record Change(String type, Pos from, Pos to, Dir fromDir, Dir toDir, String id, String state) {
+        public Change(String type, Pos from, Pos to, Dir fromDir, Dir toDir) {
+            this(type, from, to, fromDir, toDir, null, null);
+        }
+
         String json() {
             StringBuilder b = new StringBuilder("{\"type\":").append(Json.quote(type));
+            if (id != null) b.append(",\"id\":").append(Json.quote(id));
+            if (state != null) b.append(",\"state\":").append(Json.quote(state));
             if (from != null) b.append(",\"from\":").append(pos(from));
             if (to != null) b.append(",\"to\":").append(pos(to));
             if (fromDir != null) b.append(",\"fromDir\":").append(Json.quote(fromDir.name()));
@@ -59,6 +66,8 @@ public final class Trace {
     }
 
     public final String levelId;
+    /** 첫 턴 전 세계의 몬스터·문·함정 모습(JSON 조각). */
+    String initialJson = "{}";
     public final List<Turn> turns = new ArrayList<>();
     public End end;
     public String message;
@@ -86,6 +95,7 @@ public final class Trace {
 
     public String toJson() {
         StringBuilder b = new StringBuilder("{\"schema\":1,\"level\":").append(Json.quote(levelId));
+        b.append(",\"initial\":").append(initialJson);
         b.append(",\"turns\":[");
         for (int k = 0; k < turns.size(); k++) {
             if (k > 0) b.append(',');
