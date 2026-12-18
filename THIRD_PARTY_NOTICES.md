@@ -2,11 +2,11 @@
 
 모형은 아래 팩을 바탕으로 정규화(크기·방향·동작 이름·색·재질 변경)해 만든다. 원본 팩 파일은 저장소에 없다.
 
-| 팩 | 만든 이 | 출처 | 라이선스 |
-|---|---|---|---|
-| KayKit Dungeon Pack | Kay Lousberg | https://kaylousberg.itch.io/kaykit-dungeon-pack | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
-| KayKit Character Pack - Adventurers | Kay Lousberg | https://kaylousberg.itch.io/kaykit-adventurers | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
-| KayKit Character Pack - Skeletons | Kay Lousberg | https://kaylousberg.itch.io/kaykit-skeletons | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
-| KayKit Character Animations | Kay Lousberg | https://kaylousberg.itch.io/kaykit-character-animations | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| 팩 | 받은 판 | 만든 이 | 받은 주소 | 라이선스 | 라이선스 파일 |
+|---|---|---|---|---|---|
+| KayKit Dungeon Pack | Dungeon Pack 1.1 FREE | Kay Lousberg | https://kaylousberg.itch.io/kaykit-dungeon-pack | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | [licenses/kaykit-dungeon.txt](licenses/kaykit-dungeon.txt) |
+| KayKit Character Pack - Adventurers | Adventurers 2.0 FREE | Kay Lousberg | https://kaylousberg.itch.io/kaykit-adventurers | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | [licenses/kaykit-adventurers.txt](licenses/kaykit-adventurers.txt) |
+| KayKit Character Pack - Skeletons | Skeletons 1.1 FREE | Kay Lousberg | https://kaylousberg.itch.io/kaykit-skeletons | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | [licenses/kaykit-skeletons.txt](licenses/kaykit-skeletons.txt) |
+| KayKit Character Animations | Character Animations 1.1 | Kay Lousberg | https://kaylousberg.itch.io/kaykit-character-animations | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | [licenses/kaykit-animations.txt](licenses/kaykit-animations.txt) |
 
 이 파일은 `assets/assets.yaml` 의 팩 목록에서 `npm run build`(assets/)가 만든다.

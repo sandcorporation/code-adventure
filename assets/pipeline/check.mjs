@@ -83,7 +83,7 @@ export function checkNotices(catalog) {
   const used = new Set(catalog.assets.flatMap((a) => packsOf(catalog, a)));
   const p = [];
   for (const pack of catalog.packs.filter((x) => used.has(x.id))) {
-    for (const k of ['name', 'author', 'page', 'license', 'licenseUrl']) if (!text.includes(pack[k])) p.push(`제3자 목록에 ${pack.id} 의 ${k} 가 없다`);
+    for (const k of ['name', 'edition', 'author', 'page', 'license', 'licenseUrl']) if (!text.includes(pack[k])) p.push(`제3자 목록에 ${pack.id} 의 ${k} 가 없다`);
   }
   return p;
 }

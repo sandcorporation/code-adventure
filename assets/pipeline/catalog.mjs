@@ -16,7 +16,7 @@ export function parseCatalog(text, baseDir = ASSETS_DIR) {
   };
   if (c?.schema !== 1) fail('schema 는 1 이어야 한다');
   const packIds = new Set((c.packs ?? []).map((p) => p.id));
-  for (const p of c.packs ?? []) for (const k of ['id', 'name', 'author', 'page', 'license', 'licenseUrl']) if (!p[k]) fail(`pack ${p.id ?? '?'}: ${k} 칸이 없다`);
+  for (const p of c.packs ?? []) for (const k of ['id', 'name', 'edition', 'author', 'page', 'license', 'licenseUrl', 'licenseFile']) if (!p[k]) fail(`pack ${p.id ?? '?'}: ${k} 칸이 없다`);
   const seen = new Set();
   for (const a of c.assets ?? []) {
     if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(a.id ?? '')) fail(`ID 꼴이 틀림: ${a.id}`);

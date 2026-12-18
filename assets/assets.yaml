@@ -25,24 +25,32 @@ limits:
 # 제3자 팩. 설치본의 제3자 목록(THIRD_PARTY_NOTICES.md)이 이 목록에서 만들어진다.
 packs:
   - id: kaykit-dungeon
+    edition: Dungeon Pack 1.1 FREE
+    licenseFile: ../licenses/kaykit-dungeon.txt
     name: KayKit Dungeon Pack
     author: Kay Lousberg
     page: https://kaylousberg.itch.io/kaykit-dungeon-pack
     license: CC0 1.0
     licenseUrl: https://creativecommons.org/publicdomain/zero/1.0/
   - id: kaykit-adventurers
+    edition: Adventurers 2.0 FREE
+    licenseFile: ../licenses/kaykit-adventurers.txt
     name: KayKit Character Pack - Adventurers
     author: Kay Lousberg
     page: https://kaylousberg.itch.io/kaykit-adventurers
     license: CC0 1.0
     licenseUrl: https://creativecommons.org/publicdomain/zero/1.0/
   - id: kaykit-skeletons
+    edition: Skeletons 1.1 FREE
+    licenseFile: ../licenses/kaykit-skeletons.txt
     name: KayKit Character Pack - Skeletons
     author: Kay Lousberg
     page: https://kaylousberg.itch.io/kaykit-skeletons
     license: CC0 1.0
     licenseUrl: https://creativecommons.org/publicdomain/zero/1.0/
   - id: kaykit-animations
+    edition: Character Animations 1.1
+    licenseFile: ../licenses/kaykit-animations.txt
     name: KayKit Character Animations
     author: Kay Lousberg
     page: https://kaylousberg.itch.io/kaykit-character-animations
