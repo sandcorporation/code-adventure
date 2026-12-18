@@ -16,7 +16,8 @@ export type AssetId =
   | "monster-skeleton"
   | "monster-bat"
   | "doorway"
-  | "spikes";
+  | "spikes"
+  | "chest";
 
 export type Action = "idle" | "walk" | "attack" | "hit";
 
@@ -54,6 +55,7 @@ const SPECS: Record<AssetId, Spec> = {
   "monster-bat": { anchor: "bottom" },
   doorway: { anchor: "bottom" },
   spikes: { anchor: "bottom" },
+  chest: { anchor: "bottom" },
 };
 
 /** 에셋 파일의 질감 위에 곱하는 테마 토큰. 나머지 에셋은 자기 색 그대로다. */
@@ -422,6 +424,21 @@ function spikesShape(): Model {
   return m;
 }
 
+/** 보물 상자: 몸통과 뚜껑 줄. 주인공이 줍으면 장면이 감춘다. */
+function chestShape(): Model {
+  const g = new THREE.Group();
+  const body = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.3, 0.38), mat());
+  body.position.y = 0.15;
+  const lid = new THREE.Mesh(new THREE.BoxGeometry(0.57, 0.12, 0.4), mat());
+  lid.position.y = 0.36;
+  g.add(body, lid);
+  const m = base("chest", "shape", g);
+  const parts = [tint(body, "acc"), tint(lid, "star")];
+  m.paint = painter(parts);
+  m.color = firstColor(parts);
+  return m;
+}
+
 const SHAPES: Record<AssetId, () => Model> = {
   floor: () => floorTile("floor"),
   wall: wallShape,
@@ -431,4 +448,5 @@ const SHAPES: Record<AssetId, () => Model> = {
   "monster-bat": batShape,
   doorway: doorShape,
   spikes: spikesShape,
+  chest: chestShape,
 };

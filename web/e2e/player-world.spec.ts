@@ -88,6 +88,17 @@ test.describe("순찰·문·함정 Trace", () => {
   });
 });
 
+test("보물 상자는 모험가가 밟을 때까지 있다가 집으면 사라진다", async ({ page }) => {
+  await page.goto("/?replay=level-001");
+  await page.waitForFunction(() => !!window.dungeon);
+  await page.evaluate(() => { window.dungeon.player.pause(); window.dungeon.player.goTo(0); });
+  await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+  expect(find(await ents(page), "treasure")).toMatchObject({ kind: "treasure", asset: "chest", state: "present", x: 4, z: 1 });
+  await page.evaluate(() => { window.dungeon.player.goTo(6); });
+  await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+  expect(find(await ents(page), "treasure").state).toBe("taken");
+});
+
 test("몬스터에 닿으면 몬스터 attack · 모험가 hit", async ({ page }) => {
   await page.goto("/?replay=world-fail");
   await page.waitForFunction(() => !!window.dungeon);

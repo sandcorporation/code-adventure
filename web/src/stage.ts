@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { createModel, type Action, type AssetId, type Model } from "./assets";
+import { fitCamera } from "./camera-fit";
 import { placeAt, type Player } from "./player";
 import { onThemeChange, palette, type Palette } from "./theme";
 import type { LevelData } from "./trace";
@@ -13,13 +14,13 @@ interface Fixture { model: Model; kind: "door" | "trap"; id: string }
 /** 시험이 읽는 개체 한 줄. */
 export interface EntityInfo {
   id: string;
-  kind: "hero" | "monster" | "door" | "trap";
+  kind: "hero" | "monster" | "door" | "trap" | "treasure";
   asset: AssetId;
   source: Model["source"];
   x: number;
   z: number;
   action?: Action;
-  /** 문: open/closed · 함정: on/off */
+  /** 문: open/closed · 함정: on/off · 보물: present/taken */
   state?: string;
   amount?: number;
 }
@@ -34,6 +35,8 @@ export class Stage {
   private readonly hero: Mover;
   private readonly monsters: Mover[] = [];
   private readonly fixtures: Fixture[] = [];
+  /** 보물 칸의 상자와, 주인공이 그 칸에 처음 닿는 턴(닿지 않으면 null). */
+  private treasure: { model: Model; cell: { x: number; y: number }; pickTurn: number | null } | null = null;
   private world: World;
   private readonly tracked: Record<string, Model> = {};
   private lastTime = performance.now();
@@ -66,6 +69,7 @@ export class Stage {
           this.tracked.wall ??= w;
         }
         if (ch === "E") this.tracked.exit = this.place("exit-stairs", x, y);
+        if (ch === "T") this.treasure = { model: this.place("chest", x, y), cell: { x, y }, pickTurn: null };
         const door = doorCells.get(`${x},${y}`);
         if (door) this.addDoor(door, x, y);
         const trap = trapCells.get(`${x},${y}`);
@@ -86,9 +90,9 @@ export class Stage {
     this.scene.add(this.hero.model.object);
     this.tracked.hero = this.hero.model;
 
+    this.findPickTurn();
     this.offTheme = onThemeChange((p) => this.paint(p));
     this.paint(palette());
-    this.fitCamera();
     this.resizer = new ResizeObserver(() => this.resize());
     this.resizer.observe(host);
     this.resize();
@@ -101,6 +105,27 @@ export class Stage {
   setPlayer(player: Player): void {
     this.player = player;
     this.world = new World(player.trace);
+    this.findPickTurn();
+  }
+
+  /** 주인공이 보물 칸에 처음 닿는 턴을 Trace 에서 찾는다. */
+  private findPickTurn(): void {
+    const t = this.treasure;
+    if (!t) return;
+    t.pickTurn = null;
+    for (let n = 1; n <= this.player.total; n++) {
+      const p = this.player.poseAt(n);
+      if (p.x === t.cell.x && p.y === t.cell.y) {
+        t.pickTurn = n;
+        break;
+      }
+    }
+  }
+
+  /** 상자가 아직 놓여 있나: 줍는 걸음의 절반을 넘기면 감춘다(되감으면 다시 보인다). */
+  private treasureVisible(progress: number): boolean {
+    const t = this.treasure;
+    return !t || t.pickTurn === null || progress < t.pickTurn - 0.5;
   }
 
   /** 화면을 떠날 때: 그림판·구독을 정리한다. */
@@ -147,23 +172,14 @@ export class Stage {
     this.models.forEach((m) => m.paint(p));
   }
 
-  private fitCamera(): void {
-    const rows = this.level.map.length;
-    const cols = this.level.map[0].length;
-    const cx = (cols - 1) / 2;
-    const cz = (rows - 1) / 2;
-    const span = Math.max(cols, rows * 1.6);
-    this.camera.position.set(cx, span * 0.9, cz + span * 0.85);
-    this.camera.lookAt(cx, 0, cz);
-    this.camera.updateMatrixWorld(true);
-  }
-
   private resize(): void {
     const w = Math.max(1, this.host.clientWidth);
     const h = Math.max(1, this.host.clientHeight);
     this.renderer.setSize(w, h);
     this.camera.aspect = w / h;
     this.camera.updateProjectionMatrix();
+    // 판이 화면 비율에 맞게 통째로 보이게 카메라를 다시 물린다
+    fitCamera(this.camera, this.level.map[0].length, this.level.map.length);
   }
 
   render(): void {
@@ -198,6 +214,9 @@ export class Stage {
       placeAt(m.model.object, x, y, m.facing);
       m.model.play(crashed === m.id ? "attack" : moving ? "walk" : "idle");
     }
+
+    // 보물
+    if (this.treasure) this.treasure.model.object.visible = this.treasureVisible(f.a + f.t);
 
     // 문·함정: 턴의 절반을 넘으면 다음 상태를 보인다
     const snap = f.t >= 0.5 ? to : from;
@@ -256,6 +275,7 @@ export class Stage {
       out.push({ id, kind, asset: model.id, source: model.source, x: model.object.position.x, z: model.object.position.z, ...extra });
     add("hero", "hero", this.hero.model, { action: this.hero.model.action });
     for (const m of this.monsters) add("monster", m.id, m.model, { action: m.model.action });
+    if (this.treasure) add("treasure", "treasure", this.treasure.model, { state: this.treasure.model.object.visible ? "present" : "taken" });
     for (const fx of this.fixtures) {
       const target = fx.model.amount;
       const state = fx.kind === "door" ? (target > 0.5 ? "open" : "closed") : target > 0.5 ? "on" : "off";
