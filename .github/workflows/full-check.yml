@@ -87,6 +87,36 @@ jobs:
         working-directory: web
       - run: npm run build
         working-directory: web
+      - id: pw
+        run: echo "v=$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
+        working-directory: web
+      - uses: actions/cache@v4
+        id: pwcache
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.pw.outputs.v }}
+      - run: npx playwright install --with-deps chromium
+        if: steps.pwcache.outputs.cache-hit != 'true'
+        working-directory: web
+      - run: npx playwright install-deps chromium
+        if: steps.pwcache.outputs.cache-hit == 'true'
+        working-directory: web
+      - run: npm run e2e
+        working-directory: web
+
+  assets:
+    needs: gate
+    if: needs.gate.outputs.run == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: assets/package-lock.json }
+      - run: npm ci
+        working-directory: assets
+      - run: npm test && npm run check
+        working-directory: assets
 
   repo-rules:
     needs: gate
@@ -102,7 +132,7 @@ jobs:
 
   # 이 잡이 초록인 run 만 「마지막 초록」으로 센다(scripts/ci/last-green.sh). 건너뛴 run 에선 skipped.
   full-check:
-    needs: [gate, engine, backend, web, repo-rules]
+    needs: [gate, engine, backend, web, assets, repo-rules]
     if: always() && needs.gate.outputs.run == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
