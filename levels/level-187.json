@@ -1,0 +1,123 @@
+{
+  "schema": 1,
+  "id": "level-187",
+  "title": "건널목",
+  "map": [
+    "###########",
+    "#S.....T.E#",
+    "###.##.####",
+    "###.##.####",
+    "###########"
+  ],
+  "heroDir": "E",
+  "turnLimit": 24,
+  "sight": 2,
+  "monsters": [
+    {
+      "id": "m1",
+      "path": [
+        [
+          3,
+          3
+        ],
+        [
+          3,
+          2
+        ],
+        [
+          3,
+          1
+        ]
+      ],
+      "mode": "pingpong"
+    },
+    {
+      "id": "m2",
+      "path": [
+        [
+          6,
+          1
+        ],
+        [
+          6,
+          2
+        ],
+        [
+          6,
+          3
+        ]
+      ],
+      "mode": "pingpong"
+    }
+  ],
+  "stars": {
+    "escape": true,
+    "treasure": null,
+    "code": {
+      "uses": [
+        "class"
+      ]
+    }
+  },
+  "startCode": "import kr.sandcorp.dungeon.*;\nimport java.util.*;\n\npublic class Solution extends Adventure {\n    @Override\n    public void run() {\n        Dasher d = new Dasher();\n        for (int i = 0; i < 8; i++) {\n            d.cross(hero);\n        }\n    }\n}\n\nclass Walker {\n    void pause(Hero hero) {\n        hero.turnLeft();\n        hero.turnRight();\n    }\n}\n\nclass Dasher extends Walker {\n    // cross(Hero hero) 를 만든다: 몬스터가 앞에 있는 동안 쉬고, 그다음 한 칸 간다\n}\n",
+  "visible": "file",
+  "api": [
+    "hero.step",
+    "hero.turn",
+    "hero.turnLeft",
+    "hero.turnRight",
+    "Direction",
+    "Direction.LEFT",
+    "Direction.RIGHT",
+    "for",
+    "if",
+    "else",
+    "hero.isBlocked",
+    "hero.canStep",
+    "hero.isTrapAhead",
+    "hero.isEnemyAhead",
+    "while",
+    "do",
+    "nested",
+    "break",
+    "continue",
+    "variable",
+    "operator",
+    "compare",
+    "logic",
+    "switch",
+    "hero.getX",
+    "hero.getY",
+    "hero.getFacing",
+    "hero.getTurn",
+    "Compass",
+    "Compass.NORTH",
+    "Compass.EAST",
+    "Compass.SOUTH",
+    "Compass.WEST",
+    "method",
+    "params",
+    "return",
+    "array",
+    "foreach",
+    "Enemy",
+    "Enemy.getX",
+    "Enemy.getY",
+    "Enemy.getDistance",
+    "hero.scan",
+    "hero.scanList",
+    "List",
+    "ArrayList",
+    "List.size",
+    "List.get",
+    "List.add",
+    "field",
+    "onEnemySeen",
+    "onBlocked",
+    "onTreasure",
+    "class",
+    "extends",
+    "Hero"
+  ],
+  "newApi": []
+}

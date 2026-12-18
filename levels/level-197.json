@@ -1,0 +1,141 @@
+{
+  "schema": 1,
+  "id": "level-197",
+  "title": "시야 속 이름표",
+  "map": [
+    "############",
+    "#S.....T..E#",
+    "##.#.#######",
+    "####.#######",
+    "####.#######",
+    "############"
+  ],
+  "heroDir": "E",
+  "turnLimit": 26,
+  "sight": 2,
+  "monsters": [
+    {
+      "id": "m1",
+      "kind": "skeleton",
+      "path": [
+        [
+          4,
+          4
+        ],
+        [
+          4,
+          3
+        ],
+        [
+          4,
+          2
+        ],
+        [
+          4,
+          1
+        ]
+      ],
+      "mode": "pingpong"
+    },
+    {
+      "id": "m2",
+      "kind": "slime",
+      "path": [
+        [
+          2,
+          2
+        ]
+      ],
+      "mode": "pingpong"
+    }
+  ],
+  "stars": {
+    "escape": true,
+    "treasure": null,
+    "code": {
+      "uses": [
+        "variable"
+      ]
+    }
+  },
+  "startCode": "import kr.sandcorp.dungeon.*;\nimport java.util.*;\n\npublic class Solution extends Adventure {\n    @Override\n    public void run() {\n        hero.step(2);\n        // hero.scanMap() 에 \"m1\" 이 보이는 동안은 쉬어야 한다 (두 턴 쉬기: turnLeft, turnRight)\n        hero.step(7);\n    }\n}\n",
+  "visible": "file",
+  "api": [
+    "hero.step",
+    "hero.turn",
+    "hero.turnLeft",
+    "hero.turnRight",
+    "Direction",
+    "Direction.LEFT",
+    "Direction.RIGHT",
+    "for",
+    "if",
+    "else",
+    "hero.isBlocked",
+    "hero.canStep",
+    "hero.isTrapAhead",
+    "hero.isEnemyAhead",
+    "while",
+    "do",
+    "nested",
+    "break",
+    "continue",
+    "variable",
+    "operator",
+    "compare",
+    "logic",
+    "switch",
+    "hero.getX",
+    "hero.getY",
+    "hero.getFacing",
+    "hero.getTurn",
+    "Compass",
+    "Compass.NORTH",
+    "Compass.EAST",
+    "Compass.SOUTH",
+    "Compass.WEST",
+    "method",
+    "params",
+    "return",
+    "array",
+    "foreach",
+    "Enemy",
+    "Enemy.getX",
+    "Enemy.getY",
+    "Enemy.getDistance",
+    "hero.scan",
+    "hero.scanList",
+    "List",
+    "ArrayList",
+    "List.size",
+    "List.get",
+    "List.add",
+    "field",
+    "onEnemySeen",
+    "onBlocked",
+    "onTreasure",
+    "class",
+    "extends",
+    "interface",
+    "string",
+    "hero.scanMap",
+    "Enemy.getId",
+    "Enemy.getKind",
+    "Hero",
+    "Strategy",
+    "Strategy.act",
+    "Map",
+    "HashMap",
+    "Map.put",
+    "Map.get",
+    "Map.containsKey",
+    "Map.size",
+    "String",
+    "String.length",
+    "String.equals",
+    "String.charAt"
+  ],
+  "newApi": [
+    "hero.scanMap"
+  ]
+}

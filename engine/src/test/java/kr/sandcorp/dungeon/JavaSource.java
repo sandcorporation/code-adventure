@@ -28,9 +28,16 @@ final class JavaSource {
             int rc = javac.run(null, null, null,
                     "-g", "-classpath", System.getProperty("java.class.path"), "-d", dir.toString(), file.toString());
             if (rc != 0) throw new IllegalStateException(name + " 컴파일 실패");
-            try (URLClassLoader cl = new URLClassLoader(new URL[] {dir.toUri().toURL()}, JavaSource.class.getClassLoader())) {
-                return (Adventure) cl.loadClass(name).getDeclaredConstructor().newInstance();
+            // 클래스 로더는 닫지 않는다: 학생이 만든 보조 클래스(class Walker …)는 처음 쓸 때 읽히므로, 임시 폴더를 지운 뒤에도 읽혀야 한다.
+            // 그래서 지우기 전에 .class 를 모두 미리 읽어 둔다.
+            URLClassLoader cl = new URLClassLoader(new URL[] {dir.toUri().toURL()}, JavaSource.class.getClassLoader());
+            try (var walk = Files.list(dir)) {
+                for (Path p : walk.toList()) {
+                    String f = p.getFileName().toString();
+                    if (f.endsWith(".class")) cl.loadClass(f.substring(0, f.length() - ".class".length()));
+                }
             }
+            return (Adventure) cl.loadClass(name).getDeclaredConstructor().newInstance();
         } finally {
             try (var walk = Files.walk(dir)) {
                 walk.sorted(java.util.Comparator.reverseOrder()).forEach(p -> p.toFile().delete());
