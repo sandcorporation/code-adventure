@@ -1,0 +1,39 @@
+{
+  "schema": 1,
+  "id": "level-903",
+  "title": "숨은 던전",
+  "map": [
+    "#################",
+    "###.######.....##",
+    "#S.....###.###.##",
+    "###.##.#.#.###.##",
+    "###.##.#.#.###.##",
+    "######.....###.##",
+    "########.###....#",
+    "#########.T....##",
+    "#########.#######",
+    "#########.#######",
+    "#########......E#",
+    "#################"
+  ],
+  "heroDir": "E",
+  "turnLimit": 95,
+  "monsters": [
+    {"id": "m1", "path": [[3, 4], [3, 3], [3, 2], [3, 1]], "mode": "pingpong"},
+    {"id": "m2", "path": [[8, 3], [8, 4], [8, 5], [8, 6]], "mode": "pingpong"},
+    {"id": "m3", "path": [[12, 6], [13, 6], [14, 6], [15, 6]], "mode": "pingpong"}
+  ],
+  "traps": [
+    {"id": "t1", "x": 5, "y": 2, "on": 1, "off": 2, "phase": 0},
+    {"id": "t2", "x": 10, "y": 3, "on": 1, "off": 3, "phase": 1},
+    {"id": "t3", "x": 14, "y": 3, "on": 1, "off": 2, "phase": 2},
+    {"id": "t4", "x": 11, "y": 7, "on": 1, "off": 3, "phase": 0},
+    {"id": "t5", "x": 12, "y": 10, "on": 1, "off": 2, "phase": 1}
+  ],
+  "stars": { "escape": true, "treasure": null, "code": {"uses": ["if", "else"]} },
+  "startCode": "public void run() {\n    \n}",
+  "visible": "run",
+  "api": ["hero.step", "hero.turn", "hero.turnLeft", "hero.turnRight", "Direction", "for", "if", "hero.isBlocked", "else", "hero.canStep", "hero.isTrapAhead", "hero.isEnemyAhead"],
+  "hidden": true,
+  "chapter": 3
+}

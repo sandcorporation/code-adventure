@@ -1,0 +1,37 @@
+{
+  "schema": 1,
+  "id": "level-057",
+  "title": "긴 복도",
+  "map": [
+    "#######",
+    "#S...##",
+    "####.##",
+    "####.##",
+    "####.##",
+    "####.##",
+    "####.##",
+    "####.##",
+    "####.##",
+    "##....#",
+    "####T##",
+    "####.##",
+    "####.##",
+    "####E##",
+    "#######"
+  ],
+  "heroDir": "E",
+  "turnLimit": 36,
+  "monsters": [
+    {"id": "m1", "path": [[2, 9], [3, 9], [4, 9], [5, 9]], "mode": "pingpong"}
+  ],
+  "doors": [
+    {"id": "d1", "x": 4, "y": 4, "open": 3, "closed": 2, "phase": 2}
+  ],
+  "traps": [
+    {"id": "t1", "x": 4, "y": 7, "on": 1, "off": 2, "phase": 0}
+  ],
+  "stars": { "escape": true, "treasure": null, "code": {"uses": ["if"]} },
+  "startCode": "public void run() {\n    \n}",
+  "visible": "run",
+  "api": ["hero.step", "hero.turn", "hero.turnLeft", "hero.turnRight", "Direction", "for", "if", "hero.isBlocked", "else", "hero.canStep", "hero.isTrapAhead", "hero.isEnemyAhead"]
+}

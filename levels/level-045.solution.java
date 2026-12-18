@@ -1,0 +1,18 @@
+import kr.sandcorp.dungeon.*;
+
+public class Solution extends Adventure {
+    @Override
+    public void run() {
+        for (int i = 0; i < 80; i++) {
+            if (hero.isBlocked()) {
+                hero.turnRight();
+                if (hero.isBlocked()) {
+                    hero.turnLeft();
+                    hero.turnLeft();
+                }
+            } else {
+                hero.step();
+            }
+        }
+    }
+}

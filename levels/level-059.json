@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "id": "level-059",
+  "title": "작은 미로",
+  "map": [
+    "###########",
+    "#S#.......#",
+    "#.###.###.#",
+    "#.#...#T#.#",
+    "#.#.###.#.#",
+    "#...#E....#",
+    "###########"
+  ],
+  "heroDir": "E",
+  "turnLimit": 120,
+  "stars": { "escape": true, "treasure": null, "code": {"uses": ["if", "else"]} },
+  "startCode": "public void run() {\n    \n}",
+  "visible": "run",
+  "api": ["hero.step", "hero.turn", "hero.turnLeft", "hero.turnRight", "Direction", "for", "if", "hero.isBlocked", "else", "hero.canStep", "hero.isTrapAhead", "hero.isEnemyAhead"]
+}

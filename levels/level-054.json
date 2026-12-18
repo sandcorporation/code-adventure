@@ -1,0 +1,25 @@
+{
+  "schema": 1,
+  "id": "level-054",
+  "title": "교차 순찰",
+  "map": [
+    "#############",
+    "######.######",
+    "####.....####",
+    "##.#.#.#T####",
+    "#S...#.#.####",
+    "##.#####.####",
+    "##.#####...E#",
+    "#############"
+  ],
+  "heroDir": "E",
+  "turnLimit": 44,
+  "monsters": [
+    {"id": "m1", "path": [[2, 3], [2, 4], [2, 5], [2, 6]], "mode": "pingpong"},
+    {"id": "m2", "path": [[6, 1], [6, 2], [6, 3], [6, 4]], "mode": "pingpong"}
+  ],
+  "stars": { "escape": true, "treasure": null, "code": {"uses": ["if"]} },
+  "startCode": "public void run() {\n    \n}",
+  "visible": "run",
+  "api": ["hero.step", "hero.turn", "hero.turnLeft", "hero.turnRight", "Direction", "for", "if", "hero.isBlocked", "else", "hero.canStep", "hero.isTrapAhead", "hero.isEnemyAhead"]
+}

@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "id": "level-058",
+  "title": "갈림 없는 순찰",
+  "map": [
+    "##############",
+    "#######.######",
+    "#####.....####",
+    "#####.#.#.####",
+    "###.#.#.#.####",
+    "#S....###.####",
+    "###.#####T####",
+    "###.#####...E#",
+    "##############"
+  ],
+  "heroDir": "E",
+  "turnLimit": 48,
+  "monsters": [
+    {"id": "m1", "path": [[3, 4], [3, 5], [3, 6], [3, 7]], "mode": "pingpong"},
+    {"id": "m2", "path": [[7, 1], [7, 2], [7, 3], [7, 4]], "mode": "pingpong"}
+  ],
+  "traps": [
+    {"id": "t1", "x": 9, "y": 5, "on": 1, "off": 2, "phase": 1},
+    {"id": "t2", "x": 11, "y": 7, "on": 1, "off": 3, "phase": 0}
+  ],
+  "stars": { "escape": true, "treasure": null, "code": {"uses": ["if"]} },
+  "startCode": "public void run() {\n    \n}",
+  "visible": "run",
+  "api": ["hero.step", "hero.turn", "hero.turnLeft", "hero.turnRight", "Direction", "for", "if", "hero.isBlocked", "else", "hero.canStep", "hero.isTrapAhead", "hero.isEnemyAhead"]
+}

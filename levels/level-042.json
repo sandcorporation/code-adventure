@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "id": "level-042",
+  "title": "뱀 길",
+  "map": [
+    "##########",
+    "#S.......#",
+    "########.#",
+    "#E..T....#",
+    "##########"
+  ],
+  "heroDir": "E",
+  "turnLimit": 30,
+  "stars": { "escape": true, "treasure": null, "code": {"uses": ["if", "else"]} },
+  "startCode": "public void run() {\n    for (int i = 0; i < 20; i++) {\n        if (hero.isBlocked()) {\n            hero.turnRight();\n        } else {\n            // 막히지 않았다면?\n        }\n    }\n}",
+  "visible": "run",
+  "api": ["hero.step", "hero.turn", "hero.turnLeft", "hero.turnRight", "Direction", "for", "if", "hero.isBlocked", "else"],
+  "newApi": ["else"]
+}

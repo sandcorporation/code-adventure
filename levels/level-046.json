@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "id": "level-046",
+  "title": "구불구불 길",
+  "map": [
+    "#########################",
+    "#S.....##################",
+    "######.##....############",
+    "######.##.##.############",
+    "######....##.#....T##..E#",
+    "############.#.###.##.###",
+    "############.#.###....###",
+    "############...##########",
+    "#########################"
+  ],
+  "heroDir": "E",
+  "turnLimit": 93,
+  "stars": { "escape": true, "treasure": null, "code": {"maxLines": 14} },
+  "startCode": "public void run() {\n    \n}",
+  "visible": "run",
+  "api": ["hero.step", "hero.turn", "hero.turnLeft", "hero.turnRight", "Direction", "for", "if", "hero.isBlocked", "else", "hero.canStep"]
+}

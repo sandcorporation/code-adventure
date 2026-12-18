@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "id": "level-048",
+  "title": "가시 두 개",
+  "map": [
+    "#######",
+    "#S....#",
+    "#####.#",
+    "#####.#",
+    "#####T#",
+    "#####E#",
+    "#######"
+  ],
+  "heroDir": "E",
+  "turnLimit": 20,
+  "traps": [
+    {"id": "t1", "x": 3, "y": 1, "on": 1, "off": 2, "phase": 1},
+    {"id": "t2", "x": 5, "y": 3, "on": 1, "off": 3, "phase": 0}
+  ],
+  "stars": { "escape": true, "treasure": null, "code": {"uses": ["if"]} },
+  "startCode": "public void run() {\n    for (int i = 0; i < 30; i++) {\n        if (hero.isTrapAhead()) {\n            // 가시가 켜져 있다면?\n        } else if (hero.isBlocked()) {\n            hero.turnRight();\n        } else {\n            hero.step();\n        }\n    }\n}",
+  "visible": "run",
+  "api": ["hero.step", "hero.turn", "hero.turnLeft", "hero.turnRight", "Direction", "for", "if", "hero.isBlocked", "else", "hero.canStep", "hero.isTrapAhead"]
+}

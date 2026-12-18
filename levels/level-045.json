@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "id": "level-045",
+  "title": "계단 길",
+  "map": [
+    "#################",
+    "#S..#############",
+    "###...###########",
+    "#####...#########",
+    "#######...#######",
+    "#########..T#####",
+    "###########...###",
+    "#############..E#",
+    "#################"
+  ],
+  "heroDir": "E",
+  "turnLimit": 67,
+  "stars": { "escape": true, "treasure": null, "code": {"maxLines": 14} },
+  "startCode": "public void run() {\n    for (int i = 0; i < 60; i++) {\n        if (hero.isBlocked()) {\n            hero.turnRight();\n            if (hero.isBlocked()) {\n                // 오른쪽도 막혔다면?\n            }\n        } else {\n            hero.step();\n        }\n    }\n}",
+  "visible": "run",
+  "api": ["hero.step", "hero.turn", "hero.turnLeft", "hero.turnRight", "Direction", "for", "if", "hero.isBlocked", "else", "hero.canStep"]
+}

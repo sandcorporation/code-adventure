@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "id": "level-049",
+  "title": "가시 돌아가기",
+  "map": [
+    "#######",
+    "#S....#",
+    "#####.#",
+    "#E###.#",
+    "#...T.#",
+    "#######"
+  ],
+  "heroDir": "E",
+  "turnLimit": 29,
+  "traps": [
+    {"id": "t1", "x": 3, "y": 1, "on": 1, "off": 2, "phase": 1},
+    {"id": "t2", "x": 5, "y": 3, "on": 1, "off": 3, "phase": 2},
+    {"id": "t3", "x": 2, "y": 4, "on": 1, "off": 2, "phase": 0}
+  ],
+  "stars": { "escape": true, "treasure": null, "code": {"uses": ["if"]} },
+  "startCode": "public void run() {\n    \n}",
+  "visible": "run",
+  "api": ["hero.step", "hero.turn", "hero.turnLeft", "hero.turnRight", "Direction", "for", "if", "hero.isBlocked", "else", "hero.canStep", "hero.isTrapAhead"]
+}

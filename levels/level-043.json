@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "id": "level-043",
+  "title": "달팽이 길",
+  "map": [
+    "#########",
+    "#S......#",
+    "#######.#",
+    "#....E#.#",
+    "#.#####.#",
+    "#..T....#",
+    "#########"
+  ],
+  "heroDir": "E",
+  "turnLimit": 41,
+  "stars": { "escape": true, "treasure": null, "code": {"maxLines": 8} },
+  "startCode": "public void run() {\n    \n}",
+  "visible": "run",
+  "api": ["hero.step", "hero.turn", "hero.turnLeft", "hero.turnRight", "Direction", "for", "if", "hero.isBlocked", "else"]
+}
