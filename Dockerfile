@@ -9,7 +9,8 @@ COPY brand.json theme.json ./
 COPY levels levels
 COPY engine/src engine/src
 COPY web web
-# prebuild 가 실행기 파일을 받아 SHA-256 을 확인한다. 화면은 web/dist 로 나온다.
+# 실행기 산출물(web/public/teavm)은 빌드 문맥에 실려 온다(CI 가 캐시에서 꺼내거나 직접 빌드해 둔다): prebuild 는 SHA-256 만 확인하고 teavm.org 에 가지 않는다.
+# 문맥에 없거나 해시가 다르면(로컬에서 처음 빌드할 때) 그때만 받는다. 화면은 web/dist 로 나온다.
 RUN cd web && npm run build
 
 FROM eclipse-temurin:21-jdk AS backend

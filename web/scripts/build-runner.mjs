@@ -35,8 +35,9 @@ for (const [name, rel] of Object.entries(built)) {
   console.log(`${ok ? "같음" : "다름"}  ${name}  ${sha(buf)}`);
   if (!ok) problems.push(name);
   if (install) {
-    mkdirSync(join(here, "..", "public", "teavm"), { recursive: true });
-    copyFileSync(join(work, rel), join(here, "..", "public", "teavm", name));
+    const dest = process.env.PREPARE_RUNNER_OUT ?? join(here, "..", "public", "teavm");
+    mkdirSync(dest, { recursive: true });
+    copyFileSync(join(work, rel), join(dest, name));
   }
 }
 if (problems.length) throw new Error(`runner-version.json 의 build 와 다르다: ${problems.join(", ")}`);
