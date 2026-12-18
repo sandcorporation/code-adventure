@@ -1,0 +1,63 @@
+{
+  "schema": 1,
+  "id": "level-097",
+  "title": "계단 오르기",
+  "map": [
+    "############",
+    "#S...#######",
+    "####.#######",
+    "####...T####",
+    "#######.####",
+    "#######...E#",
+    "############"
+  ],
+  "heroDir": "E",
+  "turnLimit": 22,
+  "stars": {
+    "escape": true,
+    "treasure": null,
+    "code": {
+      "uses": [
+        "switch"
+      ]
+    }
+  },
+  "startCode": "public void run() {\n    for (int i = 0; i < 5; i++) {\n        switch (i % 2) {\n            case 0:\n                hero.step(3);\n                hero.turn(Direction.RIGHT);\n                break;\n            case 1:\n                // 아래로 2칸 가고 왼쪽으로 돌아요\n                break;\n        }\n    }\n}",
+  "visible": "run",
+  "api": [
+    "hero.step",
+    "hero.turn",
+    "hero.turnLeft",
+    "hero.turnRight",
+    "Direction",
+    "for",
+    "if",
+    "else",
+    "hero.isBlocked",
+    "hero.canStep",
+    "hero.isTrapAhead",
+    "hero.isEnemyAhead",
+    "while",
+    "do",
+    "nested",
+    "break",
+    "continue",
+    "variable",
+    "operator",
+    "compare",
+    "hero.getX",
+    "hero.getY",
+    "hero.getTurn",
+    "logic",
+    "hero.getFacing",
+    "Compass",
+    "switch"
+  ],
+  "newApi": [
+    "switch"
+  ],
+  "hints": {
+    "line": "i 가 0 이면 3칸 가고 오른쪽으로, 1 이면 2칸 가고 왼쪽으로 돌아요. 1 번 갈래를 채워요.",
+    "skeleton": "case 1:\n    hero.step(▮);\n    hero.turn(Direction.▮);\n    break;"
+  }
+}

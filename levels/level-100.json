@@ -1,0 +1,103 @@
+{
+  "schema": 1,
+  "id": "level-100",
+  "title": "보스방: 나선과 문지기",
+  "map": [
+    "################",
+    "#######..#######",
+    "#.............E#",
+    "#.##############",
+    "#.#S.###########",
+    "#.##.###########",
+    "#T...###########",
+    "################"
+  ],
+  "heroDir": "E",
+  "turnLimit": 90,
+  "monsters": [
+    {
+      "id": "m1",
+      "path": [
+        [
+          7,
+          1
+        ],
+        [
+          7,
+          2
+        ],
+        [
+          8,
+          2
+        ],
+        [
+          8,
+          1
+        ]
+      ],
+      "mode": "loop"
+    }
+  ],
+  "doors": [
+    {
+      "id": "d1",
+      "x": 11,
+      "y": 2,
+      "open": 2,
+      "closed": 3,
+      "phase": 0
+    }
+  ],
+  "traps": [
+    {
+      "id": "t1",
+      "x": 4,
+      "y": 2,
+      "on": 1,
+      "off": 2,
+      "phase": 0
+    }
+  ],
+  "stars": {
+    "escape": true,
+    "treasure": null,
+    "code": {
+      "maxLines": 18
+    }
+  },
+  "startCode": "public void run() {\n    \n}",
+  "visible": "run",
+  "api": [
+    "hero.step",
+    "hero.turn",
+    "hero.turnLeft",
+    "hero.turnRight",
+    "Direction",
+    "for",
+    "if",
+    "else",
+    "hero.isBlocked",
+    "hero.canStep",
+    "hero.isTrapAhead",
+    "hero.isEnemyAhead",
+    "while",
+    "do",
+    "nested",
+    "break",
+    "continue",
+    "variable",
+    "operator",
+    "compare",
+    "hero.getX",
+    "hero.getY",
+    "hero.getTurn",
+    "logic",
+    "hero.getFacing",
+    "Compass",
+    "switch"
+  ],
+  "hints": {
+    "line": "두 구간이에요. 앞은 걸음 수가 1, 2, 3, 4 로 자라는 나선, 뒤는 함정·몬스터·문이 있는 복도예요. 앞 단계에서 쓴 틀을 이어 붙여요.",
+    "skeleton": "int n = 1;\nfor (int i = 0; i < 4; i++) {\n    ...\n}\nwhile (hero.getX() < ▮) {\n    boolean wait = ...;\n}"
+  }
+}

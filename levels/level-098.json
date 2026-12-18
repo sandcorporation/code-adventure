@@ -1,0 +1,62 @@
+{
+  "schema": 1,
+  "id": "level-098",
+  "title": "길이가 돌고 돌고",
+  "map": [
+    "#########",
+    "#S.######",
+    "##.######",
+    "##...T###",
+    "#####...#",
+    "#######.#",
+    "#######.#",
+    "#######E#",
+    "#########"
+  ],
+  "heroDir": "E",
+  "turnLimit": 24,
+  "stars": {
+    "escape": true,
+    "treasure": null,
+    "code": {
+      "uses": [
+        "switch"
+      ]
+    }
+  },
+  "startCode": "public void run() {\n    \n}",
+  "visible": "run",
+  "api": [
+    "hero.step",
+    "hero.turn",
+    "hero.turnLeft",
+    "hero.turnRight",
+    "Direction",
+    "for",
+    "if",
+    "else",
+    "hero.isBlocked",
+    "hero.canStep",
+    "hero.isTrapAhead",
+    "hero.isEnemyAhead",
+    "while",
+    "do",
+    "nested",
+    "break",
+    "continue",
+    "variable",
+    "operator",
+    "compare",
+    "hero.getX",
+    "hero.getY",
+    "hero.getTurn",
+    "logic",
+    "hero.getFacing",
+    "Compass",
+    "switch"
+  ],
+  "hints": {
+    "line": "걸음 수는 1, 2, 3 이 돌아가고 오른쪽·왼쪽도 번갈아요. i 를 3 으로 나눈 나머지로 걸음 수를, 2 로 나눈 나머지로 방향을 골라요.",
+    "skeleton": "for (int i = 0; i < 6; i++) {\n    switch (i % 3) {\n        ...\n    }\n}"
+  }
+}

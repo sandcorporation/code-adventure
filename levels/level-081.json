@@ -1,0 +1,54 @@
+{
+  "schema": 1,
+  "id": "level-081",
+  "title": "숫자 상자",
+  "map": [
+    "#######",
+    "#S...T#",
+    "#####.#",
+    "#####.#",
+    "#####.#",
+    "#####E#",
+    "#######"
+  ],
+  "heroDir": "E",
+  "turnLimit": 12,
+  "stars": {
+    "escape": true,
+    "treasure": null,
+    "code": {
+      "uses": [
+        "variable"
+      ]
+    }
+  },
+  "startCode": "public void run() {\n    int n = 2;\n    hero.step(n);\n    hero.turn(Direction.RIGHT);\n    hero.step(n);\n}",
+  "visible": "run",
+  "api": [
+    "hero.step",
+    "hero.turn",
+    "hero.turnLeft",
+    "hero.turnRight",
+    "Direction",
+    "for",
+    "if",
+    "else",
+    "hero.isBlocked",
+    "hero.canStep",
+    "hero.isTrapAhead",
+    "hero.isEnemyAhead",
+    "while",
+    "do",
+    "nested",
+    "break",
+    "continue",
+    "variable"
+  ],
+  "newApi": [
+    "variable"
+  ],
+  "hints": {
+    "line": "1번째 줄의 숫자를 바꿔 보세요. n 이 모험가가 걷는 칸 수예요.",
+    "skeleton": "int n = ▮;\nhero.step(n);\nhero.turn(Direction.RIGHT);\nhero.step(n);"
+  }
+}

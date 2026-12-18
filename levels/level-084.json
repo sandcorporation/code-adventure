@@ -1,0 +1,54 @@
+{
+  "schema": 1,
+  "id": "level-084",
+  "title": "더하고 빼기",
+  "map": [
+    "########",
+    "#S.....#",
+    "######.#",
+    "######.#",
+    "####E.T#",
+    "########"
+  ],
+  "heroDir": "E",
+  "turnLimit": 16,
+  "stars": {
+    "escape": true,
+    "treasure": null,
+    "code": {
+      "uses": [
+        "variable"
+      ]
+    }
+  },
+  "startCode": "public void run() {\n    int a = 3;\n    int b = 2;\n    hero.step(a - b);\n    hero.turn(Direction.RIGHT);\n    hero.step(a);\n    hero.turn(Direction.RIGHT);\n    hero.step(b);\n}",
+  "visible": "run",
+  "api": [
+    "hero.step",
+    "hero.turn",
+    "hero.turnLeft",
+    "hero.turnRight",
+    "Direction",
+    "for",
+    "if",
+    "else",
+    "hero.isBlocked",
+    "hero.canStep",
+    "hero.isTrapAhead",
+    "hero.isEnemyAhead",
+    "while",
+    "do",
+    "nested",
+    "break",
+    "continue",
+    "variable",
+    "operator"
+  ],
+  "newApi": [
+    "operator"
+  ],
+  "hints": {
+    "line": "첫 번째 hero.step 안의 계산을 보세요. 빼기가 맞나요?",
+    "skeleton": "hero.step(a ▮ b);"
+  }
+}

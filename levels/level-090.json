@@ -1,0 +1,55 @@
+{
+  "schema": 1,
+  "id": "level-090",
+  "title": "좌표로 길 찾기",
+  "map": [
+    "###########",
+    "#S.......T#",
+    "#########.#",
+    "#########.#",
+    "#########.#",
+    "###E......#",
+    "###########"
+  ],
+  "heroDir": "E",
+  "turnLimit": 24,
+  "stars": {
+    "escape": true,
+    "treasure": null,
+    "code": {
+      "uses": [
+        "while"
+      ]
+    }
+  },
+  "startCode": "public void run() {\n    \n}",
+  "visible": "run",
+  "api": [
+    "hero.step",
+    "hero.turn",
+    "hero.turnLeft",
+    "hero.turnRight",
+    "Direction",
+    "for",
+    "if",
+    "else",
+    "hero.isBlocked",
+    "hero.canStep",
+    "hero.isTrapAhead",
+    "hero.isEnemyAhead",
+    "while",
+    "do",
+    "nested",
+    "break",
+    "continue",
+    "variable",
+    "operator",
+    "compare",
+    "hero.getX",
+    "hero.getY"
+  ],
+  "hints": {
+    "line": "세 번 모두 칸 번호를 보고 멈춰요: 가로 9, 세로 5, 가로 3.",
+    "skeleton": "while (hero.getX() < ▮) {\n    hero.step();\n}\nhero.turn(Direction.RIGHT);"
+  }
+}

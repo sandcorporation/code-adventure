@@ -1,0 +1,99 @@
+{
+  "schema": 1,
+  "id": "level-099",
+  "title": "문 앞에서 기다리기",
+  "map": [
+    "################",
+    "######..########",
+    "#S...........TE#",
+    "################"
+  ],
+  "heroDir": "E",
+  "turnLimit": 80,
+  "monsters": [
+    {
+      "id": "m1",
+      "path": [
+        [
+          6,
+          1
+        ],
+        [
+          6,
+          2
+        ],
+        [
+          7,
+          2
+        ],
+        [
+          7,
+          1
+        ]
+      ],
+      "mode": "loop"
+    }
+  ],
+  "doors": [
+    {
+      "id": "d1",
+      "x": 10,
+      "y": 2,
+      "open": 2,
+      "closed": 3,
+      "phase": 0
+    }
+  ],
+  "traps": [
+    {
+      "id": "t1",
+      "x": 4,
+      "y": 2,
+      "on": 1,
+      "off": 2,
+      "phase": 0
+    }
+  ],
+  "stars": {
+    "escape": true,
+    "treasure": null,
+    "code": {
+      "maxLines": 12
+    }
+  },
+  "startCode": "public void run() {\n    \n}",
+  "visible": "run",
+  "api": [
+    "hero.step",
+    "hero.turn",
+    "hero.turnLeft",
+    "hero.turnRight",
+    "Direction",
+    "for",
+    "if",
+    "else",
+    "hero.isBlocked",
+    "hero.canStep",
+    "hero.isTrapAhead",
+    "hero.isEnemyAhead",
+    "while",
+    "do",
+    "nested",
+    "break",
+    "continue",
+    "variable",
+    "operator",
+    "compare",
+    "hero.getX",
+    "hero.getY",
+    "hero.getTurn",
+    "logic",
+    "hero.getFacing",
+    "Compass",
+    "switch"
+  ],
+  "hints": {
+    "line": "문 앞(가로 9번)에서 턴 수를 5 로 나눈 나머지가 0 일 때만 들어가요. 함정·몬스터 때문에 기다리는 것과 문 때문에 기다리는 것을 상자 하나(wait)에 모아요.",
+    "skeleton": "boolean wait = hero.isTrapAhead() || hero.isEnemyAhead();\nif (hero.getX() == ▮ && hero.getTurn() % 5 != ▮) {\n    wait = true;\n}"
+  }
+}

@@ -1,0 +1,57 @@
+{
+  "schema": 1,
+  "id": "level-088",
+  "title": "칸 번호로 멈추기",
+  "map": [
+    "############",
+    "#S....T....#",
+    "#######.####",
+    "#######.####",
+    "#######E####",
+    "############"
+  ],
+  "heroDir": "E",
+  "turnLimit": 14,
+  "stars": {
+    "escape": true,
+    "treasure": null,
+    "code": {
+      "uses": [
+        "while"
+      ]
+    }
+  },
+  "startCode": "public void run() {\n    while (hero.getX() > 7) {\n        hero.step();\n    }\n    hero.turn(Direction.RIGHT);\n    hero.step(3);\n}",
+  "visible": "run",
+  "api": [
+    "hero.step",
+    "hero.turn",
+    "hero.turnLeft",
+    "hero.turnRight",
+    "Direction",
+    "for",
+    "if",
+    "else",
+    "hero.isBlocked",
+    "hero.canStep",
+    "hero.isTrapAhead",
+    "hero.isEnemyAhead",
+    "while",
+    "do",
+    "nested",
+    "break",
+    "continue",
+    "variable",
+    "operator",
+    "compare",
+    "hero.getX"
+  ],
+  "newApi": [
+    "compare",
+    "hero.getX"
+  ],
+  "hints": {
+    "line": "hero.getX() 는 지금 가로 칸 번호예요. 7 보다 작은 동안 걸어야 해요.",
+    "skeleton": "while (hero.getX() ▮ 7) {\n    hero.step();\n}"
+  }
+}

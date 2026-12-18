@@ -1,0 +1,61 @@
+{
+  "schema": 1,
+  "id": "level-094",
+  "title": "뱀처럼",
+  "map": [
+    "#######",
+    "#S....#",
+    "#####.#",
+    "#.....#",
+    "#.#####",
+    "#..T..#",
+    "#####.#",
+    "#.....#",
+    "#.#####",
+    "#.....#",
+    "#####.#",
+    "#E....#",
+    "#######"
+  ],
+  "heroDir": "E",
+  "turnLimit": 50,
+  "stars": {
+    "escape": true,
+    "treasure": null,
+    "code": {
+      "maxLines": 16
+    }
+  },
+  "startCode": "public void run() {\n    \n}",
+  "visible": "run",
+  "api": [
+    "hero.step",
+    "hero.turn",
+    "hero.turnLeft",
+    "hero.turnRight",
+    "Direction",
+    "for",
+    "if",
+    "else",
+    "hero.isBlocked",
+    "hero.canStep",
+    "hero.isTrapAhead",
+    "hero.isEnemyAhead",
+    "while",
+    "do",
+    "nested",
+    "break",
+    "continue",
+    "variable",
+    "operator",
+    "compare",
+    "hero.getX",
+    "hero.getY",
+    "hero.getTurn",
+    "logic"
+  ],
+  "hints": {
+    "line": "오른쪽으로 꺾고, 다음엔 왼쪽으로 꺾고, 다시 오른쪽… 번갈아요. true 와 false 를 번갈아 담는 상자를 만들어요.",
+    "skeleton": "boolean right = true;\nfor (int i = 0; i < 5; i++) {\n    ...\n    right = !right;\n}"
+  }
+}

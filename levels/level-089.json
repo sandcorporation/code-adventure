@@ -1,0 +1,58 @@
+{
+  "schema": 1,
+  "id": "level-089",
+  "title": "층 번호로 멈추기",
+  "map": [
+    "#########",
+    "#S#######",
+    "#.#######",
+    "#....T.E#",
+    "#.#######",
+    "#.#######",
+    "#########"
+  ],
+  "heroDir": "E",
+  "turnLimit": 14,
+  "stars": {
+    "escape": true,
+    "treasure": null,
+    "code": {
+      "uses": [
+        "while"
+      ]
+    }
+  },
+  "startCode": "public void run() {\n    hero.turn(Direction.RIGHT);\n    while (hero.getY() != 0) {   // 몇 번째 줄에서 멈출까요?\n        hero.step();\n    }\n    hero.turn(Direction.LEFT);\n    hero.step(5);\n}",
+  "visible": "run",
+  "api": [
+    "hero.step",
+    "hero.turn",
+    "hero.turnLeft",
+    "hero.turnRight",
+    "Direction",
+    "for",
+    "if",
+    "else",
+    "hero.isBlocked",
+    "hero.canStep",
+    "hero.isTrapAhead",
+    "hero.isEnemyAhead",
+    "while",
+    "do",
+    "nested",
+    "break",
+    "continue",
+    "variable",
+    "operator",
+    "compare",
+    "hero.getX",
+    "hero.getY"
+  ],
+  "newApi": [
+    "hero.getY"
+  ],
+  "hints": {
+    "line": "가로 복도는 위에서 4번째 줄이에요. 줄 번호는 0 부터 세요. 복도 길이도 다시 세어 보세요.",
+    "skeleton": "while (hero.getY() != ▮) {\n    hero.step();\n}"
+  }
+}

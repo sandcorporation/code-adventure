@@ -1,0 +1,64 @@
+{
+  "schema": 1,
+  "id": "level-096",
+  "title": "북쪽을 보세요",
+  "map": [
+    "#####",
+    "#E###",
+    "#.###",
+    "#T###",
+    "#.###",
+    "#.###",
+    "#S###",
+    "#####"
+  ],
+  "heroDir": "S",
+  "turnLimit": 12,
+  "stars": {
+    "escape": true,
+    "treasure": null,
+    "code": {
+      "uses": [
+        "while"
+      ]
+    }
+  },
+  "startCode": "public void run() {\n    while (hero.getFacing() == Compass.NORTH) {\n        hero.turnRight();\n    }\n    hero.step(5);\n}",
+  "visible": "run",
+  "api": [
+    "hero.step",
+    "hero.turn",
+    "hero.turnLeft",
+    "hero.turnRight",
+    "Direction",
+    "for",
+    "if",
+    "else",
+    "hero.isBlocked",
+    "hero.canStep",
+    "hero.isTrapAhead",
+    "hero.isEnemyAhead",
+    "while",
+    "do",
+    "nested",
+    "break",
+    "continue",
+    "variable",
+    "operator",
+    "compare",
+    "hero.getX",
+    "hero.getY",
+    "hero.getTurn",
+    "logic",
+    "hero.getFacing",
+    "Compass"
+  ],
+  "newApi": [
+    "hero.getFacing",
+    "Compass"
+  ],
+  "hints": {
+    "line": "hero.getFacing() 은 지금 보는 방향이에요. 북쪽이 아닌 동안 돌아야 해요.",
+    "skeleton": "while (hero.getFacing() ▮ Compass.NORTH) {\n    hero.turnRight();\n}"
+  }
+}

@@ -1,0 +1,67 @@
+{
+  "schema": 1,
+  "id": "level-093",
+  "title": "그리고, 아니다",
+  "map": [
+    "########",
+    "#S.....#",
+    "#####.##",
+    "#####T##",
+    "#####.##",
+    "#####E##",
+    "########"
+  ],
+  "heroDir": "E",
+  "turnLimit": 20,
+  "traps": [
+    {
+      "id": "t1",
+      "x": 6,
+      "y": 1,
+      "on": 100,
+      "off": 1,
+      "phase": 0
+    }
+  ],
+  "stars": {
+    "escape": true,
+    "treasure": null,
+    "code": {
+      "uses": [
+        "while"
+      ]
+    }
+  },
+  "startCode": "public void run() {\n    while (hero.canStep()) {   // 함정 앞에서도 멈춰야 해요\n        hero.step();\n    }\n    hero.turn(Direction.RIGHT);\n    while (hero.canStep()) {\n        hero.step();\n    }\n}",
+  "visible": "run",
+  "api": [
+    "hero.step",
+    "hero.turn",
+    "hero.turnLeft",
+    "hero.turnRight",
+    "Direction",
+    "for",
+    "if",
+    "else",
+    "hero.isBlocked",
+    "hero.canStep",
+    "hero.isTrapAhead",
+    "hero.isEnemyAhead",
+    "while",
+    "do",
+    "nested",
+    "break",
+    "continue",
+    "variable",
+    "operator",
+    "compare",
+    "hero.getX",
+    "hero.getY",
+    "hero.getTurn",
+    "logic"
+  ],
+  "hints": {
+    "line": "첫 while 의 조건에 「함정이 앞에 없다」를 더해요. && 는 그리고, ! 는 아니다예요.",
+    "skeleton": "while (hero.canStep() && !hero.isTrapAhead()) {"
+  }
+}

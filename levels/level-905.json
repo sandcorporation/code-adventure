@@ -1,0 +1,102 @@
+{
+  "schema": 1,
+  "id": "level-905",
+  "title": "숨은 던전: 세 겹의 복도",
+  "map": [
+    "####..######",
+    "#S.........#",
+    "##########.#",
+    "#T.........#",
+    "#.##########",
+    "#.........E#",
+    "############"
+  ],
+  "heroDir": "E",
+  "turnLimit": 160,
+  "monsters": [
+    {
+      "id": "m1",
+      "path": [
+        [
+          4,
+          0
+        ],
+        [
+          4,
+          1
+        ],
+        [
+          5,
+          1
+        ],
+        [
+          5,
+          0
+        ]
+      ],
+      "mode": "loop"
+    }
+  ],
+  "doors": [
+    {
+      "id": "d1",
+      "x": 6,
+      "y": 3,
+      "open": 2,
+      "closed": 3,
+      "phase": 0
+    }
+  ],
+  "traps": [
+    {
+      "id": "t1",
+      "x": 5,
+      "y": 5,
+      "on": 1,
+      "off": 2,
+      "phase": 1
+    }
+  ],
+  "stars": {
+    "escape": true,
+    "treasure": null,
+    "code": {
+      "maxLines": 30
+    }
+  },
+  "startCode": "public void run() {\n    \n}",
+  "visible": "run",
+  "api": [
+    "hero.step",
+    "hero.turn",
+    "hero.turnLeft",
+    "hero.turnRight",
+    "Direction",
+    "for",
+    "if",
+    "else",
+    "hero.isBlocked",
+    "hero.canStep",
+    "hero.isTrapAhead",
+    "hero.isEnemyAhead",
+    "while",
+    "do",
+    "nested",
+    "break",
+    "continue",
+    "variable",
+    "operator",
+    "compare",
+    "hero.getX",
+    "hero.getY",
+    "hero.getTurn",
+    "logic",
+    "hero.getFacing",
+    "Compass",
+    "switch"
+  ],
+  "hints": {
+    "line": "복도 셋을 번갈아 가요. 멈출 칸 번호는 1 과 10 을 오가요. 가운데 복도에는 문이 있어요.",
+    "skeleton": "int target = 10;\nboolean right = true;\nfor (int row = 0; row < 3; row++) {\n    while (hero.getX() != target) {\n        ...\n    }\n    ...\n    target = ▮ - target;\n}"
+  }
+}

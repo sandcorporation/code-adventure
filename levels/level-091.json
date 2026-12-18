@@ -1,0 +1,65 @@
+{
+  "schema": 1,
+  "id": "level-091",
+  "title": "문이 열릴 때",
+  "map": [
+    "#########",
+    "#S...T.E#",
+    "#########"
+  ],
+  "heroDir": "E",
+  "turnLimit": 20,
+  "doors": [
+    {
+      "id": "d1",
+      "x": 4,
+      "y": 1,
+      "open": 2,
+      "closed": 3,
+      "phase": 0
+    }
+  ],
+  "stars": {
+    "escape": true,
+    "treasure": null,
+    "code": {
+      "uses": [
+        "while"
+      ]
+    }
+  },
+  "startCode": "public void run() {\n    hero.step(2);\n    while (hero.getTurn() % 5 != 1) {   // 문은 5턴마다 2턴 열려요\n        hero.turnLeft();\n        hero.turnRight();\n    }\n    hero.step(4);\n}",
+  "visible": "run",
+  "api": [
+    "hero.step",
+    "hero.turn",
+    "hero.turnLeft",
+    "hero.turnRight",
+    "Direction",
+    "for",
+    "if",
+    "else",
+    "hero.isBlocked",
+    "hero.canStep",
+    "hero.isTrapAhead",
+    "hero.isEnemyAhead",
+    "while",
+    "do",
+    "nested",
+    "break",
+    "continue",
+    "variable",
+    "operator",
+    "compare",
+    "hero.getX",
+    "hero.getY",
+    "hero.getTurn"
+  ],
+  "newApi": [
+    "hero.getTurn"
+  ],
+  "hints": {
+    "line": "문은 5턴마다 처음 2턴만 열려요. 지나가려면 턴 수를 5 로 나눈 나머지가 0 일 때 들어가야 해요.",
+    "skeleton": "while (hero.getTurn() % 5 != ▮) {\n    hero.turnLeft();\n    hero.turnRight();\n}"
+  }
+}

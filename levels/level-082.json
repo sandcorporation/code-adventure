@@ -1,0 +1,50 @@
+{
+  "schema": 1,
+  "id": "level-082",
+  "title": "두 개의 상자",
+  "map": [
+    "########",
+    "#S.....#",
+    "######.#",
+    "######.#",
+    "#E....T#",
+    "########"
+  ],
+  "heroDir": "E",
+  "turnLimit": 18,
+  "stars": {
+    "escape": true,
+    "treasure": null,
+    "code": {
+      "uses": [
+        "variable"
+      ]
+    }
+  },
+  "startCode": "public void run() {\n    int far = 0;   // 가로로 몇 칸?\n    int deep = 0;  // 세로로 몇 칸?\n    hero.step(far);\n    hero.turn(Direction.RIGHT);\n    hero.step(deep);\n    hero.turn(Direction.RIGHT);\n    hero.step(far);\n}",
+  "visible": "run",
+  "api": [
+    "hero.step",
+    "hero.turn",
+    "hero.turnLeft",
+    "hero.turnRight",
+    "Direction",
+    "for",
+    "if",
+    "else",
+    "hero.isBlocked",
+    "hero.canStep",
+    "hero.isTrapAhead",
+    "hero.isEnemyAhead",
+    "while",
+    "do",
+    "nested",
+    "break",
+    "continue",
+    "variable"
+  ],
+  "hints": {
+    "line": "far 와 deep 의 0 을 지도에 맞는 칸 수로 바꿔요. far 는 두 번 쓰여요.",
+    "skeleton": "int far = ▮;\nint deep = ▮;"
+  }
+}

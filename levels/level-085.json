@@ -1,0 +1,52 @@
+{
+  "schema": 1,
+  "id": "level-085",
+  "title": "두 배, 세 배",
+  "map": [
+    "#########",
+    "#S......#",
+    "#######.#",
+    "#######.#",
+    "#######.#",
+    "#####E.T#",
+    "#########"
+  ],
+  "heroDir": "E",
+  "turnLimit": 18,
+  "stars": {
+    "escape": true,
+    "treasure": null,
+    "code": {
+      "uses": [
+        "variable"
+      ]
+    }
+  },
+  "startCode": "public void run() {\n    int n = 2;\n    hero.step(n);   // n 의 3배\n    hero.turn(Direction.RIGHT);\n    hero.step(n);   // n 의 2배\n    hero.turn(Direction.RIGHT);\n    hero.step(n);   // n 만큼\n}",
+  "visible": "run",
+  "api": [
+    "hero.step",
+    "hero.turn",
+    "hero.turnLeft",
+    "hero.turnRight",
+    "Direction",
+    "for",
+    "if",
+    "else",
+    "hero.isBlocked",
+    "hero.canStep",
+    "hero.isTrapAhead",
+    "hero.isEnemyAhead",
+    "while",
+    "do",
+    "nested",
+    "break",
+    "continue",
+    "variable",
+    "operator"
+  ],
+  "hints": {
+    "line": "곱하기는 * 예요. 첫 번째와 두 번째 hero.step 안을 고쳐요.",
+    "skeleton": "hero.step(n * ▮);"
+  }
+}

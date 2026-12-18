@@ -1,0 +1,50 @@
+{
+  "schema": 1,
+  "id": "level-087",
+  "title": "나선 계단",
+  "map": [
+    "########",
+    "#.....E#",
+    "#.######",
+    "#.#S.###",
+    "#.##.###",
+    "#T...###",
+    "########"
+  ],
+  "heroDir": "E",
+  "turnLimit": 24,
+  "stars": {
+    "escape": true,
+    "treasure": null,
+    "code": {
+      "maxLines": 6
+    }
+  },
+  "startCode": "public void run() {\n    \n}",
+  "visible": "run",
+  "api": [
+    "hero.step",
+    "hero.turn",
+    "hero.turnLeft",
+    "hero.turnRight",
+    "Direction",
+    "for",
+    "if",
+    "else",
+    "hero.isBlocked",
+    "hero.canStep",
+    "hero.isTrapAhead",
+    "hero.isEnemyAhead",
+    "while",
+    "do",
+    "nested",
+    "break",
+    "continue",
+    "variable",
+    "operator"
+  ],
+  "hints": {
+    "line": "걸음 수가 1, 2, 3, 4, 5 로 자라요. 변수 하나를 늘려 가며 써요.",
+    "skeleton": "int n = 1;\nfor (int i = 0; i < ▮; i++) {\n    ▮\n}"
+  }
+}
