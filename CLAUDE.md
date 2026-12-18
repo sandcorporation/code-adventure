@@ -1,0 +1,43 @@
+# 저장소 규칙
+
+턴제 던전 Java 학습 게임(가제). 제품 이름은 `brand.json` 한 곳에서만 읽는다 — 화면·문서·코드에 이름 문자열을 쓰지 않는다(`RepoRulesTest` 가 grep 으로 막는다). 패키지·이미지·DB 이름은 `kr.sandcorp.dungeon`.
+스펙은 이슈 #1, 티켓은 그 하위 이슈.
+
+## 흐름
+PR 을 열지 않는다. 티켓마다 이 순서로 main 에 바로 push 한다:
+1. 바뀐 코드에 닿는 시험만 로컬에서 돈다(아래 「시험 명령」). 전체 묶음은 Actions 가 돈다.
+2. `git fetch origin && git rebase origin/main` → `git push origin HEAD:main`. 거절되면 다시 rebase 해서 push. 강제 push 없음.
+3. 커밋 본문에 `Closes #<티켓>`.
+
+CI 가 빨강이면 `gh run list -R sandcorporation/code-adventure` → `gh run view <run> --log-failed` 로 실패 줄부터 읽는다. `full-check` 가 빨개지면 그 run 의 잡 요약에 「마지막 초록 이후 커밋」이 있다.
+
+## 모듈 지도
+| 폴더 | 내용 | 기댈 수 있는 곳 |
+|---|---|---|
+| `engine/` | 규칙 엔진, 순수 Java(패키지 `kr.sandcorp.dungeon`). 입력 = 단계 + 학생 클래스, 출력 = Trace | 없음(JDK 만) |
+| `backend/` | Spring Boot(SQLite 는 뒤 티켓) | engine |
+| `web/` | Vite + TypeScript | Trace JSON·단계 JSON 형식만 |
+| `levels/` | `level-NNN.json` + `.solution.java` + `.naive.java` 한 벌씩 | — |
+| `assets/` | 3D 에셋(자리) | — |
+| `docs/` | `trace-format.md`, `level-format.md` | — |
+| `scripts/ci/` | 워크플로가 부르는 스크립트 | — |
+
+`levels/` 에 단계 한 벌을 더하면 `LevelsTest` 가 저절로 시험한다(모범 답안 3별·순진한 풀이 2별 이하).
+
+## 시험 명령
+| 닿는 곳 | 명령 |
+|---|---|
+| engine · levels | `./gradlew :engine:test` (한 단계만: `--tests 'kr.sandcorp.dungeon.LevelsTest'`) |
+| backend | `./gradlew :backend:build` |
+| web | `cd web && npm ci && npm run build` (타입 검사 포함) |
+| 저장소 규칙(제품 이름 grep) | `./gradlew :test` |
+
+JDK 21 이 필요하다(Gradle toolchain 이 홈 아래로 받는다).
+
+## CI (`.github/workflows/`)
+잡 한도 `timeout-minutes: 10`(멈춘 잡만 끊는 안전선).
+
+| 워크플로 | 때 | 잡 · 명령 |
+|---|---|---|
+| `push-check` | main push | `plan`(바뀐 모듈 판정, `scripts/ci/changed-modules.sh`) → `engine` `:engine:test` · `backend` `:backend:build` · `web` `npm ci && npm run build` · `repo-rules` `:test`(늘 돈다) → `result` |
+| `full-check` | `schedule` 30분 · `workflow_dispatch`(`force` 로 건너뛰기 무시) | `gate`(마지막 초록 커밋과 같으면 건너뜀, `scripts/ci/last-green.sh`) → `engine` `backend` `web` `repo-rules`(위와 같은 명령) → `full-check`(이 잡이 success 인 run 만 「마지막 초록」) · 빨강이면 `failure-report` 가 마지막 초록 이후 커밋 목록을 잡 요약에 남김 |

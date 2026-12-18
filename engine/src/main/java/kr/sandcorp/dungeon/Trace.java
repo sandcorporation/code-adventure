@@ -1,0 +1,107 @@
+package kr.sandcorp.dungeon;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/** 한 번 실행의 기록. 화면·되감기·결과 화면은 이것만 읽는다. 형식은 docs/trace-format.md. */
+public final class Trace {
+    public enum End {
+        ESCAPED("escaped"), FAILED("failed"), TIMEOUT("timeout"), EXCEPTION("exception");
+
+        public final String json;
+
+        End(String json) {
+            this.json = json;
+        }
+    }
+
+    public enum Star {
+        ESCAPE("escape"), TREASURE("treasure"), CODE("code");
+
+        public final String json;
+
+        Star(String json) {
+            this.json = json;
+        }
+    }
+
+    /** earned 받음, missed 놓침, pending 아직 판정 규칙이 없는 자리. */
+    public enum StarState {
+        EARNED, MISSED, PENDING
+    }
+
+    public record Change(String type, Pos from, Pos to, Dir fromDir, Dir toDir) {
+        String json() {
+            StringBuilder b = new StringBuilder("{\"type\":").append(Json.quote(type));
+            if (from != null) b.append(",\"from\":").append(pos(from));
+            if (to != null) b.append(",\"to\":").append(pos(to));
+            if (fromDir != null) b.append(",\"fromDir\":").append(Json.quote(fromDir.name()));
+            if (toDir != null) b.append(",\"toDir\":").append(Json.quote(toDir.name()));
+            return b.append('}').toString();
+        }
+    }
+
+    /** n 은 1부터. line 은 학생 코드 소스 줄 번호(모르면 -1). hero 는 이 턴이 끝난 뒤의 모습. */
+    public record Turn(int n, int line, String action, Pos heroPos, Dir heroDir, List<Change> changes) {
+        String json() {
+            StringBuilder b = new StringBuilder();
+            b.append("{\"n\":").append(n).append(",\"line\":").append(line);
+            b.append(",\"action\":").append(Json.quote(action));
+            b.append(",\"hero\":{\"x\":").append(heroPos.x()).append(",\"y\":").append(heroPos.y())
+                    .append(",\"dir\":").append(Json.quote(heroDir.name())).append('}');
+            b.append(",\"changes\":[");
+            for (int k = 0; k < changes.size(); k++) {
+                if (k > 0) b.append(',');
+                b.append(changes.get(k).json());
+            }
+            return b.append("]}").toString();
+        }
+    }
+
+    public final String levelId;
+    public final List<Turn> turns = new ArrayList<>();
+    public End end;
+    public String message;
+    public final StarState[] stars = {StarState.PENDING, StarState.PENDING, StarState.PENDING};
+
+    Trace(String levelId) {
+        this.levelId = levelId;
+    }
+
+    public StarState star(Star s) {
+        return stars[s.ordinal()];
+    }
+
+    public int earnedStars() {
+        int c = 0;
+        for (StarState s : stars) if (s == StarState.EARNED) c++;
+        return c;
+    }
+
+    public int missedStars() {
+        int c = 0;
+        for (StarState s : stars) if (s == StarState.MISSED) c++;
+        return c;
+    }
+
+    public String toJson() {
+        StringBuilder b = new StringBuilder("{\"schema\":1,\"level\":").append(Json.quote(levelId));
+        b.append(",\"turns\":[");
+        for (int k = 0; k < turns.size(); k++) {
+            if (k > 0) b.append(',');
+            b.append(turns.get(k).json());
+        }
+        b.append("],\"end\":{\"reason\":").append(Json.quote(end.json)).append(",\"turns\":").append(turns.size());
+        b.append(",\"message\":").append(message == null ? "null" : Json.quote(message)).append('}');
+        b.append(",\"stars\":{");
+        for (Star s : Star.values()) {
+            if (s.ordinal() > 0) b.append(',');
+            b.append(Json.quote(s.json)).append(':').append(Json.quote(stars[s.ordinal()].name().toLowerCase()));
+        }
+        return b.append("}}").toString();
+    }
+
+    private static String pos(Pos p) {
+        return "{\"x\":" + p.x() + ",\"y\":" + p.y() + "}";
+    }
+}

@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "id": "level-001",
+  "title": "첫 걸음",
+  "map": [
+    "#######",
+    "#S...##",
+    "####.##",
+    "####E##",
+    "#######"
+  ],
+  "heroDir": "E",
+  "turnLimit": 20,
+  "stars": { "escape": true, "treasure": null, "code": null },
+  "startCode": "public void run() {\n    \n}",
+  "visible": "run",
+  "api": ["hero.step", "hero.turnLeft", "hero.turnRight"]
+}
