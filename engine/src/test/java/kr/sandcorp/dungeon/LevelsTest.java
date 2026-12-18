@@ -69,10 +69,12 @@ class LevelsTest {
         assertEquals(3, t.earnedStars(), t.toJson());
     }
 
-    @ParameterizedTest(name = "{0} 순진한 풀이는 2별 이하")
+    @ParameterizedTest(name = "{0} 순진한 풀이는 2별 이하이고 코드 별을 놓친다")
     @MethodSource("levelIds")
     void naiveGetsTwoStarsOrFewer(String id) throws Exception {
         Trace t = run(id, "naive");
         assertTrue(t.earnedStars() <= 2, "순진한 풀이가 " + t.earnedStars() + "별: " + t.toJson());
+        assertEquals(Trace.StarState.MISSED, t.star(Trace.Star.CODE),
+                "순진한 풀이가 놓친 별에 코드 별이 없다: " + t.toJson());
     }
 }
