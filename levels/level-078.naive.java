@@ -12,7 +12,7 @@ public class Naive extends Adventure {
             }
         }
         hero.turnRight();
-        hero.step();
+        hero.step(2);
         hero.turnRight();
         for (int k = 0; k < 12; k++) {
             if (hero.isTrapAhead()) {
@@ -23,7 +23,7 @@ public class Naive extends Adventure {
             }
         }
         hero.turnLeft();
-        hero.step();
+        hero.step(2);
         hero.turnLeft();
         for (int k = 0; k < 12; k++) {
             if (hero.isTrapAhead()) {
@@ -34,7 +34,7 @@ public class Naive extends Adventure {
             }
         }
         hero.turnRight();
-        hero.step();
+        hero.step(2);
         hero.turnRight();
         for (int k = 0; k < 12; k++) {
             if (hero.isTrapAhead()) {

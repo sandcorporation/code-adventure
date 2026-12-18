@@ -16,7 +16,7 @@ public class Solution extends Adventure {
                 }
             }
             hero.turnRight();
-            hero.step();
+            hero.step(2);
             hero.turnRight();
             while (hero.canStep()) {
                 if (hero.isTrapAhead()) {
@@ -30,7 +30,7 @@ public class Solution extends Adventure {
                 }
             }
             hero.turnLeft();
-            hero.step();
+            hero.step(2);
             hero.turnLeft();
         }
     }

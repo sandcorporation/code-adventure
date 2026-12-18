@@ -5,13 +5,16 @@
   "map": [
     "########",
     "#S.....#",
-    "#......#",
+    "######.#",
     "#..T...#",
+    "#.######",
+    "#......#",
+    "######.#",
     "#E.....#",
     "########"
   ],
   "heroDir": "E",
-  "turnLimit": 34,
+  "turnLimit": 40,
   "stars": {
     "escape": true,
     "treasure": null,
@@ -37,7 +40,9 @@
     "hero.isTrapAhead",
     "hero.isEnemyAhead",
     "while",
-    "nested"
+    "nested",
+    "do",
+    "break"
   ],
   "newApi": []
 }

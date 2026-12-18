@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "id": "level-069",
-  "title": "함정 앞에서 멈추기",
+  "title": "함정 피해 돌아가기",
   "map": [
     "###########",
     "####..T####",
@@ -45,7 +45,8 @@
     "hero.isTrapAhead",
     "hero.isEnemyAhead",
     "while",
-    "break"
+    "break",
+    "do"
   ],
   "newApi": [
     "break"

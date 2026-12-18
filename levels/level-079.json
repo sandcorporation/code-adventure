@@ -16,7 +16,7 @@
     "#############"
   ],
   "heroDir": "E",
-  "turnLimit": 42,
+  "turnLimit": 50,
   "monsters": [
     {
       "id": "m1",
@@ -148,7 +148,10 @@
     "hero.isTrapAhead",
     "hero.isEnemyAhead",
     "while",
-    "nested"
+    "nested",
+    "do",
+    "break",
+    "continue"
   ],
   "newApi": []
 }

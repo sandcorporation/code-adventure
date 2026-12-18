@@ -8,23 +8,23 @@
     "###############"
   ],
   "heroDir": "E",
-  "turnLimit": 22,
+  "turnLimit": 28,
   "traps": [
     {
       "id": "t1",
       "x": 5,
       "y": 1,
-      "on": 2,
+      "on": 4,
       "off": 2,
-      "phase": 0
+      "phase": 2
     },
     {
       "id": "t2",
       "x": 9,
       "y": 1,
-      "on": 2,
+      "on": 4,
       "off": 2,
-      "phase": 1
+      "phase": 2
     }
   ],
   "stars": {
@@ -52,7 +52,10 @@
     "hero.isTrapAhead",
     "hero.isEnemyAhead",
     "while",
-    "continue"
+    "continue",
+    "do",
+    "break",
+    "nested"
   ],
   "newApi": [
     "continue"

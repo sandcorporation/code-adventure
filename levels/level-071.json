@@ -37,7 +37,9 @@
     "hero.isTrapAhead",
     "hero.isEnemyAhead",
     "while",
-    "nested"
+    "nested",
+    "do",
+    "break"
   ],
   "newApi": [
     "nested"

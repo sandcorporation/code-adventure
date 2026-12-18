@@ -43,7 +43,8 @@
     "hero.canStep",
     "hero.isTrapAhead",
     "hero.isEnemyAhead",
-    "while"
+    "while",
+    "do"
   ],
   "newApi": []
 }
