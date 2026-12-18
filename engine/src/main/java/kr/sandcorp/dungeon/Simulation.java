@@ -1,7 +1,9 @@
 package kr.sandcorp.dungeon;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 /** 단계 + 학생 코드 → Trace. 한 번 쓰고 버린다. */
 public final class Simulation {
@@ -23,6 +25,10 @@ public final class Simulation {
     private Dir dir;
     private boolean over;
     private boolean gotTreasure;
+    private Adventure student;
+    private boolean inHandler;
+    /** 지금 시야에 있는 것으로 이미 알린 몬스터 id. 시야를 벗어나면 빠지고, 다시 들어오면 또 알린다. */
+    private final Set<String> seen = new HashSet<>();
 
     private Simulation(Level level) {
         this.level = level;
@@ -64,6 +70,78 @@ public final class Simulation {
         return blockedAt(pos.plus(dir), trace.turns.size());
     }
 
+    boolean trapAhead() {
+        if (over) throw new Stop();
+        int t = trace.turns.size();
+        Pos next = pos.plus(dir);
+        if (blockedAt(next, t)) return false;
+        for (World.Cycle tr : level.world.traps) if (tr.pos().equals(next) && tr.isOn(t + 1)) return true;
+        return false;
+    }
+
+    boolean enemyAhead() {
+        if (over) throw new Stop();
+        int t = trace.turns.size();
+        Pos next = pos.plus(dir);
+        if (blockedAt(next, t)) return false;
+        for (World.Monster m : level.world.monsters) {
+            Pos a = m.at(t);
+            Pos b = m.at(t + 1);
+            if (b.equals(next) || (a.equals(next) && b.equals(pos))) return true;
+        }
+        return false;
+    }
+
+    Pos heroPos() {
+        return pos;
+    }
+
+    Dir heroDir() {
+        return dir;
+    }
+
+    int turnsUsed() {
+        return trace.turns.size();
+    }
+
+    /** 시야({@code level.sight}) 안 몬스터, 가까운 순(같으면 id 순). */
+    List<Enemy> visibleEnemies() {
+        int t = trace.turns.size();
+        List<Enemy> out = new ArrayList<>();
+        for (World.Monster m : level.world.monsters) {
+            Pos p = m.at(t);
+            int d = Math.abs(p.x() - pos.x()) + Math.abs(p.y() - pos.y());
+            if (d <= level.sight) out.add(new Enemy(m.id(), m.kind(), p.x(), p.y(), d));
+        }
+        out.sort((a, b) -> a.getDistance() != b.getDistance() ? Integer.compare(a.getDistance(), b.getDistance())
+                : a.getId().compareTo(b.getId()));
+        return out;
+    }
+
+    /**
+     * 이벤트 핸들러를 부른다: 막힘 → 보물 → 새로 보이는 몬스터(가까운 순). 핸들러가 행동하면 그 턴도 평소 턴이고,
+     * 핸들러 안에서 일어난 막힘·보물은 다시 알리지 않는다(몬스터 시야만 핸들러가 끝난 뒤 다시 본다).
+     */
+    private void dispatchEvents(boolean blocked, boolean treasure) {
+        if (inHandler || student == null) return;
+        inHandler = true;
+        try {
+            if (blocked) student.onBlocked();
+            if (treasure) student.onTreasure();
+            while (true) {
+                List<Enemy> now = visibleEnemies();
+                List<Enemy> fresh = new ArrayList<>();
+                for (Enemy e : now) if (!seen.contains(e.getId())) fresh.add(e);
+                seen.clear();
+                for (Enemy e : now) seen.add(e.getId());
+                if (fresh.isEmpty()) break;
+                for (Enemy e : fresh) student.onEnemySeen(e);
+            }
+        } finally {
+            inHandler = false;
+        }
+    }
+
     private boolean blockedAt(Pos p, int t) {
         return level.isWall(p) || level.world.isClosedDoor(p, t);
     }
@@ -81,6 +159,7 @@ public final class Simulation {
     public static Trace run(Level level, Adventure student, String source) {
         Simulation sim = new Simulation(level);
         student.attach(new Hero(sim));
+        sim.student = student;
         Thread t = new Thread(() -> sim.execute(student), "student-code");
         t.setDaemon(true);
         t.setPriority(1); // Thread.MIN_PRIORITY (TeaVM 의 Thread 에는 상수가 없다)
@@ -97,6 +176,7 @@ public final class Simulation {
     /** 학생 코드를 이 스레드에서 끝까지 돌리고 끝난 이유를 기록한다. */
     private void execute(Adventure student) {
         try {
+            dispatchEvents(false, false);
             student.run();
             finishIfOpen(Trace.End.FAILED, "출구에 닿기 전에 코드가 끝났다");
         } catch (Stop stop) {
@@ -114,11 +194,19 @@ public final class Simulation {
     public static Trace runInline(Level level, Adventure student) {
         Simulation sim = new Simulation(level);
         student.attach(new Hero(sim));
+        sim.student = student;
         sim.execute(student);
         return sim.judge(null);
     }
 
-    synchronized void act(String action, int line) {
+    /** 행동 하나. 잠금 안에서 세계를 나아가게 하고, 잠금 밖에서 이벤트 핸들러를 부른다(핸들러가 멈추지 않아도 시간 한도가 끊을 수 있게). */
+    void act(String action, int line) {
+        int events = actLocked(action, line);
+        dispatchEvents((events & 1) != 0, (events & 2) != 0);
+    }
+
+    /** 1 = 막힘, 2 = 보물을 처음 밟음. */
+    private synchronized int actLocked(String action, int line) {
         if (over) throw new Stop();
         if (trace.turns.size() >= level.turnLimit) {
             finish(Trace.End.TIMEOUT, "너무 오래 걸렸다 (턴 한도 " + level.turnLimit + " 초과)");
@@ -144,7 +232,8 @@ public final class Simulation {
         changes = new ArrayList<>(changes);
         String hit = advanceWorld(t, before, changes);
         trace.turns.add(new Trace.Turn(t + 1, line, action, pos, dir, changes));
-        if (pos.equals(level.treasure)) gotTreasure = true;
+        boolean firstTreasure = pos.equals(level.treasure) && !gotTreasure;
+        if (firstTreasure) gotTreasure = true;
         if (hit != null) {
             finish(Trace.End.FAILED, hit);
             throw new Stop();
@@ -153,6 +242,9 @@ public final class Simulation {
             finish(Trace.End.ESCAPED, null);
             throw new Stop();
         }
+        boolean blocked = false;
+        for (Trace.Change c : changes) if (c.type().equals("blocked")) blocked = true;
+        return (blocked ? 1 : 0) | (firstTreasure ? 2 : 0);
     }
 
     /**

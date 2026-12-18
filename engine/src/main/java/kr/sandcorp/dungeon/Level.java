@@ -22,9 +22,14 @@ public final class Level {
     /** 코드 별 조건: 줄 수 한도(없으면 -1)와 써야 할 개념(없으면 빈 목록). 둘 다 없으면 코드 별은 자리만. */
     public final int maxLines;
     public final List<String> usesConcepts;
+    /** 시야(칸). 이 거리(가로+세로) 안의 몬스터가 보인다. 기본 3. */
+    public final int sight;
+    /** 열린 API·문법 id 목록(docs/student-api.md). 모범 답안은 이 안의 것만 쓴다. */
+    public final List<String> api;
 
     private Level(String id, String title, boolean[][] wall, Pos start, Dir startDir, Pos exit, int turnLimit,
-            World world, Pos treasure, long timeLimitMs, int maxLines, List<String> usesConcepts) {
+            World world, Pos treasure, long timeLimitMs, int maxLines, List<String> usesConcepts, int sight,
+            List<String> api) {
         this.id = id;
         this.title = title;
         this.height = wall.length;
@@ -39,6 +44,8 @@ public final class Level {
         this.timeLimitMs = timeLimitMs;
         this.maxLines = maxLines;
         this.usesConcepts = usesConcepts;
+        this.sight = sight;
+        this.api = api;
     }
 
     public boolean hasCodeStar() {
@@ -92,7 +99,9 @@ public final class Level {
             if (code.get("maxLines") instanceof Long n) maxLines = n.intValue();
             if (code.get("uses") instanceof List<?> l) uses = l.stream().map(String::valueOf).toList();
         }
-        return new Level(id, title, wall, start, dir, exit, limit, world, treasure, timeMs, maxLines, uses);
+        int sight = m.get("sight") instanceof Long n ? n.intValue() : 3;
+        List<String> api = m.get("api") instanceof List<?> l ? l.stream().map(String::valueOf).toList() : List.of();
+        return new Level(id, title, wall, start, dir, exit, limit, world, treasure, timeMs, maxLines, uses, sight, api);
     }
 
     private static Pos unique(String id, Pos old, Pos now, String ch) {

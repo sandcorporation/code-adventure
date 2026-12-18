@@ -11,8 +11,9 @@
   ],
   "heroDir": "E",
   "turnLimit": 20,
-  "stars": { "escape": true, "treasure": null, "code": { "maxLines": 6 } },
+  "stars": { "escape": true, "treasure": null, "code": { "maxLines": 4 } },
   "startCode": "public void run() {\n    \n}",
   "visible": "run",
-  "api": ["hero.step", "hero.turnLeft", "hero.turnRight"]
+  "api": ["hero.step", "hero.turn", "hero.turnLeft", "hero.turnRight", "Direction"],
+  "newApi": ["hero.step", "hero.turn", "hero.turnLeft", "hero.turnRight", "Direction"]
 }

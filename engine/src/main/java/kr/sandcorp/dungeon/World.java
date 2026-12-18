@@ -9,7 +9,7 @@ import java.util.Map;
  * t = 0 은 모험가가 아직 한 번도 행동하지 않은 처음 모습이다.
  */
 public final class World {
-    public record Monster(String id, List<Pos> path, boolean loop) {
+    public record Monster(String id, List<Pos> path, boolean loop, String kind) {
         public Pos at(int t) {
             int n = path.size();
             if (n == 1) return path.get(0);
@@ -67,7 +67,8 @@ public final class World {
                     throw new IllegalArgumentException(levelId + ": 몬스터 " + id + " mode 는 loop 또는 pingpong");
                 for (int i = 1; i < path.size(); i++) adjacent(levelId, id, path.get(i - 1), path.get(i));
                 if (loop && path.size() > 2) adjacent(levelId, id, path.get(path.size() - 1), path.get(0));
-                monsters.add(new Monster(id, List.copyOf(path), loop));
+                monsters.add(new Monster(id, List.copyOf(path), loop,
+                        e.get("kind") instanceof String kd && !kd.isEmpty() ? kd : "monster"));
             }
         }
         cycles(levelId, m, "doors", "d", "open", "closed", walls, doors);

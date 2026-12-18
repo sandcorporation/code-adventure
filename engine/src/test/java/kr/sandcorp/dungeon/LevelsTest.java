@@ -34,6 +34,32 @@ class LevelsTest {
         return Simulation.run(level, JavaSource.load(source), source);
     }
 
+    @ParameterizedTest(name = "{0} 열린 API 는 표가 허락한 것만")
+    @MethodSource("levelIds")
+    void apiListMatchesTheTable(String id) throws Exception {
+        Level level = Level.parse(Files.readString(LEVELS.resolve(id + ".json")));
+        assertTrue(!level.api.isEmpty(), id + ": api 목록이 비었다");
+        int number = Integer.parseInt(id.substring("level-".length()));
+        ApiTable table = ApiTable.load();
+        for (String api : level.api) {
+            assertTrue(table.has(api), id + ": api 에 표에 없는 이름 " + api);
+            for (ApiTable.Entry e : table.byId(api)) {
+                assertTrue(e.since() != null && e.since() <= number,
+                        id + ": " + api + " 는 " + e.since() + "단계부터 열린다 — " + number + "단계에 못 연다");
+            }
+        }
+    }
+
+    @ParameterizedTest(name = "{0} 모범 답안·순진한 풀이는 열린 API·문법만 쓴다")
+    @MethodSource("levelIds")
+    void solutionsUseOnlyOpenApi(String id) throws Exception {
+        Level level = Level.parse(Files.readString(LEVELS.resolve(id + ".json")));
+        for (String kind : List.of("solution", "naive")) {
+            List<ApiCheck.Violation> bad = ApiCheck.check(Files.readString(LEVELS.resolve(id + "." + kind + ".java")), level.api);
+            assertTrue(bad.isEmpty(), id + "." + kind + ".java 가 열리지 않은 것을 쓴다: " + bad);
+        }
+    }
+
     @ParameterizedTest(name = "{0} 모범 답안은 3별")
     @MethodSource("levelIds")
     void solutionGetsAllStars(String id) throws Exception {

@@ -1,5 +1,10 @@
 package kr.sandcorp.dungeon;
 
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
 /** 학생이 부르는 모험가. 행동 하나가 한 턴이다. */
 public final class Hero {
     private final Simulation sim;
@@ -8,9 +13,22 @@ public final class Hero {
         this.sim = sim;
     }
 
-    /** 바라보는 방향으로 한 칸 간다. 벽이면 제자리에서 한 턴을 쓴다. */
+    /** 바라보는 방향으로 한 칸 간다. {@code step(1)} 과 같다. */
     public void step() {
-        sim.act("step", JvmLines.callerLine());
+        step(1);
+    }
+
+    /** n칸 앞으로 간다. 한 칸이 한 턴이다. 벽·닫힌 문이면 그 칸은 제자리에서 한 턴을 쓴다. n 은 0 이상. */
+    public void step(int n) {
+        if (n < 0) throw new IllegalArgumentException("step 에는 0 이상의 수를 넣는다: " + n);
+        int line = JvmLines.callerLine();
+        for (int i = 0; i < n; i++) sim.act("step", line);
+    }
+
+    /** d 쪽으로 돈다(Direction.LEFT·RIGHT). 한 번에 한 턴. */
+    public void turn(Direction d) {
+        if (d == null) throw new IllegalArgumentException("turn 에는 Direction.LEFT 나 Direction.RIGHT 를 넣는다");
+        sim.act(d == Direction.LEFT ? "turnLeft" : "turnRight", JvmLines.callerLine());
     }
 
     public void turnLeft() {
@@ -24,5 +42,56 @@ public final class Hero {
     /** 바라보는 앞 칸이 벽이거나 닫힌 문이면 true. 턴을 쓰지 않는다. */
     public boolean isBlocked() {
         return sim.frontBlocked();
+    }
+
+    /** 앞 칸으로 갈 수 있으면 true. {@link #isBlocked()} 의 반대. */
+    public boolean canStep() {
+        return !sim.frontBlocked();
+    }
+
+    /** 한 칸 앞으로 가면 켜진 함정을 밟게 되면 true. 막혀 있으면 false. */
+    public boolean isTrapAhead() {
+        return sim.trapAhead();
+    }
+
+    /** 한 칸 앞으로 가면 몬스터와 부딪히면 true. 막혀 있으면 false. */
+    public boolean isEnemyAhead() {
+        return sim.enemyAhead();
+    }
+
+    /** 지금 서 있는 칸의 가로 번호(왼쪽 0). */
+    public int getX() {
+        return sim.heroPos().x();
+    }
+
+    /** 지금 서 있는 칸의 세로 번호(위쪽 0). */
+    public int getY() {
+        return sim.heroPos().y();
+    }
+
+    public Compass getFacing() {
+        return Compass.of(sim.heroDir());
+    }
+
+    /** 지금까지 쓴 턴 수. */
+    public int getTurn() {
+        return sim.turnsUsed();
+    }
+
+    /** 시야 안 몬스터를 가까운 순(같으면 id 순)의 배열로. 없으면 길이 0. */
+    public Enemy[] scan() {
+        return sim.visibleEnemies().toArray(new Enemy[0]);
+    }
+
+    /** {@link #scan()} 과 같은 내용을 List 로. */
+    public List<Enemy> scanList() {
+        return new ArrayList<>(sim.visibleEnemies());
+    }
+
+    /** {@link #scan()} 과 같은 내용을 id → 몬스터 Map 으로(가까운 순으로 들어 있다). */
+    public Map<String, Enemy> scanMap() {
+        Map<String, Enemy> m = new LinkedHashMap<>();
+        for (Enemy e : sim.visibleEnemies()) m.put(e.getId(), e);
+        return m;
     }
 }

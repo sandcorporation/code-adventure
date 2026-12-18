@@ -17,7 +17,18 @@ dependencies {
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
 
+// src/jvm/java: 브라우저(TeaVM)에 안 싣는 JVM 전용 클래스(구문 분석·표 검사·문서 생성). 브라우저는 src/main/java 만 컴파일한다.
+sourceSets.main { java.srcDir("src/jvm/java") }
+
 tasks.test {
     useJUnitPlatform()
     systemProperty("levels.dir", rootProject.file("levels").absolutePath)
+    systemProperty("student.api.doc", rootProject.file("docs/student-api.md").absolutePath)
+}
+
+// docs/student-api.md 의 표를 src/main/resources/.../student-api.json 에서 다시 쓴다.
+tasks.register<JavaExec>("apiDocs") {
+    classpath = sourceSets.main.get().runtimeClasspath
+    mainClass = "kr.sandcorp.dungeon.ApiDocs"
+    args(rootProject.file("docs/student-api.md").absolutePath)
 }

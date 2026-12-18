@@ -29,10 +29,12 @@
 | `map` | 줄마다 같은 길이. `#` 벽 · `.` 바닥 · `S` 모험가 시작(하나) · `E` 출구(하나) · `T` 보물(없거나 하나). 지도 밖은 벽 |
 | `heroDir` | 시작 방향 `N`·`E`·`S`·`W` (기본 `E`) |
 | `turnLimit` | 턴 한도. 넘으면 `timeout` (기본 100) |
+| `sight` | 시야(칸, 기본 3). 가로+세로 거리가 이 안인 몬스터가 `hero.scan()`·`onEnemySeen` 에 보인다 |
 | `monsters` · `doors` · `traps` | 움직이는 것들. 아래 「몬스터·문·함정」 (없으면 빈 단계) |
 | `timeLimitMs` | 실행 시간 한도(밀리초, 기본 2000). 넘으면 `timeout` (`while(true) {}` 처럼 `hero` 를 안 부르는 코드도) |
 | `stars` | 별 조건. 탈출은 늘 판정. 보물 별은 지도에 `T` 가 있으면 판정(보물 칸을 밟고 탈출). 코드 별은 `code` 가 `{"maxLines": N}`(`run()` 안 코드 줄 수 N 이하) 또는 `{"uses": ["for"]}`(개념을 쓴다) — 둘 다 적으면 하나만 맞아도 받는다. `null` 은 자리만(`pending`) |
-| `startCode` · `visible` · `api` | 편집기가 쓴다(뒤 티켓). 엔진은 읽지 않는다 |
+| `api` | 열린 API·문법 id 목록([student-api.md](student-api.md)). 단계 시험이 모범 답안·순진한 풀이가 이 안의 것만 쓰는지, 그리고 id 가 이 단계 번호 이하에 열리는 것인지 본다. 꼭 적는다 |
+| `startCode` · `visible` | 편집기가 쓴다(뒤 티켓). 엔진은 읽지 않는다 |
 
 ## 몬스터·문·함정
 
@@ -48,6 +50,7 @@
 |---|---|
 | `id` | 생략하면 `m1`·`d1`·`t1` 처럼 번호가 붙는다. Trace 가 이 id 로 부른다 |
 | `monsters[].path` | 순찰 칸 목록 `[x, y]`. 이웃한 칸끼리 이어져야 하고 벽이면 안 된다. 칸이 하나면 제자리를 지킨다 |
+| `monsters[].kind` | (선택) 몬스터 종류 글자, 학생의 `Enemy.getKind()` (기본 `monster`) |
 | `monsters[].mode` | `pingpong`(기본) 끝에서 되돌아옴 · `loop` 끝에서 처음으로(끝과 처음도 이웃이어야 한다). 턴마다 한 칸 |
 | `doors[]` | `x`·`y` 칸의 문. `open` 턴 열리고 `closed` 턴 닫히기를 되풀이. 닫힌 문은 벽처럼 막는다 |
 | `traps[]` | `x`·`y` 칸의 함정. `on` 턴 켜지고 `off` 턴 꺼지기를 되풀이. 켜진 함정은 칸에 있는 모험가를 실패시킨다 |
@@ -62,17 +65,18 @@
 `kr.sandcorp.dungeon.Adventure` 를 상속하고 `run()` 안에서 `hero` 를 부린다. 클래스 이름은 파일마다 자유(`public class` 하나).
 
 ```java
-import kr.sandcorp.dungeon.Adventure;
+import kr.sandcorp.dungeon.*;
 
 public class Solution extends Adventure {
     @Override
     public void run() {
-        hero.step();
+        hero.step(3);
+        hero.turn(Direction.RIGHT);
     }
 }
 ```
 
-`hero` 의 메서드: `step()` 한 칸 앞(벽·닫힌 문이면 제자리에서 한 턴) · `turnLeft()` · `turnRight()` — 한 번 부르면 한 턴이다. `isBlocked()` 는 앞 칸이 벽이거나 닫힌 문이면 `true`, 턴을 쓰지 않는다.
+`hero` 의 메서드·형·이벤트와 처음 열리는 단계는 [student-api.md](student-api.md) 가 정본이다(`step(int n)`·`turn(Direction d)` 처럼 인자 넣어 부르기는 1단계부터). 학생 파일은 `import kr.sandcorp.dungeon.*;` 로 시작한다.
 
 ## 코드 별의 개념 이름
 
@@ -82,8 +86,8 @@ public class Solution extends Adventure {
 
 | 칸 | 뜻 |
 |---|---|
-| `visible` | 보이는 범위. `run`(run() 안쪽만) · `method`(메서드 정의들) · `class`(클래스 전체) · `file`(파일 전체). 보이는 글 가운데 클래스 머리·`run()` 머리·`import kr.sandcorp.dungeon.Adventure;` 줄은 잠겨 고칠 수 없다 |
-| `api` | 열린 API. 멤버는 `hero.step`, 뼈대 항목은 `for` 처럼 적는다. 자동완성 목록은 이 가운데 학생 API 표에 있는 것만 보인다 |
+| `visible` | 보이는 범위. `run`(run() 안쪽만) · `method`(메서드 정의들) · `class`(클래스 전체) · `file`(파일 전체). 보이는 글 가운데 클래스 머리·`run()` 머리·`import kr.sandcorp.dungeon.*;`(141단계부터 `import java.util.*;` 도) 줄은 잠겨 고칠 수 없다 |
+| `api` | 열린 API. 멤버는 `hero.step`, 뼈대 항목은 `for` 처럼 적는다. 자동완성 목록은 이 가운데 학생 API 표(`student-api.json`)에 snippet 이 있는 것만 보인다 |
 | `newApi` | (선택) `api` 중 이 단계에서 새로 열린 것. 목록에서 ✨ 로 위에 보인다 |
 | `startCode` | `run()` 메서드 글. 편집기가 학생 파일 틀(import·클래스)을 씌운다 |
 
