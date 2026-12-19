@@ -47,10 +47,10 @@ function parseRows(md) {
 const md = readFileSync(join(ASSETS_DIR, 'replace-candidates.md'), 'utf8');
 const rows = parseRows(md);
 
-test('표의 ID 가 모두 assets.yaml 에 있고 지금 모형(파일·팩)이 yaml 과 같다', () => {
-  assert.ok(rows.length >= 15, `표 행을 못 읽었다: ${rows.length}`);
+/** 표 행을 yaml 과 대조해 어긋남 한 줄씩을 돌려준다. 어긋남이 없으면 빈 목록. */
+function findMismatches(tableRows) {
   const bad = [];
-  for (const { ids, cell } of rows) {
+  for (const { ids, cell } of tableRows) {
     for (const id of ids) if (!byId.has(id)) bad.push(`${id}: assets.yaml 에 없다`);
     if (cell.includes('기존 고정 모형')) continue;
     const models = parseModels(cell);
@@ -66,7 +66,12 @@ test('표의 ID 가 모두 assets.yaml 에 있고 지금 모형(파일·팩)이 
       if (models[i].pack && models[i].pack !== g.pack) bad.push(`${id}: 표 팩 ${models[i].pack} ≠ yaml ${g.pack}`);
     });
   }
-  assert.deepEqual(bad, []);
+  return bad;
+}
+
+test('표의 ID 가 모두 assets.yaml 에 있고 지금 모형(파일·팩)이 yaml 과 같다', () => {
+  assert.ok(rows.length >= 15, `표 행을 못 읽었다: ${rows.length}`);
+  assert.deepEqual(findMismatches(rows), []);
 });
 
 test('web/regions.json 이 부르는 KayKit 모형 ID 는 모두 표에 있다', () => {
@@ -81,5 +86,5 @@ test('어긋난 표를 알아본다(음성 대조)', () => {
   // 지금 yaml 모형에 기대지 않는다: 지금 모형 이름에 꼬리를 붙여 반드시 다른 모형을 표에 적는다.
   const now = base(byId.get('ruined-floor').generator.file);
   const r = parseRows(`| 장소 | ID | 지금 모형(팩) |\n|---|---|---|\n| a | \`ruined-floor\` | \`${now}_other\` (Dungeon) |`);
-  assert.notEqual(now, parseModels(r[0].cell)[0].model);
+  assert.deepEqual(findMismatches(r), [`ruined-floor: 표 ${now}_other ≠ yaml ${now}`]);
 });
