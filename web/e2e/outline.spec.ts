@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./support/compile-cache";
 import { mkdirSync } from "node:fs";
 
 // 주인공·상자·출구의 윤곽선(#116): 1–3층 첫 단계 사진. 대비 수치는 test/regions.test.ts 가 잰다.

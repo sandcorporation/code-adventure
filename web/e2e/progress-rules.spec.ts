@@ -1,4 +1,5 @@
-import { expect, test, type Page } from "@playwright/test";
+import { type Page } from "@playwright/test";
+import { expect, test } from "./support/compile-cache";
 
 // 진행 규칙(#15): 힌트 단계, 숨은 던전 잠금. 진도는 브라우저 저장소에 미리 넣어 둔다.
 const KEY = "dungeon.progress";

@@ -1,4 +1,5 @@
-import { expect, test, type Browser, type Page } from "@playwright/test";
+import { type Browser, type Locator, type Page } from "@playwright/test";
+import { expect, test } from "./support/compile-cache";
 
 // 강사 화면(#18): 자기 반 학생만 보이고, 학생이 강사를 부르면 강사 화면에 새로고침 없이 손든 표시가 뜬다.
 const FAIL_CODE = "import kr.sandcorp.dungeon.Adventure;\n\npublic class Fail extends Adventure {\n    @Override\n    public void run() {\n        hero.step();\n    }\n}\n";
@@ -42,6 +43,14 @@ async function signIn(page: Page, username: string) {
   await expect(page.locator("[data-role=account-name]")).toBeVisible();
 }
 
+/** 강사 화면의 다시 읽기 시계를 당겨 그 일이 화면에 뜰 때까지 본다(벽시계 3초를 기다리지 않는다). */
+async function pollNow(page: Page, target: Locator) {
+  await expect(async () => {
+    await page.clock.fastForward(3000);
+    await expect(target).toBeVisible({ timeout: 300 });
+  }).toPass({ timeout: 14_000, intervals: [100] });
+}
+
 test("학생 문맥에서 강사를 부르면 강사 문맥에 손든 표시가 새로고침 없이 뜨고, 다른 반 학생은 보이지 않는다", async ({ browser, baseURL }) => {
   test.setTimeout(120_000);
   await setup(browser, baseURL);
@@ -49,6 +58,8 @@ test("학생 문맥에서 강사를 부르면 강사 문맥에 손든 표시가 
   // 강사: 로그인하면 자기 반 진도가 바로 열린다
   const teacherCtx = await browser.newContext({ baseURL });
   const t = await teacherCtx.newPage();
+  // 강사 화면은 3초마다 다시 읽는다. 기다리지 않고 시계를 당긴다.
+  await t.clock.install();
   await signIn(t, "call-teacher");
   await expect(t).toHaveURL(/#\/class$/);
   await expect(t.locator(".eyebrow")).toContainText("호출반 · 학생 1명");
@@ -84,7 +95,7 @@ test("학생 문맥에서 강사를 부르면 강사 문맥에 손든 표시가 
 
   // 강사 화면은 새로고침 없이 다시 읽어 손든 표시를 띄운다
   const pill = mineRow.locator("[data-role=call-pill]");
-  await expect(pill).toBeVisible({ timeout: 15_000 });
+  await pollNow(t, pill);
   await expect(pill).toContainText("호출");
   await expect(mineRow).toHaveClass(/raise/);
   await expect(mineRow.locator("[data-role=current]")).toContainText("1-1");
@@ -97,7 +108,7 @@ test("학생 문맥에서 강사를 부르면 강사 문맥에 손든 표시가 
 
   // 같은 단계에서 다시 부르면 강사 화면에 다시 손든 표시가 뜬다
   await hint.locator("[data-role=recall-teacher]").click();
-  await expect(mineRow.locator("[data-role=call-pill]")).toBeVisible({ timeout: 15_000 });
+  await pollNow(t, mineRow.locator("[data-role=call-pill]"));
   await expect(t.locator('[data-kpi="calls"] b')).toHaveText("1");
 
   await teacherCtx.close();

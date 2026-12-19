@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./support/compile-cache";
 import { mkdirSync } from "node:fs";
 
 // 폭 900 미만·터치 전용 기기에서는 게임 대신 「PC 에서 열어 주세요」 한 화면(#109). 위 막대는 390 폭에서도 깨지지 않는다.

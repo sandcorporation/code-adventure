@@ -1,4 +1,5 @@
-import { expect, test, type Page } from "@playwright/test";
+import { type Page } from "@playwright/test";
+import { expect, test } from "./support/compile-cache";
 
 // 멈춤과 코드 잃음(#127): 에셋 목록을 못 받아도 기다리는 화면에 갇히지 않고, 창이 좁아졌다 넓어져도 코드와 채점 결과가 남는다.
 const area = (page: Page) => page.locator(".editor-area");

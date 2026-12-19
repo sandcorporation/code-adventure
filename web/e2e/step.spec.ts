@@ -1,4 +1,5 @@
-import { expect, test, type Page } from "@playwright/test";
+import { type Page } from "@playwright/test";
+import { expect, test } from "./support/compile-cache";
 import { readFileSync } from "node:fs";
 
 // F10 한 턴 실행 · F9 되감기: 턴 번호·강조 줄·3D 상태가 모두 Trace 의 같은 턴을 가리킨다.

@@ -1,4 +1,5 @@
-import { expect, test, type Page } from "@playwright/test";
+import { type Page } from "@playwright/test";
+import { expect, test } from "./support/compile-cache";
 
 // 키 동작(#128): 끝에서 Space 는 상태 글이 말하는 대로, 선생님 부르기 확인은 H 로 건너뛰지 않고, 홈의 첫 초점은 「로그인」.
 const KEY = "dungeon.progress";

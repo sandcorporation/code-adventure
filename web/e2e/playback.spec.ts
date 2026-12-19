@@ -1,4 +1,5 @@
-import { expect, test, type Page } from "@playwright/test";
+import { type Page } from "@playwright/test";
+import { expect, test } from "./support/compile-cache";
 
 // 실제 실행(컴파일 → playing)을 지나는 재생 전이: 재생 중 F10 은 뒤로 가지 않고 다음 턴으로, 멈춤·되감기 줄은 「멈춤」, 이어 보는 법이 보인다(#110).
 type Dungeon = { player: { state(): { position: number; turn: number; playing: boolean; total: number } } };

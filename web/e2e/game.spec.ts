@@ -1,4 +1,5 @@
-import { expect, test, type Page } from "@playwright/test";
+import { type Page } from "@playwright/test";
+import { expect, test } from "./support/compile-cache";
 
 // 마우스 없이 키 입력만으로 1단계를 풀고, 결과 화면에서 Enter 로 2단계에 간다.
 const area = (page: Page) => page.locator(".editor-area");
@@ -51,22 +52,27 @@ test("T 키로 테마가 바뀐다", async ({ page }) => {
   await expect(page.locator("#themeSel")).not.toHaveValue(before);
 });
 
-test("컴파일 오류는 쉬운 한국어로 보이고 실행하지 않는다", async ({ page }) => {
-  // 로드 직후 오류 빌드가 데우기(빈 코드 컴파일)와 겹쳐도 컴파일러가 망가지지 않아야 한다(#62: 겹치면 wasm null 접근 → CI Chromium SIGSEGV 로 탭이 죽었다).
-  const errors: string[] = [];
-  page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
-  await page.goto("/#/level/level-001");
-  await expect(area(page)).toBeFocused();
-  await page.keyboard.press("Control+Home");
-  await page.keyboard.press("End");
-  await page.keyboard.press("Backspace");
-  await page.keyboard.press("Control+Enter");
-  await expect(page.locator(".diag")).toBeVisible({ timeout: 45_000 });
-  await expect(page.locator(".diag")).toContainText("줄");
-  await expect(resultCard(page)).toHaveCount(0);
-  // 데우기가 끝까지 가서 성공했는지: 한 번 더 데우기를 청해 앞선 요청이 다 끝나길 기다린 뒤 오류 로그를 본다.
-  await page.evaluate(() => (window as unknown as { __runner: { warmUp(): Promise<void> } }).__runner.warmUp());
-  expect(errors.filter((t) => t.includes("데우기 실패"))).toEqual([]);
+// 데우기·컴파일이 겹치는 순서를 보는 시험이라 컴파일 캐시를 끈다.
+test.describe("컴파일러 실제 순서", () => {
+  test.use({ compileCache: false });
+
+  test("컴파일 오류는 쉬운 한국어로 보이고 실행하지 않는다", async ({ page }) => {
+    // 로드 직후 오류 빌드가 데우기(빈 코드 컴파일)와 겹쳐도 컴파일러가 망가지지 않아야 한다(#62: 겹치면 wasm null 접근 → CI Chromium SIGSEGV 로 탭이 죽었다).
+    const errors: string[] = [];
+    page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
+    await page.goto("/#/level/level-001");
+    await expect(area(page)).toBeFocused();
+    await page.keyboard.press("Control+Home");
+    await page.keyboard.press("End");
+    await page.keyboard.press("Backspace");
+    await page.keyboard.press("Control+Enter");
+    await expect(page.locator(".diag")).toBeVisible({ timeout: 45_000 });
+    await expect(page.locator(".diag")).toContainText("줄");
+    await expect(resultCard(page)).toHaveCount(0);
+    // 데우기가 끝까지 가서 성공했는지: 한 번 더 데우기를 청해 앞선 요청이 다 끝나길 기다린 뒤 오류 로그를 본다.
+    await page.evaluate(() => (window as unknown as { __runner: { warmUp(): Promise<void> } }).__runner.warmUp());
+    expect(errors.filter((t) => t.includes("데우기 실패"))).toEqual([]);
+  });
 });
 
 // 첫 단계 안내(#114): 시작 코드가 일부러 덜 된 초안임을 알린다. 3단계부터는 없다

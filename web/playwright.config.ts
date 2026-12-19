@@ -7,6 +7,8 @@ export default defineConfig({
   testDir: "e2e",
   timeout: 15_000,
   workers: 1,
+  // CI 로그에 시험마다 걸린 시간이 남는다(느려지면 어느 시험인지 바로 읽는다).
+  reporter: "list",
   // 러너의 브라우저 탭이 드물게 죽는다(Target crashed). 한 번만 다시 돈다.
   retries: process.env.CI ? 1 : 0,
   webServer: [

@@ -1,4 +1,5 @@
-import { expect, test, type Page } from "@playwright/test";
+import { type Page } from "@playwright/test";
+import { expect, test } from "./support/compile-cache";
 
 // 코드 칸의 키보드 길(#125): Esc 한 번은 칸에서 나오기, 두 번째는 단계 떠나기. 잠긴 줄 알림·칸 이름. 힌트 단축키 표기는 Alt+H 하나.
 const KEY = "dungeon.progress";

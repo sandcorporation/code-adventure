@@ -1,4 +1,5 @@
-import { expect, test, type Page } from "@playwright/test";
+import { type Page } from "@playwright/test";
+import { expect, test } from "./support/compile-cache";
 
 // 단계 화면 안내(#126): 처음 방향 · 새 칸 안내 · 힌트 이름 · 명령 목록과 별 목표의 구조 · 결과 카드의 이번/최고.
 const KEY = "dungeon.progress";

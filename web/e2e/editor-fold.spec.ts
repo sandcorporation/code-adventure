@@ -1,4 +1,5 @@
-import { expect, test, type Page } from "@playwright/test";
+import { type Page } from "@playwright/test";
+import { expect, test } from "./support/compile-cache";
 
 // 연속 재생 중 편집기 접고 위에서 보기 · 한 턴·되감기·멈춤에서 펴고 지금 줄 강조 · 카메라는 여러 프레임에 걸쳐 옮긴다.
 type Cam = { dist: number; mix: number; target: { dist: number; mix: number }; overview: boolean; position: number[] };

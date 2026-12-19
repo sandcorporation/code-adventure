@@ -1,4 +1,5 @@
-import { expect, test, type Browser, type Page } from "@playwright/test";
+import { type Browser, type Page } from "@playwright/test";
+import { expect, test, installCompileCache } from "./support/compile-cache";
 
 // 로그인한 학생의 진도는 서버에 남아, 다른 브라우저 맥락(다른 기기)에서 로그인해도 같다.
 const area = (page: Page) => page.locator(".editor-area");
@@ -40,6 +41,7 @@ test("로그인해서 1단계를 풀면 다른 브라우저 맥락에서 로그�
 
   // 첫 기기
   const first = await browser.newContext({ baseURL });
+  await installCompileCache(first);
   const a = await first.newPage();
   await signIn(a, "mi-rae", "password1");
   await expect(a.locator("[data-role=account-name]")).toContainText("최미래");
