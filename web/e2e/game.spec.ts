@@ -1,5 +1,6 @@
 import { type Page } from "@playwright/test";
 import { expect, test } from "./support/compile-cache";
+import { fastReplay } from "./support/fast-replay";
 
 // 마우스 없이 키 입력만으로 1단계를 풀고, 결과 화면에서 Enter 로 2단계에 간다.
 const area = (page: Page) => page.locator(".editor-area");
@@ -12,6 +13,7 @@ async function solveLevel1(page: Page, code: "three-stars" | "two-stars") {
   await page.locator(".startbox .primary").focus();
   await page.keyboard.press("Enter");
   await expect(area(page)).toBeFocused();
+  await fastReplay(page);
   // 시작 코드는 `hero.step(1);` — 지울 글자 셋(`;` `)` `1`)을 지우고 3칸으로 고친다.
   expect(await area(page).inputValue()).toContain("hero.step(1);");
   await page.keyboard.press("Control+Home");
@@ -89,6 +91,7 @@ test("1-1·1-2 는 시작 코드가 초안이라는 안내가 있고, 그 뒤 �
 test("시작 코드 그대로 실행하면 결과에 벽에 막힌 횟수와 줄이 학생 말로 나온다", async ({ page }) => {
   await page.goto("/#/level/level-001");
   await expect(page.locator(".editor-area")).toBeFocused();
+  await fastReplay(page);
   await page.keyboard.press("Control+Enter");
   await expect(resultCard(page)).toBeVisible({ timeout: 45_000 });
   await expect(resultCard(page)).toContainText(/벽에 \d+번 막혔어요 · 마지막으로 막힌 곳은 \d+번째 줄/);
