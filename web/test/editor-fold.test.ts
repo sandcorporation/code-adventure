@@ -82,3 +82,28 @@ test("소프트웨어 렌더러 이름을 알아본다", async () => {
   assert.equal(isSoftwareRenderer("ANGLE (Apple, ANGLE Metal Renderer: Apple M2, Unspecified Version)"), false);
   assert.equal(isSoftwareRenderer(""), false);
 });
+
+test("소프트웨어 렌더러 이름: Windows 기본 렌더 드라이버(WARP)·가상머신 GPU 도 알아본다", async () => {
+  const { isSoftwareRenderer } = await import("../src/render-budget.ts");
+  for (const name of [
+    "ANGLE (Microsoft, Microsoft Basic Render Driver Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "ANGLE (Microsoft, Microsoft Basic Render Driver (0x0000008C) Direct3D11 vs_5_0 ps_5_0, D3D11-10.0.19041.1)",
+    "Microsoft Basic Render Driver",
+    "Direct3D11 WARP",
+    "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero)), SwiftShader driver)",
+    "ANGLE (VMware, VMware SVGA 3D (0x00000405) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "SVGA3D; build: RELEASE; LLVM;",
+    "VirtualBox Graphics Adapter",
+    "ANGLE (Parallels, Parallels Display Adapter (WDDM) Direct3D11, D3D11)",
+    "virgl (Mesa)",
+    "Mesa OffScreen",
+    "Apple Software Renderer",
+  ]) assert.equal(isSoftwareRenderer(name), true, name);
+  for (const name of [
+    "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "ANGLE (Intel, Intel(R) UHD Graphics 620 Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "ANGLE (AMD, AMD Radeon(TM) Graphics Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "ANGLE (Apple, ANGLE Metal Renderer: Apple M2, Unspecified Version)",
+    "Mesa Intel(R) Xe Graphics (TGL GT2)",
+  ]) assert.equal(isSoftwareRenderer(name), false, name);
+});

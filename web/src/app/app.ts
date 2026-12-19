@@ -18,6 +18,8 @@ import { canEnter } from "./rules.ts";
 import { LoginScreen } from "./login-screen.ts";
 import { StartScreen } from "./start-screen.ts";
 import { DesktopNotice } from "./desktop-notice.ts";
+import { assetsReady, loadAssets } from "../assets.ts";
+import { regionAssetIds, regionOf } from "../regions.ts";
 import { currentNeedsDesktop, TOUCH_ONLY_QUERY } from "./viewport.ts";
 
 /** 로그인할 수 있는 서버. 없으면(시험·정적 배포) 로그인 없이 이 브라우저에만 진도를 둔다. */
@@ -204,6 +206,7 @@ export class App implements AppContext {
   /** 시험용: 실행 없이 만들어 둔 Trace 를 단계 화면에서 바로 재생한다. */
   async startReplay(level: LevelJson, trace: ViewTrace): Promise<void> {
     await this.boot();
+    await loadAssets(undefined, regionAssetIds(regionOf(level.id)));
     this.mount(new LevelScreen(this, level, { trace }));
   }
 
@@ -251,7 +254,18 @@ export class App implements AppContext {
       return;
     }
     if (route.name === "class" && classes) screen = new ClassScreen(this, classes, route.id);
-    else if (route.name === "level" && level) screen = new LevelScreen(this, level);
+    else if (route.name === "level" && level) {
+      // 장소 모형이 아직 오는 중이면(첫 화면 뒤 배경 받기) 이 층 장소의 것이 올 때까지 빈 화면을 두고 기다린다
+      const ids = regionAssetIds(regionOf(level.id));
+      if (!assetsReady(ids)) {
+        this.mount(waitingScreen());
+        void loadAssets(undefined, ids).then(() => {
+          if (this.route === route) this.show(route, true);
+        });
+        return;
+      }
+      screen = new LevelScreen(this, level);
+    }
     else if (route.name === "map" || route.name === "level") screen = new MapScreen(this, route.name === "map" ? route.chapter : undefined, route.name === "level" ? route.id : undefined);
     else if (route.name === "login") screen = new LoginScreen(this);
     else screen = new StartScreen(this);
@@ -263,4 +277,11 @@ export class App implements AppContext {
     this.host.replaceChildren(screen.root);
     screen.focus();
   }
+}
+
+/** 장소 모형을 기다리는 동안 두는 빈 화면. */
+function waitingScreen(): Screen {
+  const root = el("section", "screen waiting");
+  root.dataset.role = "loading";
+  return { root, focus() {}, dispose() {} };
 }

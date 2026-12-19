@@ -59,10 +59,10 @@ const build = (id: string): Region => {
 };
 for (const id of Object.keys(file.regions)) build(id);
 
-/** 장소 표가 부르는 모형 ID 전부(고정 모형 포함): 화면에 나오기 전에 받아 둔다. */
-export function regionAssetIds(): AssetId[] {
+/** 장소 한 곳이 부르는 모형 ID(고정 모형 포함). 장소를 안 주면 장소 표 전부다. 층 화면은 자기 장소의 것만 기다리고 나머지는 뒤에서 받는다. */
+export function regionAssetIds(only?: Region): AssetId[] {
   const ids = new Set<AssetId>(FIXED_ASSET_IDS);
-  for (const r of Object.values(regions)) for (const id of [...Object.values(r.models), ...r.props, ...r.decor]) ids.add(id);
+  for (const r of only ? [only] : Object.values(regions)) for (const id of [...Object.values(r.models), ...r.props, ...r.decor]) ids.add(id);
   return [...ids];
 }
 

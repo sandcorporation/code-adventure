@@ -97,3 +97,19 @@ test("ServerProgressStore: 힌트를 다 연 단계에서만 강사를 다시 �
   await new ServerProgressStore(mk(["line", "skeleton", "teacher"])).recallTeacher("level-003");
   assert.deepEqual(sent.filter((s) => s.startsWith("POST")), ['POST /api/progress/levels/level-003/hints {"stage":"teacher"}']);
 });
+
+test("지난 코드 이어 쓰기: 숨은 머리(import)만 옛것이면 학생이 고친 가운데를 새 머리에 붙여 되살린다", () => {
+  const start = buildSource("void walk() {\n    hero.step();\n}\n\npublic void run() {\n    walk();\n}");
+  const oldHead = start.replace("import java.util.*;\n", "");
+  assert.notEqual(oldHead, start);
+  for (const visible of ["run", "method", "class"] as const) {
+    const edited = oldHead.replace("walk();\n    }", "walk();\n        walk();\n    }");
+    const got = restoredSource(start, visible, edited);
+    assert.ok(got, `${visible}: 옛 머리로 저장된 코드를 버렸다`);
+    assert.ok(got.startsWith(start.slice(0, start.indexOf("public class"))), `${visible}: 새 머리가 붙어야 한다`);
+    assert.match(got, /import java\.util\.\*;/);
+    assert.match(got, /walk\(\);\n {8}walk\(\);/, `${visible}: 학생이 고친 가운데가 남아야 한다`);
+  }
+  // 머리 말고 잠긴 틀이 달라졌으면 여전히 쓰지 않는다
+  assert.equal(restoredSource(start, "run", oldHead.replace("public class", "class").replace("hero.step();", "hero.step();\n")), null);
+});

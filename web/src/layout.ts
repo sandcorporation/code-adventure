@@ -153,9 +153,13 @@ export function shiftRanges(ranges: Range[], p: number, del: number, ins: number
   });
 }
 
+/** 글 앞부분의 `import ...;` 줄을 뺀다(숨은 머리의 import 는 판마다 바뀐다). */
+const withoutImports = (s: string): string => s.replace(/^import\s[^\n]*;[ \t]*\n/gm, "");
+
 /**
  * 서버가 기억한 지난 코드(restored)를 편집기 글로 쓸 수 있으면 돌려준다. 잠긴 앞뒤(틀)가 지금 단계의 것과 다르면(단계가 고쳐진 뒤)
  * 쓰지 않는다 — 학생이 고칠 수 있는 자리 밖이 달라진 코드를 열어 주면 안 된다.
+ * 숨은 머리(import 줄)만 옛것이면(머리 규칙이 바뀐 뒤) 학생이 고친 가운데 구간을 지금 머리에 붙여 되살린다.
  */
 export function restoredSource(start: string, visible: Visible, restored: string | undefined): string | null {
   if (!restored || restored === start) return null;
@@ -164,7 +168,11 @@ export function restoredSource(start: string, visible: Visible, restored: string
     const b = computeLayout(restored, visible);
     const head = start.slice(0, a.shown.start);
     const tail = start.slice(a.shown.end);
-    return restored.slice(0, b.shown.start) === head && restored.slice(b.shown.end) === tail ? restored : null;
+    const savedHead = restored.slice(0, b.shown.start);
+    if (restored.slice(b.shown.end) !== tail) return null;
+    if (savedHead === head) return restored;
+    if (withoutImports(savedHead) !== withoutImports(head)) return null;
+    return head + restored.slice(b.shown.start, b.shown.end) + tail;
   } catch {
     return null;
   }
