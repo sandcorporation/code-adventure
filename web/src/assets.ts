@@ -8,16 +8,24 @@ import type { Palette } from "./theme";
  * ID 는 `public/assets/manifest.json` 의 이름이다. 모형 파일이 없으면 코드 도형으로 대신 그리고
  * 콘솔에 ID 를 남긴다.
  */
-export type AssetId =
-  | "floor"
-  | "wall"
-  | "exit-stairs"
-  | "hero"
-  | "monster-skeleton"
-  | "monster-bat"
-  | "doorway"
-  | "spikes"
-  | "chest";
+export type AssetId = string;
+
+/**
+ * 모형이 장면에서 맡는 자리. 장소가 고르는 모형(바닥·벽·소품)은 부르는 쪽이 자리를 말하고,
+ * 장면이 고정으로 쓰는 모형(주인공·몬스터·문·함정·상자·출구)은 아래 표가 말한다.
+ * 그래서 assets.yaml 에 ID 를 더하고 장소 표에 적기만 하면 코드를 고치지 않고 쓴다.
+ */
+export type Role = "floor" | "wall" | "prop" | "door" | "trap" | "exit" | "treasure" | "hero" | "monster";
+
+const FIXED_ROLES: Record<string, Role> = {
+  hero: "hero",
+  "monster-skeleton": "monster",
+  "monster-bat": "monster",
+  doorway: "door",
+  spikes: "trap",
+  chest: "treasure",
+  "exit-stairs": "exit",
+};
 
 export type Action = "idle" | "walk" | "attack" | "hit";
 
@@ -44,38 +52,34 @@ export interface Model {
   color(): string;
 }
 
-type Spec = { anchor: "bottom" | "top"; scale?: [number, number, number] };
-/** 에셋마다 한 번 맞추는 값(모델 정면은 파이프라인이 +x 로 이미 맞췄으니 여기서 돌리지 않는다): 바닥에 붙이는 쪽, 칸을 채우는 배율. */
-const SPECS: Record<AssetId, Spec> = {
-  floor: { anchor: "top" },
-  wall: { anchor: "bottom", scale: [4, 1, 1] },
-  "exit-stairs": { anchor: "bottom" },
-  hero: { anchor: "bottom" },
-  "monster-skeleton": { anchor: "bottom" },
-  "monster-bat": { anchor: "bottom" },
-  doorway: { anchor: "bottom" },
-  spikes: { anchor: "bottom" },
-  chest: { anchor: "bottom" },
-};
+/** 장면이 늘 쓰는 모형의 ID(장소와 무관). 장소가 고르는 모형은 장소 표(regions.json)가 말한다. */
+export const FIXED_ASSET_IDS: readonly AssetId[] = Object.keys(FIXED_ROLES);
 
-/** 벽보다 낮아야 하는 구조물(캐릭터는 벽보다 커도 된다). */
+/** 벽보다 낮아야 하는 구조물(캐릭터는 벽보다 커도 된다). 소품은 칸에서 높이 한도를 따로 받는다. */
 export const LOW_ASSETS: readonly AssetId[] = ["exit-stairs", "chest", "doorway", "spikes"];
-const LOW = new Set<AssetId>(LOW_ASSETS);
+const LOW_ROLES = new Set<Role>(["exit", "treasure", "door", "trap"]);
 
-/** 에셋 파일의 질감 위에 곱하는 테마 토큰. 나머지 에셋은 자기 색 그대로다. */
-const TINT: Partial<Record<AssetId, string>> = { floor: "floor", wall: "wall", doorway: "wall", "exit-stairs": "acc", hero: "hero" };
+/** 에셋 파일의 질감 위에 곱하는 테마 토큰. 나머지 자리는 자기 색 그대로다. */
+const TINT: Partial<Record<Role, string>> = { floor: "floor", wall: "wall", door: "wall", exit: "acc", hero: "hero" };
 
-export const assetIds = Object.keys(SPECS) as AssetId[];
+/** 벽 칸을 채우려고 늘리는 배율의 한도(얇은 벽을 한 칸 두께로 만들 때 4배면 된다). */
+const WALL_FILL_MAX = 4;
 
 // ── 에셋 파일 읽기 ─────────────────────────────────────────────
 
 const loaded = new Map<AssetId, GLTF>();
 const warned = new Set<AssetId>();
 
-interface Manifest { assets: Record<string, { file: string }> }
+interface Manifest { assets: Record<string, { file: string; size?: number[]; triangles?: number }> }
+
+/** manifest 가 알려 주는 모형 정보(받은 뒤). 소품 배치가 높이·삼각형 수를 본다. */
+const info = new Map<AssetId, { height: number; triangles: number }>();
+export function assetInfo(id: AssetId): { height: number; triangles: number } | undefined {
+  return info.get(id);
+}
 
 /** manifest 의 모형을 모두 받는다. 못 받은 것은 createModel 때 코드 도형으로 대신한다. */
-export async function loadAssets(base = `${import.meta.env.BASE_URL}assets/`): Promise<void> {
+export async function loadAssets(base = `${import.meta.env.BASE_URL}assets/`, ids: readonly AssetId[] = FIXED_ASSET_IDS): Promise<void> {
   let manifest: Manifest;
   try {
     const res = await fetch(`${base}manifest.json`);
@@ -87,9 +91,10 @@ export async function loadAssets(base = `${import.meta.env.BASE_URL}assets/`): P
   }
   const loader = new GLTFLoader();
   await Promise.all(
-    assetIds.map(async (id) => {
+    [...new Set([...FIXED_ASSET_IDS, ...ids])].map(async (id) => {
       const entry = manifest.assets[id];
       if (!entry) return;
+      info.set(id, { height: entry.size?.[1] ?? 0, triangles: entry.triangles ?? 0 });
       try {
         loaded.set(id, await loader.loadAsync(`${base}${entry.file}`));
       } catch {
@@ -99,14 +104,18 @@ export async function loadAssets(base = `${import.meta.env.BASE_URL}assets/`): P
   );
 }
 
-export function createModel(id: AssetId): Model {
+/** 기본 장소(`dungeon`)가 쓰는 처음의 바닥·벽: 자리를 말하지 않아도 이 자리로 부른다. */
+const DEFAULT_REGION_ROLES: Record<string, Role> = { floor: "floor", wall: "wall" };
+
+export function createModel(id: AssetId, role: Role | undefined = FIXED_ROLES[id] ?? DEFAULT_REGION_ROLES[id]): Model {
+  if (!role) throw new Error(`자리를 모르는 모형: ${id}`);
   const gltf = loaded.get(id);
-  if (gltf) return fromGlb(id, gltf);
+  if (gltf) return fromGlb(id, role, gltf);
   if (!warned.has(id)) {
     warned.add(id);
     console.warn(`에셋 없음, 코드 도형으로 대신 그림: ${id}`);
   }
-  return SHAPES[id]();
+  return SHAPES[id]?.() ?? roleShape(id, role);
 }
 
 // ── 공통 ───────────────────────────────────────────────────────
@@ -155,10 +164,9 @@ function wallMaterial(m: THREE.Material): void {
 
 // ── 에셋 파일(glb) ─────────────────────────────────────────────
 
-function fromGlb(id: AssetId, gltf: GLTF): Model {
-  const spec = SPECS[id];
+function fromGlb(id: AssetId, role: Role, gltf: GLTF): Model {
   const root = cloneSkinned(gltf.scene);
-  const isWall = id === "wall" || id === "doorway";
+  const isWall = role === "wall" || role === "door";
   root.traverse((o) => {
     const mesh = o as THREE.Mesh;
     if (!mesh.isMesh) return;
@@ -166,25 +174,31 @@ function fromGlb(id: AssetId, gltf: GLTF): Model {
     mesh.receiveShadow = false;
     mesh.material = Array.isArray(mesh.material) ? mesh.material.map((x) => x.clone()) : mesh.material.clone();
     // 문짝은 불투명, 나머지 벽(틀 포함)은 모두 반투명
-    const isPanel = id === "doorway" && isUnder(mesh, "wall_doorway_door");
+    const isPanel = role === "door" && isUnder(mesh, "wall_doorway_door");
     if (isWall && !isPanel) [mesh.material].flat().forEach(wallMaterial);
   });
 
   // 칸 한가운데·바닥에 맞춘다
   const inner = new THREE.Group();
   inner.add(root);
-  if (spec.scale) inner.scale.set(...spec.scale);
   const outer = new THREE.Group();
   outer.add(inner);
   outer.updateMatrixWorld(true);
   let box = new THREE.Box3().setFromObject(outer);
+  if (role === "wall") {
+    // 벽 칸은 한 칸을 가득 채운다: 얇은 벽은 두께를 늘리고, 덩어리(바위·덤불)는 그대로 둔다.
+    const size = box.getSize(new THREE.Vector3());
+    inner.scale.set(Math.min(WALL_FILL_MAX, 1 / size.x), 1, Math.min(WALL_FILL_MAX, 1 / size.z));
+    outer.updateMatrixWorld(true);
+    box = new THREE.Box3().setFromObject(outer);
+  }
   if (isWall) {
     // 벽·문틀은 높이가 WALL_HEIGHT 가 되게 세로만 줄인다.
     inner.scale.y *= WALL_HEIGHT / (box.max.y - box.min.y);
     outer.updateMatrixWorld(true);
     box = new THREE.Box3().setFromObject(outer);
   }
-  if (LOW.has(id)) {
+  if (LOW_ROLES.has(role)) {
     // 출구·상자·함정은 벽보다 높이 솟지 않게, 넘으면 통째로(비율 유지) 줄인다.
     const h = box.max.y - box.min.y;
     if (h > WALL_HEIGHT) {
@@ -194,10 +208,10 @@ function fromGlb(id: AssetId, gltf: GLTF): Model {
     }
   }
   const c = box.getCenter(new THREE.Vector3());
-  inner.position.set(-c.x, spec.anchor === "top" ? -box.max.y : -box.min.y, -c.z);
+  inner.position.set(-c.x, role === "floor" ? -box.max.y : -box.min.y, -c.z);
 
   const m = base(id, "glb", outer);
-  const token = TINT[id];
+  const token = TINT[role];
   if (token) {
     const mats: THREE.MeshStandardMaterial[] = [];
     root.traverse((o) => {
@@ -242,10 +256,10 @@ function fromGlb(id: AssetId, gltf: GLTF): Model {
   }
 
   // 문짝·함정 가시: 이름으로 찾아 오르내린다(없으면 움직임 없이 그대로)
-  const mover = id === "doorway" ? root.getObjectByName("wall_doorway_door") : id === "spikes" ? root.getObjectByName("spikes") : undefined;
+  const mover = role === "door" ? root.getObjectByName("wall_doorway_door") : role === "trap" ? root.getObjectByName("spikes") : undefined;
   if (mover) {
     const rest = mover.position.clone();
-    const sink = id === "doorway" ? 1.05 * WALL_HEIGHT : 0.5; // 칸 단위로 가라앉는 깊이
+    const sink = role === "door" ? 1.05 * WALL_HEIGHT : 0.5; // 칸 단위로 가라앉는 깊이
     const baseUpdate = m.update;
     m.update = (dt) => {
       baseUpdate(dt);
@@ -253,9 +267,9 @@ function fromGlb(id: AssetId, gltf: GLTF): Model {
       mover.parent?.getWorldScale(s);
       const k = s.y || 1;
       // 문: 열림(amount 1) = 가라앉음 · 함정: 켜짐(amount 1) = 솟음
-      const down = id === "doorway" ? m._amount : 1 - m._amount;
+      const down = role === "door" ? m._amount : 1 - m._amount;
       mover.position.y = rest.y - (down * sink) / k;
-      mover.visible = !(id === "doorway" && m._amount > 0.97);
+      mover.visible = !(role === "door" && m._amount > 0.97);
     };
   }
   return m;
@@ -368,12 +382,12 @@ function batShape(): Model {
   return m;
 }
 
-function wallShape(): Model {
+function wallShape(id: AssetId): Model {
   const mesh = new THREE.Mesh(new THREE.BoxGeometry(1, WALL_HEIGHT, 1), mat());
   wallMaterial(mesh.material as THREE.Material);
   mesh.position.y = WALL_HEIGHT / 2;
   mesh.castShadow = false;
-  const m = base("wall", "shape", mesh);
+  const m = base(id, "shape", mesh);
   const parts = [tint(mesh, "wall")];
   m.paint = painter(parts);
   m.color = firstColor(parts);
@@ -452,9 +466,27 @@ function chestShape(): Model {
   return m;
 }
 
-const SHAPES: Record<AssetId, () => Model> = {
+/** 소품: 작은 상자. 에셋 파일이 빠졌을 때만 보인다. */
+function propShape(id: AssetId): Model {
+  const mesh = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.4, 0.4), mat());
+  mesh.position.y = 0.2;
+  const m = base(id, "shape", mesh);
+  const parts = [tint(mesh, "acc")];
+  m.paint = painter(parts);
+  m.color = firstColor(parts);
+  return m;
+}
+
+/** 에셋 파일이 없을 때 자리별로 대신 그리는 도형. */
+function roleShape(id: AssetId, role: Role): Model {
+  if (role === "floor") return floorTile(id);
+  if (role === "wall") return wallShape(id);
+  return propShape(id);
+}
+
+const SHAPES: Partial<Record<AssetId, () => Model>> = {
   floor: () => floorTile("floor"),
-  wall: wallShape,
+  wall: () => wallShape("wall"),
   "exit-stairs": exitShape,
   hero: heroShape,
   "monster-skeleton": skeletonShape,

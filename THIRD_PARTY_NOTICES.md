@@ -7,6 +7,8 @@
 | KayKit Dungeon Pack | Dungeon Pack 1.1 FREE | Kay Lousberg | https://kaylousberg.itch.io/kaykit-dungeon-pack | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | [licenses/kaykit-dungeon.txt](licenses/kaykit-dungeon.txt) |
 | KayKit Character Pack - Adventurers | Adventurers 2.0 FREE | Kay Lousberg | https://kaylousberg.itch.io/kaykit-adventurers | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | [licenses/kaykit-adventurers.txt](licenses/kaykit-adventurers.txt) |
 | KayKit Character Pack - Skeletons | Skeletons 1.1 FREE | Kay Lousberg | https://kaylousberg.itch.io/kaykit-skeletons | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | [licenses/kaykit-skeletons.txt](licenses/kaykit-skeletons.txt) |
+| KayKit Forest Nature Pack | Forest Nature Pack 1.0 FREE | Kay Lousberg | https://kaylousberg.itch.io/kaykit-forest | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | [licenses/kaykit-forest.txt](licenses/kaykit-forest.txt) |
+| KayKit Halloween Bits | Halloween Bits 1.0 FREE | Kay Lousberg | https://kaylousberg.itch.io/halloween-bits | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | [licenses/kaykit-halloween-bits.txt](licenses/kaykit-halloween-bits.txt) |
 | KayKit Character Animations | Character Animations 1.1 | Kay Lousberg | https://kaylousberg.itch.io/kaykit-character-animations | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | [licenses/kaykit-animations.txt](licenses/kaykit-animations.txt) |
 
 이 파일은 `assets/assets.yaml` 의 팩 목록에서 `npm run build`(assets/)가 만든다.

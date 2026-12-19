@@ -8,6 +8,8 @@ export interface BatchOptions {
   cull?: { down?: boolean; side?: boolean };
   /** 이 칸 수로 합쳤을 때 삼각형 총수 상한. 넘으면 모양을 거칠게 줄인다(작게 보일 때 안 보이는 결만 깎는다). 없으면 줄이지 않는다. */
   triangleBudget?: number;
+  /** 같은 합치기 안의 이웃 칸이 마주 닿은 쪽의 옆면을 뺀다(반투명한 벽 속에 이웃 칸의 옆면이 비쳐 격자 줄이 보이는 것을 막는다). */
+  hideShared?: boolean;
 }
 
 /** 합친 메시에서 칸 하나가 차지하는 삼각형 범위. 칸 사이 삼각형 수가 같으면 나눗셈 한 번이면 칸을 찾는다. */
@@ -16,8 +18,10 @@ export interface TileBatch {
   model: Model;
   /** 합친 메시들(모형의 메시마다 하나). */
   meshes: THREE.Mesh[];
-  /** 칸마다 삼각형 수(메시 순서대로). */
+  /** 칸마다 삼각형 수(메시 순서대로). 이웃을 뺀 칸이 없는, 홀로 선 칸 기준이다. */
   trianglesPerCell: number[];
+  /** 합친 메시 전체의 삼각형 수. */
+  triangleCount: number;
   /** 메시의 삼각형 번호 → 그 삼각형이 속한 칸. */
   cellOfFace(mesh: THREE.Mesh, face: number): { x: number; y: number } | null;
 }
@@ -35,8 +39,14 @@ export function batchTiles(template: Model, cells: readonly { x: number; y: numb
   template.object.updateMatrixWorld(true);
   const group = new THREE.Group();
   const meshes: THREE.Mesh[] = [];
-  const spans: { mesh: THREE.Mesh; per: number }[] = [];
+  const spans: { mesh: THREE.Mesh; starts: number[] }[] = [];
   const trianglesPerCell: number[] = [];
+
+  // 칸마다 가려진 옆(동·서·남·북 4비트): 이웃 칸이 같은 합치기 안에 있는 쪽.
+  const at = new Set(cells.map((c) => `${c.x},${c.y}`));
+  const masks = cells.map((c) =>
+    options.hideShared ? (at.has(`${c.x + 1},${c.y}`) ? 1 : 0) | (at.has(`${c.x - 1},${c.y}`) ? 2 : 0) | (at.has(`${c.x},${c.y + 1}`) ? 4 : 0) | (at.has(`${c.x},${c.y - 1}`) ? 8 : 0) : 0,
+  );
 
   // 모형 메시 전체의 삼각형 수로 예산을 나눈다(문짝처럼 메시가 여럿인 모형도 같은 비율로 줄인다).
   const sources: THREE.Mesh[] = [];
@@ -44,14 +54,26 @@ export function batchTiles(template: Model, cells: readonly { x: number; y: numb
     if ((o as THREE.Mesh).isMesh) sources.push(o as THREE.Mesh);
   });
   const prepared = sources.map((src) => prepare(src, options.cull ?? {}));
-  const perCell = prepared.reduce((n, g) => n + triangles(g), 0);
+  /** (메시, 가려진 옆, 격자) 마다 한 번만 만든다. */
+  const shapes = new Map<string, THREE.BufferGeometry>();
+  const shapeOf = (i: number, mask: number, grid: number): THREE.BufferGeometry => {
+    const key = `${i}|${mask}|${grid}`;
+    let g = shapes.get(key);
+    if (!g) {
+      const open = mask ? hideSides(prepared[i], mask) : prepared[i];
+      g = grid ? simplify(open, grid) : open;
+      shapes.set(key, g);
+    }
+    return g;
+  };
+  const totalAt = (grid: number) => masks.reduce((n, m) => n + prepared.reduce((k, _p, i) => k + triangles(shapeOf(i, m, grid)), 0), 0);
   const budget = options.triangleBudget;
   let grid = 0;
-  if (budget !== undefined && cells.length * perCell > budget) {
+  if (budget !== undefined && cells.length && totalAt(0) > budget) {
     // 예산 안에 드는 가장 고운 격자를 찾는다. 어느 것도 못 들면 삼각형이 가장 적은 것을 쓴다.
     let fewest = Infinity;
     for (const g of GRIDS) {
-      const total = cells.length * prepared.reduce((n, p) => n + triangles(simplify(p, g)), 0);
+      const total = totalAt(g);
       if (total <= budget) {
         grid = g;
         break;
@@ -63,11 +85,17 @@ export function batchTiles(template: Model, cells: readonly { x: number; y: numb
     }
   }
 
-  prepared.forEach((base, i) => {
+  let all = 0;
+  prepared.forEach((_base, i) => {
     if (!cells.length) return;
     const src = sources[i];
-    const shape = grid ? simplify(base, grid) : base;
-    const parts = cells.map((c) => shape.clone().translate(c.x, 0, c.y));
+    const parts = cells.map((c, k) => shapeOf(i, masks[k], grid).clone().translate(c.x, 0, c.y));
+    const starts: number[] = [];
+    let n = 0;
+    parts.forEach((g) => {
+      starts.push(n);
+      n += triangles(g);
+    });
     const merged = mergeGeometries(parts);
     parts.forEach((g) => g.dispose());
     if (!merged) return;
@@ -78,9 +106,9 @@ export function batchTiles(template: Model, cells: readonly { x: number; y: numb
     mesh.matrixAutoUpdate = false;
     group.add(mesh);
     meshes.push(mesh);
-    const per = triangles(shape);
-    spans.push({ mesh, per });
-    trianglesPerCell.push(per);
+    all += n;
+    spans.push({ mesh, starts });
+    trianglesPerCell.push(triangles(shapeOf(i, 0, grid)));
   });
   const model = Object.create(template) as Model;
   model.object = group;
@@ -88,9 +116,19 @@ export function batchTiles(template: Model, cells: readonly { x: number; y: numb
     model,
     meshes,
     trianglesPerCell,
+    triangleCount: all,
     cellOfFace(mesh, face) {
       const span = spans.find((s) => s.mesh === mesh);
-      return span ? (cells[Math.floor(face / span.per)] ?? null) : null;
+      if (!span) return null;
+      // starts 는 오름차순: face 이하인 마지막 칸
+      let lo = 0;
+      let hi = span.starts.length - 1;
+      while (lo < hi) {
+        const mid = (lo + hi + 1) >> 1;
+        if (span.starts[mid] <= face) lo = mid;
+        else hi = mid - 1;
+      }
+      return cells[lo] ?? null;
     },
   };
 }
@@ -121,6 +159,30 @@ function prepare(src: THREE.Mesh, cull: NonNullable<BatchOptions["cull"]>): THRE
     if ((cull.down && down) || (cull.side && side)) continue;
     keep.push(index.getX(i), index.getX(i + 1), index.getX(i + 2));
   }
+  g.setIndex(keep);
+  return g;
+}
+
+/** 이웃 칸이 가린 쪽(동 1·서 2·남 4·북 8)을 보는 옆면을 뺀 복사본. */
+function hideSides(src: THREE.BufferGeometry, mask: number): THREE.BufferGeometry {
+  const index = src.index;
+  if (!index) return src;
+  const pos = src.attributes.position;
+  const a = new THREE.Vector3();
+  const b = new THREE.Vector3();
+  const c = new THREE.Vector3();
+  const n = new THREE.Vector3();
+  const keep: number[] = [];
+  for (let i = 0; i < index.count; i += 3) {
+    a.fromBufferAttribute(pos, index.getX(i));
+    b.fromBufferAttribute(pos, index.getX(i + 1));
+    c.fromBufferAttribute(pos, index.getX(i + 2));
+    n.crossVectors(b.clone().sub(a), c.clone().sub(a)).normalize();
+    const side = n.x > 0.7 ? 1 : n.x < -0.7 ? 2 : n.z > 0.7 ? 4 : n.z < -0.7 ? 8 : 0;
+    if (side & mask) continue;
+    keep.push(index.getX(i), index.getX(i + 1), index.getX(i + 2));
+  }
+  const g = src.clone();
   g.setIndex(keep);
   return g;
 }

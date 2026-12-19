@@ -1,8 +1,9 @@
 import * as THREE from "three";
-import { createModel, type Action, type AssetId, type Model } from "./assets";
+import { assetInfo, createModel, type Action, type AssetId, type Model, type Role } from "./assets";
 import { fitDistance, placeCamera } from "./camera-fit";
 import { glideStep, prefersReducedMotion, sameState, type CamState } from "./camera-glide";
 import { placeAt, type Player } from "./player";
+import { placeProps, PROP_BASE, type PropSpec } from "./props";
 import { FLOOR_TRIANGLES, pixelRatioFor, WALL_TRIANGLES } from "./render-budget";
 import { regionOf, regionPalette, type Region } from "./regions";
 import { onThemeChange, palette, type Palette } from "./theme";
@@ -11,6 +12,8 @@ import { batchTiles, type TileBatch } from "./tile-batch";
 import { World } from "./world";
 
 const CAMERA_FIT = { fov: 36 };
+
+type FloorToken = "floor" | "floor2" | "base";
 
 interface Mover { model: Model; kind: "hero" | "monster"; id: string; facing: number }
 interface Fixture { model: Model; kind: "door" | "trap"; id: string }
@@ -45,6 +48,7 @@ export class Stage {
   /** 문틀(움직이는 벽). 칸 벽은 `wallBatch` 한 메시다. */
   private readonly walls: Model[] = [];
   private wallBatch: TileBatch | null = null;
+  private readonly propModels: { model: Model; x: number; y: number }[] = [];
   private readonly hero: Mover;
   private readonly monsters: Mover[] = [];
   private readonly fixtures: Fixture[] = [];
@@ -84,28 +88,35 @@ export class Stage {
     const doorCells = new Map([...this.world.doorCells].map(([id, c]) => [`${c.x},${c.y}`, id]));
     const trapCells = new Map([...this.world.trapCells].map(([id, c]) => [`${c.x},${c.y}`, id]));
     // 바닥·벽은 칸마다 메시를 따로 두면 draw call 이 칸 수만큼 든다: 같은 모형끼리 한 메시로 합친다.
-    const floorCells: { x: number; y: number }[][] = [[], []];
+    const floorCells: Record<FloorToken, { x: number; y: number }[]> = { floor: [], floor2: [], base: [] };
     const wallCells: { x: number; y: number }[] = [];
     level.map.forEach((row, y) => {
       [...row].forEach((ch, x) => {
-        floorCells[(x + y) % 2].push({ x, y });
+        // 벽 칸 밑의 바닥은 `base` 색(장소가 정하지 않으면 길 바닥과 같다)이다 — 길이 벽 밑 바닥보다 밝게 읽히게.
+        floorCells[ch === "#" ? "base" : (x + y) % 2 === 1 ? "floor2" : "floor"].push({ x, y });
         if (ch === "#") wallCells.push({ x, y });
-        if (ch === "E") this.tracked.exit = this.place("exit-stairs", x, y);
-        if (ch === "T") this.treasure = { model: this.place("chest", x, y), cell: { x, y }, pickTurn: null };
+        if (ch === "E") this.tracked.exit = this.place("exit-stairs", "exit", x, y);
+        if (ch === "T") this.treasure = { model: this.place("chest", "treasure", x, y), cell: { x, y }, pickTurn: null };
         const door = doorCells.get(`${x},${y}`);
         if (door) this.addDoor(door, x, y);
         const trap = trapCells.get(`${x},${y}`);
         if (trap) this.addTrap(trap, x, y);
       });
     });
-    floorCells.forEach((cells, alt) => {
-      const batch = batchTiles(this.template(this.region.models.floor, alt === 1), cells, { cull: { down: true, side: true }, triangleBudget: FLOOR_TRIANGLES });
-      this.tracked[alt === 1 ? "floorAlt" : "floor"] = batch.model;
+    const trackedAs = { floor: "floor", floor2: "floorAlt", base: "base" } as const;
+    const tokens = (["floor", "floor2", "base"] as const).filter((t) => floorCells[t].length > 0);
+    // 바닥 합친 메시는 색마다 하나지만 삼각형 예산은 전체로 FLOOR_TRIANGLES 의 두 배다(색이 둘이던 때와 같다).
+    const floorBudget = Math.floor((2 * FLOOR_TRIANGLES) / tokens.length);
+    for (const token of tokens) {
+      const batch = batchTiles(this.template(token === "base" ? (this.region.models.base ?? this.region.models.floor) : this.region.models.floor, "floor", token), floorCells[token], { cull: { down: true, side: true }, triangleBudget: floorBudget });
+      this.tracked[trackedAs[token]] = batch.model;
       this.scene.add(batch.model.object);
-    });
-    this.wallBatch = batchTiles(this.template(this.region.models.wall), wallCells, { cull: { down: true }, triangleBudget: WALL_TRIANGLES });
+    }
+    this.wallBatch = batchTiles(this.template(this.region.models.wall, "wall"), wallCells, { cull: { down: true }, triangleBudget: WALL_TRIANGLES, hideShared: true });
     this.tracked.wall = this.wallBatch.model;
     this.scene.add(this.wallBatch.model.object);
+
+    this.placeProps();
 
     const kinds = new Map((level.monsters ?? []).map((m) => [m.id, m.kind]));
     for (const m of this.world.snap(0).monsters.keys()) {
@@ -168,22 +179,39 @@ export class Stage {
   }
 
   /** 장면에 넣지 않는 견본 모형(합칠 것). 칠은 테마가 바뀔 때마다 `models` 가 해 준다. */
-  private template(id: AssetId, alt = false): Model {
-    const model = createModel(id);
-    if (alt) {
+  private template(id: AssetId, role: Role, floorToken: FloorToken = "floor"): Model {
+    const model = createModel(id, role);
+    if (floorToken !== "floor") {
       const paint = model.paint;
-      model.paint = (p) => paint({ ...p, floor: p.floor2 });
+      model.paint = (p) => paint({ ...p, floor: p[floorToken] ?? p.floor });
     }
     this.models.push(model);
     return model;
   }
 
-  private place(id: AssetId, x: number, y: number): Model {
-    const model = this.template(id);
+  private place(id: AssetId, role: Role, x: number, y: number): Model {
+    const model = this.template(id, role);
     model.object.position.x = x;
     model.object.position.z = y;
     this.scene.add(model.object);
     return model;
+  }
+
+  /** 장소의 소품을 벽 칸 위에 놓는다(걸을 수 있는 칸에는 두지 않는다). 규칙 엔진은 소품을 모른다. */
+  private placeProps(): void {
+    const specs: PropSpec[] = this.region.props.map((id) => {
+      const i = assetInfo(id);
+      return { id, height: i?.height ?? 0.4, triangles: i?.triangles ?? 12 };
+    });
+    for (const p of placeProps(this.level.map, this.level.id, specs)) {
+      const model = createModel(p.id, "prop");
+      model.object.position.set(p.x + p.dx, PROP_BASE, p.y + p.dz);
+      model.object.rotation.y = p.yaw;
+      model.object.scale.multiplyScalar(p.scale);
+      this.propModels.push({ model, x: p.x, y: p.y });
+      this.models.push(model);
+      this.scene.add(model.object);
+    }
   }
 
   private open(x: number, y: number): boolean {
@@ -192,7 +220,7 @@ export class Stage {
   }
 
   private addDoor(id: string, x: number, y: number): void {
-    const model = this.place("doorway", x, y);
+    const model = this.place("doorway", "door", x, y);
     // 틀은 통로를 가로지른다: 통로가 가로(x)면 그대로, 세로면 돌린다.
     if (!this.open(x - 1, y) && !this.open(x + 1, y)) model.object.rotation.y = Math.PI / 2;
     this.fixtures.push({ model, kind: "door", id });
@@ -200,7 +228,7 @@ export class Stage {
   }
 
   private addTrap(id: string, x: number, y: number): void {
-    this.fixtures.push({ model: this.place("spikes", x, y), kind: "trap", id });
+    this.fixtures.push({ model: this.place("spikes", "trap", x, y), kind: "trap", id });
   }
 
   private paint(theme: Palette): void {
@@ -350,6 +378,19 @@ export class Stage {
     const out: Record<string, string> = { background: (this.scene.background as THREE.Color).getHexString() };
     for (const [k, m] of Object.entries(this.tracked)) out[k] = m.color();
     return out;
+  }
+
+  /** 시험이 읽는 소품 한 줄씩(칸·모형·높이). */
+  props(): { id: AssetId; x: number; y: number; height: number }[] {
+    return this.propModels.map(({ model, x, y }) => {
+      model.object.updateMatrixWorld(true);
+      return { id: model.id, x, y, height: new THREE.Box3().setFromObject(model.object).getSize(new THREE.Vector3()).y };
+    });
+  }
+
+  /** 마지막으로 그린 한 장면의 삼각형·그리기 호출 수(renderer.info). 성능 예산을 잴 때 읽는다. */
+  stats(): { triangles: number; calls: number } {
+    return { triangles: this.renderer.info.render.triangles, calls: this.renderer.info.render.calls };
   }
 
   /** 시험이 읽는 개체 상태. */

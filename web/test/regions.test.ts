@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 import * as THREE from "three";
-import { assetIds, WALL_OPACITY } from "../src/assets.ts";
+import { WALL_OPACITY } from "../src/assets.ts";
 import { fitCamera } from "../src/camera-fit.ts";
 import { chapterRegions, regionOf, regionPalette, regions } from "../src/regions.ts";
 import { LIMITS, loadModelColors, measure, violations } from "./contrast.ts";
@@ -35,22 +35,42 @@ test("한 챕터의 20단계와 그 챕터의 숨은 던전은 같은 장소다"
 });
 
 test("챕터 밖 이름(시험용 단계)은 기본 장소다", () => {
-  assert.equal(regionOf("e2e-run").id, "ruined-entrance");
-  assert.equal(regionOf("level-250").id, "ruined-entrance");
+  assert.equal(regionOf("e2e-run").id, "dungeon");
+  assert.equal(regionOf("level-250").id, "dungeon");
 });
 
-test("장소의 모형 id 는 assets.yaml 에 있고 코드가 아는 모형이다", () => {
+const manifest = JSON.parse(readFileSync(new URL("web/public/assets/manifest.json", ROOT), "utf8")) as { assets: Record<string, { kind: string }> };
+
+test("장소가 부르는 모형(바닥·벽·소품)은 모두 assets.yaml 과 manifest 에 있다", () => {
   for (const r of Object.values(regions)) {
-    for (const [slot, id] of Object.entries(r.models)) {
+    for (const [slot, id] of [...Object.entries(r.models), ...r.props.map((p) => ["props", p] as const)]) {
       assert.ok(yamlIds.has(id), `${r.id}.${slot}: assets.yaml 에 ${id} 가 없다`);
-      assert.ok((assetIds as string[]).includes(id), `${r.id}.${slot}: ${id} 는 AssetId 가 아니다`);
+      assert.ok(manifest.assets[id], `${r.id}.${slot}: manifest.json 에 ${id} 가 없다`);
     }
+    assert.equal(manifest.assets[r.models.floor].kind, "tile", `${r.id} 바닥은 tile 이어야 한다`);
+    assert.equal(manifest.assets[r.models.wall].kind, "tile", `${r.id} 벽은 tile 이어야 한다`);
+    for (const p of r.props) assert.notEqual(manifest.assets[p].kind, "character", `${r.id} 소품 ${p}`);
   }
+});
+
+test("1–3층 장소는 서로 다른 바닥·벽 모형과 소품 세트를 쓴다", () => {
+  const first = chapterRegions.slice(0, 3).map((id) => regions[id]);
+  assert.equal(new Set(first.map((r) => r.id)).size, 3);
+  for (const key of ["floor", "wall"] as const) assert.equal(new Set(first.map((r) => r.models[key])).size, 3, `${key} 모형이 겹친다`);
+  for (const r of first) {
+    assert.ok(r.props.length >= 3, `${r.id}: 소품 종류 ${r.props.length}`);
+    assert.ok(r.palette.floor && r.palette.wall && r.palette["scene-bg"], `${r.id}: 바닥·벽·배경 색을 덮어쓰지 않았다`);
+  }
+  const other = (a: (typeof first)[number], b: (typeof first)[number]) => a.props.some((p) => !b.props.includes(p));
+  assert.ok(other(first[0], first[1]) && other(first[1], first[2]) && other(first[2], first[0]), "소품 세트가 같은 장소가 있다");
 });
 
 test("장소는 테마 위에 자기 3D 색만 덮어쓴다", () => {
   const forest = theme.themes.forest;
-  assert.deepEqual(regionPalette(regions["ruined-entrance"], forest), forest);
+  assert.deepEqual(regionPalette(regions["dungeon"], forest), forest);
+  const ruined = regionPalette(regions["ruined-entrance"], forest);
+  assert.equal(ruined.floor, regions["ruined-entrance"].palette.floor);
+  assert.equal(ruined.hero, forest.hero);
   const dark = { ...regions["echo-cave"], palette: { floor: "#102030" } };
   assert.equal(regionPalette(dark, forest).floor, "#102030");
   assert.equal(regionPalette(dark, forest).hero, forest.hero);
@@ -75,14 +95,13 @@ function farthest(): number {
   return worst;
 }
 
-const tex = loadModelColors();
 const distance = farthest();
 const rows: string[] = [];
 
 for (const region of Object.values(regions)) {
   for (const [key, t] of Object.entries(theme.themes)) {
     test(`대비: ${region.id} · ${key} — 주인공·상자·출구가 바닥에서, 길이 벽에서 뚜렷하다`, () => {
-      const m = measure(region, regionPalette(region, t), tex, WALL_OPACITY, distance);
+      const m = measure(region, regionPalette(region, t), loadModelColors(region), WALL_OPACITY, distance);
       rows.push(`${region.id}\t${key}\t주인공/바닥 ${m.heroFloor.toFixed(2)}\t출구/바닥 ${m.exitFloor.toFixed(2)}\t상자 ΔE ${m.chestDeltaE.toFixed(1)}\t길/벽 ${m.pathOverWall.toFixed(2)}`);
       assert.deepEqual(violations(m), []);
     });
@@ -91,6 +110,7 @@ for (const region of Object.values(regions)) {
 
 test("대비 검사가 실제로 나쁜 팔레트를 잡는다", () => {
   const region = regions["ruined-entrance"];
+  const tex = loadModelColors(region);
   const t = theme.themes.forest;
   // 길이 벽보다 어두움
   const dark = measure(region, { ...t, floor: t.wall, floor2: t.wall, wall: t.floor }, tex, WALL_OPACITY, distance);

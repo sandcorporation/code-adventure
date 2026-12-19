@@ -1,28 +1,154 @@
 {
-  "fallback": "ruined-entrance",
+  "fallback": "dungeon",
   "chapters": [
     "ruined-entrance",
     "echo-cave",
-    "ruined-entrance",
-    "ruined-entrance",
-    "ruined-entrance",
-    "ruined-entrance",
-    "ruined-entrance",
-    "ruined-entrance",
-    "ruined-entrance",
-    "ruined-entrance"
+    "forest-crossroads",
+    "dungeon",
+    "dungeon",
+    "dungeon",
+    "dungeon",
+    "dungeon",
+    "dungeon",
+    "dungeon"
   ],
   "default": {
-    "models": { "floor": "floor", "wall": "wall" },
+    "models": {
+      "floor": "floor",
+      "wall": "wall"
+    },
+    "props": [],
     "palette": {},
     "light": {
-      "ambient": { "color": "#ffffff", "intensity": 2.2 },
-      "sun": { "color": "#ffffff", "intensity": 1.4, "position": [4, 10, 6] }
+      "ambient": {
+        "color": "#ffffff",
+        "intensity": 2.2
+      },
+      "sun": {
+        "color": "#ffffff",
+        "intensity": 1.4,
+        "position": [
+          4,
+          10,
+          6
+        ]
+      }
     },
     "fog": null
   },
   "regions": {
-    "ruined-entrance": { "name": "무너진 입구" },
-    "echo-cave": { "name": "메아리 동굴" }
+    "dungeon": {
+      "name": "던전"
+    },
+    "ruined-entrance": {
+      "name": "무너진 입구",
+      "models": {
+        "floor": "ruined-floor",
+        "wall": "ruined-wall",
+        "base": "ruined-base"
+      },
+      "props": [
+        "ruined-rubble",
+        "pillar",
+        "torch",
+        "ruined-barrel",
+        "ruined-box"
+      ],
+      "palette": {
+        "scene-bg": "#1a1622",
+        "floor": "#f0f0ff",
+        "floor2": "#dcdcf4",
+        "wall": "#a9b4d6",
+        "base": "#6a7498"
+      },
+      "light": {
+        "ambient": {
+          "color": "#c8d0f0",
+          "intensity": 1.6
+        },
+        "sun": {
+          "color": "#fff0dc",
+          "intensity": 3.0,
+          "position": [
+            -6,
+            8,
+            5
+          ]
+        }
+      },
+      "fog": null
+    },
+    "echo-cave": {
+      "name": "메아리 동굴",
+      "models": {
+        "floor": "cave-floor",
+        "wall": "cave-wall"
+      },
+      "props": [
+        "cave-rock-a",
+        "cave-rock-b",
+        "cave-rubble"
+      ],
+      "palette": {
+        "scene-bg": "#0f1618",
+        "floor": "#f0f2ff",
+        "floor2": "#dcdff4",
+        "wall": "#7c98a4",
+        "base": "#66726e"
+      },
+      "light": {
+        "ambient": {
+          "color": "#c0d8ec",
+          "intensity": 1.7
+        },
+        "sun": {
+          "color": "#ffecd8",
+          "intensity": 3.0,
+          "position": [
+            5,
+            9,
+            4
+          ]
+        }
+      },
+      "fog": null
+    },
+    "forest-crossroads": {
+      "name": "갈림길 숲",
+      "models": {
+        "floor": "forest-floor",
+        "wall": "forest-wall"
+      },
+      "props": [
+        "forest-tree",
+        "forest-bush",
+        "forest-rock",
+        "forest-grass",
+        "forest-signpost"
+      ],
+      "palette": {
+        "scene-bg": "#101a12",
+        "floor": "#ecf0e4",
+        "floor2": "#d6dece",
+        "wall": "#6aa856",
+        "base": "#4f8a3c"
+      },
+      "light": {
+        "ambient": {
+          "color": "#c8e0c0",
+          "intensity": 1.5
+        },
+        "sun": {
+          "color": "#fff4d0",
+          "intensity": 2.8,
+          "position": [
+            5,
+            9,
+            6
+          ]
+        }
+      },
+      "fog": null
+    }
   }
 }
