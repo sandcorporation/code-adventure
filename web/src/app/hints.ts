@@ -40,12 +40,12 @@ export interface PointedLine {
 }
 
 /**
- * 마지막 실행에서 막힌 걸음이 있으면 마지막으로 막힌 턴의, 없으면 마지막 턴의 줄(`turns[].line`, 학생 파일 전체 기준)을 편집기에 보이는 줄로 바꿔 짚는다.
+ * 마지막 실행에서 막히거나 부딪힌 걸음(벽 막힘·몬스터·함정·문)이 있으면 그중 마지막 턴의, 없으면 마지막 턴의 줄(`turns[].line`, 학생 파일 전체 기준)을 편집기에 보이는 줄로 바꿔 짚는다.
  * `shownEnd` 를 주면 보이는 구간 밖의 글(숨은 닫는 괄호 등)은 줄 글에서 뺀다. 보이는 범위 밖이거나 줄을 모르면 null.
  */
 export function pointLine(turns: { line: number; changes?: { type?: unknown }[] }[], source: string, shownStart: number, shownEnd = source.length): PointedLine | null {
   const real = turns.filter((t) => t.line > 0);
-  const last = [...real].reverse().find((t) => t.changes?.some((c) => c.type === "blocked")) ?? real[real.length - 1];
+  const last = [...real].reverse().find((t) => t.changes?.some((c) => c.type === "blocked" || c.type === "collision")) ?? real[real.length - 1];
   if (!last) return null;
   const all = source.split("\n");
   const prefixLines = source.slice(0, shownStart).split("\n").length - 1;

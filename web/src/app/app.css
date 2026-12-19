@@ -129,6 +129,9 @@ select.btn { padding: 5px 8px; }
 .row .worlds { display: inline-flex; gap: 4px; margin-left: 6px; }
 .row .world { border: 1px solid var(--acc); border-radius: 10px; padding: 0 8px; font-size: 12px; line-height: 1.6; }
 .overlay[data-screen=result] { align-items: flex-start; justify-content: flex-end; padding: 14px; background: none; pointer-events: none; }
+.overlay[data-screen=result][data-pos=tl] { justify-content: flex-start; }
+.overlay[data-screen=result][data-pos=br] { align-items: flex-end; }
+.overlay[data-screen=result][data-pos=bl] { align-items: flex-end; justify-content: flex-start; }
 .overlay[data-screen=result] .card { pointer-events: auto; width: min(320px, 46%); max-height: calc(100% - 28px); overflow: auto; padding: 16px 20px; box-shadow: 0 6px 24px var(--scrim); }
 .overlay[data-screen=result] .bigstars { font-size: 28px; margin-bottom: 8px; }
 .overlay[data-screen=result] .best-run { margin: 0 0 8px; }

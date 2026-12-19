@@ -88,7 +88,7 @@
     "Direction"
   ],
   "hints": {
-    "skeleton": "hero.step(▮);\nhero.turn(▮);\nhero.step(▮);\nhero.turn(▮);\nhero.turn(▮);\nhero.rest(▮);\nhero.turn(▮);\nhero.step(▮);\nhero.turn(▮);\nhero.step(▮);\nhero.turn(▮);\nhero.turn(▮);\nhero.step(▮);\nhero.turn(▮);\nhero.step(▮);\nhero.rest(▮);\nhero.rest(▮);\nhero.turn(▮);\nhero.step(▮);"
+    "skeleton": "// 구간 1 · 첫 복도 두 개\nhero.step(▮);\nhero.turn(▮);\nhero.step(▮);\n\n// 구간 2 · 문 두 개 앞에서 방향 잡고 기다리기\nhero.turn(▮);\nhero.turn(▮);\nhero.rest(▮);\nhero.turn(▮);\nhero.step(▮);\n\n// 구간 3 · 보물 곁길 다녀오기\nhero.turn(▮);\nhero.step(▮);\nhero.turn(▮);\nhero.turn(▮);\nhero.step(▮);\nhero.turn(▮);\n\n// 구간 4 · 함정과 몬스터 앞\nhero.step(▮);\nhero.rest(▮);\nhero.rest(▮);\n\n// 구간 5 · 출구까지\nhero.turn(▮);\nhero.step(▮);"
   },
   "naiveExpect": { "earns": ["escape", "treasure"], "misses": ["code"], "missedWorlds": [], "missedKeys": [] }
 }

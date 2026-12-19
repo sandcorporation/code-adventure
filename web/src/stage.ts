@@ -341,6 +341,13 @@ export class Stage {
     this.camTarget = { ...this.camTarget, mix: on ? 1 : 0 };
   }
 
+  /** 칸 중심이 판 영역(캔버스) 안 어디에 그려지는지, 영역 크기에 대한 비율(0~1). 영역 밖이면 그래도 값을 준다. */
+  cellScreen(cell: { x: number; y: number }): { x: number; y: number } {
+    this.camera.updateMatrixWorld();
+    const v = new THREE.Vector3(cell.x, 0.4, cell.y).project(this.camera);
+    return { x: (v.x + 1) / 2, y: (1 - v.y) / 2 };
+  }
+
   /** 시험이 읽는 카메라 자세. */
   cameraInfo(): { dist: number; mix: number; target: CamState; overview: boolean; position: [number, number, number] } {
     const p = this.camera.position;

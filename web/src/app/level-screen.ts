@@ -397,11 +397,31 @@ export class LevelScreen implements Screen {
     this.editor.focus();
   }
 
+  /** 못 푼 판의 결과 카드가 모험가가 선 칸(막히거나 부딪힌 자리)을 덮으면 카드를 다른 모서리로 옮긴다. */
+  private keepFailSpotVisible(trace: Trace): void {
+    const last = trace.turns[trace.turns.length - 1];
+    const result = this.result;
+    if (!this.stage || !last || !result) return;
+    const area = this.view.getBoundingClientRect();
+    const card = result.root.querySelector<HTMLElement>(".card");
+    if (!card || area.width === 0) return;
+    const p = this.stage.cellScreen(last.hero);
+    const spot = { x: area.left + p.x * area.width, y: area.top + p.y * area.height };
+    const cardBox = card.getBoundingClientRect();
+    // 카드가 놓일 네 모서리(오른쪽 위가 기본). 칸 하나만큼의 여유를 두고 겹치지 않는 첫 자리를 쓴다.
+    const pad = 14;
+    const margin = Math.max(24, area.width / Math.max(8, this.level.map?.[0]?.length ?? 8));
+    const corners = [["tr", area.right - pad - cardBox.width, area.top + pad], ["tl", area.left + pad, area.top + pad], ["br", area.right - pad - cardBox.width, area.bottom - pad - cardBox.height], ["bl", area.left + pad, area.bottom - pad - cardBox.height]] as const;
+    const covers = (left: number, top: number) => spot.x > left - margin && spot.x < left + cardBox.width + margin && spot.y > top - margin && spot.y < top + cardBox.height + margin;
+    const pick = corners.find(([, left, top]) => !covers(left, top));
+    result.root.dataset.pos = pick ? pick[0] : "tr";
+  }
+
   private showResult(trace: Trace): void {
     const progress = this.ctx.progress();
     const src = this.editor.source();
     const shown = this.editor.shownRange();
-    const failLines = failNotes({ ...trace.end, turnList: trace.turns }, (line) => toEditorLine(line, src, shown));
+    const failLines = failNotes({ ...trace.end, turnList: trace.turns }, (line) => toEditorLine(line, src, shown), this.level);
     const model = buildResult(this.level, trace, failLines);
     const n = levelNumber(this.level.id);
     const next = model.escaped ? nextAfter(this.ctx.catalog, progress, this.level.id, n) : null;
@@ -435,6 +455,7 @@ export class LevelScreen implements Screen {
     this.phase = "result";
     this.result = new ResultView({ title: `${levelLabel(this.level.id)} · ${this.level.title}`, model, best: starsOf(progress, this.level.id), notes, actions });
     this.view.append(this.result.root);
+    if (!model.escaped) this.keepFailSpotVisible(trace);
     this.result.focus();
     this.setStatus("");
     this.root.dataset.result = String(model.earned);
