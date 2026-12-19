@@ -12,7 +12,7 @@ test("벽에 막힌 걸음이 있으면 몇 번이고 마지막이 어느 줄인
   const notes = failNotes(failed([turn(3, "move"), turn(4, "blocked"), turn(4, "blocked"), turn(6, "move")]), same);
   assert.deepEqual(notes, [
     "벽에 2번 막혔어요 · 마지막으로 막힌 곳은 4번째 줄",
-    "막히기 전에 마지막으로 걸어간 곳은 3번째 줄 · 거기서 몇 칸을 걸었는지 보세요",
+    "막히기 전에 마지막으로 걸어간 곳은 3번째 줄 · 거기서 몇 칸을 걸었는지, 길이 이어진 쪽을 보고 있는지 보세요",
     "마지막으로 실행한 줄은 6번째 줄이에요",
   ]);
 });
@@ -39,7 +39,7 @@ test("실행 시간 초과는 끝나지 않는 반복을 의심하게 한다", (
 });
 
 test("턴 한도 초과는 같은 걸음을 되풀이하는지 보게 한다", () => {
-  const notes = failNotes({ reason: "timeout", turns: 72, message: "너무 오래 걸렸다 (턴 한도 72 초과)", turnList: [turn(3, "blocked"), turn(3, "blocked")] }, same);
+  const notes = failNotes({ reason: "timeout", turns: 72, message: "너무 오래 걸렸다 (턴 한도 72 초과)", turnList: [turn(3, "move"), turn(3, "move")] }, same);
   assert.match(notes[0], /턴 한도\(72\)/);
   assert.match(notes[0], /되풀이/);
 });

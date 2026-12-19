@@ -72,12 +72,14 @@ export interface HintCard {
 }
 
 /** 힌트 화면의 카드 셋. `opened` 만큼은 열려 있고 나머지는 잠겨 있다. */
-export function hintCards(level: LevelJson, opened: number, pointed: PointedLine | null, ai?: string | null): HintCard[] {
+export function hintCards(level: LevelJson, opened: number, pointed: PointedLine | null, ai?: string | null, run?: { notes: string[] } | null): HintCard[] {
   return HINT_STEPS.map((step, i): HintCard => {
     const locked = i >= opened;
     if (step === "line") {
       const where = pointed ? `${pointed.line}번째 줄 ${pointed.text}` : "";
-      const body = [where, level.hints?.line, ai].filter(Boolean).join("\n") || "실행해 본 뒤에 다시 열면 막힌 줄을 짚어 줘요.";
+      // 실행해 봤는데 짚을 줄이 없으면(한 번도 움직이지 않은 판 등) 실행 결과의 실마리를 대신 말한다
+      const ran = run ? (pointed ? "" : run.notes.slice(0, 2).join("\n") || "이번 실행에서는 짚을 만한 막힌 줄이 없었어요.") : "";
+      const body = [where, ran, level.hints?.line, ai].filter(Boolean).join("\n") || "실행해 본 뒤에 다시 열면 막힌 줄을 짚어 줘요.";
       return { step, title: "1 · 막힌 곳 보기", body, locked };
     }
     if (step === "skeleton") {

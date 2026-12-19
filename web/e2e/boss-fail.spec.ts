@@ -11,10 +11,10 @@ const star3 = { escape: true, treasure: true, code: true };
 const area = (page: Page) => page.locator(".editor-area");
 
 /** 그 층의 1~19단계를 모두 3별로 해 보스방을 연다. */
-async function openBoss(page: Page, chapter: number, bossFails = 0): Promise<string> {
+async function openBoss(page: Page, chapter: number, bossFails = 0, lastCode?: string): Promise<string> {
   const levels: Record<string, unknown> = {};
   for (let i = 1; i < 20; i++) levels[`level-${String((chapter - 1) * 20 + i).padStart(3, "0")}`] = { stars: star3, tries: 1, fails: 0, hints: 0 };
-  if (bossFails > 0) levels[`level-${String(chapter * 20).padStart(3, "0")}`] = { stars: {}, tries: bossFails, fails: bossFails, hints: 0 };
+  if (bossFails > 0 || lastCode !== undefined) levels[`level-${String(chapter * 20).padStart(3, "0")}`] = { stars: {}, tries: bossFails, fails: bossFails, hints: 0, ...(lastCode === undefined ? {} : { lastCode }) };
   await page.addInitScript(([k, v]) => localStorage.setItem(k as string, JSON.stringify({ levels: v })), [KEY, levels] as const);
   const id = `level-${String(chapter * 20).padStart(3, "0")}`;
   await page.setViewportSize({ width: 1366, height: 768 });
@@ -23,6 +23,9 @@ async function openBoss(page: Page, chapter: number, bossFails = 0): Promise<str
   await fastReplay(page);
   return id;
 }
+
+/** method 단계는 `@Override` 와 `run()` 머리 줄이 잠겨 있어 머리를 그대로 두고 고쳐야 한다. */
+const withHeader = (code: string, indent = "    ") => code.replace("public void run() {", `${indent}@Override\n${indent}public void run() {`);
 
 async function runCode(page: Page, body: string) {
   await area(page).fill(body);
@@ -114,4 +117,94 @@ test("1-20: 문 칸 위에서 쉬다 끼면 「일찍 닿으면」이 아니라 
   await page.screenshot({ path: `${SHOTS}/1-20-fail-door-rest.png` });
   await expect(card).toContainText("문 칸 위에서 쉬다가 닿은 지 3턴째에 문이 닫혔어요 · 2턴까지만 더 머물면 지나가요");
   await expect(card).not.toContainText("일찍 닿");
+});
+
+// ── 리뷰 5바퀴(#150·#151): 1-20 닫힌 문·처음 연 화면, 열쇠 단계·6-20 턴 한도 ─────────────
+
+test("1-20: 처음 열면 무엇을 하는 곳인지 설명이 보이고, 예전 빈 제출을 서버가 돌려줘도 지워지지 않는다", async ({ page }) => {
+  mkdirSync(SHOTS, { recursive: true });
+  const old = "import kr.sandcorp.dungeon.*;\nimport java.util.*;\n\npublic class Solution extends Adventure {\n    @Override\n    public void run() {\n        \n    }\n}\n";
+  await openBoss(page, 1, 0, old);
+  await expect(area(page)).toHaveValue(/보스방이에요/);
+  await expect(area(page)).toHaveValue(/위에서부터 걸을 칸 수와 돌 방향/);
+  await page.screenshot({ path: `${SHOTS}/1-20-first-open.png` });
+});
+
+test("1-20: 닫힌 문으로 걸어 들어가다 막히면 벽이 아니라 문이라 말하고 그 줄을 짚는다", async ({ page }) => {
+  mkdirSync(SHOTS, { recursive: true });
+  await openBoss(page, 1, 3);
+  await runCode(page, `${toDoor}    hero.step(3);`);
+  const card = page.locator("[data-screen=result]");
+  await expect(card).toContainText("닫힌 문에 2번 막혔어요 · 마지막으로 막힌 곳은 5번째 줄");
+  await expect(card).toContainText("5번째 줄의 걸음 3번 가운데 2번은 닫힌 문 앞이라 걷지 못했어요");
+  await expect(card).not.toContainText("벽에");
+  await page.screenshot({ path: `${SHOTS}/1-20-fail-door-walk.png` });
+  await page.keyboard.press("Alt+h");
+  await expect(page.locator("[data-screen=hint]")).toContainText("5번째 줄");
+});
+
+test("1-20: 모퉁이에서 방향을 못 돌고 벽을 밀면 그 방향 앞이 벽이라고 말한다", async ({ page }) => {
+  mkdirSync(SHOTS, { recursive: true });
+  await openBoss(page, 1);
+  await runCode(page, "    hero.step(4);\n    hero.turnRight();\n    hero.step(4);\n    hero.step(3);\n    hero.step(3);");
+  const card = page.locator("[data-screen=result]");
+  await expect(card).toContainText(/벽에 \d+번 막혔어요 · 마지막으로 막힌 곳은 4번째 줄/);
+  await expect(card).toContainText("길이 이어진 쪽을 보고 있는지");
+  await page.screenshot({ path: `${SHOTS}/1-20-fail-no-turn.png` });
+});
+
+test("1-20: 쉬느라 턴 한도에 걸리면 턴을 어디에 썼는지 말한다", async ({ page }) => {
+  mkdirSync(SHOTS, { recursive: true });
+  await openBoss(page, 1);
+  await runCode(page, `${toDoor}    hero.rest(20);\n    hero.rest(20);\n    hero.rest(20);`);
+  const card = page.locator("[data-screen=result]");
+  await expect(card).toContainText(/턴을 쓴 곳 · 쉬기 \d+턴/);
+  await expect(card).toContainText(/가장 턴을 많이 쓴 곳은 5번째 줄\(20턴\)/);
+  await page.screenshot({ path: `${SHOTS}/1-20-fail-turn-limit.png` });
+});
+
+test("6-20: 턴 한도에 걸리면 쉬는 턴이 대부분이라고 말한다", async ({ page }) => {
+  mkdirSync(SHOTS, { recursive: true });
+  await openBoss(page, 6);
+  await runCode(page, withHeader("public void run() {\n    boolean right = true;\n    for (int i = 0; i < 100; i++) {\n        if (hero.isTrapAhead() || hero.isEnemyAhead()) {\n            hero.rest(3);\n        } else if (hero.canStep()) {\n            hero.step();\n        } else {\n            if (right) { hero.turnRight(); } else { hero.turnLeft(); }\n            right = !right;\n        }\n    }\n}"));
+  const card = page.locator("[data-screen=result]");
+  await expect(card).toContainText("턴 한도(120)");
+  await expect(card).toContainText("쉬기 118턴");
+  await expect(card).toContainText("쉬는 턴이 대부분이에요");
+  await page.screenshot({ path: `${SHOTS}/6-20-fail-turn-limit.png` });
+});
+
+
+test("8-1 열쇠 단계: 순서대로 줍지 못한 실패도 막힌·마지막 줄을 알려 준다", async ({ page }) => {
+  mkdirSync(SHOTS, { recursive: true });
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await page.goto("/#/level/level-141");
+  await expect(area(page)).toBeFocused();
+  await fastReplay(page);
+  // 잠긴 머리 줄이 바뀐 구간 안에 끼면 편집기가 되돌리므로, 머리까지는 그대로 두고 그 뒤 몸통만 바꾼다.
+  const cur = await area(page).inputValue();
+  const head = cur.slice(0, cur.indexOf("public void run() {") + "public void run() {".length);
+  await runCode(page, `${head}\n        int[] xs = {2, 6, 10};\n        int[] ys = {6, 3, 3};\n        for (int k = 0; k < xs.length; k++) {\n            goX(xs[k]);\n            goY(ys[k]);\n            goY(6);\n        }\n        goX(11);\n    }\n`);
+  const card = page.locator("[data-screen=result]");
+  await expect(card).toContainText("열쇠를 순서대로 다 줍지 못해");
+  await expect(card).toContainText(/마지막으로 실행한 줄은 \d+번째 줄이에요/);
+  await expect(card).not.toContainText("출구까지 더 가야");
+  await page.screenshot({ path: `${SHOTS}/8-1-keys-fail.png` });
+});
+
+test("10-2: 아무 명령도 안 불러 움직이지 않으면 힌트 1단계도 그렇게 말한다", async ({ page }) => {
+  mkdirSync(SHOTS, { recursive: true });
+  await page.addInitScript(([k, v]) => localStorage.setItem(k as string, JSON.stringify({ levels: v })), [KEY, { "level-182": { stars: {}, tries: 3, fails: 3, hints: 0 } }] as const);
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await page.goto("/#/level/level-182");
+  await expect(area(page)).toBeFocused();
+  await fastReplay(page);
+  await page.keyboard.press("Control+Enter");
+  await expect(page.locator("[data-screen=result]")).toBeVisible({ timeout: 0 });
+  await expect(page.locator("[data-screen=result]")).toContainText("모험가가 한 번도 움직이지 않았어요");
+  await page.screenshot({ path: `${SHOTS}/10-2-empty-fail.png` });
+  await page.keyboard.press("h");
+  await expect(page.locator("[data-screen=hint]")).toContainText("한 번도 움직이지 않았어요");
+  await expect(page.locator("[data-screen=hint]")).not.toContainText("실행해 본 뒤에 다시 열면");
+  await page.screenshot({ path: `${SHOTS}/10-2-hint1.png` });
 });

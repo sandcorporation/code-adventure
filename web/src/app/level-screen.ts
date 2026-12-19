@@ -69,6 +69,8 @@ export class LevelScreen implements Screen {
   /** 컴파일·실행 중에 F10 이 눌렸다: 끝나면 연속 재생 대신 한 턴씩 보기로 선다(눌림이 사라지지 않게). */
   private stepAfter = false;
   private pointed: PointedLine | null = null;
+  /** 마지막 실행의 실마리 글(실행한 적이 없으면 null) */
+  private runNotes: string[] | null = null;
   private aiText: string | null = null;
   private raf = 0;
   /** 편집기를 접은 채인가: 연속 재생 중일 때만 true. */
@@ -345,6 +347,7 @@ export class LevelScreen implements Screen {
     const shown = this.editor.shownRange();
     this.lastSource = this.editor.source();
     this.pointed = pointLine(trace.turns, this.lastSource, shown.start, shown.end);
+    this.runNotes = failNotes({ ...trace.end, turnList: trace.turns }, (line) => toEditorLine(line, this.lastSource, shown), this.level, this.lastSource);
     this.aiText = null;
     let saveError = "";
     this.saveError = "";
@@ -467,8 +470,7 @@ export class LevelScreen implements Screen {
   private showResult(trace: Trace): void {
     const progress = this.ctx.progress();
     const src = this.editor.source();
-    const shown = this.editor.shownRange();
-    const failLines = failNotes({ ...trace.end, turnList: trace.turns }, (line) => toEditorLine(line, src, shown), this.level);
+    const failLines = this.runNotes ?? failNotes({ ...trace.end, turnList: trace.turns }, (line) => toEditorLine(line, src, this.editor.shownRange()), this.level, src);
     const model = buildResult(this.level, trace, failLines);
     const n = levelNumber(this.level.id);
     const next = model.escaped ? nextAfter(this.ctx.catalog, progress, this.level.id, n) : null;
@@ -675,7 +677,7 @@ export class LevelScreen implements Screen {
   private renderHint(): void {
     const s = hintState(this.ctx.progress(), this.level.id);
     this.hint?.root.remove();
-    this.hint = new HintView(hintCards(this.level, s.opened, this.pointed, this.aiText), s.next !== null, this.confirmingTeacher);
+    this.hint = new HintView(hintCards(this.level, s.opened, this.pointed, this.aiText, this.runNotes ? { notes: this.runNotes } : null), s.next !== null, this.confirmingTeacher);
     this.hint.closeButton.onclick = () => this.closeHint();
     if (this.hint.confirmYes) this.hint.confirmYes.onclick = () => void this.revealNext();
     if (this.hint.confirmNo) this.hint.confirmNo.onclick = () => this.cancelTeacher();

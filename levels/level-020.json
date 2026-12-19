@@ -77,7 +77,7 @@
       "maxLines": 22
     }
   },
-  "startCode": "public void run() {\n    \n}",
+  "startCode": "public void run() {\n    // 첫 보스방이에요. 길은 한 줄로 이어지고 문 두 개, 함정, 몬스터가 있어요.\n    // 위에서부터 걸을 칸 수와 돌 방향을 차례로 써서 출구까지 가 보세요.\n    // 문과 함정은 열렸다 닫혔다 해요 — 닫힌 문 앞에서 걷는 걸음은 헛돌아요.\n    \n}",
   "visible": "run",
   "api": [
     "hero.step",
