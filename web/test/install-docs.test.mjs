@@ -36,6 +36,22 @@ test("묶음 안 안내에 저장소 안 경로(docs/ backend/ web/ 등)를 가�
   }
 });
 
+test("install.md 「갱신」 절이 주소를 붙인 DUNGEON_PORT 를 DUNGEON_PORT·DUNGEON_BIND 로 나누라고 말하고 묶음 INSTALL.md 도 같다 (#180)", () => {
+  const t = readFileSync(join(root, "docs/install.md"), "utf8");
+  const sec = t.slice(t.indexOf("### 갱신"), t.indexOf("### 백업과 되살리기"));
+  const line = sec.split("\n").find((l) => l.includes("DUNGEON_BIND")) ?? "";
+  assert.match(line, /DUNGEON_PORT=<주소>:<포트>/, "옛 꼴(주소:포트)을 보인다");
+  assert.match(line, /DUNGEON_PORT=<포트>/);
+  assert.match(line, /DUNGEON_BIND=<주소>/);
+  const out = mkdtempSync(join(tmpdir(), "bundle-docs-"));
+  try {
+    stageTexts(out, "v9.9.9", "ghcr.io/example/dungeon");
+    assert.ok(readFileSync(join(out, "INSTALL.md"), "utf8").includes(line));
+  } finally {
+    rmSync(out, { recursive: true, force: true });
+  }
+});
+
 test("install.md 의 down -v 설명이 DUNGEON_VOLUME 으로 이어받은 볼륨을 말한다", () => {
   const t = readFileSync(join(root, "docs/install.md"), "utf8");
   const line = t.split("\n").find((l) => l.includes("지우기(데이터까지)")) ?? "";
