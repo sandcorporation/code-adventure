@@ -111,21 +111,21 @@ test("깬 단계를 다시 열면 전부 지우고 새로 쳐 실행한 코드�
   await expect(area(page)).toHaveValue("hero.step(2);\n");
 });
 
-test("줄만 바꿔 실행한 코드도, 비우고 실행한 코드도 다시 열면 그대로고, 「처음 코드로」가 초안으로 돌린다", async ({ page }) => {
+test("줄만 바꿔 실행한 코드는 다시 열면 그대로고, 공백뿐인 제출은 처음 코드로 열리며 「처음 코드로」가 초안으로 돌린다", async ({ page }) => {
   await open(page, "level-002");
   await fastReplay(page);
   const draft = await fileOf(page);
+  await ranCode(page, "hero.step(3);\n");
+  await page.goto("/#/map");
+  await page.goto("/#/level/level-002");
+  await expect(area(page)).toHaveValue("hero.step(3);\n");
+  await fastReplay(page);
+  // 공백뿐인 제출은 내 코드가 아니다: 되살리면 처음 연 화면의 설명이 지워진다(#151) — 다시 열면 처음 코드
   await ranCode(page, "");
   await page.goto("/#/map");
   await page.goto("/#/level/level-002");
-  await expect(area(page)).toHaveValue("");
-  await expect(page.locator("[data-role=reset-code]")).toBeVisible();
-  await page.locator("[data-role=reset-code]").click();
   await expect(area(page)).toHaveValue(draft);
-  // 초안으로 돌려도 실행하기 전에는 지난 실행의 코드(빈 것)가 남아 있다
-  await page.goto("/#/map");
-  await page.goto("/#/level/level-002");
-  await expect(area(page)).toHaveValue("");
+  await expect(page.locator("[data-role=reset-code]")).toBeVisible();
 });
 
 test("10-20: 맵에 go 를 안 넣어 NullPointerException 이면 영어 이름 대신 한국어 문장과 줄 번호가 나온다", async ({ page }) => {

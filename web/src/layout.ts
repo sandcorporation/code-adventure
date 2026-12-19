@@ -157,7 +157,7 @@ export function shiftRanges(ranges: Range[], p: number, del: number, ins: number
 const withoutImports = (s: string): string => s.replace(/^import\s[^\n]*;[ \t]*\n/gm, "");
 
 /**
- * 마지막으로 실행한 내 코드(restored)를 편집기 글로 쓸 수 있으면 돌려준다 — 보이는 곳이 비었어도 그대로다(처음 초안으로는 편집기의 「처음 코드로」).
+ * 마지막으로 실행한 내 코드(restored)를 편집기 글로 쓸 수 있으면 돌려준다 — 공백뿐인 제출만 뺀다(그땐 처음 코드).
  * 잠긴 앞뒤(틀)가 지금 단계의 것과 다르면(단계가 고쳐진 뒤) 쓰지 않는다 — 학생이 고칠 수 있는 자리 밖이 달라진 코드를 열어 주면 안 된다.
  * 숨은 머리(import 줄)만 옛것이면(머리 규칙이 바뀐 뒤) 학생이 고친 가운데 구간을 지금 머리에 붙여 되살린다.
  */
@@ -169,6 +169,8 @@ export function restoredSource(start: string, visible: Visible, restored: string
     const head = start.slice(0, a.shown.start);
     const tail = start.slice(a.shown.end);
     const savedHead = restored.slice(0, b.shown.start);
+    // 고칠 수 있는 줄이 공백뿐인 제출은 「내 코드」로 치지 않는다: 되살리면 처음 연 화면의 설명·초안이 지워져 할 일이 안 보인다(#151 1-20). 그 밖의 보존은 그대로.
+    if (restored.slice(b.shown.start, b.shown.end).trim() === "" && start.slice(a.shown.start, a.shown.end).trim() !== "") return null;
     // 닫는 중괄호 줄의 들여쓰기가 본문 끝에 딸려 들어온 꼴(마지막 줄의 줄바꿈까지 지우고 새로 친 코드: `hero.step(2);    }`)도 같은 틀이다
     const joined = restored.slice(b.shown.end) !== tail;
     if (joined && !(visible === "run" && restored.endsWith(tail) && restored.slice(b.shown.end) === tail.trimStart())) return null;

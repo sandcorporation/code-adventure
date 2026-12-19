@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { buildSource, computeLayout, restoredSource } from "../src/layout.ts";
 
-// 리뷰 6바퀴(#157): 깬 단계를 다시 열면 늘 마지막으로 실행한 내 코드가 나온다 — 줄만 바꾼 것도, 다 지우고 새로 친 것도, 빈 채로 실행한 것도.
+// 리뷰 6바퀴(#157): 깬 단계를 다시 열면 늘 마지막으로 실행한 내 코드가 나온다 — 줄만 바꾼 것도, 다 지우고 새로 친 것도, 공백뿐인 제출만 뺀다.
 const levelOf = (id: string): { startCode: string; visible: "run" | "method" | "class" | "file" } =>
   JSON.parse(readFileSync(new URL(`../../levels/${id}.json`, import.meta.url), "utf8"));
 
@@ -29,11 +29,11 @@ test("1-2: 전부 지우고 새로 쳐서 마지막 줄 끝 줄바꿈 없이 실
   assert.equal(restoredSource(start, level.visible, saved), ran("hero.step(2);\n"));
 });
 
-test("보이는 곳을 비워 실행했으면 빈 채로 다시 열린다(처음 초안으로 돌리는 길은 따로 있다)", () => {
+// 공백뿐인 제출은 내 코드가 아니다: 되살리면 처음 연 화면의 설명이 지워진다(#151 1-20)
+test("보이는 곳을 공백뿐으로 실행했으면 되살리지 않고 처음 코드를 보인다", () => {
   const { level, start, ran } = setup("level-002");
   for (const body of ["", "\n", "    \n"]) {
-    const saved = ran(body);
-    assert.equal(restoredSource(start, level.visible, saved), saved, JSON.stringify(body));
+    assert.equal(restoredSource(start, level.visible, ran(body)), null, JSON.stringify(body));
   }
 });
 
