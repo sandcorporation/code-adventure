@@ -1,6 +1,6 @@
 # 저장소 규칙
 
-턴제 던전 Java 학습 게임(가제). 제품 이름은 `brand.json` 한 곳에서만 읽는다 — 화면·문서·코드에 이름 문자열을 쓰지 않는다(`RepoRulesTest` 가 grep 으로 막는다). 패키지·이미지·DB 이름은 `kr.sandcorp.dungeon`.
+턴제 던전 Java 학습 게임(가제). 제품 이름은 `brand.json` 한 곳에서만 읽는다 — 화면·문서·코드에 이름 문자열을 쓰지 않는다(`RepoRulesTest` 가 `brand.json` 의 값을 읽어 다른 곳에 있으면 막는다 — 이름을 바꿀 때는 `brand.json` 만 고친다). 패키지·이미지·DB 이름은 `kr.sandcorp.dungeon`.
 스펙은 이슈 #1, 티켓은 그 하위 이슈.
 
 ## 흐름
@@ -21,6 +21,13 @@ CI 가 빨강이면 `gh run list -R sandcorporation/code-adventure` → `gh run 
 | `assets/` | 에셋 파이프라인(`assets.yaml` → 생성기 → 정규화 → 검사). 결과 `web/public/assets/`, 팩 목록 `THIRD_PARTY_NOTICES.md`. 에셋을 바꾸면 `cd assets && npm run build` 로 다시 만들어 결과까지 커밋 | — |
 | `docs/` | `trace-format.md`, `level-format.md`, `level-map-baseline.md`(단계 지도 기준선·곡선 위반 수, `./gradlew :engine:levelBaseline` 로 다시 씀) | — |
 | `scripts/ci/` | 워크플로가 부르는 스크립트 | — |
+| `scripts/install/` | 설치 묶음 만들기·검사(`make-bundle.sh`, `e2e.sh`, 제3자 목록 대조 `third-party.test.mjs`) | — |
+| `scripts/check-isolation.sh` · `scripts/load/` | 컨테이너 격리 실검사(`<이미지>` 를 띄워 비루트·읽기 전용·상한을 본다) · 실행기 부하 측정 | 이미지 · web |
+| `scripts/variants/` | 세계 변형 검사기(`check.sh 121 124-130 [--worlds]`) | engine 클래스 |
+| `deploy/` | 설치본 `compose.yaml`·`env.example`(컨테이너 상한·첫 관리자·포트) | 이미지 |
+| `Dockerfile` | 설치본 이미지 하나: 화면 정적 파일 + 백엔드. 실행기 산출물은 빌드 문맥에서 받는다 | web·backend 빌드 결과 |
+| `src/test/` | 루트 프로젝트의 저장소 규칙 시험(`RepoRulesTest`: 제품 이름은 `brand.json` 한 곳) | — |
+| `licenses/` · `THIRD_PARTY_NOTICES.md` | 제3자 고지·팩 라이선스(설치 묶음에 실린다) | — |
 
 `levels/` 에 단계 한 벌을 더하면 `LevelsTest` 가 저절로 시험한다(모범 답안 3별·순진한 풀이 2별 이하).
 
@@ -42,8 +49,9 @@ JDK 21 이 필요하다(Gradle toolchain 이 홈 아래로 받는다).
 
 | 워크플로 | 때 | 잡 · 명령 |
 |---|---|---|
-| `push-check` | main push | `plan`(바뀐 모듈 판정, `scripts/ci/changed-modules.sh`) → `engine` `:engine:test` · `backend` `:backend:build` · `web` `npm ci && npm run build` · `repo-rules` `:test`(늘 돈다) → `result` |
-| `full-check` | `schedule` 30분 · `workflow_dispatch`(`force` 로 건너뛰기 무시) | `gate`(마지막 초록 커밋과 같으면 건너뜀, `scripts/ci/last-green.sh`) → `engine` `backend` `web` `repo-rules`(위와 같은 명령) → `full-check`(이 잡이 success 인 run 만 「마지막 초록」) · 빨강이면 `failure-report` 가 마지막 초록 이후 커밋 목록을 잡 요약에 남김 |
+| `push-check` | main push | `plan`(바뀐 모듈 판정, `scripts/ci/changed-modules.sh`) → `engine` `:engine:test` · `backend` `:backend:build` · `web` `npm ci && npm run build && npm test` · `assets`(`assets/`·`THIRD_PARTY_NOTICES.md` 가 바뀔 때) `npm test && npm run check` · `runner`(아래) · `repo-rules` `:test` + `runtimeDeps` + `node --test scripts/install/third-party.test.mjs`(늘 돈다) → `result` |
+| `full-check` | `schedule` 30분 · `workflow_dispatch`(`force` 로 건너뛰기 무시) | `gate`(마지막 초록 커밋과 같으면 건너뜀, `scripts/ci/last-green.sh`) → `engine` `backend` `web`(위와 같은 명령 + Playwright `npm run e2e`) `assets` `runner` `repo-rules` `install`(아래) → `full-check`(이 잡이 success 인 run 만 「마지막 초록」) · 빨강이면 `failure-report` 가 마지막 초록 이후 커밋 목록을 잡 요약에 남김 |
+| `release` | `v*` 태그 · 설치 파일(`Dockerfile`·`deploy/`·`scripts/install/`·`licenses/` 등)을 건드리는 PR | `bundle`(설치 묶음 zip) → `image`(ghcr.io 이미지, PR 에서는 만들어만 본다) → `publish`(태그일 때만 릴리스에 묶음 붙임). |
 
 `install` 잡(`full-check` 만): 이미지를 만들고 설치 묶음만으로 Docker 에 띄워 `web/install/install.spec.ts` 를 돈다(학생 1단계·F10·힌트, 강사 반 진도·호출). 단계 사진은 run 의 `install-shots` 산출물.
 

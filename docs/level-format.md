@@ -2,6 +2,12 @@
 
 단계 하나 = 파일 셋. 모두 `levels/` 에 둔다. 파일을 더하면 `LevelsTest` 가 저절로 시험한다. 칸의 정본은 `levels/level.schema.json` 이고 `LevelSchemaTest` 가 모든 단계를 그것으로 검사한다 — 문서·스키마에 없는 칸(`hidden`·`chapter` 같은)은 실패한다. 칸을 더하려면 스키마·이 문서·읽는 쪽 코드를 함께 고친다.
 
+## 단계를 바꾸는 길
+
+- 단계 수는 고정이다: 층(챕터) `c` 는 `level-(20(c-1)+1)`~`level-(20c)` 스무 개이고 스무 번째가 보스방이다(1–10층 = `level-001`~`level-200`). 숨은 던전은 층마다 하나, `level-(900+c)`(`level-901`~`level-910`). 번호를 더하거나 빼지 않고 있는 단계의 파일 셋을 고친다 — 번호가 난이도 곡선·API 열림 표·진행 규칙의 열쇠다.
+- 화면에서 보기: `cd web && npm ci && npm run prepare:runner` 로 실행기를 만든 뒤(처음 한 번, 엔진·단계를 고치면 다시) `npm run dev` 를 띄우고 `http://localhost:5173/#/level/level-121` 을 연다. 옛 주소 `/?level=level-121` 도 읽는다. 보스방(스무 번째)·숨은 던전은 진행 규칙(챕터 별·완주)을 채워야 열려서 주소만으로는 지도로 돌아간다.
+- 고친 뒤: `./gradlew :engine:test --tests 'kr.sandcorp.dungeon.LevelsTest'`(아래 「변형을 만들 때」의 확인 명령 참고). 시작 코드·모범 답안·API 목록·변형을 바꿨으면 `cd web && npm run test:runner` 도 돈다.
+
 | 파일 | 내용 |
 |---|---|
 | `level-NNN.json` | 단계 데이터 |
@@ -74,7 +80,7 @@
 판정(`Simulation.run`·`runInline`):
 - 같은 학생 코드를 기본 판과 모든 변형 판에서 돌린다. 컴파일은 한 번이고 판마다 학생 클래스를 새로 만들어(`new`) 돌린다 — 필드 값이 판 사이에 남지 않는다.
 - 화면에 보이고 되감기에 쓰이는 Trace 는 기본 판의 것이다. 탈출 별·코드 별도 기본 판 기준 그대로다.
-- 보물 별 = 기본 판에서 보물을 밟고 탈출 **그리고** 모든 변형 판에서 보물을 주움(변형 판은 탈출까지는 따지지 않는다). 못 주운 판의 이름이 Trace 의 `missedWorlds` 에 실리고 `missed.treasure` 에 한 줄로 나온다.
+- 보물 별 = 기본 판에서 보물을 밟고 탈출 **그리고** 모든 변형 판에서 보물을 주움(변형 판은 탈출까지는 따지지 않는다. 다만 물음 `ask`·외침 `shout`·문 `doors` 가 있는 판은 읽은 값으로 길을 열어야 하므로 탈출까지 해야 깬 판으로 센다 — 기본 판의 물음 값을 상수로 답하는 풀이를 막는다). 못 주운 판의 이름이 Trace 의 `missedWorlds` 에 실리고 `missed.treasure` 에 한 줄로 나온다.
 - 기본 판에서 이미 보물 별을 놓쳤으면 변형 판을 돌리지 않는다(결과가 같다. 멈추지 않는 코드가 판 수만큼 시간을 쓰지 않는다).
 
 ### 변형을 만들 때 (단계 채우는 법)
@@ -108,7 +114,7 @@
 | `api` | 고유 장치가 기대는 학생 API `{id, since}`. 표(`student-api.json`)의 `since` 가 같고 그 층 안이며, 그 전 단계의 `api` 목록에 없어야 한다(시험, 어기면 실패) |
 | `pending` | (선택) 아직 표에 없는 API 를 기다리는 티켓 |
 
-`MapGrammarTest` 가 파일 자체(층 1–10, 상한 안, 범위 순서)를 실패로 시험하고, 지금 1–200단계를 문법에 대 본 위반 수·첫 사용 단계 `api` 목록 경고를 `engine/build/map-grammar-violations.txt` 에 남긴다(실패로 올린 층 밖은 경고만, 빌드는 안 깨진다). 같은 수가 `docs/level-map-baseline.md` 머리에 있다. 1–4층(1–19·21–39·41–59·61–79단계)은 문법·난이도 곡선 어긋남이 시험을 깬다. `LevelMeasures.ENFORCED_FLOORS` 가 실패로 올린 층 수이고(지금 4), 나머지 층은 경고로만 남는다. 층 지도를 새로 그린 티켓이 그 상수를 하나 올린다. 보스방(20번 자리)은 문법 시험 밖이다.
+`MapGrammarTest` 가 파일 자체(층 1–10, 상한 안, 범위 순서)를 실패로 시험하고, 지금 1–200단계를 문법에 대 본 위반 수·첫 사용 단계 `api` 목록 경고를 `engine/build/map-grammar-violations.txt` 에 남긴다(실패로 올린 층 밖은 경고만, 빌드는 안 깨진다). 같은 수가 `docs/level-map-baseline.md` 머리에 있다. 1–10층(층마다 20번째 보스방을 뺀 1–19·21–39 … 181–199단계)은 문법·난이도 곡선 어긋남이 시험을 깬다. `LevelMeasures.ENFORCED_FLOORS` 가 실패로 올린 층 수이고(지금 10 — 1–10층 전부), 아직 올리지 않은 층이 있으면 그 층은 경고로만 남는다. 층 지도를 새로 그린 티켓이 그 상수를 하나 올린다. 보스방(20번 자리)은 문법 시험 밖이다.
 
 ## 순진한 풀이 기대
 
@@ -208,7 +214,7 @@ public class Solution extends Adventure {
 }
 ```
 
-`hero` 의 메서드·형·이벤트와 처음 열리는 단계는 [student-api.md](student-api.md) 가 정본이다(`step(int n)`·`turn(Direction d)` 처럼 인자 넣어 부르기는 1단계부터). 학생 파일은 `import kr.sandcorp.dungeon.*;` 로 시작한다.
+`hero` 의 메서드·형·이벤트와 처음 열리는 단계는 [student-api.md](student-api.md) 가 정본이다(`step(int n)`·`turn(Direction d)` 처럼 인자 넣어 부르기는 1단계부터). 학생 파일의 머리(`import kr.sandcorp.dungeon.*;`·`import java.util.*;`)는 모든 단계가 같고 정본은 아래 「숨은 머리」가 가리키는 `student-source.json` 이다.
 
 ## 코드 별의 개념 이름
 

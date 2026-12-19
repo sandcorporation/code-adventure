@@ -18,6 +18,18 @@
 | 3 | 갈림길 숲 | 벽 | `forest-wall` | `Bush_4_A_Color1` (Forest) | `Bush_2_A`, 나무 울타리 |
 | 3 | 갈림길 숲 | 소품 | `forest-tree` `forest-bush` `forest-rock` `forest-grass` `forest-signpost` | `Tree_1_A` `Bush_2_A` `Rock_2_A` `Grass_1_A` (Forest), `post` (Halloween Bits) | 나무 변형 `Tree_2_A` 등, 갈림길 팻말 모형 |
 
+## 장식 막힘 칸·보스방·숨은 던전 모형 (1–3층)
+
+장식 막힘 칸 `P` 위에 서는 낮은 소품(높이 0.5 이하)과, 같은 층 첫 단계와 구별되는 보스방·숨은 던전의 바닥·소품이다. 모두 KayKit 무료판이고 `generator.file` 만 바꾸면 된다.
+
+| 층 | 쓰임 | ID | 지금 모형(팩) |
+|---|---|---|---|
+| 1 | 장식 막힘 칸 | `decor-desk` `decor-barrel` `decor-pillar` | `table_small` `barrel_small` `column` (Dungeon) |
+| 2 | 장식 막힘 칸 | `cave-decor-keg` `cave-decor-crates` `cave-decor-rock` | `keg` `box_stacked` (Dungeon), `Rock_3_A_Color1` (Forest) |
+| 3 | 장식 막힘 칸 | `forest-decor-sapling` `forest-decor-bench` `forest-decor-fence` | `Tree_1_A_Color1` (Forest), `bench` `fence_pillar` (Halloween Bits) |
+| 1–3 | 보스방 | `boss-floor` `boss-banner` `boss-pillar` | `floor_tile_small_decorated` `banner_red` `pillar_decorated` (Dungeon) |
+| 1–3 | 숨은 던전 | `hidden-floor` `hidden-candles` `hidden-lantern` `hidden-coins` | `floor_tile_small_weeds_A` `candle_triple` `coin_stack_large` (Dungeon), `lantern_standing` (Halloween Bits) |
+
 ## 4–10층·보스 후보 (만들지 않음)
 
 | 층 | 장소 | 후보(KayKit 무료판) | 무료판에 없는 것 |

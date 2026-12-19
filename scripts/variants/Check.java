@@ -12,6 +12,7 @@ import kr.sandcorp.dungeon.ApiCheck;
 import kr.sandcorp.dungeon.Level;
 import kr.sandcorp.dungeon.Simulation;
 import kr.sandcorp.dungeon.StudentFactory;
+import kr.sandcorp.dungeon.StudentSource;
 import kr.sandcorp.dungeon.Trace;
 
 /**
@@ -81,7 +82,7 @@ public final class Check {
         String id = String.format("level-%03d", n);
         Level level = Level.parse(Files.readString(levels.resolve(id + ".json")));
         Trace t = run(level, Files.readString(levels.resolve(id + ".solution.java")), new StringBuilder(), "solution");
-        StringBuilder b = new StringBuilder("import kr.sandcorp.dungeon.*;\n\npublic class Naive extends Adventure {\n    @Override\n    public void run() {\n");
+        StringBuilder b = new StringBuilder(StudentSource.load().header() + "\npublic class Naive extends Adventure {\n    @Override\n    public void run() {\n");
         String prev = null;
         int count = 0;
         List<String> acts = new ArrayList<>();
