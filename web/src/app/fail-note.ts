@@ -250,6 +250,77 @@ function limitNotes(limit: string, turns: FailSource["turnList"], where: (full: 
   return out;
 }
 
+const hasHangul = /[가-힣]/;
+
+/** 예외 이름 → 학생 말(영어 예외 이름은 괄호로 남겨 검색할 수 있게 한다). */
+const EXCEPTION_KO: Record<string, string> = {
+  NullPointerException: "비어 있는 값(null)을 쓰려고 해서 코드가 멈췄어요",
+  ArrayIndexOutOfBoundsException: "배열에 없는 칸을 읽거나 쓰려고 해서 코드가 멈췄어요",
+  IndexOutOfBoundsException: "목록에 없는 칸을 읽거나 쓰려고 해서 코드가 멈췄어요",
+  StringIndexOutOfBoundsException: "글자 수보다 먼 칸을 읽으려고 해서 코드가 멈췄어요",
+  NegativeArraySizeException: "배열 크기를 0 보다 작게 만들려고 해서 코드가 멈췄어요",
+  ArithmeticException: "0 으로 나눠서 코드가 멈췄어요",
+  ClassCastException: "맞지 않는 종류로 바꾸려고 해서 코드가 멈췄어요",
+  NumberFormatException: "숫자가 아닌 글을 숫자로 바꾸려고 해서 코드가 멈췄어요",
+  ConcurrentModificationException: "목록을 도는 중에 그 목록을 고쳐서 코드가 멈췄어요",
+  NoSuchElementException: "꺼낼 값이 없는데 꺼내려고 해서 코드가 멈췄어요",
+  UnsupportedOperationException: "바꿀 수 없는 목록·값을 바꾸려고 해서 코드가 멈췄어요",
+  IllegalArgumentException: "맞지 않는 값을 넘겨서 코드가 멈췄어요",
+  IllegalStateException: "지금은 할 수 없는 일을 시켜서 코드가 멈췄어요",
+  StackOverflowError: "메서드가 끝없이 자기 자신을 불러서 코드가 멈췄어요",
+  OutOfMemoryError: "메모리를 너무 많이 써서 코드가 멈췄어요",
+};
+
+/**
+ * 엔진이 적은 예외 이유(`NullPointerException` · `ArithmeticException: / by zero` · `IllegalArgumentException: <한국어 이유>`)를 학생 말 한 문장으로.
+ * 영어 자세한 글(JVM 의 `Cannot invoke …`)은 버리고, 엔진이 한국어로 쓴 이유만 뒤에 붙인다.
+ */
+export function exceptionSentence(message: string | null): string {
+  const m = /^([A-Za-z0-9_.$]+)(?::\s*([\s\S]*))?$/.exec((message ?? "").trim());
+  const name = m ? m[1].slice(m[1].lastIndexOf(".") + 1) : "";
+  const detail = m?.[2]?.trim() ?? "";
+  if (!name) return hasHangul.test(message ?? "") ? `코드에서 예외가 나서 멈췄어요 · ${message}` : "코드에서 예외가 나서 멈췄어요";
+  const base = EXCEPTION_KO[name] ?? `코드에서 ${name} 예외가 나서 멈췄어요`;
+  return `${base} (${name})${hasHangul.test(detail) ? ` · ${detail}` : ""}`;
+}
+
+/** 소스 줄에서 `//` 뒤를 뺀 글(주석 줄이 걸리지 않게). */
+const codeOf = (line: string): string => line.replace(/\/\/.*$/, "");
+
+/** 예외 종류별로 그 예외를 낼 만한 줄(전체 소스 줄 번호)을 소스 글에서 찾는다. 예외가 난 줄을 엔진이 적지 않아 글에서 짐작한다. */
+function suspectLines(name: string, source: string | undefined): number[] {
+  const pattern =
+    name === "NullPointerException" ? /\.get\((?:[^()]|\([^()]*\))*\)\s*\./
+    : name === "ArrayIndexOutOfBoundsException" ? /[A-Za-z_]\w*\s*\[\s*[^\]\s][^\]]*\]/
+    : name === "IndexOutOfBoundsException" || name === "StringIndexOutOfBoundsException" ? /\.(get|charAt|substring|remove)\(/
+    : name === "ArithmeticException" ? /[^/*\s]\s*[\/%]\s*[^/*\s]/
+    : null;
+  if (!pattern || !source) return [];
+  const out: number[] = [];
+  source.split("\n").forEach((raw, i) => {
+    const code = codeOf(raw);
+    if (/^\s*(\*|\/\*)/.test(code) || /\bnew\s+\w+(\[|<)/.test(code) && name === "ArrayIndexOutOfBoundsException") return;
+    if (pattern.test(code)) out.push(i + 1);
+  });
+  return out;
+}
+
+/** 런타임 예외로 끝난 실행의 실마리: 한국어 문장 · 예외를 낼 만한 줄 · 그 앞에 마지막으로 실행한 줄. */
+function exceptionNotes(end: FailSource, where: (full: number) => string, source: string | undefined): string[] {
+  const name = /^([A-Za-z0-9_.$]+)/.exec((end.message ?? "").trim())?.[1] ?? "";
+  const kind = name.slice(name.lastIndexOf(".") + 1);
+  const out = [exceptionSentence(end.message)];
+  const spots = suspectLines(kind, source).map(where).filter(Boolean);
+  if (spots.length) {
+    const hint = kind === "NullPointerException" ? " · 꺼내려는 이름을 앞에서 넣어 두었는지 보세요" : kind === "ArithmeticException" ? " · 나누는 값이 0 이 될 수 있는지 보세요" : " · 칸 번호가 크기 안인지 보세요";
+    out.push(`예외가 난 곳은 ${spots.slice(0, 3).join(", ")} 근처예요${hint}`);
+  }
+  const last = end.turnList.length ? where(end.turnList[end.turnList.length - 1].line) : "";
+  if (!end.turnList.length) out.push("모험가가 움직이기 전, 첫 명령을 부르기 전에 났어요");
+  else if (last) out.push(`마지막으로 실행한 줄은 ${last}이에요 · 예외는 그 뒤에서 났어요`);
+  return out;
+}
+
 /** `toLine`: 전체 소스 줄 → 편집기 줄(보이는 범위 밖이면 0 이하). `source`: 학생 파일 전체 글(코드 모양을 기록과 맞대어 본다). */
 export function failNotes(end: FailSource, toLine: (fullLine: number) => number, world?: WorldRules, source?: string): string[] {
   const where = (full: number): string => {
@@ -262,6 +333,7 @@ export function failNotes(end: FailSource, toLine: (fullLine: number) => number,
     if (limit) return limitNotes(limit, end.turnList, where);
     return ["코드가 끝나지 않았어요 · while (true) { } 처럼 끝나지 않는 반복이 있는지 보세요"];
   }
+  if (end.reason === "exception") return exceptionNotes(end, where, source);
   if (end.reason !== "failed") return [];
 
   const out: string[] = [];

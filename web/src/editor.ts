@@ -38,8 +38,8 @@ export class Editor {
   private lastLine: { line: number; kind: LineKind } | null = null;
   private locked = false;
   private markLine: number | null = null;
-  private readonly prefix: string;
-  private readonly suffix: string;
+  private prefix: string;
+  private suffix: string;
   private editable: Range[];
   private prev = "";
   private selHint = 0;
@@ -175,6 +175,23 @@ export class Editor {
   /** 지금 편집기에 보이는 글이 학생 파일 전체 글(source())에서 차지하는 구간. 컴파일 오류의 줄 번호를 편집기 기준으로 바꾸는 데 쓴다. */
   shownRange(): Range {
     return { start: this.prefix.length, end: this.prefix.length + this.area.value.length };
+  }
+
+  /** 편집기를 단계의 처음 코드(초안)로 돌린다. 마지막으로 실행한 코드는 다음 실행 전까지 진도에 그대로 남는다. */
+  resetToStart(): void {
+    if (this.locked) return;
+    const full = buildSource(this.level.startCode);
+    const lay = computeLayout(full, this.level.visible);
+    this.prefix = full.slice(0, lay.shown.start);
+    this.suffix = full.slice(lay.shown.end);
+    this.editable = lay.editable.map((r) => ({ start: r.start - lay.shown.start, end: r.end - lay.shown.start }));
+    this.area.value = full.slice(lay.shown.start, lay.shown.end);
+    const first = this.editable[0]?.start ?? 0;
+    const nl = this.area.value.indexOf("\n", first);
+    const caret = nl < 0 ? this.area.value.length : nl;
+    this.area.setSelectionRange(caret, caret);
+    this.commit(caret);
+    this.say("처음 코드로 돌렸어요");
   }
 
   /** 학생 파일 전체 글(보이지 않는 틀 포함) */

@@ -1,4 +1,5 @@
 // 실행 결과 → 결과 화면에 보일 것. Trace 만 읽는다(순수 함수).
+import { exceptionSentence } from "./fail-note.ts";
 import { STAR_KINDS, type CodeRule, type LevelJson, type StarKind } from "./levels.ts";
 
 type StarState = "earned" | "missed" | "pending";
@@ -61,7 +62,9 @@ export function buildResult(level: LevelJson, trace: TraceSummary, failNotes: st
 
   if (!escaped) {
     const reason = reasonOf("escape", "출구에 닿으면 ★ 하나 더");
-    const msg = trace.end.message ? plainStar(trace.end.message) : "";
+    // 예외로 끝나면 영어 예외 이름 대신 한국어 문장을 낸다(실마리가 이미 그 문장으로 시작하면 한 번만)
+    const exception = trace.end.reason === "exception";
+    const msg = exception ? (failNotes.length ? "" : exceptionSentence(trace.end.message)) : trace.end.message ? plainStar(trace.end.message) : "";
     // 시간 초과는 엔진 문구가 이미 「너무 오래 걸렸다」로 시작한다.
     if (msg && !reason.startsWith(msg.slice(0, 6))) rows.push({ kind: "note", text: msg });
     for (const text of failNotes) rows.push({ kind: "note", text });

@@ -157,8 +157,8 @@ export function shiftRanges(ranges: Range[], p: number, del: number, ins: number
 const withoutImports = (s: string): string => s.replace(/^import\s[^\n]*;[ \t]*\n/gm, "");
 
 /**
- * 서버가 기억한 지난 코드(restored)를 편집기 글로 쓸 수 있으면 돌려준다. 잠긴 앞뒤(틀)가 지금 단계의 것과 다르면(단계가 고쳐진 뒤)
- * 쓰지 않는다 — 학생이 고칠 수 있는 자리 밖이 달라진 코드를 열어 주면 안 된다.
+ * 마지막으로 실행한 내 코드(restored)를 편집기 글로 쓸 수 있으면 돌려준다 — 보이는 곳이 비었어도 그대로다(처음 초안으로는 편집기의 「처음 코드로」).
+ * 잠긴 앞뒤(틀)가 지금 단계의 것과 다르면(단계가 고쳐진 뒤) 쓰지 않는다 — 학생이 고칠 수 있는 자리 밖이 달라진 코드를 열어 주면 안 된다.
  * 숨은 머리(import 줄)만 옛것이면(머리 규칙이 바뀐 뒤) 학생이 고친 가운데 구간을 지금 머리에 붙여 되살린다.
  */
 export function restoredSource(start: string, visible: Visible, restored: string | undefined): string | null {
@@ -169,12 +169,13 @@ export function restoredSource(start: string, visible: Visible, restored: string
     const head = start.slice(0, a.shown.start);
     const tail = start.slice(a.shown.end);
     const savedHead = restored.slice(0, b.shown.start);
-    if (restored.slice(b.shown.end) !== tail) return null;
-    // 보이는 구간이 빈 제출(예전 빈 시작 코드로 낸 것)은 되살리지 않는다: 지금 시작 코드의 설명·초안이 지워지면 처음 연 화면에 할 일이 안 보인다
-    if (restored.slice(b.shown.start, b.shown.end).trim() === "" && start.slice(a.shown.start, a.shown.end).trim() !== "") return null;
-    if (savedHead === head) return restored;
+    // 닫는 중괄호 줄의 들여쓰기가 본문 끝에 딸려 들어온 꼴(마지막 줄의 줄바꿈까지 지우고 새로 친 코드: `hero.step(2);    }`)도 같은 틀이다
+    const joined = restored.slice(b.shown.end) !== tail;
+    if (joined && !(visible === "run" && restored.endsWith(tail) && restored.slice(b.shown.end) === tail.trimStart())) return null;
     if (withoutImports(savedHead) !== withoutImports(head)) return null;
-    return head + restored.slice(b.shown.start, b.shown.end) + tail;
+    // 붙은 꼴은 틀 앞에 줄바꿈 하나를 넣어 편집기가 본문 끝 공백 없이 보여 준다(공백만 달라진다)
+    if (joined) return head + restored.slice(b.shown.start, restored.length - tail.length).replace(/[ \t]+$/, "") + "\n" + tail;
+    return savedHead === head ? restored : head + restored.slice(b.shown.start, b.shown.end) + tail;
   } catch {
     return null;
   }

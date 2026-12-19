@@ -59,6 +59,8 @@ export class LevelScreen implements Screen {
   private hint: HintView | null = null;
   private readonly hintButton = el("button", "btn");
   private readonly mapButton = el("button", "btn", "단계 지도");
+  /** 편집기를 처음 코드(초안)로 돌리는 길. 다시 열면 늘 마지막으로 실행한 코드가 나오므로 초안은 여기로만 돌아온다. */
+  private readonly resetButton = el("button", "btn small", "처음 코드로");
   /** 「Esc …」 안내: 코드 칸 안에서는 칸에서 나가기, 밖에서는 단계 지도 */
   private readonly escHint = el("span", "esc-hint");
   /** 마지막 실행: 실행 전 진도 · 학생 파일 글 · 막힌 줄 */
@@ -176,7 +178,14 @@ export class LevelScreen implements Screen {
   private fileBar(): HTMLElement {
     const bar = el("div", "filebar");
     const cls = /public\s+class\s+(\w+)/.exec(this.editor.source())?.[1] ?? "Solution";
-    bar.append(el("span", "", `${cls}.java`), this.status);
+    this.resetButton.type = "button";
+    this.resetButton.dataset.role = "reset-code";
+    this.resetButton.onclick = () => {
+      if (this.phase !== "idle") return;
+      this.editor.resetToStart();
+      this.editor.focus();
+    };
+    bar.append(el("span", "", `${cls}.java`), this.status, this.resetButton);
     return bar;
   }
 
@@ -314,7 +323,8 @@ export class LevelScreen implements Screen {
     if (!this.level.map) return;
     this.cancelPlayback();
     this.phase = "busy";
-    this.stepAfter = false;
+    // F10 으로 시작했으면 처음부터 「한 턴씩 볼 거예요」 — 컴파일하는 몇 초 동안에도 눌린 것이 보이고, 겹쳐 누른 F10 은 더할 것이 없다
+    this.stepAfter = step;
     this.showDiag([]);
     this.editor.setLocked(true);
     this.runButton.disabled = true;
@@ -327,7 +337,7 @@ export class LevelScreen implements Screen {
         this.backToEditing();
         return;
       }
-      await this.finishRun(out.trace, step || this.stepAfter);
+      await this.finishRun(out.trace);
     } catch (err) {
       if (this.disposed) return;
       this.showDiag([{ text: `실행하지 못했어요: ${err instanceof Error ? err.message : String(err)}` }]);
@@ -340,7 +350,7 @@ export class LevelScreen implements Screen {
     return `${p === "compile" ? "컴파일 중…" : "실행 중…"}${this.stepAfter ? " 끝나면 한 턴씩 봐요" : ""}`;
   }
 
-  private async finishRun(trace: Trace, step: boolean): Promise<void> {
+  private async finishRun(trace: Trace): Promise<void> {
     const stars: Partial<Record<StarKind, "earned" | "missed" | "pending">> = {};
     for (const k of ["escape", "treasure", "code"] as const) stars[k] = trace.stars[k];
     this.before = this.ctx.progress();
@@ -361,7 +371,8 @@ export class LevelScreen implements Screen {
     this.syncHintKey();
     this.runButton.disabled = false;
     this.saveError = saveError;
-    if (step) this.startStepping(trace as unknown as ViewTrace);
+    // 한 턴씩 볼지는 저장이 끝난 뒤에 읽는다: 저장하는 동안(busy) 누른 F10 도 한 턴씩 가는 것으로 이어진다
+    if (this.stepAfter) this.startStepping(trace as unknown as ViewTrace);
     else this.startPlayback(trace as unknown as ViewTrace);
   }
 

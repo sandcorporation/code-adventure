@@ -61,16 +61,16 @@ test("1-20: 턴 한도에 걸리면 턴을 무엇에 썼는지와 가장 많이 
 
 // ── #150 · 1-20 처음 연 화면 ─────────────────────────────────────────────────
 
-test("1-20: 시작 코드에 할 일이 설명으로 있고 명령(정답)은 없으며, 빈 제출을 되살려도 지워지지 않는다", async () => {
+test("1-20: 시작 코드에 할 일이 설명으로 있고 명령(정답)은 없으며, 빈 제출은 마지막으로 실행한 코드라 그대로 되살린다", async () => {
   const { buildSource, computeLayout, restoredSource } = await import("../src/layout.ts");
   const level = levelOf("level-020");
   const start = buildSource(level.startCode);
   const shown = (full: string) => { const l = computeLayout(full, level.visible); return full.slice(l.shown.start, l.shown.end); };
   assert.match(shown(start), /\/\/ .*보스방/, "처음 연 화면에 무엇을 하는 곳인지 보인다");
   assert.doesNotMatch(level.startCode, /hero\.\w+\(/, "시작 코드가 정답 명령을 주지 않는다");
-  // 예전 시작 코드(빈 몸통)로 낸 제출을 서버가 되돌려 줘도 설명이 사라지지 않는다
+  // 빈 몸통으로 실행한 제출도 마지막으로 실행한 내 코드다(#157): 그대로 되살린다. 처음 초안은 편집기의 「처음 코드로」
   const emptied = buildSource("public void run() {\n    \n}");
-  assert.equal(restoredSource(start, level.visible, emptied), null);
+  assert.equal(restoredSource(start, level.visible, emptied), emptied);
   // 학생이 쓴 코드는 그대로 되살린다
   const written = buildSource("public void run() {\n    hero.step(4);\n}");
   assert.equal(restoredSource(start, level.visible, written), written);
