@@ -11,14 +11,19 @@ export const MAX_PIXEL_RATIO = 1.5;
 
 /**
  * 편집기를 접어 판이 화면 폭을 다 쓸 때 소프트웨어 GL 이 채울 픽셀 수 상한. 접은 판은 화면의 더 넓은 몫을 덮어(위에서 보기)
- * 같은 픽셀이면 접기 전보다 느려서, 29×17·소프트웨어 GL 에서 접기 전과 같은 속도(평균 20fps대)가 되게 재서 정했다.
+ * 같은 픽셀이면 느리다: 29×17·1366×768 소프트웨어 GL 에서 상한 없음 평균 22.7·하위 5% 12, 60만 29·15, 30만 39·20, 25만 41·20, 22만 43·29.9.
  * GPU 로 그리는 기계에는 걸지 않는다. 값을 바꾸기 전에 측정기로 29×17 재생 fps 를 다시 잰다.
  */
-export const FOLDED_SOFTWARE_PIXELS = 300_000;
+export const FOLDED_SOFTWARE_PIXELS = 250_000;
 
 /** 캔버스의 픽셀 비: 화면 비 `dpr` 을 `MAX_PIXEL_RATIO` 로 자르고, 접은 채 소프트웨어 GL 이면 채울 픽셀 수 상한에 맞춰 더 낮춘다. */
 export function pixelRatioFor(dpr: number, width: number, height: number, folded: boolean, software: boolean): number {
   const ratio = Math.min(dpr, MAX_PIXEL_RATIO);
   if (!folded || !software) return ratio;
   return Math.min(ratio, Math.sqrt(FOLDED_SOFTWARE_PIXELS / Math.max(1, width * height)));
+}
+
+/** WebGL 이 CPU 로 그리는 소프트웨어 렌더러(SwiftShader·llvmpipe 등)의 이름인가. */
+export function isSoftwareRenderer(name: string): boolean {
+  return /swiftshader|llvmpipe|softpipe|software/i.test(name);
 }

@@ -104,6 +104,8 @@ export class Player {
 
   tick(dt: number): void {
     if (!this.isPlaying) return;
+    // 첫 프레임의 rAF 시각은 장면을 만든 시각보다 앞설 수 있다: 시간은 거꾸로 흐르지 않는다
+    dt = Math.max(0, dt);
     const limit = this.stopAt ?? this.total;
     this.pos = Math.min(limit, this.pos + dt * this.speedValue);
     if (this.pos >= limit) this.isPlaying = false;

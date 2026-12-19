@@ -4,7 +4,7 @@ import { fitDistance, placeCamera } from "./camera-fit";
 import { glideStep, prefersReducedMotion, sameState, type CamState } from "./camera-glide";
 import { placeAt, type Player } from "./player";
 import { placeProps, PROP_BASE, type PropSpec } from "./props";
-import { FLOOR_TRIANGLES, pixelRatioFor, WALL_TRIANGLES } from "./render-budget";
+import { FLOOR_TRIANGLES, isSoftwareRenderer, pixelRatioFor, WALL_TRIANGLES } from "./render-budget";
 import { regionOf, regionPalette, type Region } from "./regions";
 import { onThemeChange, palette, type Palette } from "./theme";
 import type { LevelData } from "./trace";
@@ -32,16 +32,21 @@ export interface EntityInfo {
   amount?: number;
 }
 
-/** WebGL 이 CPU 로 그리는 소프트웨어 렌더러(SwiftShader·llvmpipe 등)인가. */
-function isSoftwareGl(gl: WebGLRenderingContext | WebGL2RenderingContext): boolean {
-  const info = gl.getExtension("WEBGL_debug_renderer_info");
-  const name = info ? String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)) : "";
-  return /swiftshader|llvmpipe|softpipe|software/i.test(name);
+/** 이 기계의 WebGL 이 소프트웨어 렌더러인가(버리는 캔버스로 한 번 알아본다). 렌더러를 만들기 전에 알아야 해서 따로 묻는다. */
+function detectSoftwareGl(): boolean {
+  const gl = document.createElement("canvas").getContext("webgl2") ?? document.createElement("canvas").getContext("webgl");
+  const info = gl?.getExtension("WEBGL_debug_renderer_info");
+  const software = !!gl && !!info && isSoftwareRenderer(String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)));
+  gl?.getExtension("WEBGL_lose_context")?.loseContext();
+  return software;
 }
+
+/** 소프트웨어 GL 에서는 안티에일리어싱(MSAA)이 프레임 시간의 절반을 먹는다(29×17 재생 평균 20 → 38fps). GPU 로 그리는 기계만 켠다. */
+const SOFTWARE_GL = typeof document !== "undefined" && detectSoftwareGl();
 
 /** 지도·모험가·몬스터·문·함정을 그리는 3D 장면. 칸 (x, y) 는 장면의 (x, z) 다. */
 export class Stage {
-  private readonly renderer = new THREE.WebGLRenderer({ antialias: true });
+  private readonly renderer = new THREE.WebGLRenderer({ antialias: !SOFTWARE_GL });
   private readonly scene = new THREE.Scene();
   private readonly camera = new THREE.PerspectiveCamera(CAMERA_FIT.fov, 1, 0.1, 200);
   private readonly models: Model[] = [];
@@ -66,14 +71,13 @@ export class Stage {
   private overview = false;
   private glideOnResize = false;
   /** 소프트웨어 GL(GPU 없이 CPU 가 그림)인가: 접은 판의 픽셀 수를 줄여야 한다. */
-  private readonly software: boolean;
+  private readonly software = SOFTWARE_GL;
 
   constructor(private readonly host: HTMLElement, private readonly level: LevelData, private player: Player) {
     this.world = new World(player.trace);
     this.region = regionOf(level.id);
     // 그림자는 어디서도 쓰지 않는다(벽이 그림자를 드리우지 않는다).
     this.renderer.shadowMap.enabled = false;
-    this.software = isSoftwareGl(this.renderer.getContext());
     host.prepend(this.renderer.domElement);
     this.renderer.domElement.dataset.role = "stage";
 

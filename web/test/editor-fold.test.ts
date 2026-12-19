@@ -74,3 +74,11 @@ test("접은 채 소프트웨어 GL 일 때만 채울 픽셀 수를 줄인다", 
   // 작은 화면은 이미 예산 안이라 깎지 않는다
   assert.equal(pixelRatioFor(1, 400, 300, true, true), 1);
 });
+
+test("소프트웨어 렌더러 이름을 알아본다", async () => {
+  const { isSoftwareRenderer } = await import("../src/render-budget.ts");
+  assert.equal(isSoftwareRenderer("ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"), true);
+  assert.equal(isSoftwareRenderer("llvmpipe (LLVM 15.0.7, 256 bits)"), true);
+  assert.equal(isSoftwareRenderer("ANGLE (Apple, ANGLE Metal Renderer: Apple M2, Unspecified Version)"), false);
+  assert.equal(isSoftwareRenderer(""), false);
+});
