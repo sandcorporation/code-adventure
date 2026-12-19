@@ -5,6 +5,14 @@
 ## 단계를 바꾸는 길
 
 - 단계 수는 고정이다: 층(챕터) `c` 는 `level-(20(c-1)+1)`~`level-(20c)` 스무 개이고 스무 번째가 보스방이다(1–10층 = `level-001`~`level-200`). 숨은 던전은 층마다 하나, `level-(900+c)`(`level-901`~`level-910`). 번호를 더하거나 빼지 않고 있는 단계의 파일 셋을 고친다 — 번호가 난이도 곡선·API 열림 표·진행 규칙의 열쇠다.
+- 단계를 갈아 끼우는 차례(번호는 그대로 두고 내용만 새로 짠다). 한 단계의 파일 셋을 모두 맞춘다:
+  1. `level-NNN.json` — `map`(그 층의 `levels/map-grammar.json` 범위 안: 가로·세로·방·갈림·턴 한도)·`turnLimit`·`stars`·`api`/`newApi`(표의 `since` 가 이 번호 이하, 앞 단계의 `api` 가 이어짐)·`startCode`·`hints`(챕터 1–3 은 `skeleton` 필수)·`variants`(41–200단계)·`ask`/`shout`/`keys` 같은 그 층의 칸.
+  2. `level-NNN.solution.java` — 열린 API 만 쓰고 모든 판에서 3별.
+  3. `level-NNN.naive.java` — 그 단계까지 배운 것만 쓴 풀이, 2별 이하이고 코드 별을 놓친다.
+  4. 단계 JSON 의 `naiveExpect` — 순진한 풀이를 돌려 엔진이 낸 값을 받아 적고 설계 의도와 맞는지 본다(아래 「순진한 풀이 기대」).
+  5. 지도 곡선·문법: `./gradlew :engine:test` 가 `MapGrammarTest`·`DifficultyCurveTest` 로 본다. 곡선 위반 수가 달라지면 `./gradlew :engine:levelBaseline` 으로 `docs/level-map-baseline.md` 를 다시 쓴다.
+  6. 시작 코드는 일부러 덜 된 초안이어야 한다 — 그대로 돌려 ★★★ 이면 `StartCodeStarsTest` 가 실패한다.
+  7. 학생 API·시작 코드·변형을 바꿨으면 `cd web && npm run test:runner`.
 - 화면에서 보기: `cd web && npm ci && npm run prepare:runner` 로 실행기를 만든 뒤(처음 한 번, 엔진·단계를 고치면 다시) `npm run dev` 를 띄우고 `http://localhost:5173/#/level/level-121` 을 연다. 옛 주소 `/?level=level-121` 도 읽는다. 보스방(스무 번째)·숨은 던전은 진행 규칙(챕터 별·완주)을 채워야 열려서 주소만으로는 지도로 돌아간다.
 - 고친 뒤: `./gradlew :engine:test --tests 'kr.sandcorp.dungeon.LevelsTest'`(아래 「변형을 만들 때」의 확인 명령 참고). 시작 코드·모범 답안·API 목록·변형을 바꿨으면 `cd web && npm run test:runner` 도 돈다.
 
@@ -248,7 +256,7 @@ public class Solution extends Adventure {
 
 `{ "line": …, "skeleton": … }` 둘 다 선택이고 모르는 칸은 없다. 학생이 3번 실패하면 열리는 힌트가 이 순서로 보인다: ① 줄 짚기 — 막힌 줄과 `line` ② 답안 뼈대 — `skeleton`(▮ 가 빈칸) ③ 강사 호출. 읽는 곳은 `web/src/app/hints.ts`.
 
-### 시작 코드 겹침
+### 시작 코드 겹침·별
 
 `StartCodeOverlapTest` 가 단계마다 모범 답안의 뼈대 아닌 줄(import·클래스 머리·`@Override`·`run()` 머리·괄호만 있는 줄 제외, 공백 접음) 가운데 시작 코드에도 있는 줄의 비율을 재서, 기준값 **0.85** 이상인 단계를 목록(출력과 `engine/build/start-code-overlap.txt`)으로만 남긴다 — 실패로 막지 않는다. 기준값 까닭: 모범 답안 줄 일곱 중 여섯 이상을 이미 보여 주면 학생이 고칠 한두 줄만 남아 풀이를 읽는 일에 그치기 때문이다(챕터 6·7·10 에서 AI 가 1번에 3별을 받은 단계가 이 선 위에 있었다).
 

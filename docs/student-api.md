@@ -36,7 +36,7 @@
 
 ## 파일 틀
 
-편집기가 씌우는 학생 파일의 머리는 모든 단계가 같다: `import kr.sandcorp.dungeon.*;`(`Direction`·`Enemy` 같은 형이 들어 있다)와 `import java.util.*;`. 정본은 `engine/src/main/resources/kr/sandcorp/dungeon/student-source.json` 한 곳이다(편집기 `buildSource`·엔진 `StudentSource` 가 같은 파일을 읽는다). 모범 답안 `.java` 는 같은 줄을 직접 적는다. (편집기가 잠그는 줄은 이 import 줄들이다.) 한 번 열린 API 는 뒤 단계에서도 열려 있다(`ApiStaysOpenTest` 가 단계마다 앞 단계의 `api` 가 이어지는지, `newApi` 가 이미 열린 것을 다시 적지 않았는지 본다).
+편집기가 씌우는 학생 파일의 머리는 모든 단계가 같다: `import kr.sandcorp.dungeon.*;`(`Direction`·`Enemy` 같은 형이 들어 있다)와 `import java.util.*;`. 정본은 `engine/src/main/resources/kr/sandcorp/dungeon/student-source.json` 한 곳이다(편집기 `buildSource`·엔진 `StudentSource` 가 같은 파일을 읽는다). 모범 답안 `.java` 는 `import kr.sandcorp.dungeon.*;` 를 직접 적고, `import java.util.*;` 는 컬렉션을 쓰는 답안만 적는다(시험은 쓴 그대로 컴파일한다). (편집기가 잠그는 줄은 이 import 줄들이다.) 한 번 열린 API 는 뒤 단계에서도 열려 있다(`ApiStaysOpenTest` 가 단계마다 앞 단계의 `api` 가 이어지는지, `newApi` 가 이미 열린 것을 다시 적지 않았는지 본다).
 
 ## 몇 가지 정한 것
 

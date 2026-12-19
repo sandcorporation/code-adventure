@@ -4,7 +4,7 @@
 스펙은 이슈 #1, 티켓은 그 하위 이슈.
 
 ## 흐름
-PR 을 열지 않는다. 티켓마다 이 순서로 main 에 바로 push 한다:
+PR 을 열지 않는다(`release.yml` 의 `pull_request` 트리거는 설치 파일을 만지는 예외 PR 에서 이미지를 만들어 보는 자리다). 티켓마다 이 순서로 main 에 바로 push 한다:
 1. 바뀐 코드에 닿는 시험만 로컬에서 돈다(아래 「시험 명령」). 전체 묶음은 Actions 가 돈다.
 2. `git fetch origin && git rebase origin/main` → `git push origin HEAD:main`. 거절되면 다시 rebase 해서 push. 강제 push 없음.
 3. 커밋 본문에 `Closes #<티켓>`.
@@ -14,11 +14,11 @@ CI 가 빨강이면 `gh run list -R sandcorporation/code-adventure` → `gh run 
 ## 모듈 지도
 | 폴더 | 내용 | 기댈 수 있는 곳 |
 |---|---|---|
-| `engine/` | 규칙 엔진, 순수 Java(패키지 `kr.sandcorp.dungeon`). 입력 = 단계 + 학생 클래스, 출력 = Trace | 없음(JDK 만) |
+| `engine/` | 규칙 엔진, 순수 Java(패키지 `kr.sandcorp.dungeon`). 입력 = 단계 + 학생 클래스, 출력 = Trace | JDK 와 javaparser-core 하나(코드 별 개념 판정용 구문 분석기, `engine/build.gradle.kts`) |
 | `backend/` | Spring Boot(SQLite 는 뒤 티켓) | engine |
 | `web/` | Vite + TypeScript | Trace JSON·단계 JSON 형식만 |
 | `levels/` | `level-NNN.json` + `.solution.java` + `.naive.java` 한 벌씩, 층별 지도 문법 `map-grammar.json` | — |
-| `assets/` | 에셋 파이프라인(`assets.yaml` → 생성기 → 정규화 → 검사). 결과 `web/public/assets/`, 팩 목록 `THIRD_PARTY_NOTICES.md`. 에셋을 바꾸면 `cd assets && npm run build` 로 다시 만들어 결과까지 커밋 | — |
+| `assets/` | 에셋 파이프라인(`assets.yaml` → 생성기 → 정규화 → 검사). 결과 `web/public/assets/`, 팩 목록 `THIRD_PARTY_NOTICES.md`. 에셋을 바꾸면 `cd assets && npm run build` 로 다시 만들어 결과까지 커밋. 장소별 지금 모형·교체 후보 표는 `assets/replace-candidates.md` | — |
 | `docs/` | `trace-format.md`, `level-format.md`, `level-map-baseline.md`(단계 지도 기준선·곡선 위반 수, `./gradlew :engine:levelBaseline` 로 다시 씀) | — |
 | `scripts/ci/` | 워크플로가 부르는 스크립트 | — |
 | `scripts/install/` | 설치 묶음 만들기·검사(`make-bundle.sh`, `e2e.sh`, 제3자 목록 대조 `third-party.test.mjs`) | — |

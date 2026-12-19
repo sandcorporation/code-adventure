@@ -17,6 +17,7 @@ cd web && npm ci
 npm run prepare:runner                 # 처음 한 번. 엔진·단계를 고치면 다시
 npm run dev                            # http://localhost:5173/#/level/level-001
 npm run dev -- --port 5174             # 포트 바꾸기
+                                       # 루트 brand.json 을 바꾸면 dev 서버를 다시 띄운다(vite 설정이 시작할 때 한 번 읽는다)
 
 # 로그인·진도 서버(선택): 화면의 /api 는 8080 으로 간다. 다른 주소는 DUNGEON_API 로
 ./gradlew :backend:bootRun
@@ -30,7 +31,7 @@ DUNGEON_API=http://localhost:9090 npm run dev
 | engine · levels | `./gradlew :engine:test` |
 | backend | `./gradlew :backend:build` |
 | web | `cd web && npm run build && npm test` (화면 시험 `npm run e2e`) |
-| 실행기 계약(TeaVM == JVM) | `cd web && CONTRACT_SAMPLE=5 npm run test:runner` |
+| 실행기 계약(TeaVM == JVM) | `./gradlew :engine:testClasses` 뒤 `cd web && CONTRACT_SAMPLE=5 npm run test:runner` (엔진 클래스 경로 `engine/build/test-classpath.txt` 를 앞 명령이 만든다) |
 | assets | `cd assets && npm ci && npm test && npm run check` |
 | 저장소 규칙 | `./gradlew :test` |
 
