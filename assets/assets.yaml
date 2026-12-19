@@ -288,3 +288,39 @@ assets:
     description: 3층 장식 막힘 칸. 울타리 기둥
     size: { fit: height, value: 0.5 }
     generator: { type: kaykit, pack: kaykit-halloween-bits, file: Assets/gltf/fence_pillar.gltf }
+  # ── 보스방·숨은 던전(1–3층): 같은 층 첫 단계와 한눈에 다르게 하는 바닥 무늬와 소품(web/regions.json 의 `*-boss`·`*-hidden` 장소) ──
+  - id: boss-floor
+    kind: tile
+    description: 보스방 바닥. 무늬를 새긴 큰 돌판
+    size: { fit: footprint, value: 1.0 }
+    generator: { type: kaykit, pack: kaykit-dungeon, file: Assets/gltf/floor_tile_small_decorated.gltf }
+  - id: boss-banner
+    kind: prop
+    description: 보스방 붉은 깃발
+    size: { fit: height, value: 1.0 }
+    generator: { type: kaykit, pack: kaykit-dungeon, file: Assets/gltf/banner_red.gltf }
+  - id: boss-pillar
+    kind: prop
+    description: 보스방 무늬 기둥
+    size: { fit: height, value: 1.1 }
+    generator: { type: kaykit, pack: kaykit-dungeon, file: Assets/gltf/pillar_decorated.gltf }
+  - id: hidden-floor
+    kind: tile
+    description: 숨은 던전 바닥. 이끼 낀 작은 돌판
+    size: { fit: footprint, value: 1.0 }
+    generator: { type: kaykit, pack: kaykit-dungeon, file: Assets/gltf/floor_tile_small_weeds_A.gltf }
+  - id: hidden-candles
+    kind: prop
+    description: 숨은 던전 촛불 무더기
+    size: { fit: height, value: 0.4 }
+    generator: { type: kaykit, pack: kaykit-dungeon, file: Assets/gltf/candle_triple.gltf }
+  - id: hidden-lantern
+    kind: prop
+    description: 숨은 던전 서 있는 등불
+    size: { fit: height, value: 0.8 }
+    generator: { type: kaykit, pack: kaykit-halloween-bits, file: Assets/gltf/lantern_standing.gltf }
+  - id: hidden-coins
+    kind: prop
+    description: 숨은 던전 금화 더미
+    size: { fit: height, value: 0.3 }
+    generator: { type: kaykit, pack: kaykit-dungeon, file: Assets/gltf/coin_stack_large.gltf }

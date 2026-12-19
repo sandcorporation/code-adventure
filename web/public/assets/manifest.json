@@ -484,6 +484,90 @@
       "triangles": 94,
       "actions": [],
       "generator": "kaykit"
+    },
+    "boss-floor": {
+      "file": "models/boss-floor.glb",
+      "kind": "tile",
+      "size": [
+        1,
+        0.386,
+        1
+      ],
+      "triangles": 390,
+      "actions": [],
+      "generator": "kaykit"
+    },
+    "boss-banner": {
+      "file": "models/boss-banner.glb",
+      "kind": "prop",
+      "size": [
+        0.098,
+        1,
+        0.469
+      ],
+      "triangles": 97,
+      "actions": [],
+      "generator": "kaykit"
+    },
+    "boss-pillar": {
+      "file": "models/boss-pillar.glb",
+      "kind": "prop",
+      "size": [
+        0.47,
+        1.1,
+        0.614
+      ],
+      "triangles": 761,
+      "actions": [],
+      "generator": "kaykit"
+    },
+    "hidden-floor": {
+      "file": "models/hidden-floor.glb",
+      "kind": "tile",
+      "size": [
+        1,
+        0.148,
+        1
+      ],
+      "triangles": 589,
+      "actions": [],
+      "generator": "kaykit"
+    },
+    "hidden-candles": {
+      "file": "models/hidden-candles.glb",
+      "kind": "prop",
+      "size": [
+        0.179,
+        0.4,
+        0.23
+      ],
+      "triangles": 198,
+      "actions": [],
+      "generator": "kaykit"
+    },
+    "hidden-lantern": {
+      "file": "models/hidden-lantern.glb",
+      "kind": "prop",
+      "size": [
+        0.553,
+        0.8,
+        0.553
+      ],
+      "triangles": 264,
+      "actions": [],
+      "generator": "kaykit"
+    },
+    "hidden-coins": {
+      "file": "models/hidden-coins.glb",
+      "kind": "prop",
+      "size": [
+        0.43,
+        0.3,
+        0.373
+      ],
+      "triangles": 1776,
+      "actions": [],
+      "generator": "kaykit"
     }
   }
 }

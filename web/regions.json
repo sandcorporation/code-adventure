@@ -164,6 +164,236 @@
         "forest-decor-bench",
         "forest-decor-fence"
       ]
+    },
+    "ruined-boss": {
+      "extends": "ruined-entrance",
+      "name": "무너진 입구 · 보스방",
+      "models": {
+        "floor": "boss-floor"
+      },
+      "props": [
+        "torch",
+        "boss-banner",
+        "boss-pillar",
+        "torch"
+      ],
+      "palette": {
+        "scene-bg": "#2a0f12",
+        "floor": "#e4e8fa",
+        "floor2": "#d0d6ee",
+        "wall": "#b87a70",
+        "base": "#6a403e"
+      },
+      "light": {
+        "ambient": {
+          "color": "#f0d4cc",
+          "intensity": 1.6
+        },
+        "sun": {
+          "color": "#ffb48a",
+          "intensity": 2.8,
+          "position": [
+            -6,
+            8,
+            5
+          ]
+        }
+      },
+      "fog": null
+    },
+    "ruined-hidden": {
+      "extends": "ruined-entrance",
+      "name": "무너진 입구 · 숨은 던전",
+      "models": {
+        "floor": "hidden-floor"
+      },
+      "props": [
+        "hidden-candles",
+        "hidden-lantern",
+        "hidden-coins",
+        "hidden-candles"
+      ],
+      "palette": {
+        "scene-bg": "#140a22",
+        "floor": "#f0f0ff",
+        "floor2": "#dcdcf4",
+        "wall": "#7a5ea8",
+        "base": "#4a3870"
+      },
+      "light": {
+        "ambient": {
+          "color": "#d8dcff",
+          "intensity": 1.7
+        },
+        "sun": {
+          "color": "#c8b0ff",
+          "intensity": 3.2,
+          "position": [
+            -4,
+            9,
+            5
+          ]
+        }
+      },
+      "fog": null
+    },
+    "cave-boss": {
+      "extends": "echo-cave",
+      "name": "메아리 동굴 · 보스방",
+      "models": {
+        "floor": "boss-floor"
+      },
+      "props": [
+        "torch",
+        "boss-banner",
+        "boss-pillar",
+        "torch"
+      ],
+      "palette": {
+        "scene-bg": "#2a0f12",
+        "floor": "#e4e8fa",
+        "floor2": "#d0d6ee",
+        "wall": "#b87a70",
+        "base": "#6a403e"
+      },
+      "light": {
+        "ambient": {
+          "color": "#f0d4cc",
+          "intensity": 1.6
+        },
+        "sun": {
+          "color": "#ffb48a",
+          "intensity": 2.8,
+          "position": [
+            -6,
+            8,
+            5
+          ]
+        }
+      },
+      "fog": null
+    },
+    "cave-hidden": {
+      "extends": "echo-cave",
+      "name": "메아리 동굴 · 숨은 던전",
+      "models": {
+        "floor": "hidden-floor"
+      },
+      "props": [
+        "hidden-candles",
+        "hidden-lantern",
+        "hidden-coins",
+        "hidden-candles"
+      ],
+      "palette": {
+        "scene-bg": "#140a22",
+        "floor": "#f0f0ff",
+        "floor2": "#dcdcf4",
+        "wall": "#7a5ea8",
+        "base": "#4a3870"
+      },
+      "light": {
+        "ambient": {
+          "color": "#d8dcff",
+          "intensity": 1.7
+        },
+        "sun": {
+          "color": "#c8b0ff",
+          "intensity": 3.2,
+          "position": [
+            -4,
+            9,
+            5
+          ]
+        }
+      },
+      "fog": null
+    },
+    "forest-boss": {
+      "extends": "forest-crossroads",
+      "name": "갈림길 숲 · 보스방",
+      "models": {
+        "floor": "boss-floor"
+      },
+      "props": [
+        "torch",
+        "boss-banner",
+        "boss-pillar",
+        "torch"
+      ],
+      "palette": {
+        "scene-bg": "#2a0f12",
+        "floor": "#e4e8fa",
+        "floor2": "#d0d6ee",
+        "wall": "#b87a70",
+        "base": "#6a403e"
+      },
+      "light": {
+        "ambient": {
+          "color": "#f0d4cc",
+          "intensity": 1.6
+        },
+        "sun": {
+          "color": "#ffb48a",
+          "intensity": 2.8,
+          "position": [
+            -6,
+            8,
+            5
+          ]
+        }
+      },
+      "fog": null
+    },
+    "forest-hidden": {
+      "extends": "forest-crossroads",
+      "name": "갈림길 숲 · 숨은 던전",
+      "models": {
+        "floor": "hidden-floor"
+      },
+      "props": [
+        "hidden-candles",
+        "hidden-lantern",
+        "hidden-coins",
+        "hidden-candles"
+      ],
+      "palette": {
+        "scene-bg": "#140a22",
+        "floor": "#f0f0ff",
+        "floor2": "#dcdcf4",
+        "wall": "#7a5ea8",
+        "base": "#4a3870"
+      },
+      "light": {
+        "ambient": {
+          "color": "#d8dcff",
+          "intensity": 1.7
+        },
+        "sun": {
+          "color": "#c8b0ff",
+          "intensity": 3.2,
+          "position": [
+            -4,
+            9,
+            5
+          ]
+        }
+      },
+      "fog": null
+    }
+  },
+  "variants": {
+    "ruined-entrance": {
+      "boss": "ruined-boss",
+      "hidden": "ruined-hidden"
+    },
+    "echo-cave": {
+      "boss": "cave-boss",
+      "hidden": "cave-hidden"
+    },
+    "forest-crossroads": {
+      "boss": "forest-boss",
+      "hidden": "forest-hidden"
     }
   }
 }

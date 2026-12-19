@@ -26,11 +26,50 @@ test("챕터 1–10 마다 장소가 있다", () => {
   assert.equal(regionOf("level-021").id, "echo-cave");
 });
 
-test("한 챕터의 20단계와 그 챕터의 숨은 던전은 같은 장소다", () => {
-  for (let c = 1; c <= 10; c++) {
-    const first = regionOf(`level-${String((c - 1) * 20 + 1).padStart(3, "0")}`).id;
-    for (let i = 1; i <= 20; i++) assert.equal(regionOf(`level-${String((c - 1) * 20 + i).padStart(3, "0")}`).id, first);
+const num = (n: number) => `level-${String(n).padStart(3, "0")}`;
+
+test("4–10층은 20단계·숨은 던전도 챕터의 같은 장소다", () => {
+  for (let c = 4; c <= 10; c++) {
+    const first = regionOf(num((c - 1) * 20 + 1)).id;
+    for (let i = 1; i <= 20; i++) assert.equal(regionOf(num((c - 1) * 20 + i)).id, first);
     assert.equal(regionOf(`level-${900 + c}`).id, first);
+  }
+});
+
+test("1–3층: 보스방(20번째)과 숨은 던전은 같은 장소 안의 다른 모습이고, 나머지 단계는 챕터의 장소 그대로다", () => {
+  for (let c = 1; c <= 3; c++) {
+    const first = regionOf(num((c - 1) * 20 + 1));
+    for (let i = 1; i <= 19; i++) assert.equal(regionOf(num((c - 1) * 20 + i)).id, first.id);
+    const boss = regionOf(num(c * 20));
+    const hidden = regionOf(`level-${900 + c}`);
+    assert.equal(new Set([first.id, boss.id, hidden.id]).size, 3, `${c}층: 장소 셋이 달라야 한다`);
+    for (const r of [boss, hidden]) {
+      assert.equal(r.models.wall, first.models.wall, `${r.id}: 벽 모형은 장소의 것`);
+      assert.deepEqual(r.decor, first.decor, `${r.id}: 장식 막힘 칸 소품은 장소의 것`);
+    }
+  }
+});
+
+/** 두 장소가 어느 갈래에서 눈에 띄게 다른가: 바닥 무늬(모형)·소품 세트·조명 색·배경색·안개. */
+function differences(a: (typeof regions)[string], b: (typeof regions)[string]): string[] {
+  const out: string[] = [];
+  if (a.models.floor !== b.models.floor) out.push("바닥 무늬");
+  if (!a.props.some((p) => b.props.includes(p)) || !b.props.some((p) => a.props.includes(p)) || new Set([...a.props, ...b.props]).size - Math.min(new Set(a.props).size, new Set(b.props).size) >= 2) out.push("소품");
+  if (a.light.sun.color !== b.light.sun.color && a.light.ambient.color !== b.light.ambient.color) out.push("조명");
+  if (a.palette["scene-bg"] !== b.palette["scene-bg"]) out.push("배경색");
+  if (JSON.stringify(a.fog) !== JSON.stringify(b.fog)) out.push("안개");
+  return out;
+}
+
+test("1–3층 보스방·숨은 던전은 같은 층 첫 단계와, 그리고 서로 한눈에 구별된다(바닥 무늬·소품·조명·배경·안개 중 넷 이상 다르다)", () => {
+  for (let c = 1; c <= 3; c++) {
+    const first = regionOf(num((c - 1) * 20 + 1));
+    const boss = regionOf(num(c * 20));
+    const hidden = regionOf(`level-${900 + c}`);
+    for (const [name, a, b] of [["보스방", boss, first], ["숨은 던전", hidden, first], ["보스방↔숨은 던전", boss, hidden]] as const) {
+      const d = differences(a, b);
+      assert.ok(d.length >= 4, `${c}층 ${name}: 다른 갈래 ${d.join("·") || "없음"}`);
+    }
   }
 });
 

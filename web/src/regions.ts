@@ -27,17 +27,37 @@ export interface Region {
 }
 
 type RegionFields = Omit<Region, "id" | "name">;
+type RegionEntry = { name: string; /** 다른 장소 위에 덮어쓴다(보스방·숨은 던전). 모형·색·빛은 칸마다 덮어쓰고, 안 적은 것은 그 장소 것이다. */ extends?: string } & Partial<Omit<RegionFields, "models" | "palette">> & {
+    models?: Partial<Region["models"]>;
+    palette?: Palette;
+  };
 const file = regionsFile as unknown as {
   fallback: string;
   chapters: string[];
+  /** 장소 id → 그 장소 안의 보스방(각 층 20번째)·숨은 던전 장소 id. 1–3층만 있다. */
+  variants: Record<string, { boss: string; hidden: string }>;
   default: RegionFields;
-  regions: Record<string, { name: string } & Partial<RegionFields>>;
+  regions: Record<string, RegionEntry>;
 };
 
-/** 장소 표: 장소마다 기본값 위에 자기 칸을 덮어쓴다. */
-export const regions: Record<string, Region> = Object.fromEntries(
-  Object.entries(file.regions).map(([id, r]) => [id, { ...file.default, ...r, id } as Region]),
-);
+/** 장소 표: 장소마다 기본값 위에 자기 칸을 덮어쓴다. `extends` 가 있으면 그 장소 위에 덮어쓴다. */
+export const regions: Record<string, Region> = {};
+const build = (id: string): Region => {
+  if (regions[id]) return regions[id];
+  const { extends: from, ...own } = file.regions[id];
+  const base: Partial<RegionFields> = from ? build(from) : file.default;
+  const region = {
+    ...file.default,
+    ...base,
+    ...own,
+    models: { ...file.default.models, ...base.models, ...own.models },
+    palette: { ...base.palette, ...own.palette },
+    id,
+  } as Region;
+  regions[id] = region;
+  return region;
+};
+for (const id of Object.keys(file.regions)) build(id);
 
 /** 장소 표가 부르는 모형 ID 전부(고정 모형 포함): 화면에 나오기 전에 받아 둔다. */
 export function regionAssetIds(): AssetId[] {
@@ -51,11 +71,18 @@ export const chapterRegions: readonly string[] = file.chapters;
 
 /**
  * 단계 id 의 장소: 챕터 1–10 단계는 그 챕터, 숨은 던전 `level-9NN` 은 NN 챕터, 그 밖(시험용 단계)은 기본 장소.
+ * 1–3층의 보스방(각 층 20번째)과 숨은 던전은 같은 장소 안의 다른 모습(조명·소품·바닥 무늬)이다.
  */
 export function regionOf(levelId: string): Region {
   const n = levelNumber(levelId);
-  const chapter = n === null ? null : n >= 901 && n <= 900 + chapterRegions.length ? n - 900 : chapterOf(n);
-  return regions[chapter === null ? file.fallback : chapterRegions[chapter - 1]];
+  const hidden = n !== null && n >= 901 && n <= 900 + chapterRegions.length;
+  const chapter = n === null ? null : hidden ? n - 900 : chapterOf(n);
+  if (chapter === null) return regions[file.fallback];
+  const place = chapterRegions[chapter - 1];
+  const variant = file.variants[place];
+  if (variant && hidden) return regions[variant.hidden];
+  if (variant && n !== null && !hidden && n % 20 === 0) return regions[variant.boss];
+  return regions[place];
 }
 
 /** 테마 토큰 위에 장소가 덮어쓴 3D 칠 색. */
