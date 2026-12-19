@@ -3,7 +3,7 @@ import { mkdirSync } from "node:fs";
 
 // 1366×768 에서 코드 쪽(#139): 쓸 수 있는 명령 목록 전체·긴 주석·잠긴 줄 알림·결과 창의 초점.
 const KEY = "dungeon.progress";
-const SHOTS = process.env.SHOTS_DIR ?? "/tmp/code-adventure-rv3w-shots";
+const SHOTS = process.env.SHOTS_DIR ?? "/tmp/rv3w-shots";
 const star3 = { escape: true, treasure: true, code: true };
 const area = (page: Page) => page.locator(".editor-area");
 
