@@ -34,6 +34,11 @@ const TABLE: Array<[string, string]> = [
   ["array required, but List<Enemy> found", "[ ] 는 배열에만 쓸 수 있어요. List<Enemy> 값이에요"],
   ["Careful is not abstract and does not override abstract method act(Hero) in Strategy", "Careful 에 Strategy 이 약속한 act 메서드가 없어요. 채워 넣어 주세요"],
   ["method turn in class Adventure cannot be applied to given types;\n  required: no arguments\n  found:    int", "turn 에 넣은 값의 개수나 형이 맞지 않아요"],
+  ["method onBlocked() is already defined in class Solution", "onBlocked 이름의 메서드를 이미 만들었어요. 같은 메서드가 둘이면 하나를 지워 주세요"],
+  ["method walk(int) is already defined in class Solution", "walk 이름의 메서드를 이미 만들었어요. 같은 메서드가 둘이면 하나를 지워 주세요"],
+  ["statements not expected outside of methods and initializers", "명령은 메서드 { } 안에 써야 해요. run() 의 } 가 너무 일찍 닫히지 않았는지 확인해 보세요"],
+  ["class, interface, annotation type, enum, record, method or field expected", "} 가 너무 많거나, 코드가 클래스 밖에 있어요"],
+  ["compact source file does not have main method in the form of void main() or void main(String[] args)", "} 가 너무 많거나, 코드가 클래스 밖에 있어요"],
   ["unreported exception InterruptedException; must be caught or declared to be thrown", "InterruptedException 예외를 처리하지 않았어요. try-catch 로 감싸 보세요"],
 ];
 
@@ -74,4 +79,29 @@ test("file 범위는 전체 줄 그대로, 줄을 모르면 문구만", () => {
   assert.equal(toEditorLine(3, full, { start: 0, end: full.length }), 3);
   const [d] = explainDiagnostics([{ severity: "error", line: -1, column: -1, message: "public class 선언이 없다" }], full, { start: 0, end: full.length });
   assert.equal(d.text, "public class 선언이 없어요");
+});
+
+// 알 수 없는 오류도 줄 번호는 짚는다(영어 원문은 줄여서 뒤에 붙는다)
+test("문구를 못 정한 오류도 고칠 줄을 짚는다", () => {
+  const full = buildSource("public void run() {\n    hero.step();\n}\n");
+  const lay = computeLayout(full, "run");
+  const stepLine = full.split("\n").findIndex((l) => l.includes("hero.step();")) + 1;
+  const [d] = explainDiagnostics([{ severity: "error", line: stepLine, column: -1, message: "some brand new compiler complaint" }], full, lay.shown);
+  assert.equal(d.line, 1);
+  assert.equal(d.text, "1번째 줄: 알 수 없는 오류예요: some brand new compiler complaint");
+});
+
+test("두 번 만든 메서드: 두 줄 모두 한국어 문장과 줄 번호로 나온다", () => {
+  const full = buildSource("public void onBlocked() {\n}\npublic void onBlocked() {\n}\npublic void run() {\n}\n");
+  const lay = computeLayout(full, "class");
+  const start = full.split("\n").findIndex((l) => l.includes("void onBlocked")) + 1;
+  const ds = explainDiagnostics(
+    [start, start + 2].map((line) => ({ severity: "error" as const, line, column: -1, message: "method onBlocked() is already defined in class Solution" })),
+    full,
+    lay.shown,
+  );
+  const first = toEditorLine(start, full, lay.shown);
+  assert.ok(first > 0);
+  assert.deepEqual(ds.map((d) => d.line), [first, first + 2]);
+  for (const d of ds) assert.match(d.text, /^\d+번째 줄: onBlocked 이름의 메서드를 이미 만들었어요/);
 });
