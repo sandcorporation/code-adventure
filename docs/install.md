@@ -43,7 +43,7 @@ docker volume ls | grep dungeon-data      # 옛 볼륨 이름을 찾는다(예: 
 echo 'DUNGEON_VOLUME=dungeon-install-v014_dungeon-data' >> .env
 ```
 
-이어 받은 볼륨은 그 이름 그대로 계속 쓴다(이름을 옮기지 않는다). 새 폴더에서 `docker compose up -d` 한 뒤 옛 계정으로 로그인되고 진도가 보이는지 본다. 보이지 않으면 `docker compose down`(`-v` 없이) 하고 볼륨 이름을 다시 확인한다 — 옛 볼륨은 지워지지 않았다.
+이어 받은 볼륨은 그 이름 그대로 계속 쓴다(이름을 옮기지 않는다). `up` 때 `volume … already exists but was created for project …` 경고가 한 줄 나오는데 옛 프로젝트 이름으로 만든 볼륨을 쓴다는 알림일 뿐이니 무시한다. 새 폴더에서 `docker compose up -d` 한 뒤 옛 계정으로 로그인되고 진도가 보이는지 본다. 보이지 않으면 `docker compose down`(`-v` 없이) 하고 볼륨 이름을 다시 확인한다 — 옛 볼륨은 지워지지 않았다.
 
 소스 요청 연락처는 `.env` 의 `BRAND_CONTACT_EMAIL` 에 넣는다. 서버가 고지문(`http://<서버 주소>/api/source-offer`)에 채워 내준다. 비어 있으면 서버가 시작 때 경고한다.
 
