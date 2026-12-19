@@ -21,19 +21,21 @@ import javax.tools.ToolProvider;
  * 서버 재판정용 격리 실행기(JVM 전용). 서버는 학생 코드를 자기 프로세스에서 돌리지 않고, 이 클래스를 따로 띄운 JVM 에서 부른다
  * (멈추지 않는 코드·메모리 폭주를 프로세스째 죽일 수 있게).
  *
- * <p>사용: {@code JudgeCli <level.json> <학생 소스 파일> <결과 파일>}. 결과 파일에 JSON 한 개를 쓴다:
+ * <p>사용: {@code JudgeCli <level.json> <학생 소스 파일> <결과 파일> [컴파일 한도 ms]}. 결과 파일에 JSON 한 개를 쓴다:
  * <pre>
  * {"status":"judged","trace":{…Trace…}}
  * {"status":"compile-error","diagnostics":[{"line":3,"message":"…"}]}
  * {"status":"forbidden","classes":["java/lang/System"]}
  * {"status":"error","message":"…"}
- * {"status":"timeout"}   (클래스 초기화·생성자가 level.timeLimitMs 안에 끝나지 않음)
+ * {"status":"timeout"}   (컴파일이 컴파일 한도 안에, 또는 클래스 초기화·생성자가 level.timeLimitMs 안에 끝나지 않음)
  * </pre>
  * 컴파일 → 클래스 허용 목록 검사({@link ClassAllowlist}) → 실행(`Simulation.run`) 순서다. 컴파일이 학생 코드에서 코드를 돌리지 않게
  * 애노테이션 처리기는 끈다(`-proc:none`).
  */
 public final class JudgeCli {
     private static final Pattern CLASS = Pattern.compile("public\\s+class\\s+(\\w+)");
+    /** 컴파일 한도(ms) 기본값. 실행 한도(level.timeLimitMs)와 따로 센다. */
+    static final long DEFAULT_COMPILE_LIMIT_MS = 10_000;
 
     private JudgeCli() {}
 
@@ -41,7 +43,8 @@ public final class JudgeCli {
         Path out = Path.of(args[2]);
         String result;
         try {
-            result = judge(Files.readString(Path.of(args[0])), Files.readString(Path.of(args[1])));
+            long compileLimit = args.length > 3 ? Long.parseLong(args[3]) : DEFAULT_COMPILE_LIMIT_MS;
+            result = judge(Files.readString(Path.of(args[0])), Files.readString(Path.of(args[1])), compileLimit);
         } catch (Throwable e) {
             result = "{\"status\":\"error\",\"message\":" + Json.quote(e.getClass().getSimpleName() + ": " + e.getMessage()) + "}";
         }
@@ -50,6 +53,10 @@ public final class JudgeCli {
     }
 
     static String judge(String levelJson, String source) throws Exception {
+        return judge(levelJson, source, DEFAULT_COMPILE_LIMIT_MS);
+    }
+
+    static String judge(String levelJson, String source, long compileLimitMs) throws Exception {
         Level level = Level.parse(levelJson);
         Matcher m = CLASS.matcher(source);
         if (!m.find()) return compileError(-1, "public class 선언이 없다");
@@ -61,12 +68,25 @@ public final class JudgeCli {
             JavaCompiler javac = ToolProvider.getSystemJavaCompiler();
             if (javac == null) throw new IllegalStateException("서버 Java 에 컴파일러(jdk.compiler)가 없다");
             DiagnosticCollector<JavaFileObject> diags = new DiagnosticCollector<>();
-            boolean ok;
-            try (StandardJavaFileManager fm = javac.getStandardFileManager(diags, null, StandardCharsets.UTF_8)) {
-                ok = javac.getTask(null, fm, diags,
-                        List.of("-g", "-proc:none", "-Xlint:none", "-classpath", System.getProperty("java.class.path"), "-d", dir.toString()),
-                        null, fm.getJavaFileObjects(file)).call();
-            }
+            // 컴파일은 따로 만든 스레드에서 하고 compileLimitMs 만 기다린다(javac 는 끊을 수 없으니 넘으면 JVM 째 끝낸다).
+            boolean[] compiled = new boolean[1];
+            Throwable[] compileFailed = new Throwable[1];
+            Thread compile = new Thread(() -> {
+                try (StandardJavaFileManager fm = javac.getStandardFileManager(diags, null, StandardCharsets.UTF_8)) {
+                    compiled[0] = javac.getTask(null, fm, diags,
+                            List.of("-g", "-proc:none", "-Xlint:none", "-classpath", System.getProperty("java.class.path"), "-d", dir.toString()),
+                            null, fm.getJavaFileObjects(file)).call();
+                } catch (Throwable e) {
+                    compileFailed[0] = e;
+                }
+            }, "student-compile");
+            compile.setDaemon(true);
+            compile.start();
+            compile.join(compileLimitMs);
+            if (compile.isAlive()) return "{\"status\":\"timeout\"}";
+            if (compileFailed[0] instanceof Exception e) throw e;
+            if (compileFailed[0] != null) throw new IllegalStateException(compileFailed[0]);
+            boolean ok = compiled[0];
             if (!ok) {
                 StringBuilder b = new StringBuilder("{\"status\":\"compile-error\",\"diagnostics\":[");
                 boolean first = true;
