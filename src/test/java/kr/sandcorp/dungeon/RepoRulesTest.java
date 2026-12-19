@@ -66,16 +66,38 @@ class RepoRulesTest {
         return Pattern.compile(re.toString(), Pattern.CASE_INSENSITIVE);
     }
 
+    /** git 이 아는 파일(추적 + 무시되지 않은 새 파일)만 본다 — 개발 DB 같은 새 산출물은 .gitignore 에 있어 저절로 빠진다. git 저장소가 아니면(시험용 임시 폴더) 폴더를 훑는다. */
     private static List<Path> textFiles(Path root) throws IOException {
+        List<Path> files = gitFiles(root);
+        if (files == null) files = walkFiles(root);
+        List<Path> out = new ArrayList<>();
+        for (Path p : files) if (Files.isRegularFile(p) && isText(p)) out.add(p);
+        return out;
+    }
+
+    private static List<Path> gitFiles(Path root) {
+        if (!Files.exists(root.resolve(".git"))) return null;
+        try {
+            Process proc = new ProcessBuilder("git", "-C", root.toString(), "ls-files", "-z", "--cached", "--others", "--exclude-standard")
+                    .redirectError(ProcessBuilder.Redirect.DISCARD).start();
+            byte[] raw = proc.getInputStream().readAllBytes();
+            if (proc.waitFor() != 0) return null;
+            List<Path> out = new ArrayList<>();
+            for (String rel : new String(raw, StandardCharsets.UTF_8).split("\0")) if (!rel.isEmpty()) out.add(root.resolve(rel));
+            return out;
+        } catch (IOException | InterruptedException e) {
+            return null;
+        }
+    }
+
+    private static List<Path> walkFiles(Path root) throws IOException {
         List<Path> out = new ArrayList<>();
         try (Stream<Path> walk = Files.walk(root)) {
             walk.filter(Files::isRegularFile)
-                    .filter(p -> root.relativize(p).getNameCount() > 0)
                     .filter(p -> {
                         for (Path part : root.relativize(p)) if (SKIP_DIRS.contains(part.toString())) return false;
                         return true;
                     })
-                    .filter(RepoRulesTest::isText)
                     .forEach(out::add);
         }
         return out;

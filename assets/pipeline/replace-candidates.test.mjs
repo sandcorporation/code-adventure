@@ -78,6 +78,8 @@ test('web/regions.json 이 부르는 KayKit 모형 ID 는 모두 표에 있다',
 });
 
 test('어긋난 표를 알아본다(음성 대조)', () => {
-  const r = parseRows('| 장소 | ID | 지금 모형(팩) |\n|---|---|---|\n| a | `ruined-floor` | `floor_tile_large` (Dungeon) |');
-  assert.notEqual(base(byId.get('ruined-floor').generator.file), parseModels(r[0].cell)[0].model);
+  // 지금 yaml 모형에 기대지 않는다: 지금 모형 이름에 꼬리를 붙여 반드시 다른 모형을 표에 적는다.
+  const now = base(byId.get('ruined-floor').generator.file);
+  const r = parseRows(`| 장소 | ID | 지금 모형(팩) |\n|---|---|---|\n| a | \`ruined-floor\` | \`${now}_other\` (Dungeon) |`);
+  assert.notEqual(now, parseModels(r[0].cell)[0].model);
 });
