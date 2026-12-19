@@ -1,21 +1,38 @@
 import kr.sandcorp.dungeon.*;
 
 public class Solution extends Adventure {
-    int walk() {
+    int probe(Direction d) {
+        hero.turn(d);
         int n = 0;
         while (hero.canStep()) {
             hero.step();
             n++;
         }
+        hero.turn(Direction.LEFT);
+        hero.turn(Direction.LEFT);
+        hero.step(n);
+        hero.turn(d);
         return n;
+    }
+
+    void go(int n) {
+        hero.step(n);
     }
 
     @Override
     public void run() {
-        walk();
-        hero.turn(Direction.RIGHT);
-        walk();
-        hero.turn(Direction.LEFT);
-        walk();
+        int sum = 0;
+        for (int i = 0; i < 2; i++) {
+            go(i == 0 ? 3 : 4);
+            Direction d = Direction.LEFT;
+            if (i % 2 == 1) {
+                d = Direction.RIGHT;
+            }
+            int n = probe(d);
+            sum += n;
+        }
+        go(4);
+        hero.answer(sum * hero.ask());
+        hero.step();
     }
 }

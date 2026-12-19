@@ -1,17 +1,49 @@
 import kr.sandcorp.dungeon.*;
 
 public class Solution extends Adventure {
-    boolean doorSafe() {
-        return hero.getTurn() % 4 != 2;
+    int probe(Direction d) {
+        hero.turn(d);
+        int n = 0;
+        while (hero.canStep()) {
+            hero.step();
+            n++;
+        }
+        hero.turn(Direction.LEFT);
+        hero.turn(Direction.LEFT);
+        hero.step(n);
+        hero.turn(d);
+        return n;
+    }
+
+    boolean doorSafe(int phase) {
+        return (hero.getTurn() + phase) % 4 < 2;
+    }
+
+    void go(int n) {
+        for (int i = 0; i < n; i++) {
+            if (hero.getX() == 5) {
+                while (!doorSafe(0)) {
+                    hero.rest();
+                }
+            }
+            hero.step();
+        }
     }
 
     @Override
     public void run() {
-        while (true) {
-            while (!doorSafe()) {
-                hero.rest();
+        int sum = 0;
+        for (int i = 0; i < 2; i++) {
+            go(i == 0 ? 3 : 4);
+            Direction d = Direction.LEFT;
+            if (i % 2 == 1) {
+                d = Direction.RIGHT;
             }
-            hero.step();
+            int n = probe(d);
+            sum += n;
         }
+        go(3);
+        hero.answer(sum);
+        hero.step();
     }
 }
