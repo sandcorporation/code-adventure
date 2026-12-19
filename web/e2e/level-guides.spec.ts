@@ -62,4 +62,8 @@ test("결과 카드는 이번 결과와 최고 기록을 갈라 보인다", asyn
   await expect(card.locator("[data-role=this-run]")).toContainText("이번");
   await expect(card.locator("[data-role=best-run]")).toContainText("최고 기록");
   await expect(card.locator("[data-role=best-run] .beststars")).toHaveAttribute("data-stars", "3");
+  // 같은 실행의 이번 결과 문구(시작 코드 그대로 = 벽에 막힘): 학생 말로 횟수와 줄이 나오고, 별 0개는 3개와 다르게 읽힌다(#161)
+  await expect(card).toContainText(/벽에 \d+번 막혔어요 · 마지막으로 막힌 곳은 \d+번째 줄/);
+  await expect(card.locator("[data-role=this-run]").getByRole("img", { name: "이번 결과 별 0개" })).toHaveCount(1);
+  await expect(card.locator("[data-role=this-run]").getByRole("img", { name: /별 3개/ })).toHaveCount(0);
 });

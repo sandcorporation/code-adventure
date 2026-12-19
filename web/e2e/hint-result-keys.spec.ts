@@ -92,15 +92,6 @@ test("힌트 창: Tab 은 창 안을 돌고 Esc 한 번에 닫혀 편집기로 �
   await expect(area(page)).toBeFocused();
 });
 
-test("힌트 창 안의 단추에서도 Esc 한 번에 닫힌다", async ({ page }) => {
-  await open(page, "level-001", 3);
-  await page.keyboard.press("Alt+h");
-  await page.keyboard.press("Tab");
-  await page.keyboard.press("Escape");
-  await expect(page.locator("[data-screen=hint]")).toHaveCount(0);
-  await expect(area(page)).toBeFocused();
-});
-
 test("결과 창은 어떻게 열려도 초점이 창 안에 있고, 창 밖을 눌러도 되돌아온다", async ({ page }) => {
   await open(page, "level-001");
   await area(page).fill(WRONG);
@@ -110,8 +101,14 @@ test("결과 창은 어떻게 열려도 초점이 창 안에 있고, 창 밖을 
   // 장면 쪽을 눌러 초점이 BODY 로 떨어져도 창 안으로 돌아온다
   await page.mouse.click(120, 400);
   await expect.poll(() => inside(page, "[data-screen=result]")).toBe(true);
-  await page.keyboard.press("Tab");
-  expect(await inside(page, "[data-screen=result]")).toBe(true);
+  for (let i = 0; i < 6; i++) {
+    await page.keyboard.press("Tab");
+    expect(await inside(page, "[data-screen=result]"), `Tab ${i + 1}번째에 초점이 창 밖으로 나갔다`).toBe(true);
+  }
+  for (let i = 0; i < 6; i++) {
+    await page.keyboard.press("Shift+Tab");
+    expect(await inside(page, "[data-screen=result]"), `Shift+Tab ${i + 1}번째에 초점이 창 밖으로 나갔다`).toBe(true);
+  }
   await page.keyboard.press("r");
   await expect(area(page)).toBeFocused();
   // 키보드로 실행하고 재생 중 Enter 로 건너뛰어도 같다

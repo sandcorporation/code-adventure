@@ -120,14 +120,7 @@ test("↑↓ 는 줄바꿈된 줄에서도 줄 번호가 붙은 줄(논리 줄) 
   expect((await sel(page)).s).toBe(L.text.length);
 });
 
-test("1-1: 처음 열자마자 F10 한 번이면 한 턴이 간다(컴파일 중이어도 끝난 뒤 이어 간다)", async ({ page }) => {
-  mkdirSync(SHOTS, { recursive: true });
-  await open(page, "level-001");
-  await page.keyboard.press("F10");
-  await expect(page.locator(".screen.game")).toHaveAttribute("data-turn", "1", { timeout: 45_000 });
-  await expect(page.locator(".turnchip")).toContainText("턴 1 /");
-  await page.screenshot({ path: `${SHOTS}/first-f10.png` });
-});
+// 처음 열자마자 누른 F10 이 한 턴을 가는지는 아래 「진짜 컴파일 Worker(차갑게 시작)」 시험과 f10-keep-157.spec.ts 의 첫 F10 시험이 본다.
 
 test("컴파일 중에 누른 F10 은 사라지지 않고, 끝난 뒤 한 턴씩 보기로 이어 간다", async ({ page }) => {
   await open(page, "level-001");

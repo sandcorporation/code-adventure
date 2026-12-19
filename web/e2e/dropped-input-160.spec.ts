@@ -4,7 +4,8 @@ import { mkdirSync } from "node:fs";
 import { fastReplay } from "./support/fast-replay";
 
 // 리뷰 7바퀴(#160): 잠긴 줄 때문에 학생 입력이 버려지면 실행 결과(결과 창)가 그 사실과 고칠 수 있는 줄을 말한다 ·
-// 9-3 은 처음 코드와 힌트 1단계가 onBlocked 를 더하라고 가리킨다 · method 단계에서도 끝 줄바꿈 없이 새로 친 코드가 다시 열 때 남는다.
+// 9-3 은 처음 코드와 힌트 1단계가 onBlocked 를 더하라고 가리킨다.
+// (method 단계에서 끝 줄바꿈 없이 새로 친 코드가 다시 열 때 남는 것은 code-keep.test.ts 가 본다.)
 const KEY = "dungeon.progress";
 const SHOTS = process.env.SHOTS_DIR ?? "/tmp/ca-rv7e-shots";
 const area = (page: Page) => page.locator(".editor-area");
@@ -64,22 +65,4 @@ test("9-3: 처음 코드와 힌트 1단계가 onBlocked 를 더하라고 가리�
   await expect(result(page)).toContainText("출구 도착");
   await expect(result(page)).not.toContainText("잠긴 줄 때문에");
   await page.screenshot({ path: `${SHOTS}/9-3-solved.png` });
-});
-
-test("2-1(method 단계): 끝 줄바꿈 없이 새로 친 코드가 다시 열 때 남는다", async ({ page }) => {
-  await open(page, "level-101");
-  const v = await area(page).inputValue();
-  const from = v.indexOf("        walk(20);");
-  await page.evaluate((a) => { const t = document.querySelector(".editor-area") as HTMLTextAreaElement; t.setSelectionRange(a, t.value.length); }, from);
-  await page.keyboard.type("walk(20);\nhero.turn(Direction.RIGHT);\nwalk(3);\n}");
-  expect(await area(page).inputValue()).toContain("walk(3);\n}");
-  await page.keyboard.press("Control+Enter");
-  await expect(result(page)).toBeVisible({ timeout: 0 });
-  await page.reload();
-  await expect(area(page)).toBeFocused();
-  const reopened = await area(page).inputValue();
-  expect(reopened, "다시 열면 마지막으로 실행한 내 코드가 나온다").toContain("walk(3);");
-  expect(reopened).toContain("hero.turn(Direction.RIGHT);");
-  expect(reopened).not.toContain("// 이어서 길을 따라가세요");
-  await page.screenshot({ path: `${SHOTS}/2-1-reopen.png` });
 });

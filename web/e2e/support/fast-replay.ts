@@ -11,6 +11,6 @@ export async function fastReplay(page: Page): Promise<void> {
   await page.evaluate(() => {
     const P = (window as unknown as { dungeon: { player: { constructor: unknown } } }).dungeon.player.constructor as { prototype: { setSpeed(n: number): void } };
     const orig = P.prototype.setSpeed;
-    P.prototype.setSpeed = function (this: unknown) { return orig.call(this, 40); };
+    P.prototype.setSpeed = function (this: unknown) { return orig.call(this, 400); };
   });
 }

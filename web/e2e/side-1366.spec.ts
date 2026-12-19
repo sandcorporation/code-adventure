@@ -3,7 +3,7 @@ import { expect, test } from "./support/compile-cache";
 import { mkdirSync } from "node:fs";
 import { fastReplay } from "./support/fast-replay";
 
-// 1366×768 에서 코드 쪽(#139): 쓸 수 있는 명령 목록 전체·긴 주석·잠긴 줄 알림·결과 창의 초점.
+// 1366×768 에서 코드 쪽(#139): 쓸 수 있는 명령 목록 전체·긴 주석·잠긴 줄 알림(결과 창의 초점은 hint-result-keys.spec.ts 가 본다).
 const KEY = "dungeon.progress";
 const SHOTS = process.env.SHOTS_DIR ?? "/tmp/rv3w-shots";
 const star3 = { escape: true, treasure: true, code: true };
@@ -82,28 +82,3 @@ for (const [n, name] of [[101, "6-1"], [102, "6-2"], [163, "9-3"]] as const) {
     await page.screenshot({ path: `${SHOTS}/1366-locked-${name}.png` });
   });
 }
-
-test("결과 창: Tab 이 창 밖으로 새지 않고, 다시 하기로 닫으면 코드 칸으로 초점이 돌아온다", async ({ page }) => {
-  mkdirSync(SHOTS, { recursive: true });
-  await open(page, 1);
-  await area(page).fill("    hero.step(1);");
-  await page.keyboard.press("Control+Enter");
-  const dlg = page.locator("[data-screen=result]");
-  await expect(dlg).toBeVisible({ timeout: 0 });
-  const inside = () => page.evaluate(() => document.querySelector("[data-screen=result]")!.contains(document.activeElement));
-  for (let i = 0; i < 6; i++) {
-    await page.keyboard.press("Tab");
-    expect(await inside(), `Tab ${i + 1}번째`).toBe(true);
-  }
-  for (let i = 0; i < 6; i++) {
-    await page.keyboard.press("Shift+Tab");
-    expect(await inside(), `Shift+Tab ${i + 1}번째`).toBe(true);
-  }
-  await page.screenshot({ path: `${SHOTS}/1366-result-focus.png` });
-  // 마우스로 코드 칸을 눌러도 초점은 창에 남는다
-  await page.locator(".editor").click({ position: { x: 100, y: 40 } });
-  expect(await inside()).toBe(true);
-  await page.keyboard.press("r");
-  await expect(dlg).toHaveCount(0);
-  await expect(area(page)).toBeFocused();
-});

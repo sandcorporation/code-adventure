@@ -28,7 +28,7 @@ async function runCode(page: Page, body: string): Promise<void> {
   await expect(card(page)).toBeVisible({ timeout: 0 });
 }
 
-test("1-20: 처음 열면 한 구간씩 써서 돌려 보라고 하고, 첫 구간만 쓰면 어디까지 왔는지 알려 준다", async ({ page }) => {
+test("1-20: 처음 열면 한 구간씩 써서 돌려 보라고 하고, 첫 구간만 쓰면 어디까지 왔는지 알려 주며, 벽 횟수 문장은 그 횟수가 무엇을 센 것인지 말한다", async ({ page }) => {
   mkdirSync(SHOTS, { recursive: true });
   await openBoss(page);
   await expect(area(page)).toHaveValue(/한 구간씩 써서 돌려 보세요/);
@@ -39,12 +39,9 @@ test("1-20: 처음 열면 한 구간씩 써서 돌려 보라고 하고, 첫 구�
   await expect(card(page)).toContainText("마지막으로 실행한 줄은 3번째 줄이에요");
   await expect(card(page)).toContainText("출구까지 더 가야 해요");
   await expect(card(page)).toContainText("지나온 곳 · 문 0/2");
-});
-
-test("1-20: 벽 횟수 문장은 그 횟수가 무엇을 센 것인지 말한다", async ({ page }) => {
-  mkdirSync(SHOTS, { recursive: true });
-  await openBoss(page);
-  // 첫 복도는 4칸인데 5칸을 걷게 한다: 5번째 걸음에서 벽
+  // 같은 화면에서 다시 쓴다: 첫 복도는 4칸인데 5칸을 걷게 하면 5번째 걸음에서 벽 — 횟수가 무엇을 센 것인지 말한다
+  await page.keyboard.press("r");
+  await expect(area(page)).toBeFocused();
   await runCode(page, "    hero.step(5);");
   await expect(card(page)).toContainText(/1번째 줄은 4칸을 걷고 벽에 닿았어요 · 걸으려던 칸 수가 알맞은지 보세요/);
   await expect(card(page)).not.toContainText("쉬지 않면");

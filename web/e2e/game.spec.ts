@@ -92,16 +92,3 @@ test("1-1·1-2 는 시작 코드가 초안이라는 안내가 있고, 그 뒤 �
   await expect(page.locator("[data-role=level-title]")).toBeVisible();
   await expect(page.locator("[data-role=level-guide]")).toHaveCount(0);
 });
-
-test("시작 코드 그대로 실행하면 결과에 벽에 막힌 횟수와 줄이 학생 말로 나온다", async ({ page }) => {
-  await page.goto("/#/level/level-001");
-  await expect(page.locator(".editor-area")).toBeFocused();
-  await fastReplay(page);
-  await page.keyboard.press("Control+Enter");
-  await expect(resultCard(page)).toBeVisible({ timeout: 45_000 });
-  await expect(resultCard(page)).toContainText(/벽에 \d+번 막혔어요 · 마지막으로 막힌 곳은 \d+번째 줄/);
-  // 별 0개는 3개와 다르게 읽힌다(#161): 이름 어디에도 별 종류가 없고 글자 ★ 도 읽히지 않는다
-  await expect(resultCard(page).locator(".bigstars")).toHaveAttribute("data-stars", "0");
-  await expect(resultCard(page)).toMatchAriaSnapshot(`- img "이번 결과 별 0개"`);
-  await expect(resultCard(page).getByRole("img", { name: /별 3개/ })).toHaveCount(0);
-});

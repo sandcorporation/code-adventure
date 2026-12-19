@@ -2,10 +2,9 @@ import { type Browser, type Page } from "@playwright/test";
 import { expect, test, installCompileCache } from "./support/compile-cache";
 import { fastReplay } from "./support/fast-replay";
 
-// 리뷰 6바퀴(#157): 첫 F10 이 눌렸다는 표시 · 저장 중 누른 F10 · 깬 단계 코드 보존(+처음 코드로) · 런타임 예외 한국어.
+// 리뷰 6바퀴(#157): 첫 F10 이 눌렸다는 표시 · 저장 중 누른 F10 · 깬 단계 코드 보존(+처음 코드로).
+// 전부 지우고 새로 친 코드의 보존은 code-keep.test.ts, 런타임 예외(NullPointerException) 한국어 문장은 exception-notes.test.ts 가 본다.
 const area = (page: Page) => page.locator(".editor-area");
-const KEY = "dungeon.progress";
-const star3 = { escape: true, treasure: true, code: true };
 
 async function open(page: Page, id: string) {
   await page.setViewportSize({ width: 1366, height: 768 });
@@ -13,7 +12,6 @@ async function open(page: Page, id: string) {
   await expect(area(page)).toBeFocused();
 }
 
-const setSel = (page: Page, s: number, e = s) => page.evaluate(([a, b]) => (document.querySelector(".editor-area") as HTMLTextAreaElement).setSelectionRange(a, b), [s, e]);
 const stillOnTurn = (page: Page) => page.waitForFunction(() => !(window as unknown as { dungeon: { player: { state(): { playing: boolean } } } }).dungeon.player.state().playing);
 
 test("첫 F10: 컴파일이 오래 걸려도 눌렀다는 표시가 바로 보이고, 끝나면 한 턴씩 보기로 선다", async ({ page }) => {
@@ -102,15 +100,6 @@ async function ranCode(page: Page, text: string) {
   await expect(page.locator("[data-screen=result]")).toBeVisible({ timeout: 60_000 });
 }
 
-test("깬 단계를 다시 열면 전부 지우고 새로 쳐 실행한 코드가 그대로 나온다", async ({ page }) => {
-  await open(page, "level-002");
-  await fastReplay(page);
-  await ranCode(page, "hero.step(2);");
-  await page.goto("/#/map");
-  await page.goto("/#/level/level-002");
-  await expect(area(page)).toHaveValue("hero.step(2);\n");
-});
-
 test("줄만 바꿔 실행한 코드는 다시 열면 그대로고, 공백뿐인 제출은 처음 코드로 열리며 「처음 코드로」가 초안으로 돌린다", async ({ page }) => {
   await open(page, "level-002");
   await fastReplay(page);
@@ -126,22 +115,4 @@ test("줄만 바꿔 실행한 코드는 다시 열면 그대로고, 공백뿐인
   await page.goto("/#/level/level-002");
   await expect(area(page)).toHaveValue(draft);
   await expect(page.locator("[data-role=reset-code]")).toBeVisible();
-});
-
-test("10-20: 맵에 go 를 안 넣어 NullPointerException 이면 영어 이름 대신 한국어 문장과 줄 번호가 나온다", async ({ page }) => {
-  const levels: Record<string, unknown> = {};
-  for (let i = 181; i < 200; i++) levels[`level-${i}`] = { stars: star3, tries: 1, fails: 0, hints: 0 };
-  await page.addInitScript(([k, v]) => localStorage.setItem(k as string, JSON.stringify({ levels: v })), [KEY, levels] as const);
-  await open(page, "level-200");
-  await fastReplay(page);
-  const text = await fileOf(page);
-  await setSel(page, text.indexOf("class Careful extends Walker implements Strategy {\n") + "class Careful extends Walker implements Strategy {\n".length);
-  await page.keyboard.insertText("    public void act(Hero hero) {\n        hero.step();\n    }\n");
-  await page.keyboard.press("Control+Enter");
-  const card = page.locator("[data-screen=result]");
-  await expect(card).toBeVisible({ timeout: 60_000 });
-  const notes = (await card.locator(".row.note").allInnerTexts()).join(" / ") || (await card.innerText());
-  expect(notes).toMatch(/비어 있는 값\(null\)/);
-  expect(notes).toMatch(/\d+번째 줄/);
-  expect(notes).not.toMatch(/^NullPointerException/m);
 });
