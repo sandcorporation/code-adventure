@@ -7,7 +7,7 @@ export interface FailSource {
   turns: number;
   message: string | null;
   /** Trace 의 turns: 줄 번호·변화 종류·(충돌이면) 부딪힌 것의 id 와 칸을 본다 */
-  turnList: { n?: number; line: number; action?: string; hero?: { x: number; y: number }; changes: { type?: unknown; id?: unknown; to?: unknown }[] }[];
+  turnList: { n?: number; line: number; action?: string; hero?: { x: number; y: number; dir?: string }; changes: { type?: unknown; id?: unknown; to?: unknown }[] }[];
 }
 
 export type { WorldRules };
@@ -95,22 +95,163 @@ function bumpNotes(turns: FailSource["turnList"], world: WorldRules | undefined,
   // 멈춰 선 자리: 같은 자리에서 되풀이한 막힘은 하나로 보고, 처음 막힌 걸음의 줄을 짚는다(뒤 줄들은 같은 벽을 또 민 것뿐이다)
   const first = stuckStart(turns);
   const stuck = turns[first];
-  const out: string[] = [];
-  const at = where(stuck.line);
-  const tail = at ? ` · 마지막으로 막힌 곳은 ${at}` : "";
   const stuckOnDoor = isDoorCell(stuck);
-  if (walls > 0) out.push(`벽에 ${walls}번 막혔어요${stuckOnDoor ? "" : tail}`);
-  if (doors > 0) out.push(`닫힌 문에 ${doors}번 막혔어요${stuckOnDoor ? tail : ""}`);
-  // 처음 막히기 전에 마지막으로 걸어간 줄: 막힌 줄은 결과일 뿐이고 몇 칸을 걸었는지가 까닭인 경우가 많다
+  const out: string[] = [];
+  // 멈춰 선 쪽을 먼저, 다른 쪽은 처음 막힌 줄만 짚는다
+  const kinds = [
+    { door: false, count: walls, label: "벽" },
+    { door: true, count: doors, label: "닫힌 문" },
+  ].sort((a, b) => Number(b.door === stuckOnDoor) - Number(a.door === stuckOnDoor));
+  for (const k of kinds) {
+    if (k.count === 0) continue;
+    const t = k.door === stuckOnDoor ? stuck : bumps.find((b) => isDoorCell(b) === k.door) as Turn;
+    const at = where(t.line);
+    out.push(`${k.label}에 ${k.count}번 막혔어요${at ? ` · ${k.door === stuckOnDoor ? "마지막으로 막힌 곳은" : "막힌 곳은"} ${at}` : ""}`);
+  }
+  if (stuckOnDoor) {
+    // 닫힌 문 앞에서 낸 걸음도 걸음 수에 든다: 같은 줄이 이어서 낸 걸음 가운데 몇 번이 헛돌았는지
+    let a = first;
+    let b = first;
+    while (a > 0 && turns[a - 1].line === stuck.line) a--;
+    while (b < turns.length - 1 && turns[b + 1].line === stuck.line) b++;
+    const at = where(stuck.line);
+    if (at) out.push(`${at}의 걸음 ${b - a + 1}번 가운데 ${turns.slice(a, b + 1).filter(isBlocked).length}번은 닫힌 문 앞이라 걷지 못했어요`);
+    return out;
+  }
+  // 처음 막히기 전에 마지막으로 걸어간 줄: 막힌 줄은 결과일 뿐이고 몇 칸을 걸었는지·어느 쪽을 보고 있는지가 까닭인 경우가 많다
   const walked = turns.slice(0, first).reverse().find((t) => t.changes.some((c) => c.type === "move"));
   if (walked && walked.line !== stuck.line && where(walked.line)) {
-    out.push(`막히기 전에 마지막으로 걸어간 곳은 ${where(walked.line)} · 거기서 몇 칸을 걸었는지 보세요`);
+    out.push(`막히기 전에 마지막으로 걸어간 곳은 ${where(walked.line)} · 거기서 몇 칸을 걸었는지, 길이 이어진 쪽을 보고 있는지 보세요`);
+  } else if (where(stuck.line)) {
+    out.push("그 방향 앞은 벽이에요 · 길이 이어진 쪽을 보고 있는지 보세요");
   }
   return out;
 }
 
-/** `toLine`: 전체 소스 줄 → 편집기 줄(보이는 범위 밖이면 0 이하). */
-export function failNotes(end: FailSource, toLine: (fullLine: number) => number, world?: WorldRules): string[] {
+// ── 코드 모양과 기록을 맞대어 보는 실마리: 한 번도 돌지 않은 반복·조건, 한 칸도 못 걸은 줄 ──────────────────
+
+const KEYWORDS = new Set(["if", "for", "while", "switch", "return", "catch", "new", "synchronized"]);
+const HERO_ACTION = /\bhero\.(step|turn|turnLeft|turnRight|rest|cast)\s*\(/;
+
+/** 줄 끝 주석과 문자열 속 글을 지운 줄들(줄 수는 그대로). */
+function codeLines(source: string): string[] {
+  return source.split("\n").map((l) => l.replace(/"(?:[^"\\]|\\.)*"/g, '""').replace(/\/\/.*$/, ""));
+}
+
+/** 줄 `from`(0부터)에서 열린 `{` 에 짝이 되는 `}` 가 있는 줄(0부터). 못 찾으면 -1. */
+function closeOf(code: string[], from: number): number {
+  let depth = 0;
+  let opened = false;
+  for (let i = from; i < code.length; i++) {
+    for (const ch of code[i]) {
+      if (ch === "{") { depth++; opened = true; }
+      else if (ch === "}") { depth--; if (opened && depth === 0) return i; }
+    }
+  }
+  return -1;
+}
+
+/** 이 줄들 안의 호출이 모두 `hero.` 것이면 참(직접 만든 메서드·다른 객체를 부르면 거짓 — 기록의 줄만으로는 돌았는지 알 수 없다). */
+function onlyHeroCalls(lines: string[]): boolean {
+  for (const l of lines) {
+    for (const m of l.matchAll(/([A-Za-z_][\w.]*)\s*\(/g)) {
+      const name = m[1];
+      if (!KEYWORDS.has(name) && !name.startsWith("hero.")) return false;
+    }
+  }
+  return true;
+}
+
+/**
+ * 코드가 끝까지 돌았는데도 모험가가 못 간 까닭이 코드 모양에 있을 때의 실마리.
+ * - `while`·`for`·`if` 안쪽이 한 번도 안 돌았다(조건이 처음부터 거짓·반복이 0번)
+ * - 걷는 칸 수가 0 이라 한 칸도 못 걸은 `hero.step(...)` 줄
+ * 학생이 보는 줄만 말한다. 정답 명령은 말하지 않는다.
+ */
+function unrunNotes(source: string, turns: FailSource["turnList"], where: (full: number) => string): string[] {
+  const ran = new Set(turns.map((t) => t.line));
+  const code = codeLines(source);
+  const out: string[] = [];
+  const dead: [number, number][] = []; // 0부터, 포함
+  for (let i = 0; i < code.length; i++) {
+    if (dead.some(([a, b]) => i >= a && i <= b)) continue;
+    const m = /^\s*(while|for|if)\s*\(.*\)\s*\{\s*$/.exec(code[i]);
+    if (!m) continue;
+    const end = closeOf(code, i);
+    if (end < 0) continue;
+    const body = code.slice(i + 1, end);
+    if (!body.some((l) => HERO_ACTION.test(l)) || !onlyHeroCalls(body)) continue;
+    let any = false;
+    for (let j = i + 2; j <= end; j++) if (ran.has(j)) any = true; // 1부터 센 줄 i+2..end
+    if (any) continue;
+    const at = where(i + 1);
+    if (!at) continue;
+    dead.push([i, end]);
+    out.push(`${at} ${m[1]} 안쪽이 한 번도 실행되지 않았어요 · ${m[1] === "for" ? "반복이 한 번도 돌지 않았어요 · 반복 횟수와 조건을 보세요" : m[1] === "while" ? "조건이 처음부터 거짓은 아닌지 보세요" : "조건이 한 번도 참이 안 됐어요 · 조건을 보세요"}`);
+  }
+  // 칸 수가 0 이라 한 칸도 못 걸은 줄: run() 안, 어떤 `{ }` 에도 안 든 줄만(그 줄이 실행된 것이 분명한 줄)
+  const run = code.findIndex((l) => /\bvoid\s+run\s*\(\s*\)\s*\{/.test(l));
+  const runEnd = run >= 0 ? closeOf(code, run) : -1;
+  if (run >= 0 && runEnd > run) {
+    const zero: Record<"step" | "rest", number[]> = { step: [], rest: [] };
+    let depth = 0;
+    for (let i = run; i <= runEnd; i++) {
+      if (depth === 1 && i > run) {
+        const m = /^\s*hero\.(step|rest)\s*\(\s*[^)\s][^)]*\)\s*;/.exec(code[i]);
+        if (m && !ran.has(i + 1) && where(i + 1)) zero[m[1] as "step" | "rest"].push(i + 1);
+      }
+      for (const ch of code[i]) {
+        if (ch === "{") depth++;
+        else if (ch === "}") depth--;
+      }
+    }
+    const list = (ls: number[]) => ls.slice(0, 4).map((l) => where(l).replace("번째 줄", "")).join("·") + "번째 줄";
+    if (zero.step.length) out.push(`${list(zero.step)}의 걷기는 한 칸도 걷지 못했어요 · 칸 수 값을 확인해 보세요`);
+    if (zero.rest.length) out.push(`${list(zero.rest)}의 쉬기는 한 턴도 쉬지 않았어요 · 쉬는 값을 확인해 보세요`);
+  }
+  return out;
+}
+
+/** 보이는 코드에 움직이는 명령(`hero.step` 등)이 한 줄이라도 있는가. */
+function hasHeroAction(source: string, where: (full: number) => string): boolean {
+  return codeLines(source).some((l, i) => HERO_ACTION.test(l) && where(i + 1) !== "");
+}
+
+// ── 턴 한도: 턴을 어디에 썼나 ─────────────────────────────────────────────
+
+type Use = "걷기" | "쉬기" | "돌기" | "막힘";
+function useOf(t: Turn): Use | null {
+  if (isBlocked(t)) return "막힘";
+  if (t.action === "rest") return "쉬기";
+  if (t.action?.startsWith("turn") || t.changes.some((c) => c.type === "turn")) return "돌기";
+  if (t.action === "step" || t.changes.some((c) => c.type === "move")) return "걷기";
+  return t.action === undefined && t.changes.length === 0 ? "쉬기" : null;
+}
+
+function limitNotes(limit: string, turns: FailSource["turnList"], where: (full: number) => string): string[] {
+  const head = `턴 한도(${limit}) 안에 출구에 못 닿았어요`;
+  const counts = new Map<Use, number>();
+  const byLine = new Map<number, number>();
+  for (const t of turns) {
+    const u = useOf(t);
+    if (u) counts.set(u, (counts.get(u) ?? 0) + 1);
+    if (t.line > 0) byLine.set(t.line, (byLine.get(t.line) ?? 0) + 1);
+  }
+  const total = [...counts.values()].reduce((a, b) => a + b, 0);
+  if (total === 0) return [`${head} · 같은 걸음을 되풀이하고 있지 않은지 보세요`];
+  const sorted = [...counts.entries()].sort((a, b) => b[1] - a[1]);
+  const [kind, n] = sorted[0];
+  const advice = n * 2 < total ? "" : kind === "쉬기" ? "쉬는 턴이 대부분이에요 · 쉬는 값이 알맞은지, 쉬지 않아도 되는 곳은 아닌지 보세요" : kind === "막힘" ? "막혀서 쓴 턴이 대부분이에요 · 막힌 줄부터 고쳐 보세요" : kind === "돌기" ? "돌기에 쓴 턴이 많아요 · 같은 곳을 맴돌고 있지 않은지 보세요" : "";
+  const out = [kind === "걷기" || n * 2 < total ? `${head} · 같은 걸음을 되풀이하고 있지 않은지 보세요` : head];
+  out.push(`턴을 쓴 곳 · ${sorted.slice(0, 3).map(([k, c]) => `${k} ${c}턴`).join(" · ")}`);
+  const top = [...byLine.entries()].sort((a, b) => b[1] - a[1] || a[0] - b[0]).find(([line]) => where(line));
+  if (top) out.push(`가장 턴을 많이 쓴 곳은 ${where(top[0])}(${top[1]}턴)`);
+  if (advice) out.push(advice);
+  return out;
+}
+
+/** `toLine`: 전체 소스 줄 → 편집기 줄(보이는 범위 밖이면 0 이하). `source`: 학생 파일 전체 글(코드 모양을 기록과 맞대어 본다). */
+export function failNotes(end: FailSource, toLine: (fullLine: number) => number, world?: WorldRules, source?: string): string[] {
   const where = (full: number): string => {
     const n = toLine(full);
     return n > 0 ? `${n}번째 줄` : "";
@@ -118,25 +259,33 @@ export function failNotes(end: FailSource, toLine: (fullLine: number) => number,
   if (end.reason === "timeout") {
     const msg = end.message ?? "";
     const limit = /턴 한도 (\d+)/.exec(msg)?.[1];
-    if (limit) return [`턴 한도(${limit}) 안에 출구에 못 닿았어요 · 같은 걸음을 되풀이하고 있지 않은지 보세요`];
+    if (limit) return limitNotes(limit, end.turnList, where);
     return ["코드가 끝나지 않았어요 · while (true) { } 처럼 끝나지 않는 반복이 있는지 보세요"];
   }
   if (end.reason !== "failed") return [];
 
   const out: string[] = [];
   const turns = end.turnList;
-  if (turns.length === 0) return ["모험가가 한 번도 움직이지 않았어요 · hero.step() 같은 명령이 실행됐는지 보세요"];
+  const unrun = source ? unrunNotes(source, turns, where) : [];
+  if (turns.length === 0) {
+    const none = source && !hasHeroAction(source, where) ? ["코드에 hero.step 같은 명령이 한 줄도 없어요 · 모험가를 움직이는 명령을 부르는 줄이 있는지 보세요"] : [];
+    return [...unrun, ...none, "모험가가 한 번도 움직이지 않았어요 · hero.step() 같은 명령이 실행됐는지 보세요"];
+  }
 
-  // 끝낸 원인(몬스터·함정·문에 걸림)이 있으면 그것을 앞세우고, 벽 막힘은 지나간 일로 뒤에 붙인다
-  if (end.message && !/코드가 끝났다/.test(end.message)) {
-    if (/몬스터/.test(end.message)) out.push("몬스터가 오가는 길이에요 · 부딪히기 전에 잠깐 기다리면 지나가요");
+  // 끝낸 원인(몬스터·함정·문에 걸림)은 마지막 턴의 충돌 기록으로 가른다. 있으면 그것을 앞세우고, 벽 막힘은 지나간 일로 뒤에 붙인다
+  if (turns[turns.length - 1].changes.some((c) => c.type === "collision")) {
+    if (/몬스터/.test(end.message ?? "")) out.push("몬스터가 오가는 길이에요 · 부딪히기 전에 잠깐 기다리면 지나가요");
     const hit = collisionNote(turns, world, where);
     if (hit) out.push(hit);
     out.push(...bumpNotes(turns, world, where, false));
     return out;
   }
   out.push(...bumpNotes(turns, world, where, true));
+  out.push(...unrun);
   const lastLine = where(turns[turns.length - 1].line);
-  if (lastLine) out.push(`마지막으로 실행한 줄은 ${lastLine}이에요${turns.some(isBlocked) ? "" : " · 출구까지 더 가야 해요"}`);
+  if (lastLine) {
+    const keys = /열쇠/.test(end.message ?? "");
+    out.push(`마지막으로 실행한 줄은 ${lastLine}이에요${turns.some(isBlocked) ? "" : keys ? " · 열쇠는 정해진 순서대로만 주워져요 · 주운 순서를 확인해 보세요" : " · 출구까지 더 가야 해요"}`);
+  }
   return out;
 }

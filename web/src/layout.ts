@@ -170,6 +170,8 @@ export function restoredSource(start: string, visible: Visible, restored: string
     const tail = start.slice(a.shown.end);
     const savedHead = restored.slice(0, b.shown.start);
     if (restored.slice(b.shown.end) !== tail) return null;
+    // 보이는 구간이 빈 제출(예전 빈 시작 코드로 낸 것)은 되살리지 않는다: 지금 시작 코드의 설명·초안이 지워지면 처음 연 화면에 할 일이 안 보인다
+    if (restored.slice(b.shown.start, b.shown.end).trim() === "" && start.slice(a.shown.start, a.shown.end).trim() !== "") return null;
     if (savedHead === head) return restored;
     if (withoutImports(savedHead) !== withoutImports(head)) return null;
     return head + restored.slice(b.shown.start, b.shown.end) + tail;
