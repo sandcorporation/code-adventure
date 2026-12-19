@@ -142,6 +142,8 @@ test("3D 색이 테마 토큰을 따른다: 숲·바다·밤", async ({ page }) 
       background: hex(t["scene-bg"]),
       floor: hex(t.floor),
       floorAlt: hex(t.floor2),
+      // 벽 칸 밑 바닥: 장소가 팔레트 `base` 를 정하지 않으면(기본 장소) 테마의 바닥 토큰을 따른다.
+      base: hex(t.base ?? t.floor),
       wall: hex(t.wall),
       exit: hex(t.acc),
       hero: hex(t.hero),
