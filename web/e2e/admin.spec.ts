@@ -83,3 +83,49 @@ test("잠긴 계정이 목록에 잠김으로 보이고, 키보드로 풀면 로
   await login(op, "gu-reum", "password4");
   await expect(op.getByTestId("me")).toContainText("최구름");
 });
+
+test("붙여넣기에서 한 줄이 실패하면 실패한 줄만 칸에 남고 고른 반이 유지된다", async ({ page }) => {
+  await login(page, "owner", "owner-pass-1");
+  await page.getByLabel("반 이름").fill("2반");
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("list", { name: "반 목록" })).toContainText("2반");
+  await page.getByRole("tab", { name: "학생" }).click();
+  await page.getByLabel("붙여넣은 학생을 넣을 반").selectOption({ label: "2반" });
+  await page.getByLabel(/^이름 · 아이디/).fill("가을\tga-eul\tpassword1\n겨울\tgyeo-ul\tshort\n봄\tbom-bom\tpassword3");
+  await page.getByRole("button", { name: "한 번에 만들기" }).click();
+  await expect(page.getByTestId("notice")).toContainText("2명 만들었다");
+  await expect(page.getByLabel(/^이름 · 아이디/)).toHaveValue("겨울\tgyeo-ul\tshort");
+  await expect(page.getByLabel("붙여넣은 학생을 넣을 반")).toHaveValue(/\d+/);
+  await expect(page.getByLabel("붙여넣은 학생을 넣을 반").locator("option:checked")).toHaveText("2반");
+  await expect(page.getByRole("list", { name: "만들기 결과" })).toContainText("gyeo-ul");
+});
+
+test("비밀번호 다시 정하기는 가려진 입력칸의 대화창이고 키보드로 열고 닫히며 초점을 가둔다", async ({ page }) => {
+  await login(page, "owner", "owner-pass-1");
+  await page.getByRole("tab", { name: "학생" }).click();
+  await page.getByLabel(/^이름 · 아이디/).fill("해솔\thae-sol\tpassword1");
+  await page.getByRole("button", { name: "한 번에 만들기" }).click();
+  await expect(page.getByTestId("notice")).toContainText("1명 만들었다");
+  const opener = page.getByRole("button", { name: "비밀번호 다시 정하기 · 해솔" });
+  await opener.focus();
+  await page.keyboard.press("Enter");
+  const dlg = page.getByRole("dialog", { name: /비밀번호/ });
+  await expect(dlg).toBeVisible();
+  const input = dlg.locator("input[type=password]");
+  await expect(input).toBeFocused();
+  // Tab 을 돌려도 창 안에 머문다
+  for (let i = 0; i < 5; i++) {
+    await page.keyboard.press("Tab");
+    expect(await page.evaluate(() => !!document.activeElement?.closest("[role=dialog]"))).toBe(true);
+  }
+  // Esc 로 닫히고 초점은 연 단추로 돌아온다
+  await page.keyboard.press("Escape");
+  await expect(dlg).toHaveCount(0);
+  await expect(opener).toBeFocused();
+  // 다시 열어 정한다
+  await page.keyboard.press("Enter");
+  await dlg.locator("input[type=password]").fill("new-pass-99");
+  await page.keyboard.press("Enter");
+  await expect(page.getByTestId("notice")).toContainText("비밀번호를 다시 정했다");
+  await expect(dlg).toHaveCount(0);
+});
