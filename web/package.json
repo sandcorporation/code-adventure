@@ -9,6 +9,7 @@
     "build": "tsc --noEmit && vite build",
     "e2e": "playwright test",
     "e2e:install": "playwright test -c playwright.install.config.ts install/install.spec.ts",
+    "e2e:install:restore": "playwright test -c playwright.install.config.ts install/restore.spec.ts",
     "prepare:runner": "node scripts/prepare-runner.mjs",
     "prebuild": "node scripts/prepare-runner.mjs",
     "test": "node --experimental-strip-types --test \"test/**/*.test.{ts,mjs}\"",

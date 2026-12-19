@@ -17,6 +17,7 @@ export function checkBundle(bundle) {
   const rev = v.openjdk.revision;
   const problems = [];
   const need = (ok, msg) => ok || problems.push(msg);
+  for (const f of ["backup.sh", "restore.sh"]) need(existsSync(join(bundle, f)), `묶음에 ${f} 가 없다`);
   const src = join(bundle, "source");
   const version = existsSync(join(src, "VERSION.txt")) ? readFileSync(join(src, "VERSION.txt"), "utf8") : "";
   need(version.includes(`openjdk ${v.openjdk.repo} ${rev}\n`), `source/VERSION.txt 에 openjdk ${rev} 줄이 없다`);
