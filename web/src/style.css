@@ -18,8 +18,10 @@
   font: inherit;
   letter-spacing: 0;
   tab-size: 4;
-  white-space: pre;
-  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  overflow-x: hidden;
+  overflow-y: auto;
   box-sizing: border-box;
 }
 .editor-gutter {
@@ -38,6 +40,7 @@
   user-select: none;
   pointer-events: none;
 }
+.editor-gutter .ln { white-space: pre; }
 .editor-mark {
   position: absolute;
   left: 0;

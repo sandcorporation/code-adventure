@@ -190,7 +190,32 @@ export class LevelScreen implements Screen {
       li.append(code);
       list.append(li);
     }
-    box.append(title, list);
+    // 목록이 상자 높이를 넘으면 「전체 N개 보기」 단추가 나온다(넘지 않으면 단추도 없다)
+    const toggle = el("button", "apis-toggle");
+    toggle.type = "button";
+    toggle.dataset.role = "apis-toggle";
+    toggle.setAttribute("aria-expanded", "false");
+    toggle.hidden = true;
+    const count = list.children.length;
+    let open = false;
+    const sync = () => {
+      box.dataset.open = String(open);
+      toggle.setAttribute("aria-expanded", String(open));
+      toggle.textContent = open ? "접기" : `전체 ${count}개 보기`;
+      if (open) box.tabIndex = 0;
+      else box.removeAttribute("tabindex");
+      toggle.hidden = !open && box.scrollHeight <= box.clientHeight + 1;
+    };
+    toggle.onclick = () => {
+      open = !open;
+      sync();
+      if (!open) box.scrollTop = 0;
+    };
+    toggle.setAttribute("aria-controls", "apis-list");
+    list.id = "apis-list";
+    if (typeof ResizeObserver !== "undefined") new ResizeObserver(sync).observe(box);
+    sync();
+    box.append(title, toggle, list);
     return box;
   }
 
@@ -209,7 +234,11 @@ export class LevelScreen implements Screen {
     this.syncEscHint(false);
     // 코드 칸에서 Esc 로 나오면 칸 밖 첫 버튼으로 간다. 키보드만으로도 힌트·단계 지도·실행에 닿는다.
     this.editor.root.addEventListener(LEAVE_EVENT, () => this.focusBar());
-    this.root.addEventListener("focusin", (e) => this.syncEscHint(this.editor.root.contains(e.target as Node)));
+    this.root.addEventListener("focusin", (e) => {
+      this.syncEscHint(this.editor.root.contains(e.target as Node));
+      // 결과 창이 떠 있는 동안에는 초점이 창 밖(코드 칸 등)으로 나가지 않는다
+      if (this.phase === "result" && this.result && !this.result.root.contains(e.target as Node)) this.result.focus();
+    });
     this.runButton.type = "button";
     this.runButton.append("실행 ", el("kbd", "", "Ctrl"), "+", el("kbd", "", "Enter"));
     this.runButton.onclick = () => void this.run(this.editor.source());

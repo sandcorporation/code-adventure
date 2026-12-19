@@ -65,7 +65,7 @@ export class Editor {
     this.area = document.createElement("textarea");
     this.area.className = "editor-area";
     this.area.spellcheck = false;
-    this.area.wrap = "off";
+    this.area.wrap = "soft";
     this.area.setAttribute("autocapitalize", "off");
     this.area.setAttribute("aria-label", "코드");
     this.area.value = full.slice(lay.shown.start, lay.shown.end);
@@ -104,11 +104,12 @@ export class Editor {
     this.area.addEventListener("mouseup", () => this.announceLine());
     this.area.addEventListener("scroll", () => {
       this.back.scrollTop = this.area.scrollTop;
-      this.back.scrollLeft = this.area.scrollLeft;
       this.gutter.scrollTop = this.area.scrollTop;
       this.placeMark();
     });
     this.paintBack();
+    // 칸 폭이 바뀌면 줄바꿈도 바뀐다: 번호 칸 높이·강조 위치를 다시 맞춘다
+    if (typeof ResizeObserver !== "undefined") new ResizeObserver(() => this.syncRows()).observe(this.area);
   }
 
   focus(): void {
@@ -128,20 +129,35 @@ export class Editor {
 
   /** 강조 줄이 편집기 보이는 칸 밖이면 가운데쯤으로 끌어온다(접혔다 펴져도 지금 줄이 보이게). */
   private revealMark(): void {
-    if (this.markLine === null) return;
-    const top = 10 + (this.markLine - 1) * 24;
+    const row = this.markLine === null ? undefined : (this.back.children[this.markLine - 1] as HTMLElement | undefined);
+    if (!row) return;
+    const top = row.offsetTop;
+    const rowH = row.offsetHeight;
     const h = this.area.clientHeight;
     if (h <= 0) return;
-    if (top < this.area.scrollTop || top + 24 > this.area.scrollTop + h) {
-      this.area.scrollTop = Math.max(0, top - (h - 24) / 2);
+    if (top < this.area.scrollTop || top + rowH > this.area.scrollTop + h) {
+      this.area.scrollTop = Math.max(0, top - (h - rowH) / 2);
     }
   }
 
   private placeMark(): void {
-    this.mark.hidden = this.markLine === null;
-    if (this.markLine === null) return;
+    const row = this.markLine === null ? undefined : (this.back.children[this.markLine - 1] as HTMLElement | undefined);
+    this.mark.hidden = !row;
+    if (!row || this.markLine === null) return;
     this.mark.dataset.line = String(this.markLine);
-    this.mark.style.top = `${10 + (this.markLine - 1) * 24 - this.area.scrollTop}px`;
+    // 줄바꿈된 줄은 그 줄 전체(여러 행)를 강조한다
+    this.mark.style.top = `${row.offsetTop - this.area.scrollTop}px`;
+    this.mark.style.height = `${row.offsetHeight}px`;
+  }
+
+  /** 줄바꿈으로 줄 하나가 여러 행이 되면 번호 칸도 그만큼 높게 한다(번호는 줄의 첫 행에 선다). */
+  private syncRows(): void {
+    const rows = Array.from(this.back.children) as HTMLElement[];
+    const heights = rows.map((r) => r.offsetHeight);
+    Array.from(this.gutter.children).forEach((n, i) => {
+      (n as HTMLElement).style.height = `${heights[i] ?? 24}px`;
+    });
+    this.placeMark();
   }
 
   /** 실행하는 동안 글을 못 고치게 잠근다. */
@@ -213,19 +229,37 @@ export class Editor {
     this.updatePopup(caret);
   }
 
+  /** 글 줄마다 칸 하나(.ln): 잠긴 곳·고칠 곳으로 색을 나누고, 번호 칸도 같은 줄 수로 만든다. */
   private paintBack(): void {
     const v = this.area.value;
-    const frag = document.createDocumentFragment();
-    let at = 0;
-    for (const r of this.editable) {
-      if (r.start > at) frag.append(span("lock", v.slice(at, r.start)));
-      frag.append(span("", v.slice(r.start, r.end)));
-      at = r.end;
-    }
-    if (at < v.length) frag.append(span("lock", v.slice(at)));
-    frag.append("\n");
-    this.back.replaceChildren(frag);
-    this.gutter.textContent = Array.from({ length: v.split("\n").length }, (_, i) => i + 1).join("\n");
+    const rows = document.createDocumentFragment();
+    const nums = document.createDocumentFragment();
+    let off = 0;
+    v.split("\n").forEach((text, i) => {
+      const end = off + text.length;
+      const row = document.createElement("div");
+      row.className = "ln";
+      let at = off;
+      for (const r of this.editable) {
+        const from = Math.max(r.start, off);
+        const to = Math.min(r.end, end);
+        if (to <= from) continue;
+        if (from > at) row.append(span("lock", v.slice(at, from)));
+        row.append(span("", v.slice(from, to)));
+        at = to;
+      }
+      if (at < end) row.append(span("lock", v.slice(at, end)));
+      if (!text) row.append(document.createElement("br"));
+      rows.append(row);
+      const n = document.createElement("div");
+      n.className = "ln";
+      n.textContent = String(i + 1);
+      nums.append(n);
+      off = end + 1;
+    });
+    this.back.replaceChildren(rows);
+    this.gutter.replaceChildren(nums);
+    this.syncRows();
     // 칸 이름이 어느 줄을 고칠 수 있는지 말한다(줄마다 이름을 붙일 수 없어서)
     this.area.setAttribute("aria-label", `코드 — ${describeLines(lineKinds(v, this.editable))}`);
   }
@@ -280,10 +314,41 @@ export class Editor {
     );
     this.popup.hidden = false;
     this.popup.children[this.index]?.scrollIntoView({ block: "nearest" });
-    // 커서 줄 아래에 둔다.
-    const upto = this.area.value.slice(0, this.area.selectionStart).split("\n");
-    this.popup.style.top = `calc(${upto.length} * 24px + 10px)`;
-    this.popup.style.left = `calc(var(--gutter) + 12px + ${upto[upto.length - 1].length}ch)`;
+    // 커서 아래에 둔다(줄바꿈된 줄이어도 커서가 실제 선 자리 기준).
+    const at = this.caretPoint();
+    this.popup.style.top = `${at.bottom}px`;
+    this.popup.style.left = `${at.left}px`;
+  }
+
+  /** 커서의 화면 자리(편집기 왼쪽 위 기준). 뒤 글 층에서 같은 글자를 재서 줄바꿈과 스크롤이 이미 들어 있다. */
+  private caretPoint(): { left: number; bottom: number } {
+    const root = this.root.getBoundingClientRect();
+    const caret = this.area.selectionStart;
+    const before = this.area.value.slice(0, caret).split("\n");
+    const row = this.back.children[before.length - 1] as HTMLElement | undefined;
+    const col = before[before.length - 1].length;
+    const fallback = row ? row.getBoundingClientRect() : root;
+    let rect: { left: number; bottom: number } = { left: fallback.left, bottom: fallback.top + 24 };
+    if (row) {
+      const texts = Array.from(row.querySelectorAll("span"), (e) => e.firstChild).filter((n): n is Text => n instanceof Text);
+      let seen = 0;
+      let found = false;
+      texts.forEach((node, i) => {
+        if (found) return;
+        const len = node.length;
+        const last = i === texts.length - 1;
+        if (col < seen + len || (last && col === seen + len)) {
+          const k = col - seen;
+          const range = document.createRange();
+          range.setStart(node, k < len ? k : k - 1);
+          range.setEnd(node, k < len ? k + 1 : k);
+          const r = range.getBoundingClientRect();
+          rect = { left: k < len ? r.left : r.right, bottom: r.bottom };
+          found = true;
+        } else seen += len;
+      });
+    }
+    return { left: rect.left - root.left, bottom: rect.bottom - root.top };
   }
 
   private closePopup(): void {
