@@ -56,7 +56,7 @@ test("1-20 칸 수 모자람: 3칸만 걷고 돌았으면 길이 그 방향으�
   const notes = notesOf("s1-20-steps-short");
   const cause = notes.find((n) => /^막히기 전에 마지막으로 걸어간 곳은 1번째 줄/.test(n));
   assert.ok(cause, notes.join(" / "));
-  assert.match(cause, /길은 그 줄이 걷던 방향으로 더 이어져 있어요 · 그 줄에서 걷는 칸 수가 모자랐어요/);
+  assert.match(cause, /길은 그 줄이 걷던 방향으로 1칸 더 이어져 있어요 · 그 줄에서 걷는 칸 수가 모자랐어요/);
   assert.doesNotMatch(cause, /길이 이어진 쪽을 보고 있는지|방향을 보세요/, "방향 탓이라 말하지 않는다");
   noAnswer(notes.join(" "));
 });

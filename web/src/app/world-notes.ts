@@ -1,7 +1,7 @@
 // 놓친 판 보기: 변형 판의 단계 모양을 만들고(엔진과 같은 합치기), 그 판의 기록에서 틀린 줄을 학생 말로 짚는다. 순수 함수.
 import type { LevelJson } from "./levels.ts";
 import type { Trace, WorldRun } from "../runner/types.ts";
-import { failNotes } from "./fail-note.ts";
+import { failNotes, FIXED_REST_NOTE } from "./fail-note.ts";
 
 /** 변형 판이 기본 판 위에 덮어쓸 수 있는 칸(엔진 `Level.VARIANT_KEYS` 와 같다). */
 export const VARIANT_KEYS = ["map", "heroDir", "turnLimit", "monsters", "doors", "traps", "shout", "ask", "keys", "keyOrder", "gates", "spell", "spellBook"];
@@ -58,7 +58,10 @@ export function worldNotes(run: WorldRun, toLine: (fullLine: number) => number, 
   };
   const split = baseTurns ? splitNote(run.turns, baseTurns, where) : null;
   if (run.end.reason !== "escaped") {
-    return [...(split ? [split] : []), ...failNotes({ ...run.end, turnList: run.turns }, toLine, world, source)];
+    // 기본 판 기록이 있으면 같은 코드가 거기서는 지나갔다(놓친 판): 쉬는 값이 이 판에서만 모자란 것이면 그것이 까닭이라 갈라진 줄 문장보다 앞선다
+    const notes = failNotes({ ...run.end, turnList: run.turns }, toLine, world, source, !!baseTurns);
+    if (notes.some((n) => n.includes(FIXED_REST_NOTE))) return notes;
+    return [...(split ? [split] : []), ...notes];
   }
   // 탈출은 했는데 보물을 밟지 못했다: 보물 칸에 가장 가까이 갔을 때의 줄을 짚는다
   const t = treasureCell(world.map);
