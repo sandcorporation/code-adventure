@@ -7,6 +7,7 @@ import {
   HINT_AFTER_FAILS,
   badges,
   canEnter,
+  isOpenFor,
   chapterComplete,
   hiddenLevelId,
   hintState,
@@ -22,6 +23,8 @@ import { hintCards, pointLine } from "../src/app/hints.ts";
 // ── 서버(backend UnlockRulesTest)와 같은 표: levels/unlock-cases.json ──
 interface UnlockCase {
   name: string;
+  /** 없으면 학생. 강사·관리자는 잠금 예외 */
+  role?: "STUDENT" | "INSTRUCTOR" | "ACADEMY_ADMIN";
   levels?: [number, number][];
   progress?: { levels: [number, number]; stars: StarKind[] }[];
   open: [number, number][];
@@ -211,7 +214,9 @@ for (const c of table.cases) {
     assert.deepEqual(s.hidden, c.hidden);
     assert.deepEqual(s.badges, c.badges);
     const ids = [...new Set([...expand(c.levels ?? table.levels).map(id), ...table.probe])].sort();
-    assert.deepEqual(ids.filter((x) => !canEnter(cat, p, x)), [...c.locked].sort());
+    assert.deepEqual(ids.filter((x) => !canEnter(cat, p, x, c.role)), [...c.locked].sort());
+    // 지도 칸도 같다: 강사·관리자에겐 있는 단계가 모두 열려 있고, 학생은 isOpen 그대로
+    for (const n of cat.numbers) assert.equal(isOpenFor(cat, p, n, c.role), c.role === undefined || c.role === "STUDENT" ? isOpen(cat, p, n) : true);
   });
 }
 

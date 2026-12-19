@@ -5,6 +5,7 @@ import java.util.Map;
 import java.util.TreeMap;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import kr.sandcorp.dungeon.backend.account.Role;
 import kr.sandcorp.dungeon.backend.progress.ProgressRepository.Stars;
 
 /**
@@ -16,6 +17,7 @@ import kr.sandcorp.dungeon.backend.progress.ProgressRepository.Stars;
  *   <li>챕터 1–10 의 단계(1–200)는 지도가 「잠김」으로 보이는 것과 같은 {@link #isOpen} 이다: 보스방(챕터의 20번째)은 그 챕터에서 모은 별이
  *       관문(60% = 36개)에 닿아야 하고, 나머지는 바로 앞 단계를 탈출 별로 풀어야 한다.
  *   <li>그 밖의 번호(시험용 단계 등)는 막지 않는다.
+ *   <li>강사·관리자 계정은 잠금 예외다({@link #exempt}): 위 잠김을 모두 건너뛴다. 별·진도는 그 계정 자신의 것이다.
  * </ul>
  */
 final class UnlockRules {
@@ -38,8 +40,14 @@ final class UnlockRules {
         }
     }
 
-    /** 이 단계에 지금 제출할 수 있는가. {@code progress} 는 단계 id → 받은 별. */
-    boolean canSubmit(Map<String, Stars> progress, String levelId) {
+    /** 강사·관리자는 잠금 예외다(화면의 `exemptFromLocks` 와 같은 판정). */
+    static boolean exempt(Role role) {
+        return role == Role.INSTRUCTOR || role == Role.ACADEMY_ADMIN;
+    }
+
+    /** 이 단계에 지금 제출·힌트를 낼 수 있는가. {@code progress} 는 단계 id → 받은 별. */
+    boolean canSubmit(Map<String, Stars> progress, String levelId, Role role) {
+        if (exempt(role)) return true;
         Integer n = number(levelId);
         if (n == null) return true;
         if (hiddenChapter(n) != null) return knownIds.contains(levelId) && chapterComplete(progress, hiddenChapter(n));

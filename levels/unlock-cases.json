@@ -117,6 +117,32 @@
       "hidden": ["level-901"],
       "badges": [1],
       "locked": ["level-034", "level-035", "level-036", "level-037", "level-038", "level-039", "level-040", "level-902"]
+    },
+    {
+      "name": "강사는 처음 진도에서도 잠긴 단계를 모두 연다(열림 상태는 진도 그대로)",
+      "role": "INSTRUCTOR",
+      "open": [[1, 1]],
+      "hidden": [],
+      "badges": [],
+      "locked": []
+    },
+    {
+      "name": "관리자는 보스방·숨은 던전·시험용 번호까지 막히지 않는다",
+      "role": "ACADEMY_ADMIN",
+      "progress": [{"levels": [1, 11], "stars": ["escape", "treasure", "code"]}],
+      "open": [[1, 12]],
+      "hidden": [],
+      "badges": [],
+      "locked": []
+    },
+    {
+      "name": "학생 줄은 같은 진도에서 그대로 막힌다",
+      "role": "STUDENT",
+      "progress": [{"levels": [1, 11], "stars": ["escape", "treasure", "code"]}],
+      "open": [[1, 12]],
+      "hidden": [],
+      "badges": [],
+      "locked": ["level-013", "level-014", "level-015", "level-016", "level-017", "level-018", "level-019", "level-020", "level-901", "level-902"]
     }
   ]
 }
