@@ -11,7 +11,7 @@ import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 
-/** 세션에 담기는 로그인 계정. 로그인이 끝나면 비밀번호 해시는 지워진다. */
+/** 세션에 담기는 로그인 계정. 로그인이 끝나면 비밀번호 해시는 지워진다. {@code sessionVersion} 은 옛 세션에 없어도 0 으로 읽힌다. */
 public final class AccountPrincipal implements UserDetails, CredentialsContainer, Serializable {
     private static final long serialVersionUID = 1L;
 
@@ -21,6 +21,7 @@ public final class AccountPrincipal implements UserDetails, CredentialsContainer
     private final String displayName;
     private final Role role;
     private final boolean active;
+    private final long sessionVersion;
     private String passwordHash;
 
     AccountPrincipal(AccountRow row) {
@@ -30,6 +31,7 @@ public final class AccountPrincipal implements UserDetails, CredentialsContainer
         this.displayName = row.displayName();
         this.role = row.role();
         this.active = row.active();
+        this.sessionVersion = row.sessionVersion();
         this.passwordHash = row.passwordHash();
     }
 
@@ -39,6 +41,11 @@ public final class AccountPrincipal implements UserDetails, CredentialsContainer
 
     public long academyId() {
         return academyId;
+    }
+
+    /** 로그인 때의 세션 무효 번호. 지금 DB 의 번호와 다르면 이 세션은 끊긴다. */
+    long sessionVersion() {
+        return sessionVersion;
     }
 
     public Role role() {

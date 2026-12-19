@@ -9,7 +9,7 @@ import org.springframework.stereotype.Repository;
 
 @Repository
 public class AccountRepository {
-    private static final String COLUMNS = "id, academy_id, username, password_hash, display_name, role, active";
+    private static final String COLUMNS = "id, academy_id, username, password_hash, display_name, role, active, session_version";
 
     private final JdbcClient jdbc;
 
@@ -25,7 +25,8 @@ public class AccountRepository {
                 rs.getString("password_hash"),
                 rs.getString("display_name"),
                 Role.valueOf(rs.getString("role")),
-                rs.getInt("active") == 1);
+                rs.getInt("active") == 1,
+                rs.getLong("session_version"));
     }
 
     public Optional<AccountRow> findById(long id) {
@@ -64,12 +65,21 @@ public class AccountRepository {
         return keys.getKey().longValue();
     }
 
+    /** 비밀번호를 정한다. 그 계정에 이미 로그인한 세션은 모두 끊긴다(세션 무효 번호가 오른다). */
     public void setPasswordHash(long id, String hash) {
-        jdbc.sql("UPDATE app_user SET password_hash = :h WHERE id = :id").param("h", hash).param("id", id).update();
+        jdbc.sql("UPDATE app_user SET password_hash = :h, session_version = session_version + 1 WHERE id = :id")
+                .param("h", hash)
+                .param("id", id)
+                .update();
     }
 
+    /** 켜고 끈다. 끄는 순간 그 계정의 세션이 모두 끊기고, 다시 켜도 되살아나지 않는다. 켜는 것은 세션 번호를 건드리지 않는다. */
     public void setActive(long id, boolean active) {
-        jdbc.sql("UPDATE app_user SET active = :v WHERE id = :id").param("v", active ? 1 : 0).param("id", id).update();
+        jdbc.sql("UPDATE app_user SET active = :v, session_version = session_version + :bump WHERE id = :id")
+                .param("v", active ? 1 : 0)
+                .param("bump", active ? 0 : 1)
+                .param("id", id)
+                .update();
     }
 
     public void setDisplayName(long id, String displayName) {

@@ -34,6 +34,7 @@ export class AdminView {
   private pasteText = "";
   private pasteRoom = "";
   private pwFor: Account | null = null;
+  private sessionEnded = false;
   private brand: string;
 
   constructor(brand: string) {
@@ -104,6 +105,7 @@ export class AdminView {
           try {
             await api.setPassword(a.id, input.value);
           } catch (err) {
+            if (this.endSession(err)) return;
             error.textContent = msg(err);
             error.hidden = false;
             input.focus();
@@ -158,15 +160,34 @@ export class AdminView {
       this.notice = done;
       await this.reload();
     } catch (e) {
+      if (this.endSession(e)) return;
       this.notice = msg(e);
     }
     this.render();
+  }
+
+  /** 로그인한 채로 401 을 받았다 = 비밀번호가 바뀌었거나 계정이 꺼져 세션이 끊겼다. 로그인 화면으로 돌아간다. */
+  private endSession(e: unknown): boolean {
+    if (!this.me || !(e instanceof ApiError) || e.status !== 401) return false;
+    this.me = null;
+    this.pwFor = null;
+    this.sessionEnded = true;
+    this.render();
+    return true;
   }
 
   // ---- 로그인 ----
 
   private loginForm(): HTMLElement {
     const error = h("p", { class: "adm-error", role: "alert", hidden: true });
+    if (this.sessionEnded) {
+      this.sessionEnded = false;
+      // 화면에 붙은 뒤에 채워야 낭독기가 알림으로 읽는다
+      queueMicrotask(() => {
+        error.textContent = "로그인이 끝났다(비밀번호가 바뀌었거나 계정이 꺼졌다). 다시 로그인해라";
+        error.hidden = false;
+      });
+    }
     const username = h("input", { name: "username", autocomplete: "username", required: true }) as HTMLInputElement;
     const password = h("input", { name: "password", type: "password", autocomplete: "current-password", required: true }) as HTMLInputElement;
     const form = h(

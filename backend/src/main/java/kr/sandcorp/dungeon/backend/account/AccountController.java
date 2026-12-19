@@ -1,11 +1,14 @@
 package kr.sandcorp.dungeon.backend.account;
 
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import java.util.List;
 import kr.sandcorp.dungeon.backend.classroom.ClassroomRepository;
 import kr.sandcorp.dungeon.backend.security.AccountPrincipal;
+import kr.sandcorp.dungeon.backend.security.SessionRenewer;
 import kr.sandcorp.dungeon.backend.web.ApiException;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -42,11 +45,14 @@ class AccountController {
     private final AccountRepository accounts;
     private final ClassroomRepository classrooms;
     private final PasswordEncoder encoder;
+    private final SessionRenewer sessions;
 
-    AccountController(AccountRepository accounts, ClassroomRepository classrooms, PasswordEncoder encoder) {
+    AccountController(
+            AccountRepository accounts, ClassroomRepository classrooms, PasswordEncoder encoder, SessionRenewer sessions) {
         this.accounts = accounts;
         this.classrooms = classrooms;
         this.encoder = encoder;
+        this.sessions = sessions;
     }
 
     @GetMapping
@@ -101,11 +107,17 @@ class AccountController {
     @PutMapping("/{id}/password")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     void resetPassword(
-            @AuthenticationPrincipal AccountPrincipal me, @PathVariable long id, @RequestBody @Valid PasswordRequest body) {
+            @AuthenticationPrincipal AccountPrincipal me,
+            @PathVariable long id,
+            @RequestBody @Valid PasswordRequest body,
+            HttpServletRequest request,
+            HttpServletResponse response) {
         own(me, id);
         PasswordPolicy.checkPassword(body.password());
+        // 그 계정에 이미 로그인한 세션은 모두 끊긴다(세션 무효 번호). 자기 비밀번호를 바꾼 쪽만 새 번호로 이어 간다.
         accounts.setPasswordHash(id, encoder.encode(body.password()));
         accounts.clearLoginFailures(id);
+        if (id == me.id()) sessions.renew(request, response, accounts.findById(id).orElseThrow());
     }
 
     /** 로그인 시도 제한(학생 잠금·강사·관리자의 기기별 간격 전부)을 푼다. 안 걸렸으면 아무 일도 없다. */
