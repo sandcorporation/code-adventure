@@ -137,6 +137,15 @@ export function unlockNews(catalog: Catalog, before: Progress, after: Progress):
 /** 같은 단계에서 이만큼 실패하면 힌트가 열린다. */
 export const HINT_AFTER_FAILS = 3;
 
+/** 보스방은 길이 길어 첫 시도로 맞기 어렵다: 한 번 덜 틀려도 힌트가 열린다. */
+export const BOSS_HINT_AFTER_FAILS = 2;
+
+/** 이 단계에서 힌트가 열리는 실패 횟수. */
+export function hintAfterFails(id: string): number {
+  const n = levelNumber(id);
+  return n !== null && isBossNumber(n) ? BOSS_HINT_AFTER_FAILS : HINT_AFTER_FAILS;
+}
+
 /** 줄 짚기 → 답안 뼈대 → 강사 호출. 힌트를 써도 별은 깎이지 않는다. */
 export const HINT_STEPS = ["line", "skeleton", "teacher"] as const;
 export type HintStep = (typeof HINT_STEPS)[number];
@@ -152,14 +161,14 @@ export interface HintState {
 }
 
 /** 힌트가 아직 안 열렸을 때 화면이 말하는 까닭. */
-export function hintLockedText(fails: number): string {
-  return `힌트는 ${Math.max(1, HINT_AFTER_FAILS - fails)}번 더 틀리면 열려요`;
+export function hintLockedText(fails: number, after: number = HINT_AFTER_FAILS): string {
+  return `힌트는 ${Math.max(1, after - fails)}번 더 틀리면 열려요`;
 }
 
 export function hintState(p: Progress, id: string): HintState {
   const fails = p.levels[id]?.fails ?? 0;
   const opened = Math.min(HINT_STEPS.length, p.levels[id]?.hints ?? 0);
-  const available = fails >= HINT_AFTER_FAILS;
+  const available = fails >= hintAfterFails(id);
   return { fails, available, opened, next: available && opened < HINT_STEPS.length ? HINT_STEPS[opened] : null };
 }
 

@@ -117,8 +117,12 @@ export function passing(turns: RecordedTurn[], entry: number, spot: Cell, world:
     return !!r && i >= 0 && (!r.hit || r.hit.t > i);
   };
   const ok = reaches;
-  /** 들어선 턴 앞의 쉬는 턴을 줄(소스 줄)마다 이어진 한 덩이로 묶는다. 같은 줄이 떨어진 덩이로 여럿(반복 안의 쉬기)이면 값 하나로 바꿀 수 없어 뺀다. */
-  const sites = (): { line: number; from: number; count: number }[] => {
+  /**
+   * 들어선 턴 앞의 쉬는 턴을 줄(소스 줄)마다 이어진 한 덩이로 묶는다.
+   * 같은 줄이 떨어진 덩이로 여럿(반복 안의 쉬기)이어도 덩이마다 쉬는 턴 수가 같으면 값 하나(반복마다 몇 턴)로 바꿀 수 있어 `loop` 로 싣는다.
+   * 덩이마다 값이 다르면(같은 줄이 다르게 쉼) 값 하나로 바꿀 수 없어 뺀다.
+   */
+  const sites = (): { line: number; runs: { from: number; count: number }[]; count: number; loop: boolean }[] => {
     const runs: { line: number; from: number; count: number }[] = [];
     for (let i = 0; i < entry; i++) {
       if (base[i].kind !== "rest") continue;
@@ -126,7 +130,14 @@ export function passing(turns: RecordedTurn[], entry: number, spot: Cell, world:
       if (last && last.from + last.count === i && turns[i].line === last.line) last.count++;
       else runs.push({ line: turns[i].line, from: i, count: 1 });
     }
-    return runs.filter((r) => r.line > 0 && runs.filter((o) => o.line === r.line).length === 1);
+    const out: { line: number; runs: { from: number; count: number }[]; count: number; loop: boolean }[] = [];
+    for (const r of runs) {
+      if (r.line <= 0 || out.some((o) => o.line === r.line)) continue;
+      const same = runs.filter((o) => o.line === r.line);
+      if (same.some((o) => o.count !== r.count)) continue;
+      out.push({ line: r.line, runs: same.map((o) => ({ from: o.from, count: o.count })), count: r.count, loop: same.length > 1 });
+    }
+    return out;
   };
   return {
     /**
@@ -134,16 +145,29 @@ export function passing(turns: RecordedTurn[], entry: number, spot: Cell, world:
      * 칸에 닿을 때까지 아무것에도 안 부딪히는 가장 가까운 값을 줄이는 쪽(`below`)과 늘리는 쪽(`above`)에서 찾는다.
      * 칸에 가까운 줄부터. 못 찾으면 값이 null.
      */
-    restSites(): { line: number; count: number; below: number | null; above: number | null }[] {
+    restSites(): { line: number; count: number; loop: boolean; below: number | null; above: number | null }[] {
       return sites().reverse().map((site) => {
-        const withCount = (n: number): Op[] => [...base.slice(0, site.from), ...rests(n), ...base.slice(site.from + site.count)];
+        // 그 줄의 쉬는 덩이마다 n 턴으로 바꾼다(반복 안이면 도는 때마다)
+        const withCount = (n: number): Op[] => {
+          const ops: Op[] = [];
+          for (let i = 0; i < base.length; i++) {
+            const run = site.runs.find((r) => r.from === i);
+            if (run) {
+              ops.push(...rests(n));
+              i += run.count - 1;
+            } else ops.push(base[i]);
+          }
+          return ops;
+        };
         let below: number | null = null;
         for (let n = site.count - 1; n >= 0 && below === null; n--) if (ok(withCount(n))) below = n;
         let above: number | null = null;
         for (let n = site.count + 1; n <= site.count + 60 && above === null; n++) if (ok(withCount(n))) above = n;
-        return { line: site.line, count: site.count, below, above };
+        return { line: site.line, count: site.count, loop: site.loop, below, above };
       });
     },
+    /** 칸에 들어서기 전에 이미 쉰 턴이 있는가(줄이 안 보이거나 값을 하나로 못 바꿔도) */
+    hasRests: (): boolean => base.slice(0, entry).some((o) => o.kind === "rest"),
     /** 칸에 들어선 뒤 `w` 턴(들어선 턴 포함)을 서 있어도 무사한가 */
     stays: (w: number): boolean => {
       const r = replay([...base, ...rests(w - 1)], start, world);

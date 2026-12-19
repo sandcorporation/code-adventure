@@ -58,3 +58,19 @@ export function worldNotes(run: WorldRun, toLine: (fullLine: number) => number, 
   const at = where(best.line);
   return [`이 판에서는 보물을 밟지 못하고 지나갔어요${at ? ` · 보물 칸에 가장 가까이 간 때는 ${at}이에요 · 그 줄의 걸음이 이 판의 길과 맞는지 보세요` : ""}`];
 }
+
+/**
+ * 결과 카드에 판 이름과 함께 실을 한 줄: 놓친 판마다 그 판에서 코드가 어디서 틀렸는지(첫 실마리 문장).
+ * 이름 칩을 눌러 재생해야만 알 수 있던 것을, 칩 옆에서 바로 읽게 한다. 기록이 없는 판은 뺀다.
+ */
+export function missedWorldClues(trace: Pick<Trace, "missedWorlds" | "worldRuns">, level: LevelJson, toLine: (fullLine: number) => number, source: string): { name: string; text: string }[] {
+  const out: { name: string; text: string }[] = [];
+  for (const name of trace.missedWorlds ?? []) {
+    const run = worldRunOf(trace, name);
+    const world = worldLevel(level, name);
+    if (!run || !world) continue;
+    const text = worldNotes(run, toLine, world, source)[0];
+    if (text) out.push({ name, text });
+  }
+  return out;
+}
