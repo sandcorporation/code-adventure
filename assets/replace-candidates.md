@@ -2,6 +2,8 @@
 
 장소(`web/regions.json`)는 `assets/assets.yaml` 의 ID 로만 모형을 부른다. 바꿀 때는 그 ID 의 `generator` 칸만 고치고 `cd assets && npm run build` 로 다시 만든다(크기 맞춤·방향 정규화는 그대로 거친다). KayKit 무료판만 쓴다.
 
+**이 문서의 표는 손으로 쓴 것이다.** `npm run build` 가 다시 만들지 않으니, `assets.yaml` 의 모형이나 `web/regions.json` 의 장소를 바꾸면 이 표(지금 모형·교체 후보)도 손으로 같이 고친다.
+
 ## 지금 쓰는 모형 (1–3층)
 
 | 층 | 장소 | 칸 | ID | 지금 모형(팩) | 교체 후보 |

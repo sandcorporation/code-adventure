@@ -7,6 +7,8 @@
 
 필요한 도구: JDK 21(없으면 Gradle toolchain 이 홈 아래로 받는다) · Node 22 · git. Docker 는 설치본 길(`scripts/install/e2e.sh`)에만 쓴다.
 
+`npm ci` 가 `npm warn install-scripts … esbuild` 같은 경고를 낼 수 있다(새 npm 이 패키지의 설치 스크립트를 기본으로 막는다는 알림). esbuild 는 플랫폼별 실행 파일이 패키지에 들어 있어 스크립트 없이도 `npm run build`·`npm run dev` 가 되니 무시한다. 빌드가 `esbuild` 를 못 찾는다고 실패할 때만 `npm install-scripts approve esbuild`(경고가 없는 npm 에서는 필요 없다).
+
 ```sh
 # 엔진·단계 시험
 ./gradlew :engine:test
@@ -15,7 +17,7 @@
 # 화면 개발 서버: 실행기(브라우저에서 컴파일하는 TeaVM 산출물)를 먼저 만든다
 cd web && npm ci
 npm run prepare:runner                 # 처음 한 번. 엔진·단계를 고치면 다시
-npm run dev                            # http://localhost:5173/#/level/level-001
+npm run dev                            # http://localhost:5173/#/level/level-001 (1층. 21번부터는 2층: level-021 … 층마다 20개, 스무 번째가 보스방)
 npm run dev -- --port 5174             # 포트 바꾸기
                                        # 루트 brand.json 을 바꾸면 dev 서버를 다시 띄운다(vite 설정이 시작할 때 한 번 읽는다)
 
@@ -32,7 +34,7 @@ DUNGEON_API=http://localhost:9090 npm run dev
 | backend | `./gradlew :backend:build` |
 | web | `cd web && npm run build && npm test` (화면 시험 `npm run e2e`) |
 | 실행기 계약(TeaVM == JVM) | `./gradlew :engine:testClasses` 뒤 `cd web && CONTRACT_SAMPLE=5 npm run test:runner` (엔진 클래스 경로 `engine/build/test-classpath.txt` 를 앞 명령이 만든다) |
-| assets | `cd assets && npm ci && npm test && npm run check` |
+| assets | `cd assets && npm ci && npm test && npm run check` (`assets/replace-candidates.md` 표는 만들어지지 않는다 — 모형을 바꾸면 손으로 같이 고친다) |
 | 저장소 규칙 | `./gradlew :test` |
 
 단계를 고치는 길은 `docs/level-format.md` 맨 위, 학생 API 는 `docs/student-api.md`.
