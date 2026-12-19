@@ -2,7 +2,7 @@
 
 장소(`web/regions.json`)는 `assets/assets.yaml` 의 ID 로만 모형을 부른다. 바꿀 때는 그 ID 의 `generator` 칸만 고치고 `cd assets && npm run build` 로 다시 만든다(크기 맞춤·방향 정규화는 그대로 거친다). KayKit 무료판만 쓴다.
 
-**이 문서의 표는 손으로 쓴 것이다.** `npm run build` 가 다시 만들지 않으니, `assets.yaml` 의 모형이나 `web/regions.json` 의 장소를 바꾸면 이 표(지금 모형·교체 후보)도 손으로 같이 고친다.
+**이 문서의 표는 손으로 쓴 것이다.** `npm run build` 가 다시 만들지 않으니, `assets.yaml` 의 모형이나 `web/regions.json` 의 장소를 바꾸면 이 표(지금 모형·교체 후보)도 손으로 같이 고친다. 「지금 모형」 칸은 `cd assets && npm test`(`pipeline/replace-candidates.test.mjs`)가 `assets.yaml` 과 대조해 어긋나면 실패한다. 한 칸에 ID 여럿이면 모형을 같은 순서로 적는다.
 
 ## 지금 쓰는 모형 (1–3층)
 
@@ -30,7 +30,7 @@
 | 2 | 장식 막힘 칸 | `cave-decor-keg` `cave-decor-crates` `cave-decor-rock` | `keg` `box_stacked` (Dungeon), `Rock_3_A_Color1` (Forest) |
 | 3 | 장식 막힘 칸 | `forest-decor-sapling` `forest-decor-bench` `forest-decor-fence` | `Tree_1_A_Color1` (Forest), `bench` `fence_pillar` (Halloween Bits) |
 | 1–3 | 보스방 | `boss-floor` `boss-banner` `boss-pillar` | `floor_tile_small_decorated` `banner_red` `pillar_decorated` (Dungeon) |
-| 1–3 | 숨은 던전 | `hidden-floor` `hidden-candles` `hidden-lantern` `hidden-coins` | `floor_tile_small_weeds_A` `candle_triple` `coin_stack_large` (Dungeon), `lantern_standing` (Halloween Bits) |
+| 1–3 | 숨은 던전 | `hidden-floor` `hidden-candles` `hidden-lantern` `hidden-coins` | `floor_tile_small_weeds_A` `candle_triple` (Dungeon), `lantern_standing` (Halloween Bits), `coin_stack_large` (Dungeon) |
 
 ## 4–10층·보스 후보 (만들지 않음)
 

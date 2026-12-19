@@ -31,6 +31,8 @@ trap '[ "$done_ok" = 1 ] || {
   docker compose up -d >/dev/null 2>&1 || true
 }' EXIT
 docker compose stop dungeon
+# 사본 이름의 시각은 컨테이너(UTC)가 아니라 호스트(backup.sh 와 같은 서버 시각)에서 정해 넘긴다.
+stamp=$(date +%Y%m%d-%H%M%S)
 # 백업 파일은 호스트 사용자의 600 이라 컨테이너가 직접 못 읽는다 — 표준 입력으로 넘겨 앱 사용자 소유로 쓴다.
 out=$(docker compose run --rm -T --no-deps --entrypoint sh dungeon -c '
   set -eu
@@ -53,7 +55,7 @@ out=$(docker compose run --rm -T --no-deps --entrypoint sh dungeon -c '
     # 돌아갈 사본: 체크포인트 없이 멈춘 서버의 최근 진도는 dungeon.db-wal 에 있다 — backup.sh 와 같은 방식(VACUUM INTO)으로 그것까지 담아 뜬다.
     # 이름에 시각을 넣어 두 번 되살려도 첫 원본이 사라지지 않는다.
     # 같은 초에 다시 되살려도 이름이 겹치지 않게 번호를 붙인다(번호 없는 이름이 먼저 온다).
-    stamp=$(date +%Y%m%d-%H%M%S)
+    stamp=$1
     n=0
     target="/data/dungeon.db.before-restore-$stamp"
     while [ -e "$target" ]; do
@@ -76,7 +78,7 @@ out=$(docker compose run --rm -T --no-deps --entrypoint sh dungeon -c '
   mv /data/restore.incoming /data/dungeon.db
   # 호스트가 마지막 단계에서 실패했을 때 되돌릴 사본의 이름을 알도록 마지막 줄에 적는다.
   echo "ASIDE=$aside"
-' < "$file")
+' sh "$stamp" < "$file")
 printf '%s\n' "$out" | grep -v '^ASIDE=' || true
 aside=$(printf '%s\n' "$out" | sed -n 's/^ASIDE=//p' | tail -n1)
 swapped=1

@@ -26,6 +26,8 @@ npm run dev -- --port 5174             # 포트 바꾸기
 DUNGEON_API=http://localhost:9090 npm run dev
 ```
 
+백엔드 없이 `npm run dev` 만 띄우면 콘솔에 `/api/config`·`/api/me` 404(또는 연결 거부)가 늘 난다 — 정상이다. 화면은 서버가 없으면 로그인 없이 브라우저 안 실행기·브라우저 저장으로 돈다.
+
 시험 명령:
 
 | 닿는 곳 | 명령 |

@@ -72,6 +72,8 @@ export class ApiError extends Error {
   constructor(
     readonly status: number,
     message: string,
+    /** 서버가 Retry-After 로 준 기다릴 초(없으면 undefined). */
+    readonly retryAfter?: number,
   ) {
     super(message);
   }
@@ -98,7 +100,8 @@ async function call<T>(method: string, path: string, body?: unknown): Promise<T>
     } catch {
       /* 본문 없음 */
     }
-    throw new ApiError(res.status, message);
+    const ra = Number(res.headers.get("Retry-After"));
+    throw new ApiError(res.status, message, Number.isFinite(ra) && ra > 0 ? ra : undefined);
   }
   return res.status === 204 ? (undefined as T) : ((await res.json()) as T);
 }

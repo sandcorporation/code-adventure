@@ -33,7 +33,8 @@ case "$2" in
     if [ "$entry" = sh ]; then
       script="$2"
       shift 2
-      exec sh -c "$(printf '%s' "$script" | sed "s#/data#$STUB_DATA#g")" "$@"
+      # STUB_CONTAINER_TZ: 컨테이너는 UTC 로 돈다(서버 시각과 다른 시간대) — 호스트 TZ 와 다르게 흉내 낸다.
+      exec env \${STUB_CONTAINER_TZ:+TZ=$STUB_CONTAINER_TZ} sh -c "$(printf '%s' "$script" | sed "s#/data#$STUB_DATA#g")" "$@"
     fi
     args=()
     for a in "$@"; do args+=("\${a/#\\/data/$STUB_DATA}"); done
@@ -207,6 +208,20 @@ test("같은 초에 두 번 되살려도 돌아갈 사본 이름이 겹치지 �
     const copies = stamped(t.names());
     assert.equal(copies.length, 2, t.names().join());
     assert.equal(t.read(copies[0]), "OLD", "첫 원본이 남는다");
+  } finally {
+    rmSync(t.root, { recursive: true, force: true });
+  }
+});
+
+test("돌아갈 사본 이름의 시각은 컨테이너(UTC)가 아니라 backup.sh 와 같은 서버 시각이다", () => {
+  const t = setup({ "dungeon.db": "OLD" });
+  try {
+    const env = { TZ: "Asia/Seoul", STUB_CONTAINER_TZ: "UTC" };
+    const before = spawnSync("date", ["+%Y%m%d-%H"], { env: { ...process.env, TZ: "Asia/Seoul" }, encoding: "utf8" }).stdout.trim();
+    assert.equal(t.run(env).status, 0);
+    const [copy] = stamped(t.names());
+    const hourStamp = copy.slice("dungeon.db.before-restore-".length, "dungeon.db.before-restore-".length + 11);
+    assert.equal(hourStamp, before, `서버 시각(KST) ${before} 이어야 한다: ${copy}`);
   } finally {
     rmSync(t.root, { recursive: true, force: true });
   }

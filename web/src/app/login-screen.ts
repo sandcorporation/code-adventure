@@ -3,6 +3,12 @@ import { ApiError } from "../admin/api.ts";
 import { el } from "./dom.ts";
 import type { AppContext, Screen } from "./screen.ts";
 
+/** 로그인이 묶였을 때(429): 기다릴 시간과 풀어 달라는 길. 서버가 남은 초를 주면 그것을, 아니면 계정 종류별 상한을 말한다. */
+export function lockedMessage(retryAfter?: number): string {
+  const wait = retryAfter ? `${retryAfter}초 뒤에 다시 해 보세요.` : "강사·관리자 계정은 최대 60초, 학생 계정은 잠금이 풀리는 10분 뒤에 다시 해 보세요.";
+  return `로그인이 잠시 막혔어요. ${wait} 급하면 관리자에게 관리 화면(/admin)의 「이 계정 제한 풀기」를 눌러 달라고 하세요.`;
+}
+
 export class LoginScreen implements Screen {
   readonly root = el("section", "screen start");
   private readonly user = el("input", "field");
@@ -56,7 +62,7 @@ export class LoginScreen implements Screen {
       // 강사는 풀이가 아니라 자기 반을 보러 온다
       this.ctx.go(this.ctx.account()?.role === "INSTRUCTOR" && this.ctx.classes() ? { name: "class" } : { name: "start" });
     } catch (e) {
-      this.error.textContent = e instanceof ApiError ? e.message : "서버에 닿지 않아요";
+      this.error.textContent = e instanceof ApiError ? (e.status === 429 ? lockedMessage(e.retryAfter) : e.message) : "서버에 닿지 않아요";
       this.pass.value = "";
       this.pass.focus();
     } finally {
