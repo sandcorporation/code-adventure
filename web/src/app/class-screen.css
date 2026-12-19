@@ -1,6 +1,7 @@
 /* 강사 화면. 흰 바탕·얇은 테두리·평평한 카드. 색은 테마 변수(theme.json 토큰)에서만 읽는다. */
 .classview { justify-content: center; overflow: auto; }
-.tbox { width: 900px; max-width: 100%; padding: 28px 0 40px; }
+/* 학원 PC 는 1280~1366 폭이 흔하다: 표가 넉넉히 넓고, 칸 안의 글은 낱글자로 꺾이지 않는다(좁으면 꺾지 않고 화면이 가로로 쓸린다) */
+.tbox { width: 1200px; max-width: 100%; padding: 28px 0 40px; }
 .classhead { margin-bottom: 16px; }
 .classhead h1 { font-size: 22px; margin: 2px 0 0; }
 .classhead select { margin-top: 10px; }
@@ -13,15 +14,17 @@
 .classview .form-error:empty { display: none; }
 .classview .form-error { margin-bottom: 12px; }
 .classview table { width: 100%; border-collapse: separate; border-spacing: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
-.classview th { text-align: left; font-size: 12px; color: var(--dim); font-weight: 500; padding: 10px 14px; border-bottom: 1px solid var(--line); }
-.classview td { padding: 10px 14px; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+.classview th, .classview td { white-space: nowrap; }
+.classview th { text-align: left; font-size: 12px; color: var(--dim); font-weight: 500; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+.classview td { padding: 10px 12px; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
 .classview tbody tr:last-child td { border-bottom: 0; }
 .classview tr:focus-visible { outline: 2px solid var(--acc); outline-offset: -2px; }
 .classview tr[aria-selected="true"] td { background: var(--muted); }
 .classview tr.raise td { background: var(--acc-soft); }
 .classview tr[data-status="stuck"] td:last-child { color: var(--acc); font-weight: 600; }
 .gauge { display: flex; align-items: center; gap: 10px; }
-.bar { width: 120px; height: 6px; background: var(--muted); border-radius: 3px; flex: none; }
+.bar { width: 96px; height: 6px; background: var(--muted); border-radius: 3px; flex: none; }
 .bar i { display: block; height: 100%; background: var(--acc); border-radius: 3px; }
 .pill { font-size: 12px; padding: 2px 8px; border-radius: 999px; background: var(--acc); color: var(--on-acc); }
 .btn.small { margin-left: 8px; padding: 2px 8px; font-size: 12px; }
+.classview[data-ended] table, .classview[data-ended] .kpis { opacity: 0.5; }
