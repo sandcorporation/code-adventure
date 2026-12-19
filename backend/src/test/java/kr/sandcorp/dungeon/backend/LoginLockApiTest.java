@@ -154,33 +154,6 @@ class LoginLockApiTest extends ApiTestBase {
         tryLogin("stud-a1", PASSWORD).andExpect(status().isTooManyRequests());
     }
 
-    /** 학생이 강사·관리자 아이디로 틀린 비밀번호를 퍼부어도 그 계정은 잠기지 않는다. */
-    @Test
-    void aStudentCannotLockAnInstructorOrAnAdminOut() throws Exception {
-        for (String staff : new String[] {"inst-a1", "admin-a"}) {
-            failTimes(staff, MAX + 3);
-            tryLogin(staff, PASSWORD).andExpect(status().isOk());
-        }
-        // 틀린 횟수는 성공하면 지워진다 — 다음 틀림은 지연이 없는 처음부터
-        long t0 = System.nanoTime();
-        tryLogin("inst-a1", "wrong-pass-1").andExpect(status().isUnauthorized());
-        org.junit.jupiter.api.Assertions.assertTrue(java.util.concurrent.TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - t0) < 200);
-    }
-
-    /** 강사·관리자는 막는 대신 틀릴수록 늦춘다. */
-    @Test
-    void staffAreSlowedDownInsteadOfBlocked() throws Exception {
-        failTimes("inst-a1", MAX);
-        long t0 = System.nanoTime();
-        tryLogin("inst-a1", "wrong-pass-1").andExpect(status().isUnauthorized());
-        long first = java.util.concurrent.TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - t0);
-        t0 = System.nanoTime();
-        tryLogin("inst-a1", "wrong-pass-1").andExpect(status().isUnauthorized());
-        long second = java.util.concurrent.TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - t0);
-        org.junit.jupiter.api.Assertions.assertTrue(first >= 200, "첫 지연 " + first + "ms");
-        org.junit.jupiter.api.Assertions.assertTrue(second >= first + 200, "지연이 늘어야 한다: " + first + " → " + second + "ms");
-    }
-
     @Test
     void studentsStillLockAfterTheLimit() throws Exception {
         failTimes("stud-a1", MAX);

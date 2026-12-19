@@ -40,8 +40,6 @@ class AuthController {
     private final Duration lockDuration;
     private final Duration staffDelayStep;
     private final Duration staffDelayMax;
-    /** 늦추는 동안 서버 스레드를 묶는 수를 막는다. 자리가 없으면 늦추지 않고 바로 검사한다(막지는 않는다). */
-    private final java.util.concurrent.Semaphore delaySlots = new java.util.concurrent.Semaphore(16);
     private final HttpSessionSecurityContextRepository contexts = new HttpSessionSecurityContextRepository();
 
     AuthController(
@@ -71,12 +69,16 @@ class AuthController {
         Optional<AccountRow> account = accounts.findByUsername(body.username());
         long now = System.currentTimeMillis();
         if (account.isPresent()) {
-            var attempt = accounts.beginLoginAttempt(account.get().id(), maxFailures, now, now + lockDuration.toMillis());
+            var attempt = accounts.beginLoginAttempt(
+                    account.get().id(), maxFailures, now, now + lockDuration.toMillis(),
+                    staffDelayStep.toMillis(), staffDelayMax.toMillis());
             if (attempt.isEmpty()) {
+                // 학생은 잠금이 풀릴 때까지, 강사·관리자는 다음 시도 허용 시각까지: 비밀번호를 검사하지 않고 거절한다.
+                // 강사·관리자는 막지 않고 시도 사이 간격만 늘린다(학생이 틀린 비밀번호로 수업 내내 못 들어가게 할 수 없게).
+                long retryMs = accounts.nextLoginAt(account.get().id(), now).orElse(now) - now;
+                if (account.get().role() != Role.STUDENT) response.setHeader("Retry-After", Long.toString(Math.max(1, (retryMs + 999) / 1000)));
                 throw new ApiException(HttpStatus.TOO_MANY_REQUESTS, "로그인이 잠시 막혔다. 잠시 뒤에 다시 하거나 관리자에게 알려라");
             }
-            // 강사·관리자는 막지 않고 한도를 넘긴 시도부터 점점 늦춘다(학생이 틀린 비밀번호로 수업 내내 못 들어가게 할 수 없게).
-            if (account.get().role() != Role.STUDENT && attempt.getAsInt() > maxFailures) delay(attempt.getAsInt() - maxFailures);
         }
         Authentication result;
         try {
@@ -97,18 +99,6 @@ class AuthController {
         SecurityContextHolder.setContext(context);
         contexts.saveContext(context, request, response);
         return ((AccountPrincipal) result.getPrincipal()).view();
-    }
-
-    private void delay(int over) {
-        long ms = Math.min(staffDelayMax.toMillis(), staffDelayStep.toMillis() << Math.min(over - 1, 20));
-        if (ms <= 0 || !delaySlots.tryAcquire()) return;
-        try {
-            Thread.sleep(ms);
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
-        } finally {
-            delaySlots.release();
-        }
     }
 
     @GetMapping("/api/me")

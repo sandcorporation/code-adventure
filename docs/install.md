@@ -25,12 +25,25 @@ docker compose up -d
 
 ### 갱신
 
-데이터는 볼륨에 그대로 남는다. 새 판으로 올리는 길은 둘이다.
+데이터는 볼륨(기본 이름 `dungeon-data`)에 그대로 남는다. 프로젝트·볼륨 이름은 폴더 이름과 무관하게 고정되어 있어, 새 묶음을 다른 이름의 폴더에 풀어도 같은 볼륨을 쓴다. 새 판으로 올리는 길은 둘이다.
 
-- **새 묶음으로**: 새 버전의 설치 묶음을 새 폴더에 풀고, 옛 폴더의 `.env` 를 그 폴더로 복사한 뒤 `docker compose up -d`. 묶음의 `compose.yaml` 이 그 판의 이미지를 가리킨다.
+- **새 묶음으로**: 아래 순서로 한다. 묶음의 `compose.yaml` 이 그 판의 이미지를 가리킨다.
+  1. 옛 폴더에서 백업을 뜬다(`./backup.sh` — 아래 「백업과 되살리기」. 옛 묶음에 `backup.sh` 가 없으면 건너뛴다).
+  2. **옛 스택을 먼저 내린다**: 옛 폴더에서 `docker compose down`. **`-v` 를 붙이지 않는다**(붙이면 데이터가 지워진다). 옛 스택이 떠 있으면 새 스택이 같은 포트(`DUNGEON_PORT`, 기본 8080)를 못 잡아 `port is already allocated` 로 뜨지 못한다 — 그 오류가 보이면 옛 스택이 아직 떠 있는 것이니 `docker ps` 로 찾아 내린다.
+  3. 새 묶음을 새 폴더에 풀고 옛 폴더의 `.env` 를 복사한다.
+  4. 새 폴더에서 `docker compose up -d`. 진도와 계정(관리자 포함)이 그대로 보인다.
 - **이미지 이름만 바꿔서**: `.env` 에 `DUNGEON_IMAGE=ghcr.io/sandcorporation/dungeon:<버전>` 을 두고 `docker compose pull && docker compose up -d`.
 
-`docker compose pull` 만 하면 묶음에 박힌 판을 다시 받을 뿐 새 판으로 오르지 않는다. 올리기 전에 아래 「백업과 되살리기」로 백업을 뜬다. 포트는 `DUNGEON_PORT`.
+`docker compose pull` 만 하면 묶음에 박힌 판을 다시 받을 뿐 새 판으로 오르지 않는다. 포트는 `DUNGEON_PORT`.
+
+**v0.1.4 이하로 만든 서버를 올릴 때**: 그 판의 묶음은 볼륨 이름이 폴더 이름을 따라갔다(`<폴더 이름>_dungeon-data`, 폴더 `dungeon-install-v0.1.4` 면 `dungeon-install-v014_dungeon-data` — 점은 빠지고 소문자가 된다). 새 묶음의 기본 볼륨(`dungeon-data`)은 비어 있으므로 옛 볼륨 이름을 `.env` 에 한 줄 적어 이어 받는다:
+
+```sh
+docker volume ls | grep dungeon-data      # 옛 볼륨 이름을 찾는다(예: dungeon-install-v014_dungeon-data)
+echo 'DUNGEON_VOLUME=dungeon-install-v014_dungeon-data' >> .env
+```
+
+이어 받은 볼륨은 그 이름 그대로 계속 쓴다(이름을 옮기지 않는다). `up` 때 `volume … already exists but was created for project …` 경고가 한 줄 나오는데 옛 프로젝트 이름으로 만든 볼륨을 쓴다는 알림일 뿐이니 무시한다. 새 폴더에서 `docker compose up -d` 한 뒤 옛 계정으로 로그인되고 진도가 보이는지 본다. 보이지 않으면 `docker compose down`(`-v` 없이) 하고 볼륨 이름을 다시 확인한다 — 옛 볼륨은 지워지지 않았다.
 
 소스 요청 연락처는 `.env` 의 `BRAND_CONTACT_EMAIL` 에 넣는다. 서버가 고지문(`http://<서버 주소>/api/source-offer`)에 채워 내준다. 비어 있으면 서버가 시작 때 경고한다.
 
@@ -46,9 +59,9 @@ docker compose up -d
 `dungeon.db` 파일을 그냥 복사하면 안 된다 — 실행 중인 SQLite 는 최근 쓰기를 `dungeon.db-wal` 에 두고 있어서 복사본에서 최근 진도가 빠진다. `backup.sh` 는 SQLite 가 읽기 한 번 안에서 일관된 복사본을 만들게 한다(`java -jar /app/app.jar backup`).
 
 - 백업 파일에는 학생 이름·진도·제출한 코드가 들어 있다(개인정보). `backup.sh` 가 권한 600 으로 만든다. 서버 밖(다른 디스크·학원이 정한 보관 장소)에 두되 그 폴더의 접근을 막고, 보관 기간이 지나면 지운다. 메일·공용 폴더로 보내지 않는다.
-- 되살리기 순서(`restore.sh` 가 한다): ① 서버를 멈춘다 ② 지금 데이터를 볼륨 안 `dungeon.db.before-restore` 로 옮겨 둔다 ③ 백업 파일을 앱 사용자 소유로 `dungeon.db` 에 넣는다(손으로 `docker compose cp` 하면 파일 소유자가 호스트 사용자여서 앱이 쓰지 못해 로그인이 500 이 된다) ④ 서버를 띄우고 뜰 때까지 기다린다. 새 서버에서도 된다.
+- 되살리기 순서(`restore.sh` 가 한다): ① 서버를 멈춘다 ② 지금 데이터를 볼륨 안 `dungeon.db.before-restore-<날짜-시각>` 한 파일로 떠 둔다 — 서버가 멈추기 전 마지막 진도(`dungeon.db-wal` 에 남은 것)까지 담기고, 되살릴 때마다 이름이 달라 여러 번 되살려도 먼저 사본이 남는다. 되돌리려면 그 파일을 `restore.sh` 에 넘긴다(볼륨 안 파일은 `docker compose cp dungeon:/data/<이름> .` 으로 꺼낸다). 쓸모가 없어지면 직접 지운다 ③ 백업 파일을 앱 사용자 소유로 `dungeon.db` 에 넣는다(손으로 `docker compose cp` 하면 파일 소유자가 호스트 사용자여서 앱이 쓰지 못해 로그인이 500 이 된다) ④ 서버를 띄우고 뜰 때까지 기다린다. 새 서버에서도 된다.
 - 되살린 뒤에는 백업 시점의 진도가 그대로이고 관리자·학생 로그인이 된다(설치 묶음 시험이 이 길을 돈다). 백업 뒤에 쓴 진도는 돌아오지 않는다.
-- 지우기(데이터까지): `docker compose down -v`.
+- 지우기(데이터까지): `docker compose down -v`. 볼륨 이름이 고정이라 폴더를 바꿔도 같은 데이터가 지워진다.
 
 설치 묶음에는 제3자 구성 요소 목록(`THIRD-PARTY-LICENSES.md`), 라이선스 전문(`licenses/`), javac 고지(`javac-notice.md`), 소스 제공 안내(`SOURCE-OFFER.md`), javac 본체(OpenJDK)와 teavm-javac 소스(`source/`)가 함께 든다.
 
@@ -56,8 +69,10 @@ docker compose up -d
 
 학원 밖에서도 접속하게 하거나 로그인 정보가 학원 망을 지나가는 것이 마음에 걸리면 HTTPS 로 연다. 앱은 TLS 를 직접 하지 않는다 — 앞에 리버스 프록시(Caddy·nginx 등)를 두고 인증서는 프록시가 맡는다.
 
-1. `.env` 에 `DUNGEON_TLS_PROXY=true` 를 두고 `docker compose up -d`. 로그인 쿠키(세션·XSRF)에 `Secure` 가 걸리고, 앱이 프록시가 보내는 `X-Forwarded-Proto`·`X-Forwarded-Host` 를 믿는다. **HTTPS 로만 접속할 때 켠다** — `Secure` 쿠키는 평문 HTTP 로 여는 주소에서는 저장되지 않아 로그인이 되지 않는다.
-2. 프록시가 `127.0.0.1:8080`(`DUNGEON_PORT`)으로 넘기게 한다. 서버 방화벽에서 8080 은 프록시 쪽에서만 열리게 막는다(그렇지 않으면 평문 주소로도 들어온다).
+1. `.env` 에 `DUNGEON_TLS_PROXY=true` 를 두고 `docker compose up -d`. 로그인 쿠키(세션·XSRF)에 `Secure` 가 걸리고, 앱이 프록시가 보내는 `X-Forwarded-Proto`·`X-Forwarded-Host` 를 믿는다. 정확히 `true` 일 때만 켜진다 — `false`·비움이면 둘 다 꺼진 채라 누가 `X-Forwarded-*` 를 보내도 믿지 않는다. **HTTPS 로만 접속할 때 켠다** — `Secure` 쿠키는 평문 HTTP 로 여는 주소에서는 저장되지 않아 로그인이 되지 않는다.
+2. 프록시가 같은 서버에 있으면 `.env` 에 `DUNGEON_BIND=127.0.0.1` 도 둔다. 앱 포트(`DUNGEON_PORT`, 기본 8080)가 서버 안에서만 열려, 프록시를 거치지 않은 평문 주소로는 들어올 수 없다. 프록시가 다른 서버에 있으면 `DUNGEON_BIND` 를 프록시 쪽으로 닿는 그 서버의 주소로 두고, 그 주소로는 프록시 서버만 닿게 네트워크를 나눈다.
+
+**Docker 와 호스트 방화벽**: Docker 는 게시한 포트(`ports:`)를 호스트 방화벽 앞단(iptables 의 `DOCKER` 체인)에서 처리한다. 그래서 `ufw deny 8080` 같은 규칙으로는 게시된 포트가 막히지 않는다(`ufw status` 에 막힘으로 보여도 밖에서 닿는다). 포트를 좁히는 믿을 만한 길은 `DUNGEON_BIND` 로 게시 주소를 정하는 것이다. 기본값(`0.0.0.0`, 모든 인터페이스)은 학생 PC 가 닿게 하려는 값이다. 학원 망 안에서만 닿게 하려면 서버의 그 망 쪽 주소를 `DUNGEON_BIND` 에 둔다. 그 밖의 필터는 `DOCKER-USER` 체인에 건다(Docker 문서).
 
 ```
 # Caddy (Caddyfile) — 인증서와 X-Forwarded-* 는 Caddy 가 알아서 한다
@@ -102,7 +117,8 @@ location / {
 | `DUNGEON_ADMIN_PASSWORD` | 첫 학원 관리자 비밀번호(8자 이상, 72바이트 이하) | **없음** |
 | `DUNGEON_ADMIN_DISPLAY_NAME` | 관리자에게 보일 이름 | 아이디 |
 | `DUNGEON_ACADEMY_NAME` | 첫 학원 이름. 처음 띄울 때만 적용된다 | `학원` |
-| `DUNGEON_TLS_PROXY` | `true` 면 쿠키에 `Secure`, 프록시의 `X-Forwarded-*` 를 믿는다(위 「TLS」) | 꺼짐 |
+| `DUNGEON_TLS_PROXY` | 정확히 `true` 일 때만 쿠키에 `Secure`, 프록시의 `X-Forwarded-*` 를 믿는다(위 「TLS」) | 꺼짐 |
+| `DUNGEON_BIND` | 설치본 compose 가 포트를 여는 호스트 주소. 프록시만 닿게 하려면 `127.0.0.1`(위 「TLS」) | `0.0.0.0` |
 | `DUNGEON_ADMIN_RESET` | `true` 면 관리자 비밀번호를 서버에서 다시 정한다(아래 「비밀번호를 잊었을 때」) | 꺼짐 |
 | `DUNGEON_RUNNER` | 기본 실행기. `teavm`(브라우저에서 컴파일·실행) 또는 `server`(백엔드가 별도 JVM 에서 실행, 로그인한 계정만) | `teavm` |
 
@@ -132,7 +148,7 @@ docker run -e DUNGEON_DATA_DIR=/data -v dungeon-data:/data \
 
 ## 비밀번호를 잊었을 때
 
-학원 관리자는 다른 계정의 비밀번호를 관리 화면(`/admin`)에서 다시 정할 수 있다(잠금도 풀린다). 강사·관리자 계정은 틀린 비밀번호를 여러 번 보내도 잠기지 않고 응답만 점점 늦어진다(`docs/accounts.md`). 학생 계정은 5번 틀리면 10분 잠기고 관리자가 `/admin` 에서 푼다.
+학원 관리자는 다른 계정의 비밀번호를 관리 화면(`/admin`)에서 다시 정할 수 있다(잠금도 풀린다). 강사·관리자 계정은 틀린 비밀번호를 여러 번 보내도 잠기지 않고 시도 사이 간격만 점점 늘어난다(그 사이 온 시도는 429, 최대 2초 — `docs/accounts.md`). 학생 계정은 5번 틀리면 10분 잠기고 관리자가 `/admin` 에서 푼다.
 
 ### 관리자 비밀번호를 서버에서 다시 정하기
 

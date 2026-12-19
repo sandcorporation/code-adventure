@@ -46,16 +46,16 @@
 | 계정 | 한도를 넘으면 |
 |---|---|
 | 학생 | `lock-duration`(10분) 동안 로그인 막음(429). 옳은 비밀번호도 거절한다. 관리자가 `/admin` 에서 풀거나 비밀번호를 다시 정하면 풀린다 |
-| 강사·학원 관리자 | **막지 않는다**(학생이 틀린 비밀번호로 이 계정을 잠가 둘 수 없게). 한도를 넘긴 틀림부터 `staff-delay-step`(250ms) 에서 두 배씩 `staff-delay-max`(2s) 까지 응답을 늦춘다. 로그인에 성공하면 횟수가 지워진다 |
+| 강사·학원 관리자 | **막지 않는다**(학생이 틀린 비밀번호로 이 계정을 잠가 둘 수 없게). 계정마다 「다음 시도 허용 시각」을 두어, 한도에 닿은 시도부터 다음 시도까지의 간격이 `staff-delay-step`(250ms) 에서 두 배씩 `staff-delay-max`(2s) 까지 늘어난다. 그 시각 전에 온 시도는 비밀번호를 검사하지 않고 429(`Retry-After` 포함)로 거절한다 — 동시에 몇 건을 보내도 같은 간격 안에서는 한 건만 검사받는다. 거절된 시도는 횟수도 간격도 밀지 않는다. 로그인에 성공하거나 관리자가 비밀번호를 다시 정하면 지워진다 |
 
 관리자 비밀번호를 잃었거나 잠금이 남아 있으면 서버에서 푼다: `docs/install.md` 「관리자 비밀번호를 서버에서 다시 정하기」.
 
-## 스키마(`V1__accounts.sql`, `V2__login_lock.sql`)
+## 스키마(`V1__accounts.sql`, `V2__login_lock.sql`, `V5__staff_login_throttle.sql`)
 
 | 표 | 칸 |
 |---|---|
 | `academy` | `id`, `name`, `created_at` |
-| `app_user` | `id`, `academy_id`, `username`(전체에서 유일), `password_hash`, `display_name`, `role`, `active`, `created_at`, `failed_logins`·`locked_until`(epoch 밀리초, V2) |
+| `app_user` | `id`, `academy_id`, `username`(전체에서 유일), `password_hash`, `display_name`, `role`, `active`, `created_at`, `failed_logins`·`locked_until`(epoch 밀리초, V2), `next_login_at`(강사·관리자의 다음 시도 허용 시각, epoch 밀리초, V5) |
 | `classroom` | `id`, `academy_id`, `name`(학원 안에서 유일), `created_at` |
 | `classroom_member` | `classroom_id`, `user_id` — 반의 학생·강사 |
 
