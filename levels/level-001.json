@@ -14,6 +14,7 @@
   "heroDir": "E",
   "turnLimit": 20,
   "stars": {"escape": true, "treasure": null, "code": {"maxLines": 4}},
+  "guide": "처음 들어 있는 코드는 일부러 덜 된 초안이에요. 그대로 실행해 보고, 모험가가 어디서 막히는지 보면서 고쳐 보세요.",
   "startCode": "public void run() {\n    hero.step(1);\n    hero.turn(Direction.RIGHT);\n    hero.step(2);\n}",
   "visible": "run",
   "api": ["hero.step", "hero.turn", "hero.turnLeft", "hero.turnRight", "Direction"],

@@ -1,5 +1,5 @@
 // 단계 지도: 챕터 탭 아래 번호 격자(1–20). 단계마다 받은 별(놓친 별은 빈 자리)과 잠김. 키보드로 모두 된다.
-import { el, keyHint, starRow } from "./dom.ts";
+import { el, keyHint, starRow, starsLabel } from "./dom.ts";
 import {
   bossGateStars,
   chapterOf,
@@ -12,6 +12,7 @@ import {
 } from "./levels.ts";
 import { starsOf } from "./progress.ts";
 import { chapterMaxStars, chapterStars, isOpen } from "./unlock.ts";
+import { lockReason } from "./rules.ts";
 import type { AppContext, Screen } from "./screen.ts";
 
 const COLS = 10;
@@ -24,6 +25,8 @@ export class MapScreen implements Screen {
   private tabs!: HTMLElement;
   private info!: HTMLElement;
   private grid!: HTMLElement;
+  /** 고른 칸의 한 줄: 번호·이름·별, 잠겼으면 이유와 여는 조건. */
+  private cellInfo = el("div", "cellinfo");
 
   constructor(private readonly ctx: AppContext, chapter?: number, focusId?: string) {
     const here = focusId ? levelNumber(focusId) : null;
@@ -40,7 +43,7 @@ export class MapScreen implements Screen {
     this.grid.setAttribute("role", "grid");
     const foot = el("div", "foot");
     foot.append(keyHint(["←", "→", "↑", "↓"], "고르기"), keyHint(["Enter"], "열기"), keyHint(["Tab"], "챕터"), keyHint(["Esc"], "처음"), keyHint(["T"], "테마"));
-    box.append(this.tabs, this.info, this.grid, foot);
+    box.append(this.tabs, this.info, this.grid, this.cellInfo, foot);
     this.root.append(box);
     ctx.setCrumb("단계 지도");
     this.paint();
@@ -81,6 +84,11 @@ export class MapScreen implements Screen {
         const first = catalog.chapter(c).findIndex(Boolean);
         const locked = first < 0 || !isOpen(catalog, p, (c - 1) * LEVELS_PER_CHAPTER + first + 1);
         const b = el("button", `tab${c === this.chapter ? " on" : ""}${locked ? " lock" : ""}`, `${c} ${ch.name}`);
+        if (locked) {
+          const why = first < 0 ? "준비 중" : (lockReason(catalog, p, (c - 1) * LEVELS_PER_CHAPTER + first + 1) ?? "");
+          b.title = `잠김 · ${why}`;
+          b.setAttribute("aria-label", `${c} ${ch.name}, 잠김. ${why}`);
+        }
         b.type = "button";
         b.tabIndex = -1;
         b.setAttribute("role", "tab");
@@ -108,7 +116,21 @@ export class MapScreen implements Screen {
         return this.cell(level, n, i);
       }),
     );
+    this.syncCellInfo();
     (this.grid.children[this.cursor] as HTMLElement | undefined)?.focus({ preventScroll: true });
+  }
+
+  /** 고른 칸이 딴 별·잠긴 이유를 한 줄로 보인다. */
+  private syncCellInfo(): void {
+    const level = this.ctx.catalog.chapter(this.chapter)[this.cursor];
+    const n = (this.chapter - 1) * LEVELS_PER_CHAPTER + this.cursor + 1;
+    this.cellInfo.textContent = level ? `${this.cursor + 1} ${level.title} · ${this.cellState(level, n)}` : `${this.cursor + 1} · 준비 중`;
+  }
+
+  /** 칸의 상태 글: 열려 있으면 별 상태, 잠겼으면 이유. */
+  private cellState(level: LevelJson, n: number): string {
+    const p = this.ctx.progress();
+    return isOpen(this.ctx.catalog, p, n) ? starsLabel(starsOf(p, level.id)) : `잠김 · ${lockReason(this.ctx.catalog, p, n) ?? ""}`;
   }
 
   private cell(level: LevelJson | null, n: number, i: number): HTMLElement {
@@ -126,7 +148,10 @@ export class MapScreen implements Screen {
     if (!level) b.append(el("small", "", "준비 중"));
     else if (!open) b.append(el("small", "", isBossNumber(n) ? `★ ${bossGateStars()}` : "잠김"));
     else if (stars) b.append(starRow(stars));
-    if (level) b.title = level.title;
+    if (level) {
+      b.title = `${level.title} · ${this.cellState(level, n)}`;
+      b.setAttribute("aria-label", `${i + 1} ${b.title}`);
+    }
     b.onclick = () => {
       this.cursor = i;
       this.openCell();
@@ -153,6 +178,7 @@ export class MapScreen implements Screen {
       c.classList.toggle("cur", k === this.cursor);
       c.tabIndex = k === this.cursor ? 0 : -1;
     });
+    this.syncCellInfo();
     (this.grid.children[this.cursor] as HTMLElement).focus({ preventScroll: true });
   }
 

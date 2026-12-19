@@ -16,6 +16,7 @@ import { el, keyHint } from "./dom.ts";
 import { chapterOf, CHAPTERS, levelLabel, levelNumber, levelNumberId, type LevelJson, type StarKind } from "./levels.ts";
 import { playOnce } from "./play.ts";
 import { previewTrace, toLevelData } from "./preview.ts";
+import { failNotes } from "./fail-note.ts";
 import { buildResult, goalLines } from "./result.ts";
 import { ResultView, type ResultAction } from "./result-view.ts";
 import { callTeacher, hintCards, pointLine, type PointedLine } from "./hints.ts";
@@ -44,6 +45,8 @@ export class LevelScreen implements Screen {
   private readonly status = el("span", "status");
   private readonly turnChip = el("div", "chip turnchip");
   private readonly noteChip = el("div", "chip notechip");
+  /** 세 번째 힌트(선생님 부르기)를 열기 전 확인이 떠 있나. */
+  private confirmingTeacher = false;
   private readonly scrub = el("div", "chip scrub");
   private readonly seek = el("input");
   private readonly diag = el("ul", "diag");
@@ -150,6 +153,11 @@ export class LevelScreen implements Screen {
     const h = el("h2", "", `${levelLabel(this.level.id)} ${this.level.title}`);
     h.dataset.role = "level-title";
     task.append(h);
+    if (this.level.guide) {
+      const g = el("p", "guide", this.level.guide);
+      g.dataset.role = "level-guide";
+      task.append(g);
+    }
     return task;
   }
 
@@ -211,7 +219,7 @@ export class LevelScreen implements Screen {
     this.diag.replaceChildren(
       ...lines.map((l) => {
         const li = el("li", "", l.text);
-        if (l.raw) li.title = l.raw;
+        if (l.raw) li.dataset.raw = l.raw;
         return li;
       }),
     );
@@ -352,7 +360,10 @@ export class LevelScreen implements Screen {
 
   private showResult(trace: Trace): void {
     const progress = this.ctx.progress();
-    const model = buildResult(this.level, trace);
+    const src = this.editor.source();
+    const shown = this.editor.shownRange();
+    const failLines = failNotes({ ...trace.end, turnList: trace.turns }, (line) => toEditorLine(line, src, shown));
+    const model = buildResult(this.level, trace, failLines);
     const n = levelNumber(this.level.id);
     const next = model.escaped ? nextAfter(this.ctx.catalog, progress, this.level.id, n) : null;
     const retry = () => {
@@ -455,7 +466,11 @@ export class LevelScreen implements Screen {
       return;
     }
     if (this.phase === "hint") {
-      if (e.key === "Escape" || e.key === "Enter") {
+      if (this.confirmingTeacher && (e.key === "Escape" || e.key === "Enter")) {
+        e.preventDefault();
+        if (e.key === "Enter") void this.revealNext();
+        else this.cancelTeacher();
+      } else if (e.key === "Escape" || e.key === "Enter") {
         e.preventDefault();
         this.closeHint();
       } else if (!e.ctrlKey && !e.altKey && !e.metaKey && e.key.toLowerCase() === "h") {
@@ -499,6 +514,13 @@ export class LevelScreen implements Screen {
 
   private async revealNext(first = false): Promise<void> {
     const before = hintState(this.ctx.progress(), this.level.id);
+    // 세 번째 힌트는 선생님을 부르는 일이라 한 번 확인을 받는다
+    if (before.next === "teacher" && !this.confirmingTeacher) {
+      this.confirmingTeacher = true;
+      this.renderHint();
+      return;
+    }
+    this.confirmingTeacher = false;
     if (before.next !== null && (!first || before.opened === 0)) {
       await this.ctx.revealHint(this.level.id);
       if (before.next === "teacher") callTeacher({ levelId: this.level.id, fails: before.fails });
@@ -529,14 +551,22 @@ export class LevelScreen implements Screen {
   private renderHint(): void {
     const s = hintState(this.ctx.progress(), this.level.id);
     this.hint?.root.remove();
-    this.hint = new HintView(hintCards(this.level, s.opened, this.pointed, this.aiText), s.next !== null);
+    this.hint = new HintView(hintCards(this.level, s.opened, this.pointed, this.aiText), s.next !== null, this.confirmingTeacher);
     this.hint.closeButton.onclick = () => this.closeHint();
+    if (this.hint.confirmYes) this.hint.confirmYes.onclick = () => void this.revealNext();
+    if (this.hint.confirmNo) this.hint.confirmNo.onclick = () => this.cancelTeacher();
     if (this.hint.recallButton) this.hint.recallButton.onclick = () => void this.recall();
     this.view.append(this.hint.root);
     this.hint.focus();
   }
 
+  private cancelTeacher(): void {
+    this.confirmingTeacher = false;
+    this.renderHint();
+  }
+
   private closeHint(): void {
+    this.confirmingTeacher = false;
     this.hint?.root.remove();
     this.hint = null;
     this.phase = "idle";

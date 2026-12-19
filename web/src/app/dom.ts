@@ -19,10 +19,21 @@ export function keyHint(keys: string[], label: string): HTMLElement {
 }
 
 /** 별 ★ 셋: 받은 별은 별색, 놓친 자리는 빈 자리(옅은 선 색). */
+const STAR_NAME = { escape: "탈출", treasure: "보물", code: "코드" } as const;
+
+/** 별 상태 글(낭독용): 「별 2/3 · 탈출·코드」, 없으면 「별 0/3」. */
+export function starsLabel(stars: Record<"escape" | "treasure" | "code", boolean>): string {
+  const got = (["escape", "treasure", "code"] as const).filter((k) => stars[k]);
+  return got.length ? `별 ${got.length}/3 · ${got.map((k) => STAR_NAME[k]).join("·")}` : "별 0/3";
+}
+
 export function starRow(stars: Record<"escape" | "treasure" | "code", boolean>, cls = "stars"): HTMLElement {
   const wrap = el("span", cls);
   const kinds = ["escape", "treasure", "code"] as const;
-  wrap.dataset.stars = String(kinds.filter((k) => stars[k]).length);
+  const got = kinds.filter((k) => stars[k]);
+  wrap.dataset.stars = String(got.length);
+  wrap.setAttribute("role", "img");
+  wrap.setAttribute("aria-label", starsLabel(stars));
   for (const k of kinds) {
     const s = el("span", stars[k] ? "on" : "off", "★");
     s.dataset.star = k;

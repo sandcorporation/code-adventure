@@ -66,3 +66,22 @@ test("컴파일 오류는 쉬운 한국어로 보이고 실행하지 않는다",
   await page.evaluate(() => (window as unknown as { __runner: { warmUp(): Promise<void> } }).__runner.warmUp());
   expect(errors.filter((t) => t.includes("데우기 실패"))).toEqual([]);
 });
+
+// 첫 단계 안내(#114): 시작 코드가 일부러 덜 된 초안임을 알린다. 3단계부터는 없다
+test("1-1·1-2 는 시작 코드가 초안이라는 안내가 있고, 그 뒤 단계에는 없다", async ({ page }) => {
+  for (const id of ["level-001", "level-002"]) {
+    await page.goto(`/#/level/${id}`);
+    await expect(page.locator("[data-role=level-guide]")).toContainText("초안");
+  }
+  await page.goto("/#/level/level-003");
+  await expect(page.locator("[data-role=level-title]")).toBeVisible();
+  await expect(page.locator("[data-role=level-guide]")).toHaveCount(0);
+});
+
+test("시작 코드 그대로 실행하면 결과에 벽에 막힌 횟수와 줄이 학생 말로 나온다", async ({ page }) => {
+  await page.goto("/#/level/level-001");
+  await expect(page.locator(".editor-area")).toBeFocused();
+  await page.keyboard.press("Control+Enter");
+  await expect(resultCard(page)).toBeVisible({ timeout: 45_000 });
+  await expect(resultCard(page)).toContainText(/벽에 \d+번 막혔어요 · 마지막으로 막힌 곳은 \d+번째 줄/);
+});

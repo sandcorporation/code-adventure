@@ -106,7 +106,7 @@ export function explainDiagnostics(diagnostics: Diagnostic[], full: string, show
   return diagnostics.map((d) => {
     const line = toEditorLine(d.line, full, shown);
     const msg = friendlyMessage(d.message);
-    const text = line > 0 ? `${line}번째 줄: ${msg}` : d.line > 0 ? `보이지 않는 부분에서 오류가 났어요: ${msg}` : msg;
+    const text = line > 0 ? `${line}번째 줄: ${msg}` : d.line > 0 ? `편집기에 안 보이는 부분(맨 위나 맨 아래)에 문제가 있어요 — 보이는 코드 때문일 수 있어요: ${msg}` : msg;
     return { severity: d.severity, line, text, raw: d.message };
   });
 }

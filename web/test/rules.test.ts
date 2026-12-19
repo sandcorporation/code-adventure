@@ -12,6 +12,7 @@ import {
   hintState,
   isHiddenOpen,
   isOpen,
+  lockReason,
   nextHintStep,
   unlockNews,
   unlockState,
@@ -185,3 +186,13 @@ for (const c of table.cases) {
     assert.deepEqual(ids.filter((x) => !canEnter(cat, p, x)), [...c.locked].sort());
   });
 }
+
+test("잠금 이유: 앞 단계를 풀어야 열리는 칸과 보스방 관문은 이유와 여는 조건을 말한다", () => {
+  const p = emptyProgress();
+  assert.equal(lockReason(catalog, p, 1), null);
+  assert.equal(lockReason(catalog, p, 2), "앞 단계 1-1 을 풀면 열려요");
+  assert.equal(lockReason(catalog, run(p, 1, three), 2), null);
+  assert.equal(lockReason(catalog, p, 20), "이 층 별 36개를 모으면 열려요 (지금 0개)");
+  assert.equal(lockReason(catalog, all3(range(1, 11)), 20), "이 층 별 36개를 모으면 열려요 (지금 33개)");
+  assert.equal(lockReason(catalog, p, 50), "준비 중");
+});

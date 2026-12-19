@@ -53,6 +53,8 @@ export class StartScreen implements Screen {
 
   private key(e: KeyboardEvent): void {
     if (e.ctrlKey || e.altKey || e.metaKey || e.repeat) return;
+    // 위 막대의 「로그인」 같은 단추에 초점이 있으면 Enter 는 그 단추의 일이다(시작하기가 가로채지 않는다)
+    if (e.key === "Enter" && e.target instanceof HTMLElement && e.target.closest("button, a[href], select, summary")) return;
     if (e.key === "Enter") {
       e.preventDefault();
       this.play();

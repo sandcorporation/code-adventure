@@ -41,6 +41,7 @@
     "startCodeBroken": { "const": true },
     "visible": { "enum": ["run", "method", "class", "file"] },
     "api": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } },
+    "guide": { "type": "string", "minLength": 1 },
     "newApi": { "type": "array", "items": { "type": "string", "minLength": 1 } },
     "hints": {
       "type": "object",

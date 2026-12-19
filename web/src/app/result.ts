@@ -51,7 +51,8 @@ export function plainStar(text: string): string {
   return text.replace(/⭐️?/g, "★");
 }
 
-export function buildResult(level: LevelJson, trace: TraceSummary): ResultModel {
+/** `failNotes`: 못 푼 까닭을 학생 말로 보탠 줄들(fail-note.ts). 끝난 이유 문구 아래에 붙는다. */
+export function buildResult(level: LevelJson, trace: TraceSummary, failNotes: string[] = []): ResultModel {
   const stars = { escape: false, treasure: false, code: false } as Record<StarKind, boolean>;
   for (const k of STAR_KINDS) stars[k] = trace.stars[k] === "earned";
   const escaped = trace.end.reason === "escaped";
@@ -63,6 +64,7 @@ export function buildResult(level: LevelJson, trace: TraceSummary): ResultModel 
     const msg = trace.end.message ? plainStar(trace.end.message) : "";
     // 시간 초과는 엔진 문구가 이미 「너무 오래 걸렸다」로 시작한다.
     if (msg && !reason.startsWith(msg.slice(0, 6))) rows.push({ kind: "note", text: msg });
+    for (const text of failNotes) rows.push({ kind: "note", text });
     rows.push({ kind: "miss", star: "escape", text: reason });
   } else {
     const goal = { escape: `출구 도착 · ${trace.end.turns}턴`, treasure: "보물 얻기", code: codeGoal(level.stars?.code) ?? "코드 조건" };

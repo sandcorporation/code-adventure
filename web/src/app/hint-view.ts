@@ -5,7 +5,7 @@ import type { HintCard } from "./hints.ts";
 export class HintView {
   readonly root = el("div", "overlay on");
 
-  constructor(cards: HintCard[], canOpenNext: boolean) {
+  constructor(cards: HintCard[], canOpenNext: boolean, confirmTeacher = false) {
     this.root.dataset.screen = "hint";
     this.root.setAttribute("role", "dialog");
     this.root.setAttribute("aria-label", "힌트");
@@ -30,7 +30,27 @@ export class HintView {
         }
       } else if (canOpenNext && !nextShown) {
         nextShown = true;
-        step.append(kbd("H"), " 한 번 더");
+        if (c.step === "teacher" && confirmTeacher) {
+          const box = el("div", "confirm");
+          box.dataset.role = "confirm-teacher";
+          box.setAttribute("role", "alertdialog");
+          box.setAttribute("aria-label", "선생님을 부를까요");
+          box.append(el("div", "", "선생님을 부를까요? 선생님 화면에 손든 표시가 떠요."));
+          const act = el("div", "act");
+          const yes = el("button", "btn primary");
+          yes.type = "button";
+          yes.dataset.role = "confirm-yes";
+          yes.append("부르기 ", kbd("Enter"));
+          const no = el("button", "btn");
+          no.type = "button";
+          no.dataset.role = "confirm-no";
+          no.append("아직 아니에요 ", kbd("Esc"));
+          act.append(yes, no);
+          box.append(act);
+          step.append(box);
+          this.confirmYes = yes;
+          this.confirmNo = no;
+        } else step.append(kbd("H"), " 한 번 더");
       }
       card.append(step);
     }
@@ -46,10 +66,13 @@ export class HintView {
   }
 
   readonly closeButton: HTMLButtonElement;
+  /** 선생님 부르기 확인이 떠 있을 때만 있다 */
+  confirmYes?: HTMLButtonElement;
+  confirmNo?: HTMLButtonElement;
   /** 강사 호출 카드가 열려 있을 때만 있다 */
   recallButton?: HTMLButtonElement;
 
   focus(): void {
-    this.root.focus({ preventScroll: true });
+    (this.confirmYes ?? this.root).focus({ preventScroll: true });
   }
 }

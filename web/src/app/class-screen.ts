@@ -139,7 +139,10 @@ export class ClassScreen implements Screen {
     bar.append(fill);
     const chapter = el("td");
     const gauge = el("div", "gauge");
-    gauge.title = s.chapter ? `${s.chapter}챕터 ★ ${s.chapterStars} / ${s.chapterStarsMax}` : "챕터 밖 단계";
+    const gaugeText = s.chapter ? `${s.chapter}챕터 별 ${s.chapterStars}개, 최대 ${s.chapterStarsMax}개` : "챕터 밖 단계";
+    gauge.title = gaugeText;
+    gauge.setAttribute("role", "img");
+    gauge.setAttribute("aria-label", `${gaugeText} · 전체 별 ${s.stars}개`);
     gauge.append(bar, el("span", "dim", `★ ${s.stars}`));
     chapter.append(gauge);
 

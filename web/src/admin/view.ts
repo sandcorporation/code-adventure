@@ -295,6 +295,7 @@ export class AdminView {
         "button",
         {
           class: "adm-btn",
+          "aria-label": `이름 바꾸기 · ${a.displayName}`,
           onclick: () => {
             const next = window.prompt("새 이름", a.displayName)?.trim();
             if (next && next !== a.displayName) void this.run(() => api.updateAccount(a.id, { displayName: next }), "이름을 바꿨다");
@@ -306,6 +307,7 @@ export class AdminView {
         "button",
         {
           class: "adm-btn",
+          "aria-label": `비밀번호 다시 정하기 · ${a.displayName}`,
           onclick: () => {
             const pw = window.prompt(`${a.displayName} 의 새 비밀번호(8자 이상)`);
             if (pw) void this.run(() => api.setPassword(a.id, pw), "비밀번호를 다시 정했다");
@@ -314,11 +316,11 @@ export class AdminView {
         "비밀번호",
       ),
       a.locked
-        ? h("button", { class: "adm-btn primary", onclick: () => void this.run(() => api.unlock(a.id), "잠금을 풀었다") }, "잠금 풀기")
+        ? h("button", { class: "adm-btn primary", "aria-label": `잠금 풀기 · ${a.displayName}`, onclick: () => void this.run(() => api.unlock(a.id), "잠금을 풀었다") }, "잠금 풀기")
         : null,
       h(
         "button",
-        { class: "adm-btn", onclick: () => void this.run(() => api.updateAccount(a.id, { active: !a.active }), a.active ? "계정을 껐다" : "계정을 켰다") },
+        { class: "adm-btn", "aria-label": `${a.active ? "끄기" : "켜기"} · ${a.displayName}`, onclick: () => void this.run(() => api.updateAccount(a.id, { active: !a.active }), a.active ? "계정을 껐다" : "계정을 켰다") },
         a.active ? "끄기" : "켜기",
       ),
     ].filter((b): b is HTMLElement => b !== null);

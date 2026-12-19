@@ -1,6 +1,6 @@
 // 진행 규칙: 진도 → 열림 상태. DOM·저장소·브라우저 API 를 모르는 순수 함수만 둔다.
 // 서버(#17)가 진도를 다시 판정할 때도 같은 함수를 쓴다 — 입력은 Progress(JSON)와 단계 목록뿐이다.
-import { CHAPTER_COUNT, Catalog, LEVELS_PER_CHAPTER, STAR_KINDS, bossGateStars, chapterOf, isBossNumber, levelNumber, levelNumberId } from "./levels.ts";
+import { CHAPTER_COUNT, Catalog, LEVELS_PER_CHAPTER, STAR_KINDS, bossGateStars, chapterOf, isBossNumber, levelLabel, levelNumber, levelNumberId } from "./levels.ts";
 import type { Progress } from "./progress.ts";
 
 // ── 별·관문 ────────────────────────────────────────────
@@ -39,6 +39,20 @@ export function isOpen(catalog: Catalog, p: Progress, n: number): boolean {
   if (prev === null) return true;
   const before = catalog.byNo(prev);
   return before !== undefined && cleared(p, before.id);
+}
+
+/** 닫힌 단계 n 의 이유와 여는 조건(열려 있으면 null). 화면이 글·낭독으로 보인다. */
+export function lockReason(catalog: Catalog, p: Progress, n: number): string | null {
+  const level = catalog.byNo(n);
+  if (!level) return "준비 중";
+  if (isOpen(catalog, p, n)) return null;
+  if (isBossNumber(n)) {
+    const c = chapterOf(n) ?? 0;
+    return `이 층 별 ${bossGateStars()}개를 모으면 열려요 (지금 ${chapterStars(catalog, p, c)}개)`;
+  }
+  const prev = catalog.prevNumber(n);
+  const before = prev === null ? undefined : catalog.byNo(prev);
+  return before ? `앞 단계 ${levelLabel(before.id)} 을 풀면 열려요` : "준비 중";
 }
 
 // ── 숨은 던전·배지 ─────────────────────────────────────
