@@ -83,3 +83,20 @@ test("상태 글: 재생 중은 멈추는 법, 멈춘 채는 이어 보는 법",
     assert.match(t, /F9/);
   }
 });
+
+// #128: 끝에 닿은 뒤 Space 는 0턴부터 다시 재생한다 — 상태 글이 그렇게 말한다(「이어 보기」가 아니다)
+test("끝에 닿아 멈춘 상태 글은 처음부터 다시 본다고 말한다", () => {
+  assert.match(statusText("stepping", false, true), /Space 처음부터 다시/);
+  assert.doesNotMatch(statusText("stepping", false, true), /이어 보기/);
+  assert.match(statusText("stepping", false, false), /Space 이어 보기/);
+});
+
+test("끝에서 Space(toggle)는 재생을 켠다 — Player.play 는 0턴부터", () => {
+  const p = new Player(trace(3), pose);
+  p.goTo(3);
+  p.pause();
+  const t = transition({ phase: "stepping", flying: false, position: 3, total: 3 }, { type: "toggle" });
+  assert.deepEqual(t.effects, [{ do: "play" }]);
+  p.play();
+  assert.equal(p.state().position, 0);
+});

@@ -1,4 +1,5 @@
 import { complete, expandSnippet, type Completion } from "./completion.ts";
+import { describeLines, lineKinds, type LineKind } from "./editor-lines.ts";
 import { buildSource, canEdit, computeLayout, restoredSource, shiftRanges, type Range, type Visible } from "./layout";
 
 export interface EditorLevel {
@@ -18,6 +19,9 @@ export interface RunDetail {
 /** Ctrl+Enter 가 내는 사건 이름. detail = RunDetail */
 export const RUN_EVENT = "dungeon:run";
 
+/** 코드 칸에서 Esc 로 나왔다는 사건 이름(칸 밖 버튼으로 초점을 옮기는 건 화면이 한다). */
+export const LEAVE_EVENT = "dungeon:leave-code";
+
 /** 키보드 전용 편집기. 보이는 범위 밖은 고칠 수 없고, `hero.` 뒤·낱말 접두어·Ctrl+Space 에 자동완성을 낸다. */
 export class Editor {
   readonly root: HTMLElement;
@@ -26,6 +30,13 @@ export class Editor {
   private readonly gutter: HTMLPreElement;
   private readonly popup: HTMLUListElement;
   private readonly mark: HTMLDivElement;
+  /** 잠긴 곳에 입력했을 때 뜨는 알림(보이는 글 + 낭독 알림) */
+  private readonly notice: HTMLDivElement;
+  private noticeTimer = 0;
+  /** 커서가 있는 줄의 종류가 바뀌면 낭독기가 읽어 주는 줄(보이지 않는다) */
+  private readonly lineState: HTMLDivElement;
+  private lastLine: { line: number; kind: LineKind } | null = null;
+  private locked = false;
   private markLine: number | null = null;
   private readonly prefix: string;
   private readonly suffix: string;
@@ -66,7 +77,16 @@ export class Editor {
     this.mark.className = "editor-mark";
     this.mark.setAttribute("aria-hidden", "true");
     this.mark.hidden = true;
-    this.root.append(this.mark, this.gutter, this.back, this.area, this.popup);
+    this.notice = document.createElement("div");
+    this.notice.className = "editor-notice";
+    this.notice.dataset.role = "editor-notice";
+    this.notice.setAttribute("role", "status");
+    this.notice.hidden = true;
+    this.lineState = document.createElement("div");
+    this.lineState.className = "sr-only";
+    this.lineState.dataset.role = "line-state";
+    this.lineState.setAttribute("role", "status");
+    this.root.append(this.mark, this.gutter, this.back, this.area, this.popup, this.notice, this.lineState);
     this.prev = this.area.value;
     // 처음 커서: 고칠 수 있는 첫 줄의 끝
     const first = this.editable[0]?.start ?? 0;
@@ -80,6 +100,8 @@ export class Editor {
     this.area.addEventListener("input", () => this.onInput());
     this.area.addEventListener("keydown", (e) => this.onKey(e));
     this.area.addEventListener("blur", () => this.closePopup());
+    this.area.addEventListener("keyup", () => this.announceLine());
+    this.area.addEventListener("mouseup", () => this.announceLine());
     this.area.addEventListener("scroll", () => {
       this.back.scrollTop = this.area.scrollTop;
       this.back.scrollLeft = this.area.scrollLeft;
@@ -124,6 +146,7 @@ export class Editor {
 
   /** 실행하는 동안 글을 못 고치게 잠근다. */
   setLocked(locked: boolean): void {
+    this.locked = locked;
     this.area.readOnly = locked;
     this.closePopup();
   }
@@ -165,7 +188,8 @@ export class Editor {
         return;
       }
     }
-    // 보이는 범위 밖을 고치는 입력은 무시한다.
+    // 잠긴 줄을 고치는 입력은 무시하고, 말없이 사라지지 않게 알린다.
+    this.say(`잠긴 줄은 고칠 수 없어요. ${describeLines(lineKinds(old, this.editable))}`);
     this.area.value = old;
     const caret = Math.min(this.selHint, old.length);
     this.area.setSelectionRange(caret, caret);
@@ -202,6 +226,29 @@ export class Editor {
     frag.append("\n");
     this.back.replaceChildren(frag);
     this.gutter.textContent = Array.from({ length: v.split("\n").length }, (_, i) => i + 1).join("\n");
+    // 칸 이름이 어느 줄을 고칠 수 있는지 말한다(줄마다 이름을 붙일 수 없어서)
+    this.area.setAttribute("aria-label", `코드 — ${describeLines(lineKinds(v, this.editable))}`);
+  }
+
+  /** 알림을 잠깐 보인다(낭독기도 읽는다). */
+  private say(text: string): void {
+    this.notice.textContent = text;
+    this.notice.hidden = false;
+    window.clearTimeout(this.noticeTimer);
+    this.noticeTimer = window.setTimeout(() => {
+      this.notice.hidden = true;
+    }, 5000);
+  }
+
+  /** 커서가 잠긴 줄에서 고칠 수 있는 줄로(또는 반대로) 건너가면 낭독기에 알린다. */
+  private announceLine(): void {
+    const v = this.area.value;
+    const line = v.slice(0, this.area.selectionStart).split("\n").length;
+    const kind = lineKinds(v, this.editable)[line - 1];
+    if (!kind || (this.lastLine?.kind === kind && this.lastLine.line === line)) return;
+    const kindChanged = this.lastLine?.kind !== kind;
+    this.lastLine = { line, kind };
+    if (kindChanged) this.lineState.textContent = kind === "lock" ? `${line}줄, 잠긴 줄` : `${line}줄, 고칠 수 있는 줄`;
   }
 
   // ── 자동완성 ──────────────────────────────────────────
@@ -260,6 +307,8 @@ export class Editor {
   // ── 키 ────────────────────────────────────────────────
 
   private onKey(e: KeyboardEvent): void {
+    // 읽기 전용(실행 중)에는 입력 사건이 없어서 글자 키를 여기서 알린다.
+    if (this.locked && e.key.length === 1 && !e.ctrlKey && !e.altKey && !e.metaKey) this.say("실행하는 동안에는 코드를 고칠 수 없어요.");
     if (e.key === "Enter" && e.ctrlKey) {
       e.preventDefault();
       this.root.dispatchEvent(
@@ -291,6 +340,12 @@ export class Editor {
         this.closePopup();
         return;
       }
+    }
+    if (e.key === "Escape" && !e.ctrlKey && !e.altKey && !e.metaKey && !e.shiftKey) {
+      // 코드 칸에서 나온다(Tab 은 들여쓰기라 키보드만으로는 칸 밖에 못 닿는다). 단계를 떠나는 건 칸 밖에서 한 번 더 누를 때다.
+      e.preventDefault();
+      this.root.dispatchEvent(new CustomEvent(LEAVE_EVENT, { bubbles: true }));
+      return;
     }
     if (e.key === "Tab" && !e.shiftKey && !e.ctrlKey && !e.altKey) {
       // 마우스 없이도 들여쓰기: Tab 은 공백 네 칸.

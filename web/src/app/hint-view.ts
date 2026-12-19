@@ -1,6 +1,7 @@
 // 힌트 화면: 단계 카드 셋. 연 단계는 내용이, 잠긴 단계는 `H` 한 번 더가 보인다.
 import { el, kbd } from "./dom.ts";
 import type { HintCard } from "./hints.ts";
+import { HINT_KEY_LABEL } from "./keys.ts";
 
 export class HintView {
   readonly root = el("div", "overlay on");
@@ -24,7 +25,7 @@ export class HintView {
           const b = el("button", "btn");
           b.type = "button";
           b.dataset.role = "recall-teacher";
-          b.append("다시 부르기 ", kbd("H"));
+          b.append("다시 부르기 ", kbd(HINT_KEY_LABEL));
           step.append(b);
           this.recallButton = b;
         }
@@ -50,7 +51,7 @@ export class HintView {
           step.append(box);
           this.confirmYes = yes;
           this.confirmNo = no;
-        } else step.append(kbd("H"), " 한 번 더");
+        } else step.append(kbd(HINT_KEY_LABEL), " 한 번 더");
       }
       card.append(step);
     }

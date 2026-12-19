@@ -10,7 +10,11 @@ const same = (n: number) => n; // 편집기 줄 = 전체 줄
 
 test("벽에 막힌 걸음이 있으면 몇 번이고 마지막이 어느 줄인지 알린다", () => {
   const notes = failNotes(failed([turn(3, "move"), turn(4, "blocked"), turn(4, "blocked"), turn(6, "move")]), same);
-  assert.deepEqual(notes, ["벽에 2번 막혔어요 · 마지막으로 막힌 곳은 4번째 줄", "마지막으로 실행한 줄은 6번째 줄이에요"]);
+  assert.deepEqual(notes, [
+    "벽에 2번 막혔어요 · 마지막으로 막힌 곳은 4번째 줄",
+    "막히기 전에 마지막으로 걸어간 곳은 3번째 줄 · 거기서 몇 칸을 걸었는지 보세요",
+    "마지막으로 실행한 줄은 6번째 줄이에요",
+  ]);
 });
 
 test("막힘 없이 끝나면 마지막 실행 줄만 말한다", () => {
@@ -45,4 +49,37 @@ test("탈출하면 알림이 없고, 결과 화면은 알림을 문구 아래에
   const level = { id: "level-001", title: "t", startCode: "", visible: "run", api: [] } as LevelJson;
   const r = buildResult(level, { stars: { escape: "missed", treasure: "missed", code: "missed" }, end: { reason: "failed", turns: 1, message: "출구에 닿기 전에 코드가 끝났다" } }, ["벽에 1번 막혔어요"]);
   assert.deepEqual(r.rows.map((x) => [x.kind, x.text]).slice(0, 2), [["note", "출구에 닿기 전에 코드가 끝났다"], ["note", "벽에 1번 막혔어요"]]);
+});
+
+// 1-9(긴 복도) 모범은 step(10)·왼쪽·step(4)·오른쪽·step(4). 세 번째 줄을 step(3) 으로 쓰면 다섯 번째 줄에서 벽에 막힌다.
+const walk = (line: number, n: number) => Array.from({ length: n }, () => turn(line, "move"));
+const bump = (line: number, n: number) => Array.from({ length: n }, () => turn(line, "blocked"));
+
+test("1-9: 막힌 줄은 막힌 명령의 줄이고, 그 앞에서 마지막으로 걸어간 줄도 알려 준다", () => {
+  const run = [...walk(1, 10), turn(2, "turn"), ...walk(3, 3), turn(4, "turn"), ...bump(5, 4)];
+  const notes = failNotes(failed(run), same);
+  assert.equal(notes[0], "벽에 4번 막혔어요 · 마지막으로 막힌 곳은 5번째 줄");
+  assert.match(notes[1], /3번째 줄/);
+  assert.match(notes[1], /걸어/);
+  assert.ok(!notes.join("").includes("정답"));
+});
+
+test("막힌 줄에서 바로 걸어 온 막힘(같은 줄)에는 앞선 줄 안내를 붙이지 않는다", () => {
+  const notes = failNotes(failed([...walk(3, 2), ...bump(3, 1)]), same);
+  assert.equal(notes.filter((n) => /걸어/.test(n)).length, 0);
+});
+
+test("몬스터와 부딪히면 몬스터라고 말하고 기다리면 지나간다는 실마리만 준다", () => {
+  const run = [...bump(5, 12), turn(8, "move", "collision")];
+  const notes = failNotes(failed(run, "몬스터와 부딪혔다"), same);
+  const monster = notes.find((n) => /몬스터/.test(n));
+  assert.ok(monster, "몬스터 줄이 있다");
+  assert.match(monster, /기다리/);
+  assert.ok(!/벽/.test(monster), "몬스터를 벽이라 부르지 않는다");
+  assert.ok(!/rest|step|turn/.test(monster), "명령을 알려 주지 않는다");
+  assert.ok(notes.some((n) => /벽에 12번/.test(n)), "벽 막힘은 따로 센다");
+});
+
+test("몬스터가 아닌 끝(함정·문)에는 몬스터 줄을 붙이지 않는다", () => {
+  assert.deepEqual(failNotes(failed([turn(2, "move", "collision")], "켜진 함정을 밟았다"), same), []);
 });

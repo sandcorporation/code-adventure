@@ -1,6 +1,7 @@
 // 결과 화면: 별 셋, 빠진 이유 한 줄, 다음 동작(키). 단계 화면 위에 덮인다.
 // 동작(ResultAction)은 목록이다 — 숨은 던전 열림 알림·들어가기(#15)는 notes 와 actions 에 줄을 더해 붙인다.
 import { el, kbd, starRow } from "./dom.ts";
+import { isHintNextKey } from "./keys.ts";
 import type { ResultModel } from "./result.ts";
 
 export interface ResultAction {
@@ -78,6 +79,13 @@ export class ResultView {
 
   /** 맞는 동작이 있으면 실행하고 true. */
   handleKey(e: KeyboardEvent): boolean {
+    // 힌트는 어디서나 Alt+H 로 적혀 있다(여기서는 H 만 눌러도 된다)
+    if (isHintNextKey(e)) {
+      const hint = this.actions.find((a) => a.keys.includes("h"));
+      if (!hint) return false;
+      if (!e.repeat) hint.run();
+      return true;
+    }
     if (e.ctrlKey || e.altKey || e.metaKey) return false;
     const key = e.key.length === 1 ? e.key.toLowerCase() : e.key;
     const hit = this.actions.find((a) => a.keys.includes(key));

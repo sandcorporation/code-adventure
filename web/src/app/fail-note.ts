@@ -26,10 +26,19 @@ export function failNotes(end: FailSource, toLine: (fullLine: number) => number)
   const turns = end.turnList;
   if (turns.length === 0) return ["모험가가 한 번도 움직이지 않았어요 · hero.step() 같은 명령이 실행됐는지 보세요"];
 
-  const blocked = turns.filter((t) => t.changes.some((c) => c.type === "blocked"));
+  // 몬스터에 부딪혀 끝났으면 몬스터라고 말하고 기다려 보게 한다(벽 막힘과는 따로 센다)
+  if (end.message && /몬스터/.test(end.message)) out.push("몬스터가 오가는 길이에요 · 부딪히기 전에 잠깐 기다리면 지나가요");
+  const isBlocked = (t: FailSource["turnList"][number]): boolean => t.changes.some((c) => c.type === "blocked");
+  const blocked = turns.filter(isBlocked);
   if (blocked.length > 0) {
     const last = where(blocked[blocked.length - 1].line);
     out.push(`벽에 ${blocked.length}번 막혔어요${last ? ` · 마지막으로 막힌 곳은 ${last}` : ""}`);
+    // 처음 막히기 전에 마지막으로 걸어간 줄: 막힌 줄은 결과일 뿐이고 몇 칸을 걸었는지가 까닭인 경우가 많다
+    const first = turns.indexOf(blocked[0]);
+    const walked = turns.slice(0, first).reverse().find((t) => t.changes.some((c) => c.type === "move"));
+    if (walked && walked.line !== blocked[0].line && where(walked.line)) {
+      out.push(`막히기 전에 마지막으로 걸어간 곳은 ${where(walked.line)} · 거기서 몇 칸을 걸었는지 보세요`);
+    }
   }
   // 걸린 충돌(몬스터·함정·문)로 끝난 판은 엔진 문구가 까닭을 이미 말한다
   if (end.message && !/코드가 끝났다/.test(end.message)) return out;
