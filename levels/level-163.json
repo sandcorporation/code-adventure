@@ -81,7 +81,10 @@
       "maxLines": 1
     }
   },
-  "startCode": "@Override\npublic void run() {\n    hero.step(110);\n}",
+  "startCode": "@Override\npublic void run() {\n    hero.step(110);\n    // 막혔을 때 할 일은 run() 아래에 onBlocked() 메서드로 더해요\n}",
+  "hints": {
+    "line": "막혔을 때 부르는 onBlocked() 메서드를 이 단계에서는 직접 더해요. run() 의 닫는 괄호 아래, 클래스가 끝나기 전 줄에 9-2 에서 본 모양대로 적어요."
+  },
   "visible": "class",
   "api": [
     "hero.step",

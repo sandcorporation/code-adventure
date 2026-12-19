@@ -26,3 +26,13 @@ for (const [key, word] of FEATURES) {
     assert.ok(first.guide!.includes(word), `${first.id} guide 에 「${word}」가 없다: ${first.guide}`);
   });
 }
+
+// 리뷰 7바퀴(#160): 9-3 은 onBlocked 를 처음 만드는 단계다 — 처음 코드나 힌트 1단계가 무엇을 더하는지 가리키되 정답(turnRight 같은 명령)은 주지 않는다.
+test("9-3: onBlocked 를 더하라고 처음 코드·힌트 1단계가 가리키고, 정답 명령은 주지 않는다", async () => {
+  const { readFileSync } = await import("node:fs");
+  const lv = JSON.parse(readFileSync(new URL("../../levels/level-163.json", import.meta.url), "utf8")) as { startCode: string; hints?: { line?: string; skeleton?: string } };
+  assert.match(lv.hints?.line ?? "", /onBlocked/);
+  assert.match(lv.hints?.line ?? "", /run/);
+  assert.doesNotMatch(`${lv.hints?.line}\n${lv.startCode}`, /turn(Left|Right)|Direction\.(LEFT|RIGHT)/);
+  assert.match(lv.startCode, /onBlocked/, "처음 코드 주석이 어느 메서드를 더하는지 말한다");
+});

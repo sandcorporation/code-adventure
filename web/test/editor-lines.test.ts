@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { buildSource, computeLayout } from "../src/layout.ts";
-import { describeLines, lineKinds } from "../src/editor-lines.ts";
+import { describeLines, droppedNote, lineKinds } from "../src/editor-lines.ts";
 
 function shownOf(visible: "run" | "class" | "file") {
   const full = buildSource("public void run() {\n    hero.step(1);\n}");
@@ -26,4 +26,23 @@ test("줄 설명: 고칠 줄과 잠긴 줄이 번호로 갈린다", () => {
 test("run: 보이는 글 전체가 고칠 수 있다", () => {
   const { text, editable } = shownOf("run");
   assert.ok(lineKinds(text, editable).every((k) => k === "edit"));
+});
+
+// 리뷰 7바퀴(#160): 잠긴 줄 때문에 친 글이 버려졌으면 실행 결과가 그 사실과 고칠 수 있는 줄을 말한다.
+test("버려진 입력이 없으면 아무 말도 하지 않는다", () => {
+  assert.equal(droppedNote(0, ["edit"], true), "");
+});
+
+test("친 글이 하나도 안 들어갔으면 코드가 그대로 실행됐다고 말한다", () => {
+  const note = droppedNote(212, ["lock", "lock", "lock", "edit", "edit", "lock"], true);
+  assert.match(note, /잠긴 줄 때문에 친 글이 들어가지 못했어요/);
+  assert.match(note, /코드가 그대로/);
+  assert.match(note, /고칠 수 있는 줄: 4–5줄/);
+});
+
+test("일부만 막혔으면 그대로 실행됐다고 하지 않고 고칠 줄만 말한다", () => {
+  const note = droppedNote(3, ["lock", "edit", "lock"], false);
+  assert.match(note, /잠긴 줄 때문에 친 글이 들어가지 못했어요/);
+  assert.doesNotMatch(note, /그대로/);
+  assert.match(note, /고칠 수 있는 줄: 2줄/);
 });

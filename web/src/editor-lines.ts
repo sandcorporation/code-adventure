@@ -37,3 +37,12 @@ export function describeLines(kinds: LineKind[]): string {
   const lock = pick("lock");
   return [edit.length ? `고칠 수 있는 줄: ${spans(edit)}` : "", lock.length ? `잠긴 줄: ${spans(lock)}` : ""].filter(Boolean).join(" · ");
 }
+
+/**
+ * 잠긴 줄 때문에 친 글이 버려졌을 때 실행 결과에 붙는 말(#160). 지나가는 알림은 실행 결과와 이어지지 않아서 결과 창이 다시 말한다.
+ * `untouched`: 실행 전까지 들어간 입력이 하나도 없다(코드가 처음 그대로).
+ */
+export function droppedNote(count: number, kinds: LineKind[], untouched: boolean): string {
+  if (count <= 0) return "";
+  return `잠긴 줄 때문에 친 글이 들어가지 못했어요${untouched ? " · 그래서 코드가 그대로 실행됐어요" : ""} · ${describeLines(kinds)}`;
+}
