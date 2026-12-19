@@ -371,6 +371,32 @@ export class Editor {
 
   // ── 키 ────────────────────────────────────────────────
 
+  /**
+   * Home·End(맥은 ⌘←·⌘→)·Shift 를 더한 것은 줄 번호가 붙은 줄(논리 줄)의 처음·끝으로 간다.
+   * 브라우저 기본은 줄바꿈된 긴 줄에서 화면 줄의 처음·끝이라 줄 번호와 어긋난다(#144).
+   */
+  private lineEdgeKey(e: KeyboardEvent): boolean {
+    if (e.altKey) return false;
+    const home = (e.key === "Home" && !e.ctrlKey && !e.metaKey) || (e.key === "ArrowLeft" && e.metaKey && !e.ctrlKey);
+    const end = (e.key === "End" && !e.ctrlKey && !e.metaKey) || (e.key === "ArrowRight" && e.metaKey && !e.ctrlKey);
+    if (!home && !end) return false;
+    e.preventDefault();
+    this.closePopup();
+    const v = this.area.value;
+    const backward = this.area.selectionDirection === "backward";
+    const head = backward ? this.area.selectionStart : this.area.selectionEnd;
+    const anchor = backward ? this.area.selectionEnd : this.area.selectionStart;
+    let target: number;
+    if (home) target = head === 0 ? 0 : v.lastIndexOf("\n", head - 1) + 1;
+    else {
+      const nl = v.indexOf("\n", head);
+      target = nl < 0 ? v.length : nl;
+    }
+    if (!e.shiftKey) this.area.setSelectionRange(target, target);
+    else this.area.setSelectionRange(Math.min(anchor, target), Math.max(anchor, target), target < anchor ? "backward" : "forward");
+    return true;
+  }
+
   private onKey(e: KeyboardEvent): void {
     // 읽기 전용(실행 중)에는 입력 사건이 없어서 글자 키를 여기서 알린다.
     if (this.locked && e.key.length === 1 && !e.ctrlKey && !e.altKey && !e.metaKey) this.say("실행하는 동안에는 코드를 고칠 수 없어요.");
@@ -406,6 +432,7 @@ export class Editor {
         return;
       }
     }
+    if (this.lineEdgeKey(e)) return;
     if (e.key === "Escape" && !e.ctrlKey && !e.altKey && !e.metaKey && !e.shiftKey) {
       // 코드 칸에서 나온다(Tab 은 들여쓰기라 키보드만으로는 칸 밖에 못 닿는다). 단계를 떠나는 건 칸 밖에서 한 번 더 누를 때다.
       e.preventDefault();
