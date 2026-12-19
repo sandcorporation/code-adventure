@@ -104,7 +104,7 @@ location / {
 
 ## 백엔드 설정과 첫 관리자
 
-백엔드는 Spring Boot 하나이고 데이터는 SQLite 파일 하나(`<데이터 폴더>/dungeon.db`)다. 설치본에서는 데이터 폴더를 볼륨으로 건다. 스키마는 Flyway 가 띄울 때마다 알아서 올린다([마이그레이션 폴더](https://github.com/sandcorporation/code-adventure/tree/main/backend/src/main/resources/db/migration)).
+백엔드는 Spring Boot 하나이고 데이터는 SQLite 파일 하나(`<데이터 폴더>/dungeon.db`)다. 설치본에서는 데이터 폴더를 볼륨으로 건다. 스키마는 Flyway 가 띄울 때마다 알아서 올린다.
 
 ## 설정 값
 
@@ -122,7 +122,7 @@ location / {
 | `DUNGEON_ADMIN_RESET` | `true` 면 관리자 비밀번호를 서버에서 다시 정한다(아래 「비밀번호를 잊었을 때」) | 꺼짐 |
 | `DUNGEON_RUNNER` | 기본 실행기. `teavm`(브라우저에서 컴파일·실행) 또는 `server`(백엔드가 별도 JVM 에서 실행, 로그인한 계정만) | `teavm` |
 
-서버는 학생이 낸 코드를 다시 컴파일해 별을 판정하므로([판정 문서](https://github.com/sandcorporation/code-adventure/blob/main/docs/progress.md)) 이미지가 JRE 가 아니라 JDK 다. 동시 판정 수·메모리는 `dungeon.judge.*` 설정(같은 문서)으로 조절하고, 판정은 코드 하나당 자식 JVM 하나(최대 힙 128m)를 잠깐 쓴다. 설치본 compose 는 컨테이너를 비루트·읽기 전용·권한 없음으로 열고 메모리 2g·CPU 2·프로세스 512개로 막는다(`.env` 의 `DUNGEON_MEMORY`·`DUNGEON_CPUS`·`DUNGEON_PIDS` 로 바꾼다. 학생 수가 많아 동시 판정이 밀리면 메모리를 늘린다).
+서버는 학생이 낸 코드를 다시 컴파일해 별을 판정하므로 이미지가 JRE 가 아니라 JDK 다. 동시 판정 수·메모리는 `dungeon.judge.*` 설정으로 조절하고, 판정은 코드 하나당 자식 JVM 하나(최대 힙 128m)를 잠깐 쓴다. 설치본 compose 는 컨테이너를 비루트·읽기 전용·권한 없음으로 열고 메모리 2g·CPU 2·프로세스 512개로 막는다(`.env` 의 `DUNGEON_MEMORY`·`DUNGEON_CPUS`·`DUNGEON_PIDS` 로 바꾼다. 학생 수가 많아 동시 판정이 밀리면 메모리를 늘린다).
 
 ## 첫 관리자 만들기
 
@@ -130,7 +130,7 @@ location / {
 
 1. 처음 띄울 때 `DUNGEON_ADMIN_USERNAME` 과 `DUNGEON_ADMIN_PASSWORD` 를 함께 준다. 백엔드가 학원 하나와 학원 관리자 하나를 만든다(비밀번호는 BCrypt 해시로만 저장한다).
 2. 관리자가 로그인한 뒤에는 이 두 값을 환경에서 지운다. 학원 관리자가 이미 있으면 값이 있어도 아무것도 만들지 않는다(다른 계정을 덮어쓰지 않는다).
-3. 이후 학원·반·강사·학생 계정은 학원 관리자가 관리 화면(`/admin`)에서 만든다(같은 일을 하는 API 는 [계정 문서](https://github.com/sandcorporation/code-adventure/blob/main/docs/accounts.md)).
+3. 이후 학원·반·강사·학생 계정은 학원 관리자가 관리 화면(`/admin`)에서 만든다.
 
 두 값을 모두 비워 두면 관리자 없이 뜨고, 로그에 경고만 남긴다. 하나만 주거나 비밀번호가 8자 미만이면 백엔드가 뜨지 않는다.
 
@@ -148,7 +148,7 @@ docker run -e DUNGEON_DATA_DIR=/data -v dungeon-data:/data \
 
 ## 비밀번호를 잊었을 때
 
-학원 관리자는 다른 계정의 비밀번호를 관리 화면(`/admin`)에서 다시 정할 수 있다(잠금도 풀린다). 강사·관리자 계정은 틀린 비밀번호를 여러 번 보내도 잠기지 않고 시도 사이 간격만 점점 늘어난다(그 사이 온 시도는 429, 최대 2초 — [계정 문서](https://github.com/sandcorporation/code-adventure/blob/main/docs/accounts.md)). 학생 계정은 5번 틀리면 10분 잠기고 관리자가 `/admin` 에서 푼다.
+학원 관리자는 다른 계정의 비밀번호를 관리 화면(`/admin`)에서 다시 정할 수 있다(잠금도 풀린다). 강사·관리자 계정은 틀린 비밀번호를 여러 번 보내도 잠기지 않고 시도 사이 간격만 점점 늘어난다(그 사이 온 시도는 429, 최대 2초). 학생 계정은 5번 틀리면 10분 잠기고 관리자가 `/admin` 에서 푼다.
 
 ### 관리자 비밀번호를 서버에서 다시 정하기
 
