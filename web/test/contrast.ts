@@ -2,6 +2,7 @@
 // 질감 평균색 × 칠한 색(선형) × 빛 → sRGB 로 바꿈 → 안개는 바꾼 값 위에서 섞음 → 벽은 반투명이라 바닥 위에 절반 섞임.
 import { readFileSync } from "node:fs";
 import { inflateSync } from "node:zlib";
+import { inkFor } from "../src/outline.ts";
 
 export type Rgb = [number, number, number];
 
@@ -197,22 +198,25 @@ export function deltaE(a: Rgb, b: Rgb): number {
 // ── 장소 하나·테마 하나의 대비 ─────────────────────────────────
 
 export interface Thresholds {
-  /** 주인공·출구가 바닥과 이만큼의 밝기 비(WCAG 식)는 벌어져야 한다 */
+  /** 주인공·상자·출구가 바닥과 이만큼의 밝기 비(WCAG 식)는 벌어져야 한다(명세 #77: 3:1). 윤곽선이 있으면 윤곽선과 바닥의 비도 센다 */
   objectRatio: number;
-  /** 상자는 밝기가 비슷해도 색(ΔE)이 이만큼 달라야 한다 */
+  /** 보조: 상자는 색(ΔE)도 이만큼 달라야 한다 */
   chestDeltaE: number;
-  /** 길 칸이 벽 칸보다 이만큼 밝아야 한다(밝기 비) */
+  /** 길 칸이 벽 칸보다 이만큼 밝아야 한다(밝기 비, 명세 #77: 2:1) */
   pathOverWall: number;
 }
 
 /** 한도. 장소가 늘어도 같은 값으로 잰다. */
-export const LIMITS: Thresholds = { objectRatio: 1.4, chestDeltaE: 20, pathOverWall: 1.2 };
+export const LIMITS: Thresholds = { objectRatio: 3, chestDeltaE: 20, pathOverWall: 2 };
 
 export interface Measure {
   heroFloor: number;
   exitFloor: number;
+  chestFloor: number;
   chestDeltaE: number;
   pathOverWall: number;
+  /** 윤곽선만의 바닥 대비(윤곽선이 없으면 0) */
+  outlineFloor: number;
 }
 
 export interface ModelColors { floor: Texture; base: Texture; wall: Texture; chest: Texture; exit: Texture; hero: Texture }
@@ -225,6 +229,7 @@ export function loadModelColors(region: { models: { floor: string; wall: string;
 /**
  * 한 장소를 한 테마에서 본 대비. 물건은 길 칸(밝은·어두운 두 바닥색) 위에서 재고, 가장 나쁜 값을 돌려준다.
  * 벽 칸은 반투명 벽이 밑 바닥(`base` 칠, 없으면 길 바닥 `floor` 칠) 위에 절반 섞인 모습이다. `fogDistance` 는 화면에서 가장 먼 물건의 거리.
+ * `outline` 이 true 면 주인공·상자·출구에 윤곽선(src/outline.ts)이 둘러져 있다고 보고, 몸과 윤곽선 가운데 바닥과 더 벌어진 쪽을 센다.
  */
 export function measure(
   region: { light: Light; fog: Fog | null },
@@ -232,6 +237,7 @@ export function measure(
   tex: ModelColors,
   wallOpacity: number,
   fogDistance: number,
+  outline = true,
 ): Measure {
   const fog = region.fog ?? undefined;
   const amount = fogAt(fog, fogDistance);
@@ -241,12 +247,17 @@ export function measure(
   const exit = show(tex.exit, p.acc);
   const chest = show(tex.chest, null);
   const wall = show(tex.wall, p.wall);
-  const out: Measure = { heroFloor: Infinity, exitFloor: Infinity, chestDeltaE: Infinity, pathOverWall: Infinity };
+  // 윤곽선은 빛을 받지 않는 한 색이라 안개만 섞인다
+  const ink = mix(hexRgb(inkFor(p)), fog ? hexRgb(fog.color) : hexRgb(inkFor(p)), amount);
+  const out: Measure = { heroFloor: Infinity, exitFloor: Infinity, chestFloor: Infinity, chestDeltaE: Infinity, pathOverWall: Infinity, outlineFloor: outline ? Infinity : 0 };
   for (const token of ["floor", "floor2"]) {
     const floor = show(tex.floor, p[token]);
     const wallCell = mix(show(tex.base, p.base ?? p[token]), wall, wallOpacity);
-    out.heroFloor = Math.min(out.heroFloor, ratio(hero, floor));
-    out.exitFloor = Math.min(out.exitFloor, ratio(exit, floor));
+    const edge = outline ? ratio(ink, floor) : 0;
+    if (outline) out.outlineFloor = Math.min(out.outlineFloor, edge);
+    out.heroFloor = Math.min(out.heroFloor, Math.max(ratio(hero, floor), edge));
+    out.exitFloor = Math.min(out.exitFloor, Math.max(ratio(exit, floor), edge));
+    out.chestFloor = Math.min(out.chestFloor, Math.max(ratio(chest, floor), edge));
     out.chestDeltaE = Math.min(out.chestDeltaE, deltaE(chest, floor));
     // 길이 벽 칸보다 어두우면 1 아래가 되어 한도에서 걸린다
     const path = (luminance(floor) + 0.05) / (luminance(wallCell) + 0.05);
@@ -260,6 +271,7 @@ export function violations(m: Measure, limits: Thresholds = LIMITS): string[] {
   const out: string[] = [];
   if (m.heroFloor < limits.objectRatio) out.push(`주인공/바닥 ${m.heroFloor.toFixed(2)} < ${limits.objectRatio}`);
   if (m.exitFloor < limits.objectRatio) out.push(`출구/바닥 ${m.exitFloor.toFixed(2)} < ${limits.objectRatio}`);
+  if (m.chestFloor < limits.objectRatio) out.push(`상자/바닥 ${m.chestFloor.toFixed(2)} < ${limits.objectRatio}`);
   if (m.chestDeltaE < limits.chestDeltaE) out.push(`상자-바닥 ΔE ${m.chestDeltaE.toFixed(1)} < ${limits.chestDeltaE}`);
   if (m.pathOverWall < limits.pathOverWall) out.push(`길/벽 ${m.pathOverWall.toFixed(2)} < ${limits.pathOverWall}`);
   return out;

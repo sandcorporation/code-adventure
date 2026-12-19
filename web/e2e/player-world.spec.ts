@@ -2,6 +2,7 @@ import { expect, test } from "@playwright/test";
 import { readFileSync } from "node:fs";
 
 const theme = JSON.parse(readFileSync(new URL("../../theme.json", import.meta.url), "utf8")) as { themes: Record<string, Record<string, string>> };
+const place = (JSON.parse(readFileSync(new URL("../regions.json", import.meta.url), "utf8")) as { regions: { dungeon: { palette?: Record<string, string> } } }).regions.dungeon.palette ?? {};
 
 type Info = { id: string; kind: string; asset: string; source: string; x: number; z: number; action?: string; state?: string; amount?: number };
 type Dungeon = {
@@ -129,7 +130,7 @@ test("에셋 파일이 빠지면 코드 도형으로 대신 그리고 콘솔에 
   expect(warnings.some((w) => w.includes("monster-bat"))).toBe(true);
 });
 
-test("3D 색이 테마 토큰을 따른다: 숲·바다·밤", async ({ page }) => {
+test("3D 색은 장소가 덮어쓴 것 말고는 테마 토큰을 따른다: 숲·바다·밤", async ({ page }) => {
   await page.goto("/?replay=world");
   await page.waitForFunction(() => !!window.dungeon);
   const hex = (v: string) => v.replace("#", "").toLowerCase();
@@ -137,18 +138,18 @@ test("3D 색이 테마 토큰을 따른다: 숲·바다·밤", async ({ page }) 
   for (const key of ["forest", "sea", "night"]) {
     await page.selectOption("#themeSel", key);
     const c = await page.evaluate(() => window.dungeon.stage.colors());
-    const t = theme.themes[key];
+    const t = { ...theme.themes[key], ...place };
     expect(c).toEqual({
       background: hex(t["scene-bg"]),
       floor: hex(t.floor),
       floorAlt: hex(t.floor2),
-      // 벽 칸 밑 바닥: 장소가 팔레트 `base` 를 정하지 않으면(기본 장소) 테마의 바닥 토큰을 따른다.
+      // 벽 칸 밑 바닥: 장소가 팔레트 `base` 를 정하지 않으면 테마의 바닥 토큰을 따른다.
       base: hex(t.base ?? t.floor),
       wall: hex(t.wall),
       exit: hex(t.acc),
       hero: hex(t.hero),
     });
-    seen.add(c.wall);
+    seen.add(`${c.background}${c.hero}${c.exit}`);
   }
   expect(seen.size).toBe(3);
 });

@@ -25,7 +25,8 @@
       "floor": "#c9d6c4",
       "floor2": "#bfcdb9",
       "wall": "#8e9f8a",
-      "hero": "#2f6fd0"
+      "hero": "#2f6fd0",
+      "outline": "#ffffff"
     },
     "sea": {
       "name": "바다",
@@ -51,7 +52,8 @@
       "floor": "#c7d3e3",
       "floor2": "#bccadc",
       "wall": "#8796ad",
-      "hero": "#e0663a"
+      "hero": "#e0663a",
+      "outline": "#ffffff"
     },
     "night": {
       "name": "밤",
@@ -77,7 +79,8 @@
       "floor": "#566071",
       "floor2": "#4d5667",
       "wall": "#15171c",
-      "hero": "#4f86e8"
+      "hero": "#4f86e8",
+      "outline": "#f6f8fc"
     }
   }
 }
