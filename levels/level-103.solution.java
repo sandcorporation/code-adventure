@@ -16,5 +16,7 @@ public class Solution extends Adventure {
         walk();
         hero.turn(Direction.LEFT);
         walk();
+        hero.turn(Direction.LEFT);
+        walk();
     }
 }

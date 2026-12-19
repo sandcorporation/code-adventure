@@ -20,11 +20,11 @@ public class Solution extends Adventure {
 
     @Override
     public void run() {
-        while (hero.getX() < 3) {
+        while (hero.getX() < 6) {
             hero.step();
         }
         dive();
-        while (hero.getX() < 6) {
+        while (hero.getX() < 13) {
             hero.step();
         }
         dive();

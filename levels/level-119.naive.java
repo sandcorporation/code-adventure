@@ -3,8 +3,8 @@ import kr.sandcorp.dungeon.*;
 public class Naive extends Adventure {
     @Override
     public void run() {
-        hero.step(3);
+        hero.step(5);
         hero.rest(2);
-        hero.step(9);
+        hero.step(13);
     }
 }

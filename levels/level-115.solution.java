@@ -20,7 +20,7 @@ public class Solution extends Adventure {
     @Override
     public void run() {
         walk(20);
-        detour(20);
+        detour(3);
         walk(20);
     }
 }

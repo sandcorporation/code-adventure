@@ -3,9 +3,9 @@ import kr.sandcorp.dungeon.*;
 public class Naive extends Adventure {
     @Override
     public void run() {
-        hero.step(4);
-        hero.turn(Direction.LEFT);
-        hero.turn(Direction.LEFT);
-        hero.step(6);
+        hero.step(9);
+        hero.turnLeft();
+        hero.turnLeft();
+        hero.step(18);
     }
 }

@@ -3,51 +3,67 @@
   "id": "level-106",
   "title": "막다른 길 두 곳",
   "map": [
-    "###########",
-    "#S.......E#",
-    "###.##.####",
-    "###.##T####",
-    "###########"
+    "#########################",
+    "#S.................E#####",
+    "#...##.##.###.###...#####",
+    "#...#...#.###.###...#####",
+    "#####...#.##...##########",
+    "#####...####...##########",
+    "############.T.##########",
+    "#########################",
+    "#########################",
+    "#########################",
+    "#########################"
   ],
   "variants": [
     {
       "name": "깊은 막다른 길",
       "map": [
-        "###########",
-        "#S.......E#",
-        "###.##.####",
-        "###.##.####",
-        "###.##T####",
-        "###.#######"
+        "#####################",
+        "#S.................E#",
+        "#...##.######.###...#",
+        "#...##.######.###...#",
+        "######.#####...######",
+        "#####...####...######",
+        "#####...####.T.######",
+        "#####...#############",
+        "#####################"
       ],
-      "turnLimit": 60
+      "turnLimit": 64
     },
     {
       "name": "긴 복도",
       "map": [
-        "##############",
-        "#S.........TE#",
-        "###.##.#######",
-        "###.##.#######"
+        "#######################",
+        "#S...................E#",
+        "#...##.######.#####...#",
+        "#...#...#####.#####...#",
+        "#####...####...########",
+        "#####...####...########",
+        "############.T.########",
+        "#######################"
       ],
-      "turnLimit": 60
+      "turnLimit": 62
     },
     {
       "name": "더 깊은 두 번째 길",
       "map": [
-        "############",
-        "#S........E#",
-        "###.##.#####",
-        "###.##.#####",
-        "###.##.#####",
-        "######.#####",
-        "######T#####"
+        "#####################",
+        "#S.................E#",
+        "#...##.######.###...#",
+        "#...#...#####.###...#",
+        "#####...#####.#######",
+        "#####...#####.#######",
+        "############...######",
+        "############...######",
+        "############.T.######",
+        "#####################"
       ],
-      "turnLimit": 70
+      "turnLimit": 64
     }
   ],
   "heroDir": "E",
-  "turnLimit": 30,
+  "turnLimit": 59,
   "stars": {
     "escape": true,
     "treasure": null,
@@ -57,7 +73,7 @@
       ]
     }
   },
-  "startCode": "void uTurn() {\n    hero.turn(Direction.LEFT);\n    hero.turn(Direction.LEFT);\n}\n\npublic void run() {\n    while (hero.getX() < 3) {\n        hero.step();\n    }\n    hero.turn(Direction.RIGHT);\n    while (hero.canStep()) {\n        hero.step();\n    }\n    uTurn();\n    while (hero.canStep()) {\n        hero.step();\n    }\n    hero.turn(Direction.RIGHT);\n    while (hero.getX() < 6) {\n        hero.step();\n    }\n    hero.turn(Direction.RIGHT);\n    while (hero.canStep()) {\n        hero.step();\n    }\n    uTurn();\n    while (hero.canStep()) {\n        hero.step();\n    }\n    hero.turn(Direction.RIGHT);\n    while (hero.canStep()) {\n        hero.step();\n    }\n}",
+  "startCode": "void uTurn() {\n    hero.turn(Direction.LEFT);\n    hero.turn(Direction.LEFT);\n}\n\npublic void run() {\n    while (hero.getX() < 6) {\n        hero.step();\n    }\n    hero.turn(Direction.RIGHT);\n    while (hero.canStep()) {\n        hero.step();\n    }\n    uTurn();\n    while (hero.canStep()) {\n        hero.step();\n    }\n    hero.turn(Direction.RIGHT);\n    // 두 번째 막다른 길도 같은 일을 한다\n}\n",
   "visible": "method",
   "api": [
     "hero.step",
@@ -89,11 +105,25 @@
     "hero.getTurn",
     "Compass",
     "method",
-    "params"
+    "params",
+    "hero.isDoorOpen",
+    "hero.getShout"
   ],
   "hints": {
     "line": "뒤돌기(두 번 돌기)와, 막다른 길에 들어갔다 나오는 일이 두 군데 나온다. 이름을 붙여 한 번만 쓴다.",
-    "skeleton": "void uTurn() {\n    ▮\n}"
+    "skeleton": "void dive() {\n    ▮\n}"
   },
-  "naiveExpect": { "earns": ["escape"], "misses": ["treasure", "code"], "missedWorlds": ["깊은 막다른 길", "긴 복도", "더 깊은 두 번째 길"], "missedKeys": [] }
+  "naiveExpect": {
+    "earns": [
+      "escape"
+    ],
+    "misses": [
+      "treasure",
+      "code"
+    ],
+    "missedWorlds": [
+      "더 깊은 두 번째 길"
+    ],
+    "missedKeys": []
+  }
 }

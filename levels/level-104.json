@@ -3,32 +3,47 @@
   "id": "level-104",
   "title": "돌아서기 도우미",
   "map": [
-    "#########",
-    "#E.S...T#",
-    "#########"
+    "#########################",
+    "######.######.###########",
+    "#...##.##...#.###...#####",
+    "#E........S........T#####",
+    "#...#####...###.#...#####",
+    "###############.#########",
+    "#########################",
+    "#########################",
+    "#########################",
+    "#########################"
   ],
   "variants": [
     {
       "name": "긴 복도",
       "map": [
-        "##############",
-        "#E...S......T#",
-        "##############"
+        "#########################",
+        "#######.#################",
+        "#...###.###...#######...#",
+        "#E..........S..........T#",
+        "#...#######...####.##...#",
+        "##################.######",
+        "#########################"
       ],
-      "turnLimit": 30
+      "turnLimit": 48
     },
     {
       "name": "보물이 먼 판",
       "map": [
-        "###########",
-        "#E.S.....T#",
-        "###########"
+        "#####################",
+        "#####.###############",
+        "#...#....########...#",
+        "#E.....S...........T#",
+        "#...##...####.###...#",
+        "#############.#######",
+        "#####################"
       ],
-      "turnLimit": 24
+      "turnLimit": 44
     }
   ],
   "heroDir": "E",
-  "turnLimit": 18,
+  "turnLimit": 41,
   "stars": {
     "escape": true,
     "treasure": null,
@@ -38,7 +53,7 @@
       ]
     }
   },
-  "startCode": "void uTurn() {\n    hero.turn(Direction.LEFT);\n}\n\npublic void run() {\n    while (hero.canStep()) {\n        hero.step();\n    }\n    uTurn();\n    while (hero.canStep()) {\n        hero.step();\n    }\n}",
+  "startCode": "void uTurn() {\n    hero.turn(Direction.LEFT);\n}\n\npublic void run() {\n    while (hero.canStep()) {\n        hero.step();\n    }\n    uTurn();\n    while (hero.canStep()) {\n        hero.step();\n    }\n}\n",
   "visible": "method",
   "api": [
     "hero.step",
@@ -70,11 +85,26 @@
     "hero.getTurn",
     "Compass",
     "method",
-    "params"
+    "params",
+    "hero.isDoorOpen",
+    "hero.getShout"
   ],
   "hints": {
     "line": "uTurn 안에서 한 번만 돈다. 뒤돌려면 두 번 돌아야 한다.",
     "skeleton": "void uTurn() {\n    ▮\n    ▮\n}"
   },
-  "naiveExpect": { "earns": ["escape"], "misses": ["treasure", "code"], "missedWorlds": ["긴 복도", "보물이 먼 판"], "missedKeys": [] }
+  "naiveExpect": {
+    "earns": [
+      "escape"
+    ],
+    "misses": [
+      "treasure",
+      "code"
+    ],
+    "missedWorlds": [
+      "긴 복도",
+      "보물이 먼 판"
+    ],
+    "missedKeys": []
+  }
 }
