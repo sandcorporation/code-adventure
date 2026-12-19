@@ -6,6 +6,7 @@ import { placeAt, type Player } from "./player";
 import { DECOR_CELL, placeDecor, placeProps, PROP_BASE, type PropSpec } from "./props";
 import { FLOOR_TRIANGLES, isSoftwareRenderer, pixelRatioFor, WALL_TRIANGLES } from "./render-budget";
 import { regionOf, regionPalette, type Region } from "./regions";
+import { arrowSpot } from "./start-arrow";
 import { onThemeChange, palette, type Palette } from "./theme";
 import type { LevelData } from "./trace";
 import { batchTiles, type TileBatch } from "./tile-batch";
@@ -57,6 +58,7 @@ export class Stage {
   /** 장식 막힘 칸(`P`) 위의 소품. */
   private readonly decorModels: { model: Model; x: number; y: number }[] = [];
   private readonly hero: Mover;
+  private startArrow?: { holder: THREE.Group; fill: THREE.MeshBasicMaterial; edge: THREE.MeshBasicMaterial };
   private readonly monsters: Mover[] = [];
   private readonly fixtures: Fixture[] = [];
   /** 열쇠 모형: 주운 턴의 절반을 넘으면 감춘다. */
@@ -151,6 +153,7 @@ export class Stage {
     this.models.push(this.hero.model);
     this.scene.add(this.hero.model.object);
     this.tracked.hero = this.hero.model;
+    this.addStartArrow();
 
     this.findPickTurn();
     this.offTheme = onThemeChange((p) => this.paint(p));
@@ -265,6 +268,40 @@ export class Stage {
     const p = regionPalette(this.region, theme);
     this.scene.background = new THREE.Color(p["scene-bg"]);
     this.models.forEach((m) => m.paint(p));
+    if (this.startArrow) {
+      this.startArrow.fill.color.set(p.star);
+      this.startArrow.edge.color.set(p.outline);
+    }
+  }
+
+  /** 처음 방향 표시: 출발 칸 앞 바닥에 놓은 납작한 화살표. 첫 걸음을 떼기 전(턴 0)에만 보인다. */
+  private addStartArrow(): void {
+    const spot = arrowSpot(this.level.map, this.player.poseAt(0));
+    const tri = (len: number, half: number) => {
+      const shape = new THREE.Shape();
+      shape.moveTo(0, -half);
+      shape.lineTo(len, 0);
+      shape.lineTo(0, half);
+      shape.closePath();
+      return new THREE.ShapeGeometry(shape);
+    };
+    const fill = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide });
+    const edge = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide });
+    const group = new THREE.Group();
+    const back = new THREE.Mesh(tri(spot.length + 0.12, 0.34), edge);
+    back.position.set(-0.05, 0, 0);
+    const front = new THREE.Mesh(tri(spot.length, 0.24), fill);
+    front.position.set(0, 0, 0.001);
+    group.add(back, front);
+    // 납작하게 눕힌다: 로컬 (x, y) 평면 → 바닥(X, Z) 평면, 로컬 +x 가 앞.
+    group.rotation.x = -Math.PI / 2;
+    const holder = new THREE.Group();
+    holder.add(group);
+    holder.position.set(spot.x, 0.03, spot.z);
+    holder.rotation.y = (-spot.angle * Math.PI) / 180;
+    holder.name = "start-arrow";
+    this.scene.add(holder);
+    this.startArrow = { holder, fill, edge };
   }
 
   /**
@@ -340,6 +377,8 @@ export class Stage {
       placeAt(m.model.object, x, y, m.facing);
       m.model.play(crashed === m.id ? "attack" : moving ? "walk" : "idle");
     }
+
+    if (this.startArrow) this.startArrow.holder.visible = f.a === 0 && f.t === 0;
 
     // 보물
     if (this.treasure) this.treasure.model.object.visible = this.treasureVisible(f.a + f.t);
@@ -438,6 +477,12 @@ export class Stage {
   /** 마지막으로 그린 한 장면의 삼각형·그리기 호출 수(renderer.info). 성능 예산을 잴 때 읽는다. */
   stats(): { triangles: number; calls: number } {
     return { triangles: this.renderer.info.render.triangles, calls: this.renderer.info.render.calls };
+  }
+
+  /** 시험이 읽는 처음 방향 표시. */
+  startMarker(): { x: number; z: number; yaw: number; visible: boolean } | null {
+    const h = this.startArrow?.holder;
+    return h ? { x: h.position.x, z: h.position.z, yaw: h.rotation.y, visible: h.visible } : null;
   }
 
   /** 시험이 읽는 개체 상태. */

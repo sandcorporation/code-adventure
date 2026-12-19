@@ -73,12 +73,12 @@ export function hintCards(level: LevelJson, opened: number, pointed: PointedLine
     if (step === "line") {
       const where = pointed ? `${pointed.line}번째 줄 ${pointed.text}` : "";
       const body = [where, level.hints?.line, ai].filter(Boolean).join("\n") || "실행해 본 뒤에 다시 열면 막힌 줄을 짚어 줘요.";
-      return { step, title: "1 · 막힌 곳", body, locked };
+      return { step, title: "1 · 막힌 곳 보기", body, locked };
     }
     if (step === "skeleton") {
       const code = level.hints?.skeleton;
-      return code ? { step, title: "2 · 뼈대", code, locked } : { step, title: "2 · 뼈대", body: "이 단계는 뼈대가 없어요.", locked };
+      return code ? { step, title: "2 · 답안 모양 — ▮ 는 채울 빈칸", code, locked } : { step, title: "2 · 답안 모양 — ▮ 는 채울 빈칸", body: "이 단계는 뼈대가 없어요.", locked };
     }
-    return { step, title: "3 · 선생님 부르기", body: "선생님에게 알렸어요.", locked };
+    return { step, title: "3 · 선생님 부르기 — 선생님 화면에 손든 표시가 떠요", body: "선생님에게 알렸어요.", locked };
   });
 }

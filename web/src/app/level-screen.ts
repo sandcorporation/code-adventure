@@ -7,7 +7,6 @@
 import { turnNote } from "./turn-note.ts";
 import { Editor, LEAVE_EVENT, RUN_EVENT, type RunDetail } from "../editor.ts";
 import { HINT_KEY_LABEL, isHintNextKey, isHintOpenKey } from "./keys.ts";
-import { readApiTable } from "../api-table.ts";
 import { Player } from "../player.ts";
 import { Stage } from "../stage.ts";
 import { toEditorLine } from "../diagnostics-ko.ts";
@@ -18,12 +17,13 @@ import { chapterOf, CHAPTERS, levelLabel, levelNumber, levelNumberId, type Level
 import { playOnce } from "./play.ts";
 import { previewTrace, toLevelData } from "./preview.ts";
 import { failNotes } from "./fail-note.ts";
+import { apiItems } from "./api-list.ts";
 import { buildResult, goalLines } from "./result.ts";
 import { ResultView, type ResultAction } from "./result-view.ts";
 import { callTeacher, hintCards, pointLine, type PointedLine } from "./hints.ts";
 import { HintView } from "./hint-view.ts";
 import { chapterComplete, hiddenChapterOf, hiddenLevelId, HINT_STEPS, hintState, unlockNews } from "./rules.ts";
-import type { Progress } from "./progress.ts";
+import { starsOf, type Progress } from "./progress.ts";
 import { editorFolded, type Phase } from "./fold.ts";
 import { statusText, transition, type PlayEffect, type PlayEvent } from "./playback.ts";
 import { nextAfter } from "./unlock.ts";
@@ -85,6 +85,8 @@ export class LevelScreen implements Screen {
 
     // 3D 장면
     if (hasMap) this.stage = new Stage(this.view, toLevelData(level), this.player);
+    this.turnChip.setAttribute("role", "group");
+    this.turnChip.setAttribute("aria-label", "턴");
     this.view.append(this.goalsChip(), this.turnChip, this.noteChip, this.scrubChip());
 
     // 오른쪽: 과제 · 파일 · 편집기 · 오류 · 열린 명령 · 실행 줄
@@ -123,9 +125,10 @@ export class LevelScreen implements Screen {
   // ── 조립 ──────────────────────────────────────────────
 
   private goalsChip(): HTMLElement {
-    const chip = el("div", "chip goals");
+    const chip = el("ul", "chip goals");
+    chip.setAttribute("aria-label", "별 목표");
     for (const g of goalLines(this.level)) {
-      const line = el("div", "goal");
+      const line = el("li", "goal");
       line.dataset.star = g.star;
       line.append(el("span", "s", "★"), g.text);
       chip.append(line);
@@ -173,22 +176,21 @@ export class LevelScreen implements Screen {
     return bar;
   }
 
-  /** 이 단계에서 열린 명령. 새로 열린 것은 표시한다. */
+  /** 이 단계에서 열린 명령(목록). 새로 열린 것은 표시한다. 뼈대(`hero.rest(▮)`)와 같은 모양(매개변수까지)으로 보인다. */
   private apisBlock(): HTMLElement {
-    const open = new Set(this.level.api);
-    const fresh = new Set(this.level.newApi ?? []);
-    const seen = new Set<string>();
     const box = el("div", "apis");
-    box.append("쓸 수 있는 명령 ");
-    for (const e of readApiTable()) {
-      if (!open.has(e.id) || seen.has(e.id) || e.free) continue;
-      seen.add(e.id);
-      const name = e.label.split("(")[0];
-      const text = e.owner ? `${e.owner}.${name}${e.label.includes("(") ? "()" : ""}` : e.label;
-      const code = el("code", fresh.has(e.id) ? "new" : "", text);
-      code.dataset.api = e.id;
-      box.append(code, " ");
+    const title = el("span", "apis-title", "쓸 수 있는 명령");
+    title.id = "apis-title";
+    const list = el("ul", "apis-list");
+    list.setAttribute("aria-labelledby", "apis-title");
+    for (const it of apiItems(this.level.api, this.level.newApi ?? [])) {
+      const code = el("code", it.fresh ? "new" : "", it.text);
+      code.dataset.api = it.id;
+      const li = el("li", "");
+      li.append(code);
+      list.append(li);
     }
+    box.append(title, list);
     return box;
   }
 
@@ -426,7 +428,7 @@ export class LevelScreen implements Screen {
       actions.push({ keys: ["r", "Enter"], kbd: "R", label: "다시", primary: true, run: retry });
     }
     this.phase = "result";
-    this.result = new ResultView({ title: `${levelLabel(this.level.id)} · ${this.level.title}`, model, notes, actions });
+    this.result = new ResultView({ title: `${levelLabel(this.level.id)} · ${this.level.title}`, model, best: starsOf(progress, this.level.id), notes, actions });
     this.view.append(this.result.root);
     this.result.focus();
     this.setStatus("");

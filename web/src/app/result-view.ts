@@ -18,6 +18,8 @@ export interface ResultViewOptions {
   /** `1-1 · 첫 걸음` */
   title: string;
   model: ResultModel;
+  /** 이 단계의 최고 기록(이번 실행을 합친 것). 이번 결과와 갈라 보인다 */
+  best?: Record<"escape" | "treasure" | "code", boolean>;
   /** 결과 아래에 덧붙는 알림 줄(열림 소식 등) */
   notes?: string[];
   actions: ResultAction[];
@@ -37,8 +39,19 @@ export class ResultView {
     const card = el("div", "card");
     card.append(el("h3", "", opts.title));
     const big = starRow(opts.model.stars, "bigstars");
-    big.setAttribute("aria-label", `별 ${opts.model.earned}개`);
-    card.append(big);
+    big.setAttribute("aria-label", `이번 결과 별 ${opts.model.earned}개`);
+    const now = el("div", "this-run");
+    now.dataset.role = "this-run";
+    now.append(el("span", "tag", "이번"), big);
+    card.append(now);
+    if (opts.best) {
+      const rec = el("div", "best-run");
+      rec.dataset.role = "best-run";
+      const stars = starRow(opts.best, "beststars");
+      stars.setAttribute("aria-label", `최고 기록 ${stars.getAttribute("aria-label")}`);
+      rec.append(el("span", "tag", "최고 기록"), stars);
+      card.append(rec);
+    }
 
     const rows = el("div", "rows");
     for (const r of opts.model.rows) {
