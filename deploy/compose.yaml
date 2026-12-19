@@ -28,6 +28,9 @@ services:
       DUNGEON_ACADEMY_NAME: ${DUNGEON_ACADEMY_NAME:-}
       # 복구: true 이면 DUNGEON_ADMIN_USERNAME 관리자의 비밀번호를 DUNGEON_ADMIN_PASSWORD 로 다시 정하고 잠금을 푼다. 쓰고 나면 지운다.
       DUNGEON_ADMIN_RESET: ${DUNGEON_ADMIN_RESET:-}
+      # TLS 리버스 프록시 뒤에서 쓸 때(docs/install.md 「TLS」): true 이면 쿠키에 Secure 를 걸고 프록시가 보낸 X-Forwarded-* 를 믿는다.
+      SERVER_SERVLET_SESSION_COOKIE_SECURE: ${DUNGEON_TLS_PROXY:-false}
+      SERVER_FORWARD_HEADERS_STRATEGY: ${DUNGEON_TLS_PROXY:+framework}
       # 기본 실행기: teavm(브라우저에서 컴파일·실행, 기본) 또는 server(백엔드가 별도 JVM 에서 실행, 로그인한 계정만)
       DUNGEON_RUNNER: ${DUNGEON_RUNNER:-teavm}
       BRAND_CONTACT_EMAIL: ${BRAND_CONTACT_EMAIL:-}

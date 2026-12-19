@@ -1,6 +1,7 @@
 # Turn-based dungeon game for learning Java (working title)
 
-개발 규칙은 `CLAUDE.md`, 형식은 `docs/` 를 본다.
+- 학원 서버에 설치: 릴리스(<https://github.com/sandcorporation/code-adventure/releases>)의 설치 묶음 `dungeon-install-<버전>.zip` 을 풀고 `docs/install.md`(묶음 안에는 `INSTALL.md`)를 따른다.
+- 개발 규칙은 `CLAUDE.md`, 형식은 `docs/` 를 본다.
 
 ## 개발 길잡이
 

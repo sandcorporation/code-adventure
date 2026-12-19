@@ -52,6 +52,32 @@ docker compose up -d
 
 설치 묶음에는 제3자 구성 요소 목록(`THIRD-PARTY-LICENSES.md`), 라이선스 전문(`licenses/`), javac 고지(`javac-notice.md`), 소스 제공 안내(`SOURCE-OFFER.md`), javac 본체(OpenJDK)와 teavm-javac 소스(`source/`)가 함께 든다.
 
+### TLS(HTTPS)
+
+학원 밖에서도 접속하게 하거나 로그인 정보가 학원 망을 지나가는 것이 마음에 걸리면 HTTPS 로 연다. 앱은 TLS 를 직접 하지 않는다 — 앞에 리버스 프록시(Caddy·nginx 등)를 두고 인증서는 프록시가 맡는다.
+
+1. `.env` 에 `DUNGEON_TLS_PROXY=true` 를 두고 `docker compose up -d`. 로그인 쿠키(세션·XSRF)에 `Secure` 가 걸리고, 앱이 프록시가 보내는 `X-Forwarded-Proto`·`X-Forwarded-Host` 를 믿는다. **HTTPS 로만 접속할 때 켠다** — `Secure` 쿠키는 평문 HTTP 로 여는 주소에서는 저장되지 않아 로그인이 되지 않는다.
+2. 프록시가 `127.0.0.1:8080`(`DUNGEON_PORT`)으로 넘기게 한다. 서버 방화벽에서 8080 은 프록시 쪽에서만 열리게 막는다(그렇지 않으면 평문 주소로도 들어온다).
+
+```
+# Caddy (Caddyfile) — 인증서와 X-Forwarded-* 는 Caddy 가 알아서 한다
+dungeon.example.org {
+    reverse_proxy 127.0.0.1:8080
+}
+```
+
+```
+# nginx (server 블록 안; 인증서 줄은 생략)
+location / {
+    proxy_pass http://127.0.0.1:8080;
+    proxy_set_header Host $host;
+    proxy_set_header X-Forwarded-Proto $scheme;
+    proxy_set_header X-Forwarded-Host $host;
+}
+```
+
+켠 뒤에는 브라우저 개발자 도구(저장소 → 쿠키)에서 `JSESSIONID`·`XSRF-TOKEN` 에 `Secure` 가 붙었는지 본다.
+
 ## 서버 준비: 바깥 통신 차단은 서버 방화벽에서
 
 판정 컨테이너의 바깥 통신 차단은 compose 로 하지 않는다. 컨테이너를 `internal` 네트워크에 두면 게시한 포트(`DUNGEON_PORT`)가 열리지 않아서다. 판정 JVM 의 보안 관리자가 소켓·이름 풀이를 막지만, 컨테이너 자체의 바깥 방향 통신까지 닫으려면 학원 서버의 방화벽에서 막아야 한다.
@@ -75,7 +101,9 @@ docker compose up -d
 | `DUNGEON_ADMIN_USERNAME` | 첫 학원 관리자 아이디(영문·숫자·`._-`, 3~40자) | **없음** |
 | `DUNGEON_ADMIN_PASSWORD` | 첫 학원 관리자 비밀번호(8자 이상, 72바이트 이하) | **없음** |
 | `DUNGEON_ADMIN_DISPLAY_NAME` | 관리자에게 보일 이름 | 아이디 |
-| `DUNGEON_ACADEMY_NAME` | 첫 학원 이름 | `학원` |
+| `DUNGEON_ACADEMY_NAME` | 첫 학원 이름. 처음 띄울 때만 적용된다 | `학원` |
+| `DUNGEON_TLS_PROXY` | `true` 면 쿠키에 `Secure`, 프록시의 `X-Forwarded-*` 를 믿는다(위 「TLS」) | 꺼짐 |
+| `DUNGEON_ADMIN_RESET` | `true` 면 관리자 비밀번호를 서버에서 다시 정한다(아래 「비밀번호를 잊었을 때」) | 꺼짐 |
 | `DUNGEON_RUNNER` | 기본 실행기. `teavm`(브라우저에서 컴파일·실행) 또는 `server`(백엔드가 별도 JVM 에서 실행, 로그인한 계정만) | `teavm` |
 
 서버는 학생이 낸 코드를 다시 컴파일해 별을 판정하므로(`docs/progress.md`) 이미지가 JRE 가 아니라 JDK 다. 동시 판정 수·메모리는 `dungeon.judge.*` 설정(같은 문서)으로 조절하고, 판정은 코드 하나당 자식 JVM 하나(최대 힙 128m)를 잠깐 쓴다. 설치본 compose 는 컨테이너를 비루트·읽기 전용·권한 없음으로 열고 메모리 2g·CPU 2·프로세스 512개로 막는다(`.env` 의 `DUNGEON_MEMORY`·`DUNGEON_CPUS`·`DUNGEON_PIDS` 로 바꾼다. 학생 수가 많아 동시 판정이 밀리면 메모리를 늘린다).

@@ -2,6 +2,7 @@
 import type { Account } from "../admin/api.ts";
 import { applyTheme, currentTheme, nextTheme, themeKeys, themeName } from "../theme.ts";
 import type { Runner } from "../runner/types.ts";
+import { showsAdminLink } from "./admin-link.ts";
 import { el, isTyping } from "./dom.ts";
 import { offHintProvider, type HintProvider } from "./hints.ts";
 import type { ClassPort } from "./class-progress.ts";
@@ -129,6 +130,12 @@ export class App implements AppContext {
         mine.dataset.role = "class-link";
         mine.onclick = () => this.go({ name: "class" });
         this.who.append(mine);
+      }
+      if (showsAdminLink(this.me.role)) {
+        const admin = el("a", "btn", "관리");
+        admin.href = "/admin";
+        admin.dataset.role = "admin-link";
+        this.who.append(admin);
       }
       const out = el("button", "btn", "로그아웃");
       out.type = "button";
