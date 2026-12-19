@@ -88,41 +88,33 @@ test("몬스터가 아닌 끝(함정·문)에는 몬스터 줄을 붙이지 않�
 // 보스방 실패(#138): 문·함정·몬스터로 끝난 판은 그 일이 난 줄과 몇 턴 일찍/늦게였는지 실마리를 준다(정답 명령은 주지 않는다).
 const at = (x: number, y: number) => ({ x, y });
 const step = (n: number, line: number, hero: { x: number; y: number }, ...extra: object[]) => ({ n, line, hero: { ...hero, dir: "E" }, changes: [{ type: "move", from: hero, to: hero }, ...extra] });
+const rest = (n: number, line: number, hero: { x: number; y: number }) => ({ n, line, action: "rest", hero: { ...hero, dir: "E" }, changes: [] as object[] });
 const crash = (id: string, to: { x: number; y: number }) => ({ type: "collision", id, to });
 
-test("문에 끼면 그 줄과 몇 턴 일찍/늦게였는지를 말한다", () => {
-  // 문: 열림 4 · 닫힘 2 · phase 0 → 턴 4·10·16 에 열림→닫힘. 10턴째에 칸에 들어서면 9턴째는 열려 있었다(1턴 일찍), 13턴째부터 다시 연속으로 열려 있다(3턴 늦게)
+// 일찍/늦게 값은 기록을 다시 돌려 맞을 때만 말한다(지도가 없거나 기록이 규칙과 안 맞으면 줄과 까닭만). 실제 Trace 로 값까지 보는 시험은 boss-fail-notes.test.ts.
+test("문에 끼면 그 줄을 말한다(지도 없이 다시 돌릴 수 없으면 때는 말하지 않는다)", () => {
   const world = { doors: [{ x: 6, y: 5, open: 4, closed: 2 }] };
-  const run = [step(8, 3, at(5, 5)), step(9, 3, at(5, 5)), step(10, 7, at(6, 5), crash("d1", at(6, 5)))];
+  const run = [rest(8, 3, at(5, 5)), rest(9, 3, at(5, 5)), step(10, 7, at(6, 5), crash("d1", at(6, 5)))];
   const notes = failNotes(failed(run, "닫히는 문에 끼었다"), same, world);
   const note = notes.find((n) => /문/.test(n));
   assert.ok(note, `문 줄: ${notes.join(" / ")}`);
-  assert.match(note, /7번째 줄/);
-  assert.match(note, /1턴 일찍/);
-  assert.match(note, /3턴 늦게/);
+  assert.match(note, /^7번째 줄 · 문이 닫히는 순간 문 칸에 서 있었어요/);
+  assert.ok(!/일찍|늦게/.test(note), "다시 돌릴 수 없으면 값을 지어내지 않는다");
   assert.ok(!/rest|step\(|turn\(/.test(notes.join("")), "명령을 알려 주지 않는다");
 });
 
-test("켜진 함정을 밟으면 그 줄과 몇 턴 일찍/늦게였는지를 말한다", () => {
+test("켜진 함정을 밟으면 그 줄을 말한다", () => {
   const world = { traps: [{ x: 4, y: 2, on: 1, off: 2 }] };
-  const run = [step(2, 4, at(3, 2)), step(3, 5, at(4, 2), crash("t1", at(4, 2)))];
-  const notes = failNotes(failed(run, "켜진 함정을 밟았다"), same, world);
-  const note = notes.find((n) => /함정/.test(n));
-  assert.ok(note, `함정 줄: ${notes.join(" / ")}`);
-  assert.match(note, /5번째 줄/);
-  assert.match(note, /1턴 일찍/);
-  assert.match(note, /1턴 늦게/);
+  const run = [rest(1, 3, at(3, 2)), rest(2, 4, at(3, 2)), step(3, 5, at(4, 2), crash("t1", at(4, 2)))];
+  const note = failNotes(failed(run, "켜진 함정을 밟았다"), same, world).find((n) => /함정/.test(n));
+  assert.match(note ?? "", /^5번째 줄 · 함정이 켜지는 순간 함정 칸에 서 있었어요/);
 });
 
-test("몬스터와 부딪히면 그 줄과 몇 턴 일찍/늦게 닿으면 비켜 가는지를 말한다", () => {
-  // 순찰 길이 네 칸이면 몬스터 위치는 0:(2,1) 1:(3,1) 2:(4,1) 3:(5,1) 4:(4,1) 5:(3,1) 6:(2,1) … 5턴째에 (3,1) 에서 만난다
+test("몬스터와 부딪히면 그 줄을 말한다", () => {
   const world = { monsters: [{ path: [[2, 1], [3, 1], [4, 1], [5, 1]] as [number, number][] }] };
-  const run = [step(4, 2, at(2, 1)), step(5, 3, at(3, 1), crash("m1", at(3, 1)))];
-  const notes = failNotes(failed(run, "몬스터와 부딪혔다"), same, world);
-  const note = notes.find((n) => /3번째 줄/.test(n) && /턴/.test(n));
-  assert.ok(note, `몬스터 줄: ${notes.join(" / ")}`);
-  assert.match(note, /1턴 일찍/);
-  assert.match(note, /3턴 늦게/);
+  const run = [rest(3, 2, at(2, 1)), rest(4, 2, at(2, 1)), step(5, 3, at(3, 1), crash("m1", at(3, 1)))];
+  const note = failNotes(failed(run, "몬스터와 부딪혔다"), same, world).find((n) => /3번째 줄/.test(n));
+  assert.match(note ?? "", /^3번째 줄 · 몬스터와 마주친 줄이에요/);
 });
 
 test("세계 정보가 없어도 충돌 줄은 말한다", () => {

@@ -10,9 +10,10 @@ const star3 = { escape: true, treasure: true, code: true };
 const area = (page: Page) => page.locator(".editor-area");
 
 /** 그 층의 1~19단계를 모두 3별로 해 보스방을 연다. */
-async function openBoss(page: Page, chapter: number): Promise<string> {
+async function openBoss(page: Page, chapter: number, bossFails = 0): Promise<string> {
   const levels: Record<string, unknown> = {};
   for (let i = 1; i < 20; i++) levels[`level-${String((chapter - 1) * 20 + i).padStart(3, "0")}`] = { stars: star3, tries: 1, fails: 0, hints: 0 };
+  if (bossFails > 0) levels[`level-${String(chapter * 20).padStart(3, "0")}`] = { stars: {}, tries: bossFails, fails: bossFails, hints: 0 };
   await page.addInitScript(([k, v]) => localStorage.setItem(k as string, JSON.stringify({ levels: v })), [KEY, levels] as const);
   const id = `level-${String(chapter * 20).padStart(3, "0")}`;
   await page.setViewportSize({ width: 1366, height: 768 });
@@ -73,3 +74,43 @@ for (const [rest, note, shot] of [[3, /문이 닫히는 순간/, "5-20-door"], [
     await expectSpotUncovered(page);
   });
 }
+
+// ── 1-20 초5 학생이 쓸 법한 틀린 코드(#142): 실마리가 실제로 멈춘 곳과 고친 효과를 바르게 짚는다 ─────────────
+const toDoor = "    hero.step(4);\n    hero.turnRight();\n    hero.step(4);\n    hero.turnLeft();\n";
+
+test("1-20: 모퉁이 한 칸 앞에서 멈춰 벽을 밀면 처음 막힌 줄(5번째)을 짚고 힌트도 같은 줄을 보여 준다", async ({ page }) => {
+  mkdirSync(SHOTS, { recursive: true });
+  await openBoss(page, 1, 3);
+  await runCode(page, "    hero.step(4);\n    hero.turnRight();\n    hero.step(3);\n    hero.turnLeft();\n    hero.step();\n    hero.step();\n    hero.step();");
+  const card = page.locator("[data-screen=result]");
+  await expect(card).toContainText("벽에 3번 막혔어요 · 마지막으로 막힌 곳은 5번째 줄");
+  await expect(card).not.toContainText("7번째 줄 ·");
+  await expect(card).toContainText("막히기 전에 마지막으로 걸어간 곳은 3번째 줄");
+  await page.screenshot({ path: `${SHOTS}/1-20-fail-corner.png` });
+  await page.keyboard.press("Alt+h");
+  await expect(page.locator("[data-screen=hint]")).toContainText("5번째 줄");
+});
+
+// rest 값마다 새 화면에서 돌려 문장을 모은다(같은 화면에 다시 들어가면 해시만 같아 다시 열리지 않는다)
+const said = new Map<number, string>();
+for (const rest of [1, 2, 5]) {
+  test(`1-20: 앞 문에 막히고 rest(${rest}) 를 쓰면 그 값에 맞는 문장이 나온다`, async ({ page }) => {
+    mkdirSync(SHOTS, { recursive: true });
+    await openBoss(page, 1);
+    await runCode(page, `${toDoor}    hero.rest(${rest});\n    hero.step(10);`);
+    said.set(rest, (await page.locator("[data-screen=result] .card").innerText()).replace(/\s+/g, " "));
+    await page.screenshot({ path: `${SHOTS}/1-20-fail-rest${rest}.png` });
+    await expect(page.locator("[data-screen=result]")).not.toContainText(/벽에 \d+번 막혔어요/);
+    if (rest === 1) expect(said.get(1)).toMatch(/그 전에 닫힌 문에 1번 막히기도 했어요/);
+  });
+}
+
+test("1-20: 문 칸 위에서 쉬다 끼면 「일찍 닿으면」이 아니라 머문 시간을 말한다", async ({ page }) => {
+  mkdirSync(SHOTS, { recursive: true });
+  await openBoss(page, 1);
+  await runCode(page, `${toDoor}    hero.rest(2);\n    hero.step();\n    hero.rest(3);\n    hero.step(10);`);
+  const card = page.locator("[data-screen=result]");
+  await page.screenshot({ path: `${SHOTS}/1-20-fail-door-rest.png` });
+  await expect(card).toContainText("문 칸 위에서 쉬다가 닿은 지 3턴째에 문이 닫혔어요 · 2턴까지만 더 머물면 지나가요");
+  await expect(card).not.toContainText("일찍 닿");
+});
