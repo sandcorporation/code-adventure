@@ -22,7 +22,7 @@ import { buildResult, goalLines } from "./result.ts";
 import { ResultView, type ResultAction } from "./result-view.ts";
 import { callTeacher, hintCards, pointLine, type PointedLine } from "./hints.ts";
 import { HintView } from "./hint-view.ts";
-import { chapterComplete, hiddenChapterOf, hiddenLevelId, HINT_STEPS, hintState, unlockNews } from "./rules.ts";
+import { chapterComplete, hiddenChapterOf, hiddenLevelId, HINT_STEPS, hintLockedText, hintState, unlockNews } from "./rules.ts";
 import { starsOf, type Progress } from "./progress.ts";
 import { editorFolded, type Phase } from "./fold.ts";
 import { statusText, transition, type PlayEffect, type PlayEvent } from "./playback.ts";
@@ -221,8 +221,9 @@ export class LevelScreen implements Screen {
 
   private runBar(): HTMLElement {
     const bar = el("div", "runbar");
-    bar.append(keyHint(["Tab"], "자동완성"), keyHint(["F10"], "한 턴"), keyHint(["F9"], "되감기"), this.escHint);
-    bar.append(el("div", "grow"));
+    const keys = el("div", "keys");
+    keys.append(keyHint(["Tab"], "자동완성"), keyHint(["F10"], "한 턴"), keyHint(["F9"], "되감기"), this.escHint);
+    bar.append(keys);
     this.hintButton.type = "button";
     this.hintButton.dataset.role = "open-hint";
     this.hintButton.append("힌트 ", el("kbd", "", HINT_KEY_LABEL));
@@ -238,6 +239,16 @@ export class LevelScreen implements Screen {
       this.syncEscHint(this.editor.root.contains(e.target as Node));
       // 결과 창이 떠 있는 동안에는 초점이 창 밖(코드 칸 등)으로 나가지 않는다
       if (this.phase === "result" && this.result && !this.result.root.contains(e.target as Node)) this.result.focus();
+      if (this.phase === "hint" && this.hint && !this.hint.root.contains(e.target as Node)) this.hint.focus();
+    });
+    // 창 밖 빈 곳을 눌러 초점이 BODY 로 떨어져도 결과·힌트 창이 떠 있으면 창으로 되돌린다
+    this.root.addEventListener("focusout", (e) => {
+      if (e.relatedTarget) return;
+      setTimeout(() => {
+        if (this.disposed || (document.activeElement && document.activeElement !== document.body)) return;
+        if (this.phase === "result") this.result?.focus();
+        else if (this.phase === "hint") this.hint?.focus();
+      });
     });
     this.runButton.type = "button";
     this.runButton.append("실행 ", el("kbd", "", "Ctrl"), "+", el("kbd", "", "Enter"));
@@ -469,8 +480,10 @@ export class LevelScreen implements Screen {
     const dungeon = chapter !== null && hiddenChapterOf(n ?? 0) === null && chapterComplete(this.ctx.catalog, progress, chapter) ? this.ctx.catalog.get(hiddenLevelId(chapter)) : undefined;
     for (const c of news.badges) notes.push(`${CHAPTERS[c - 1].name} 완주 배지를 받았어요${c === chapter && dungeon ? " · 숨은 던전이 열렸어요" : ""}`);
     if (dungeon) actions.push({ keys: ["d"], kbd: "D", label: "숨은 던전", run: () => this.ctx.go({ name: "level", id: dungeon.id }) });
-    if (!model.escaped && hintState(progress, this.level.id).available) {
-      actions.push({ keys: ["h"], kbd: HINT_KEY_LABEL, label: "힌트", run: () => { retry(); this.openHint(); } });
+    if (!model.escaped) {
+      const hs = hintState(progress, this.level.id);
+      if (hs.available) actions.push({ keys: ["h"], kbd: HINT_KEY_LABEL, label: "힌트", run: () => { retry(); this.openHint(); } });
+      else notes.push(hintLockedText(hs.fails));
     }
     if (next) {
       actions.push({ keys: ["r"], kbd: "R", label: "다시", run: retry });
@@ -555,7 +568,12 @@ export class LevelScreen implements Screen {
       return;
     }
     if (this.phase === "hint") {
-      if (this.confirmingTeacher && (e.key === "Escape" || e.key === "Enter")) {
+      if (e.key === "Tab" && !e.ctrlKey && !e.altKey && !e.metaKey) {
+        e.preventDefault();
+        this.hint?.trapTab(e);
+      } else if (e.key === "Enter" && document.activeElement instanceof HTMLButtonElement && this.hint?.root.contains(document.activeElement)) {
+        // 단추에 초점이 있으면 Enter 는 그 단추가 받는다(다시 부르기·부르기·아직 아니에요·닫기)
+      } else if (this.confirmingTeacher && (e.key === "Escape" || e.key === "Enter")) {
         e.preventDefault();
         if (e.key === "Enter") void this.revealNext();
         else this.cancelTeacher();
@@ -578,7 +596,9 @@ export class LevelScreen implements Screen {
     }
     if (isHintOpenKey(e) && this.phase === "idle") {
       e.preventDefault();
-      this.openHint();
+      const hs = hintState(this.ctx.progress(), this.level.id);
+      if (hs.available) this.openHint();
+      else this.setStatus(hintLockedText(hs.fails));
       return;
     }
     if (e.key === "Escape" && !e.ctrlKey && !e.altKey && !e.metaKey) {

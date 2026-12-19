@@ -151,6 +151,11 @@ export interface HintState {
   next: HintStep | null;
 }
 
+/** 힌트가 아직 안 열렸을 때 화면이 말하는 까닭. */
+export function hintLockedText(fails: number): string {
+  return `힌트는 ${Math.max(1, HINT_AFTER_FAILS - fails)}번 더 틀리면 열려요`;
+}
+
 export function hintState(p: Progress, id: string): HintState {
   const fails = p.levels[id]?.fails ?? 0;
   const opened = Math.min(HINT_STEPS.length, p.levels[id]?.hints ?? 0);
