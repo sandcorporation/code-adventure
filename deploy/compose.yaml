@@ -1,3 +1,7 @@
+# 프로젝트 이름과 데이터 볼륨 이름을 폴더와 무관하게 고정한다. 새 묶음을 다른 이름의 폴더에 풀어 갱신해도 같은 볼륨을 쓴다
+# (이름이 폴더를 따라가면 새 빈 볼륨이 생겨 진도·계정이 안 보인다). 한 서버에 둘을 띄우거나 옛 볼륨을 이어 받을 때만 .env 로 바꾼다(docs/install.md 「갱신」).
+name: ${DUNGEON_PROJECT:-dungeon}
+
 services:
   dungeon:
     image: ${DUNGEON_IMAGE:-ghcr.io/sandcorporation/dungeon:latest}
@@ -45,3 +49,4 @@ services:
 
 volumes:
   dungeon-data:
+    name: ${DUNGEON_VOLUME:-dungeon-data}

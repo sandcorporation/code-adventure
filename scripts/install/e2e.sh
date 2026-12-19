@@ -2,7 +2,8 @@
 # 설치본 길 시험: 설치 묶음을 만들고, 그 묶음만으로(저장소 소스 없이) Docker 로 띄워 브라우저로 끝까지 누른다.
 # 사용: scripts/install/e2e.sh [이미지 이름 [버전]]      기본: dungeon-install-e2e 0.0.0-e2e
 # 이미지 <이름>:<버전> 이 없으면 Dockerfile 로 지금 만든다(CI 는 미리 만들어 둔다).
-# 환경 변수: INSTALL_PROJECT(compose 프로젝트 이름, 기본 dungeon-install-e2e) · SHOTS_DIR(단계 사진 폴더, 기본 web/test-results/install-shots)
+# 환경 변수: INSTALL_PROJECT(compose 프로젝트 이름·볼륨 이름의 바탕, 기본 dungeon-install-e2e. 묶음의 .env 로 넘긴다 — compose 에 -p 를 주지 않는다,
+#            폴더 이름이 바뀌어도 진도가 이어지는지(갱신 단계)를 묶음이 정한 이름으로 보려고) · SHOTS_DIR(단계 사진 폴더, 기본 web/test-results/install-shots)
 # 끝나면(실패해도) 스택을 지운다(down -v). 먼저 `./gradlew runtimeDeps`(제3자 목록의 입력)를 돌려 둔다.
 set -euo pipefail
 
@@ -34,9 +35,11 @@ dir="$work/install/dungeon-install-v$version"
 # 대응 소스가 실제로 들었는지 풀어서 본다(javac 본체 com/sun/tools/javac 소스, 판 대조).
 node "$root/scripts/install/check-bundle.mjs" "$dir"
 cp "$dir/env.example" "$dir/.env"
+# 학원 서버가 아닌 개발 PC 에서 도는 시험이라 진짜 설치(프로젝트 dungeon · 볼륨 dungeon-data)와 겹치지 않게 이름만 시험용으로 바꾼다.
+printf 'DUNGEON_PROJECT=%s\nDUNGEON_VOLUME=%s-data\n' "$project" "$project" >> "$dir/.env"
 sed -i.bak "s/^DUNGEON_ADMIN_PASSWORD=.*/DUNGEON_ADMIN_PASSWORD=$password/; s/^# DUNGEON_PORT=.*/DUNGEON_PORT=$port/; s/^BRAND_CONTACT_EMAIL=.*/BRAND_CONTACT_EMAIL=e2e-owner@example.invalid/" "$dir/.env"
 
-compose=(docker compose -p "$project" --project-directory "$dir" -f "$dir/compose.yaml")
+compose=(docker compose --project-directory "$dir" -f "$dir/compose.yaml")
 "${compose[@]}" up -d --wait --wait-timeout 180
 
 cd "$root/web"
@@ -48,7 +51,7 @@ echo "단계 사진: $SHOTS_DIR"
 
 # 백업·되살리기: 진도를 쓰고(WAL 에 있다) → backup.sh → 더 쓰고 → down -v 로 데이터를 지운 새 서버에 restore.sh
 # → 진도가 백업 시점과 같고 관리자·학생 로그인이 된다. 묶음의 두 스크립트를 그대로 쓴다.
-export RESTORE_STATE="$work/restore-state.json" COMPOSE_PROJECT_NAME="$project"
+export RESTORE_STATE="$work/restore-state.json"
 restore_step() { INSTALL_STEP="$1" npm run e2e:install:restore; }
 restore_step before
 "$dir/backup.sh" "$work/backup.db"
@@ -57,3 +60,39 @@ restore_step after-backup
 "${compose[@]}" down -v
 "$dir/restore.sh" "$work/backup.db"
 restore_step verify
+
+# 갱신(docs/install.md 「갱신」): 옛 스택을 내리고(볼륨은 그대로, -v 없이) 같은 묶음을 **다른 이름의 폴더**에 새로 풀어 .env 만 복사한 뒤 올린다.
+# compose 프로젝트·볼륨 이름이 폴더를 따라가면 새 빈 볼륨이 생겨 진도·계정이 안 보인다 — 진도(되살린 뒤 한 번 더 낸 것까지)와 관리자 로그인이 남아야 한다.
+"${compose[@]}" down
+mkdir "$work/upgrade"
+(cd "$work/upgrade" && unzip -q "$work/out/dungeon-install-v$version.zip" && mv "dungeon-install-v$version" newer-folder)
+newdir="$work/upgrade/newer-folder"
+cp "$dir/.env" "$newdir/.env"
+compose=(docker compose --project-directory "$newdir" -f "$newdir/compose.yaml")
+"${compose[@]}" up -d --wait --wait-timeout 180
+restore_step upgraded
+
+# 되살리기가 돌아갈 사본을 온전히 남긴다: 서버가 체크포인트 없이 죽었을 때(kill) 마지막 진도는 dungeon.db-wal 에만 있다.
+# 그 상태에서 되살려도 볼륨 안 dungeon.db.before-restore-<시각> 에 그 진도가 있어야 하고, 두 번 되살려도 첫 사본이 남는다.
+state_user="$(python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1]))["username"])' "$RESTORE_STATE")"
+restore_again() {
+  "${compose[@]}" kill dungeon
+  "$newdir/restore.sh" "$work/backup.db"
+  restore_step verify
+}
+restore_again
+sleep 1
+restore_again
+copies="$("${compose[@]}" exec -T dungeon sh -c 'ls /data | grep "^dungeon.db.before-restore-" | grep -v -e -wal$ -e -shm; true' | tr -d '\r')"
+[[ "$(wc -l <<<"$copies")" -eq 2 ]] || { echo "돌아갈 사본이 두 개여야 한다(이름이 겹치면 첫 원본이 사라진다): $copies" >&2; exit 1; }
+first="$(head -n1 <<<"$copies")"
+"${compose[@]}" exec -T dungeon cat "/data/$first" > "$work/before-restore.db"
+attempts="$(python3 -I - "$work/before-restore.db" "$state_user" <<'PY'
+import sqlite3, sys
+db = sqlite3.connect("file:%s?mode=ro" % sys.argv[1], uri=True)
+row = db.execute("SELECT p.attempts FROM level_progress p JOIN app_user u ON u.id = p.user_id WHERE u.username = ? AND p.level_id = 'level-001'", (sys.argv[2],)).fetchone()
+print(row[0] if row else "없음")
+PY
+)"
+[[ "$attempts" == "2" ]] || { echo "돌아갈 사본($first)에 WAL 에만 있던 마지막 진도가 없다(제출 횟수 $attempts, 기대 2)" >&2; exit 1; }
+echo "돌아갈 사본 확인: $first 에 마지막 진도가 있고 사본은 $(wc -l <<<"$copies")개"

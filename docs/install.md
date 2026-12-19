@@ -25,12 +25,25 @@ docker compose up -d
 
 ### 갱신
 
-데이터는 볼륨에 그대로 남는다. 새 판으로 올리는 길은 둘이다.
+데이터는 볼륨(기본 이름 `dungeon-data`)에 그대로 남는다. 프로젝트·볼륨 이름은 폴더 이름과 무관하게 고정되어 있어, 새 묶음을 다른 이름의 폴더에 풀어도 같은 볼륨을 쓴다. 새 판으로 올리는 길은 둘이다.
 
-- **새 묶음으로**: 새 버전의 설치 묶음을 새 폴더에 풀고, 옛 폴더의 `.env` 를 그 폴더로 복사한 뒤 `docker compose up -d`. 묶음의 `compose.yaml` 이 그 판의 이미지를 가리킨다.
+- **새 묶음으로**: 아래 순서로 한다. 묶음의 `compose.yaml` 이 그 판의 이미지를 가리킨다.
+  1. 옛 폴더에서 백업을 뜬다(`./backup.sh` — 아래 「백업과 되살리기」. 옛 묶음에 `backup.sh` 가 없으면 건너뛴다).
+  2. **옛 스택을 먼저 내린다**: 옛 폴더에서 `docker compose down`. **`-v` 를 붙이지 않는다**(붙이면 데이터가 지워진다). 옛 스택이 떠 있으면 새 스택이 같은 포트(`DUNGEON_PORT`, 기본 8080)를 못 잡아 `port is already allocated` 로 뜨지 못한다 — 그 오류가 보이면 옛 스택이 아직 떠 있는 것이니 `docker ps` 로 찾아 내린다.
+  3. 새 묶음을 새 폴더에 풀고 옛 폴더의 `.env` 를 복사한다.
+  4. 새 폴더에서 `docker compose up -d`. 진도와 계정(관리자 포함)이 그대로 보인다.
 - **이미지 이름만 바꿔서**: `.env` 에 `DUNGEON_IMAGE=ghcr.io/sandcorporation/dungeon:<버전>` 을 두고 `docker compose pull && docker compose up -d`.
 
-`docker compose pull` 만 하면 묶음에 박힌 판을 다시 받을 뿐 새 판으로 오르지 않는다. 올리기 전에 아래 「백업과 되살리기」로 백업을 뜬다. 포트는 `DUNGEON_PORT`.
+`docker compose pull` 만 하면 묶음에 박힌 판을 다시 받을 뿐 새 판으로 오르지 않는다. 포트는 `DUNGEON_PORT`.
+
+**v0.1.4 이하로 만든 서버를 올릴 때**: 그 판의 묶음은 볼륨 이름이 폴더 이름을 따라갔다(`<폴더 이름>_dungeon-data`, 폴더 `dungeon-install-v0.1.4` 면 `dungeon-install-v014_dungeon-data` — 점은 빠지고 소문자가 된다). 새 묶음의 기본 볼륨(`dungeon-data`)은 비어 있으므로 옛 볼륨 이름을 `.env` 에 한 줄 적어 이어 받는다:
+
+```sh
+docker volume ls | grep dungeon-data      # 옛 볼륨 이름을 찾는다(예: dungeon-install-v014_dungeon-data)
+echo 'DUNGEON_VOLUME=dungeon-install-v014_dungeon-data' >> .env
+```
+
+이어 받은 볼륨은 그 이름 그대로 계속 쓴다(이름을 옮기지 않는다). 새 폴더에서 `docker compose up -d` 한 뒤 옛 계정으로 로그인되고 진도가 보이는지 본다. 보이지 않으면 `docker compose down`(`-v` 없이) 하고 볼륨 이름을 다시 확인한다 — 옛 볼륨은 지워지지 않았다.
 
 소스 요청 연락처는 `.env` 의 `BRAND_CONTACT_EMAIL` 에 넣는다. 서버가 고지문(`http://<서버 주소>/api/source-offer`)에 채워 내준다. 비어 있으면 서버가 시작 때 경고한다.
 
@@ -48,7 +61,7 @@ docker compose up -d
 - 백업 파일에는 학생 이름·진도·제출한 코드가 들어 있다(개인정보). `backup.sh` 가 권한 600 으로 만든다. 서버 밖(다른 디스크·학원이 정한 보관 장소)에 두되 그 폴더의 접근을 막고, 보관 기간이 지나면 지운다. 메일·공용 폴더로 보내지 않는다.
 - 되살리기 순서(`restore.sh` 가 한다): ① 서버를 멈춘다 ② 지금 데이터를 볼륨 안 `dungeon.db.before-restore` 로 옮겨 둔다 ③ 백업 파일을 앱 사용자 소유로 `dungeon.db` 에 넣는다(손으로 `docker compose cp` 하면 파일 소유자가 호스트 사용자여서 앱이 쓰지 못해 로그인이 500 이 된다) ④ 서버를 띄우고 뜰 때까지 기다린다. 새 서버에서도 된다.
 - 되살린 뒤에는 백업 시점의 진도가 그대로이고 관리자·학생 로그인이 된다(설치 묶음 시험이 이 길을 돈다). 백업 뒤에 쓴 진도는 돌아오지 않는다.
-- 지우기(데이터까지): `docker compose down -v`.
+- 지우기(데이터까지): `docker compose down -v`. 볼륨 이름이 고정이라 폴더를 바꿔도 같은 데이터가 지워진다.
 
 설치 묶음에는 제3자 구성 요소 목록(`THIRD-PARTY-LICENSES.md`), 라이선스 전문(`licenses/`), javac 고지(`javac-notice.md`), 소스 제공 안내(`SOURCE-OFFER.md`), javac 본체(OpenJDK)와 teavm-javac 소스(`source/`)가 함께 든다.
 
