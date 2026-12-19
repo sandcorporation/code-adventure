@@ -37,3 +37,5 @@ body:has(.adm) { background: var(--bg); color: var(--ink); font-family: system-u
 .adm textarea { width: 100%; box-sizing: border-box; font-family: ui-monospace, Consolas, monospace; }
 .adm-results { list-style: none; margin: 12px 0 0; padding: 0; }
 .adm-results .bad { color: var(--danger); }
+.adm-dialog { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; background: var(--scrim); z-index: 10; }
+.adm-dialog-card { width: min(420px, 92vw); margin: 0; }

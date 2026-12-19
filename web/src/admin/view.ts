@@ -31,6 +31,9 @@ export class AdminView {
   private tab: Tab = "classrooms";
   private selected: number | null = null;
   private notice = "";
+  private pasteText = "";
+  private pasteRoom = "";
+  private pwFor: Account | null = null;
   private brand: string;
 
   constructor(brand: string) {
@@ -65,6 +68,87 @@ export class AdminView {
     if (!this.me) this.root.replaceChildren(this.loginForm());
     else if (this.me.role !== "ACADEMY_ADMIN") this.root.replaceChildren(this.topbar(), h("main", { class: "adm-main" }, this.plain()));
     else this.root.replaceChildren(this.topbar(), this.body());
+    if (this.me && this.pwFor) this.root.append(this.passwordDialog(this.pwFor));
+  }
+
+  private pwOpener(a: Account): HTMLElement | null {
+    return Array.from(this.root.querySelectorAll<HTMLElement>("button")).find((b) => b.getAttribute("aria-label") === `비밀번호 다시 정하기 · ${a.displayName}`) ?? null;
+  }
+
+  private closePassword(): void {
+    const a = this.pwFor;
+    this.pwFor = null;
+    this.render();
+    if (a) this.pwOpener(a)?.focus();
+  }
+
+  /** 비밀번호 다시 정하기: 가려진 입력칸이 든 앱 안 대화창. Esc 로 닫고, Tab 은 창 안에서만 돈다. */
+  private passwordDialog(a: Account): HTMLElement {
+    const input = h("input", { type: "password", name: "newPassword", autocomplete: "new-password", required: true, minlength: "8" }) as HTMLInputElement;
+    const error = h("p", { class: "adm-error", role: "alert", hidden: true });
+    const cancel = h("button", { type: "button", class: "adm-btn", onclick: () => this.closePassword() }, "취소");
+    const submit = h("button", { type: "submit", class: "adm-btn primary" }, "다시 정하기");
+    const form = h(
+      "form",
+      {
+        class: "adm-card adm-dialog-card",
+        onsubmit: async (e) => {
+          e.preventDefault();
+          if (input.value.length < 8) {
+            error.textContent = "비밀번호는 8자 이상이어야 한다";
+            error.hidden = false;
+            input.focus();
+            return;
+          }
+          try {
+            await api.setPassword(a.id, input.value);
+          } catch (err) {
+            error.textContent = msg(err);
+            error.hidden = false;
+            input.focus();
+            return;
+          }
+          this.notice = "비밀번호를 다시 정했다";
+          this.pwFor = null;
+          try {
+            await this.reload();
+          } catch {
+            /* 목록은 다음 동작에서 다시 읽는다 */
+          }
+          this.render();
+          this.pwOpener(a)?.focus();
+        },
+      },
+      h("h2", { id: "adm-pw-title" }, `${a.displayName} 비밀번호 다시 정하기`),
+      h("label", {}, "새 비밀번호(8자 이상)", input),
+      error,
+      h("div", { class: "adm-row" }, cancel, submit),
+    );
+    const dlg = h(
+      "div",
+      {
+        class: "adm-dialog",
+        role: "dialog",
+        "aria-modal": "true",
+        "aria-labelledby": "adm-pw-title",
+        onkeydown: (e) => {
+          const k = e as KeyboardEvent;
+          if (k.key === "Escape") {
+            k.preventDefault();
+            this.closePassword();
+          } else if (k.key === "Tab") {
+            const items = Array.from(dlg.querySelectorAll<HTMLElement>("input, button:not([disabled])"));
+            const at = items.indexOf(document.activeElement as HTMLElement);
+            const next = at < 0 ? (k.shiftKey ? items.length - 1 : 0) : (at + (k.shiftKey ? items.length - 1 : 1)) % items.length;
+            k.preventDefault();
+            items[next].focus();
+          }
+        },
+      },
+      form,
+    );
+    queueMicrotask(() => input.focus());
+    return dlg;
   }
 
   private async run(action: () => Promise<unknown>, done = ""): Promise<void> {
@@ -310,8 +394,8 @@ export class AdminView {
           class: "adm-btn",
           "aria-label": `비밀번호 다시 정하기 · ${a.displayName}`,
           onclick: () => {
-            const pw = window.prompt(`${a.displayName} 의 새 비밀번호(8자 이상)`);
-            if (pw) void this.run(() => api.setPassword(a.id, pw), "비밀번호를 다시 정했다");
+            this.pwFor = a;
+            this.render();
           },
         },
         "비밀번호",
@@ -327,8 +411,10 @@ export class AdminView {
     ].filter((b): b is HTMLElement => b !== null);
   }
 
-  private classroomSelect(name: string, label: string): HTMLSelectElement {
-    return h("select", { name, "aria-label": label }, h("option", { value: "" }, "반 없음"), ...this.classrooms.map((c) => h("option", { value: String(c.id) }, c.name))) as HTMLSelectElement;
+  private classroomSelect(name: string, label: string, value = ""): HTMLSelectElement {
+    const sel = h("select", { name, "aria-label": label }, h("option", { value: "" }, "반 없음"), ...this.classrooms.map((c) => h("option", { value: String(c.id) }, c.name))) as HTMLSelectElement;
+    sel.value = value;
+    return sel;
   }
 
   private createForm(role: Role): HTMLElement {
@@ -369,7 +455,10 @@ export class AdminView {
   private pasteForm(): HTMLElement {
     if (this.tab !== "students") return h("span", {});
     const area = h("textarea", { name: "paste", rows: "6", spellcheck: "false", placeholder: "김하늘\tha-neul\tpassword1" }) as HTMLTextAreaElement;
-    const room = this.classroomSelect("paste-classroom", "붙여넣은 학생을 넣을 반");
+    area.value = this.pasteText;
+    area.addEventListener("input", () => (this.pasteText = area.value));
+    const room = this.classroomSelect("paste-classroom", "붙여넣은 학생을 넣을 반", this.pasteRoom);
+    room.addEventListener("change", () => (this.pasteRoom = room.value));
     const result = h("ul", { class: "adm-results", "aria-label": "만들기 결과" });
     const form = h(
       "form",
@@ -380,6 +469,9 @@ export class AdminView {
           e.preventDefault();
           const { rows, errors } = parsePaste(area.value);
           const lines: [string, boolean][] = errors.map((er) => [`${er.line}줄: ${er.message}`, false]);
+          // 실패한 줄(원문 그대로)만 칸에 남긴다. 표 오류가 있으면 아무도 만들지 않았으니 칸은 그대로다.
+          const rawLines = area.value.split(/\r?\n/);
+          const keepLines: string[] = [];
           if (errors.length === 0) {
             for (const r of rows) {
               try {
@@ -387,6 +479,7 @@ export class AdminView {
                 lines.push([`${r.line}줄: ${r.displayName} (${r.username}) 만들었다`, true]);
               } catch (err) {
                 lines.push([`${r.line}줄: ${r.displayName} (${r.username}) ${msg(err)}`, false]);
+                keepLines.push(rawLines[r.line - 1]);
               }
             }
           } else {
@@ -398,6 +491,7 @@ export class AdminView {
           } catch {
             /* 목록은 다음 동작에서 다시 읽는다 */
           }
+          if (errors.length === 0) this.pasteText = keepLines.join("\n");
           this.notice = `${okCount}명 만들었다`;
           const keep = lines;
           this.render();

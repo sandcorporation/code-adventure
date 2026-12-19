@@ -1,5 +1,6 @@
 // 힌트 내용. 언제 열리는가는 rules.ts, 여기는 열린 단계에 무엇을 보일지(순수 함수)와 AI 힌트 제공자 자리.
 import type { LevelJson } from "./levels.ts";
+import { stuckStart } from "./fail-note.ts";
 import { HINT_STEPS, type HintStep } from "./rules.ts";
 
 /** 강사 호출이 내는 사건 이름(document). detail = TeacherCall. 로그인한 학생의 호출은 힌트 단계를 서버에 적을 때 서버가 함께 열어 강사 화면에 뜬다. */
@@ -40,12 +41,16 @@ export interface PointedLine {
 }
 
 /**
- * 마지막 실행에서 막히거나 부딪힌 걸음(벽 막힘·몬스터·함정·문)이 있으면 그중 마지막 턴의, 없으면 마지막 턴의 줄(`turns[].line`, 학생 파일 전체 기준)을 편집기에 보이는 줄로 바꿔 짚는다.
+ * 마지막 실행에서 막히거나 부딪힌 걸음(벽 막힘·몬스터·함정·문)이 있으면 그 걸음의, 없으면 마지막 턴의 줄(`turns[].line`, 학생 파일 전체 기준)을 편집기에 보이는 줄로 바꿔 짚는다.
+ * 부딪혀 끝났으면 부딪힌 턴, 벽에만 막혔으면 끝에서 같은 자리를 되풀이해 민 걸음들의 첫 턴(영웅이 멈춰 선 때)을 짚는다.
  * `shownEnd` 를 주면 보이는 구간 밖의 글(숨은 닫는 괄호 등)은 줄 글에서 뺀다. 보이는 범위 밖이거나 줄을 모르면 null.
  */
 export function pointLine(turns: { line: number; changes?: { type?: unknown }[] }[], source: string, shownStart: number, shownEnd = source.length): PointedLine | null {
   const real = turns.filter((t) => t.line > 0);
-  const last = [...real].reverse().find((t) => t.changes?.some((c) => c.type === "blocked" || c.type === "collision")) ?? real[real.length - 1];
+  let hitAt = real.length - 1;
+  while (hitAt >= 0 && !real[hitAt].changes?.some((c) => c.type === "collision")) hitAt--;
+  const stuck = hitAt >= 0 ? hitAt : stuckStart(real.map((t) => ({ changes: t.changes ?? [] })));
+  const last = real[stuck >= 0 ? stuck : real.length - 1];
   if (!last) return null;
   const all = source.split("\n");
   const prefixLines = source.slice(0, shownStart).split("\n").length - 1;

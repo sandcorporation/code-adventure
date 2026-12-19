@@ -73,6 +73,15 @@ export class HintView {
   /** 강사 호출 카드가 열려 있을 때만 있다 */
   recallButton?: HTMLButtonElement;
 
+  /** Tab · Shift+Tab 은 창 안(단추들)에서만 돈다. 창 자체(초점 -1)에서 시작하면 첫/끝 단추로 간다. */
+  trapTab(e: KeyboardEvent): void {
+    const items = Array.from(this.root.querySelectorAll<HTMLElement>("button:not([disabled])"));
+    if (!items.length) return this.root.focus({ preventScroll: true });
+    const at = items.indexOf(document.activeElement as HTMLElement);
+    const next = at < 0 ? (e.shiftKey ? items.length - 1 : 0) : (at + (e.shiftKey ? items.length - 1 : 1)) % items.length;
+    items[next].focus();
+  }
+
   focus(): void {
     (this.confirmYes ?? this.root).focus({ preventScroll: true });
   }
