@@ -59,7 +59,7 @@ echo 'DUNGEON_VOLUME=dungeon-install-v014_dungeon-data' >> .env
 `dungeon.db` 파일을 그냥 복사하면 안 된다 — 실행 중인 SQLite 는 최근 쓰기를 `dungeon.db-wal` 에 두고 있어서 복사본에서 최근 진도가 빠진다. `backup.sh` 는 SQLite 가 읽기 한 번 안에서 일관된 복사본을 만들게 한다(`java -jar /app/app.jar backup`).
 
 - 백업 파일에는 학생 이름·진도·제출한 코드가 들어 있다(개인정보). `backup.sh` 가 권한 600 으로 만든다. 서버 밖(다른 디스크·학원이 정한 보관 장소)에 두되 그 폴더의 접근을 막고, 보관 기간이 지나면 지운다. 메일·공용 폴더로 보내지 않는다.
-- 되살리기 순서(`restore.sh` 가 한다): ① 서버를 멈춘다 ② 지금 데이터를 볼륨 안 `dungeon.db.before-restore` 로 옮겨 둔다 ③ 백업 파일을 앱 사용자 소유로 `dungeon.db` 에 넣는다(손으로 `docker compose cp` 하면 파일 소유자가 호스트 사용자여서 앱이 쓰지 못해 로그인이 500 이 된다) ④ 서버를 띄우고 뜰 때까지 기다린다. 새 서버에서도 된다.
+- 되살리기 순서(`restore.sh` 가 한다): ① 서버를 멈춘다 ② 지금 데이터를 볼륨 안 `dungeon.db.before-restore-<날짜-시각>` 한 파일로 떠 둔다 — 서버가 멈추기 전 마지막 진도(`dungeon.db-wal` 에 남은 것)까지 담기고, 되살릴 때마다 이름이 달라 여러 번 되살려도 먼저 사본이 남는다. 되돌리려면 그 파일을 `restore.sh` 에 넘긴다(볼륨 안 파일은 `docker compose cp dungeon:/data/<이름> .` 으로 꺼낸다). 쓸모가 없어지면 직접 지운다 ③ 백업 파일을 앱 사용자 소유로 `dungeon.db` 에 넣는다(손으로 `docker compose cp` 하면 파일 소유자가 호스트 사용자여서 앱이 쓰지 못해 로그인이 500 이 된다) ④ 서버를 띄우고 뜰 때까지 기다린다. 새 서버에서도 된다.
 - 되살린 뒤에는 백업 시점의 진도가 그대로이고 관리자·학생 로그인이 된다(설치 묶음 시험이 이 길을 돈다). 백업 뒤에 쓴 진도는 돌아오지 않는다.
 - 지우기(데이터까지): `docker compose down -v`. 볼륨 이름이 고정이라 폴더를 바꿔도 같은 데이터가 지워진다.
 
@@ -69,8 +69,10 @@ echo 'DUNGEON_VOLUME=dungeon-install-v014_dungeon-data' >> .env
 
 학원 밖에서도 접속하게 하거나 로그인 정보가 학원 망을 지나가는 것이 마음에 걸리면 HTTPS 로 연다. 앱은 TLS 를 직접 하지 않는다 — 앞에 리버스 프록시(Caddy·nginx 등)를 두고 인증서는 프록시가 맡는다.
 
-1. `.env` 에 `DUNGEON_TLS_PROXY=true` 를 두고 `docker compose up -d`. 로그인 쿠키(세션·XSRF)에 `Secure` 가 걸리고, 앱이 프록시가 보내는 `X-Forwarded-Proto`·`X-Forwarded-Host` 를 믿는다. **HTTPS 로만 접속할 때 켠다** — `Secure` 쿠키는 평문 HTTP 로 여는 주소에서는 저장되지 않아 로그인이 되지 않는다.
-2. 프록시가 `127.0.0.1:8080`(`DUNGEON_PORT`)으로 넘기게 한다. 서버 방화벽에서 8080 은 프록시 쪽에서만 열리게 막는다(그렇지 않으면 평문 주소로도 들어온다).
+1. `.env` 에 `DUNGEON_TLS_PROXY=true` 를 두고 `docker compose up -d`. 로그인 쿠키(세션·XSRF)에 `Secure` 가 걸리고, 앱이 프록시가 보내는 `X-Forwarded-Proto`·`X-Forwarded-Host` 를 믿는다. 정확히 `true` 일 때만 켜진다 — `false`·비움이면 둘 다 꺼진 채라 누가 `X-Forwarded-*` 를 보내도 믿지 않는다. **HTTPS 로만 접속할 때 켠다** — `Secure` 쿠키는 평문 HTTP 로 여는 주소에서는 저장되지 않아 로그인이 되지 않는다.
+2. 프록시가 같은 서버에 있으면 `.env` 에 `DUNGEON_BIND=127.0.0.1` 도 둔다. 앱 포트(`DUNGEON_PORT`, 기본 8080)가 서버 안에서만 열려, 프록시를 거치지 않은 평문 주소로는 들어올 수 없다. 프록시가 다른 서버에 있으면 `DUNGEON_BIND` 를 프록시 쪽으로 닿는 그 서버의 주소로 두고, 그 주소로는 프록시 서버만 닿게 네트워크를 나눈다.
+
+**Docker 와 호스트 방화벽**: Docker 는 게시한 포트(`ports:`)를 호스트 방화벽 앞단(iptables 의 `DOCKER` 체인)에서 처리한다. 그래서 `ufw deny 8080` 같은 규칙으로는 게시된 포트가 막히지 않는다(`ufw status` 에 막힘으로 보여도 밖에서 닿는다). 포트를 좁히는 믿을 만한 길은 `DUNGEON_BIND` 로 게시 주소를 정하는 것이다. 기본값(`0.0.0.0`, 모든 인터페이스)은 학생 PC 가 닿게 하려는 값이다. 학원 망 안에서만 닿게 하려면 서버의 그 망 쪽 주소를 `DUNGEON_BIND` 에 둔다. 그 밖의 필터는 `DOCKER-USER` 체인에 건다(Docker 문서).
 
 ```
 # Caddy (Caddyfile) — 인증서와 X-Forwarded-* 는 Caddy 가 알아서 한다
@@ -115,7 +117,8 @@ location / {
 | `DUNGEON_ADMIN_PASSWORD` | 첫 학원 관리자 비밀번호(8자 이상, 72바이트 이하) | **없음** |
 | `DUNGEON_ADMIN_DISPLAY_NAME` | 관리자에게 보일 이름 | 아이디 |
 | `DUNGEON_ACADEMY_NAME` | 첫 학원 이름. 처음 띄울 때만 적용된다 | `학원` |
-| `DUNGEON_TLS_PROXY` | `true` 면 쿠키에 `Secure`, 프록시의 `X-Forwarded-*` 를 믿는다(위 「TLS」) | 꺼짐 |
+| `DUNGEON_TLS_PROXY` | 정확히 `true` 일 때만 쿠키에 `Secure`, 프록시의 `X-Forwarded-*` 를 믿는다(위 「TLS」) | 꺼짐 |
+| `DUNGEON_BIND` | 설치본 compose 가 포트를 여는 호스트 주소. 프록시만 닿게 하려면 `127.0.0.1`(위 「TLS」) | `0.0.0.0` |
 | `DUNGEON_ADMIN_RESET` | `true` 면 관리자 비밀번호를 서버에서 다시 정한다(아래 「비밀번호를 잊었을 때」) | 꺼짐 |
 | `DUNGEON_RUNNER` | 기본 실행기. `teavm`(브라우저에서 컴파일·실행) 또는 `server`(백엔드가 별도 JVM 에서 실행, 로그인한 계정만) | `teavm` |
 

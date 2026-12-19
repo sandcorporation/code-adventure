@@ -34,6 +34,8 @@ mkdir "$work/install"
 dir="$work/install/dungeon-install-v$version"
 # 대응 소스가 실제로 들었는지 풀어서 본다(javac 본체 com/sun/tools/javac 소스, 판 대조).
 node "$root/scripts/install/check-bundle.mjs" "$dir"
+# compose.yaml 이 TLS 프록시 신뢰·게시 주소를 설정대로 넘기는지(docker compose config, 컨테이너는 띄우지 않는다)
+node --test "$root/scripts/install/compose.test.mjs"
 cp "$dir/env.example" "$dir/.env"
 # 학원 서버가 아닌 개발 PC 에서 도는 시험이라 진짜 설치(프로젝트 dungeon · 볼륨 dungeon-data)와 겹치지 않게 이름만 시험용으로 바꾼다.
 printf 'DUNGEON_PROJECT=%s\nDUNGEON_VOLUME=%s-data\n' "$project" "$project" >> "$dir/.env"
