@@ -1,0 +1,54 @@
+// 설치 묶음 안내가 묶음 안 파일이나 공개 주소만 가리키는지, teacher.md 의 상태 목록이 화면과 같은지 본다.
+import assert from "node:assert/strict";
+import { mkdtempSync, readFileSync, readdirSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
+import { test } from "node:test";
+import { fileURLToPath } from "node:url";
+import { stageTexts } from "../../scripts/install/stage.mjs";
+
+const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
+
+test("묶음 안 안내에 저장소 안 경로(docs/ backend/ web/ 등)를 가리키는 말이 없다", () => {
+  const out = mkdtempSync(join(tmpdir(), "bundle-docs-"));
+  try {
+    stageTexts(out, "v9.9.9", "ghcr.io/example/dungeon");
+    const files = readdirSync(out).filter((f) => /\.(md|yaml|sh)$|^env\.example$/.test(f));
+    assert.ok(files.includes("INSTALL.md") && files.includes("compose.yaml") && files.includes("env.example"));
+    const bad = [];
+    for (const f of files) {
+      // 공개 주소 안의 경로는 뺀다
+      const text = readFileSync(join(out, f), "utf8").replace(/https?:\/\/\S+/g, "");
+      for (const m of text.matchAll(/(?<![\w./-])(docs|backend|web|engine|assets|scripts|deploy|levels)\/[\w./-]+/g)) {
+        // 소스 묶음(source/)과 라이선스 폴더(licenses/)는 묶음 안에 있다. 저장소 폴더 이름만 막는다.
+        bad.push(`${f}: ${m[0]}`);
+      }
+    }
+    assert.deepEqual(bad, [], "묶음에 없는 저장소 경로를 가리킨다 — 공개 주소로 쓰거나 INSTALL.md 로 가리킨다");
+    for (const f of files) {
+      for (const m of readFileSync(join(out, f), "utf8").matchAll(/\b(INSTALL|SOURCE-OFFER|javac-notice|THIRD-PARTY-LICENSES)\.md|\bjavac-notice\.md/g)) {
+        if (m[0] === "THIRD-PARTY-LICENSES.md") continue; // stage() 전체가 만든다
+        assert.ok(readdirSync(out).includes(m[0]), `${f} 가 묶음에 없는 ${m[0]} 를 가리킨다`);
+      }
+    }
+  } finally {
+    rmSync(out, { recursive: true, force: true });
+  }
+});
+
+test("install.md 의 down -v 설명이 DUNGEON_VOLUME 으로 이어받은 볼륨을 말한다", () => {
+  const t = readFileSync(join(root, "docs/install.md"), "utf8");
+  const line = t.split("\n").find((l) => l.includes("지우기(데이터까지)")) ?? "";
+  assert.match(line, /DUNGEON_VOLUME/);
+  assert.doesNotMatch(line, /폴더를 바꿔도 같은 데이터가 지워진다\.?$/);
+});
+
+test("teacher.md 의 상태 목록이 화면(statusOf)의 글과 같다", async () => {
+  const src = readFileSync(join(root, "web/src/app/class-progress.ts"), "utf8");
+  const body = src.slice(src.indexOf("export function statusOf"), src.indexOf("export function hintLabel"));
+  const texts = new Set([...body.matchAll(/text: "([^"]+)"/g)].map((m) => m[1]));
+  assert.ok(texts.has("깼어요"));
+  const doc = readFileSync(join(root, "docs/teacher.md"), "utf8");
+  const line = doc.split("\n").find((l) => l.includes("상태(")) ?? "";
+  for (const t of texts) assert.ok(line.includes(t), `teacher.md 상태 목록에 「${t}」가 없다`);
+});

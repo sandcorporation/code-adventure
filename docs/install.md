@@ -61,7 +61,7 @@ echo 'DUNGEON_VOLUME=dungeon-install-v014_dungeon-data' >> .env
 - 백업 파일에는 학생 이름·진도·제출한 코드가 들어 있다(개인정보). `backup.sh` 가 권한 600 으로 만든다. 서버 밖(다른 디스크·학원이 정한 보관 장소)에 두되 그 폴더의 접근을 막고, 보관 기간이 지나면 지운다. 메일·공용 폴더로 보내지 않는다.
 - 되살리기 순서(`restore.sh` 가 한다): ① 서버를 멈춘다 ② 지금 데이터를 볼륨 안 `dungeon.db.before-restore-<날짜-시각>` 한 파일로 떠 둔다 — 서버가 멈추기 전 마지막 진도(`dungeon.db-wal` 에 남은 것)까지 담기고, 되살릴 때마다 이름이 달라 여러 번 되살려도 먼저 사본이 남는다. 되돌리려면 그 파일을 `restore.sh` 에 넘긴다(볼륨 안 파일은 `docker compose cp dungeon:/data/<이름> .` 으로 꺼낸다). 쓸모가 없어지면 직접 지운다 ③ 백업 파일을 앱 사용자 소유로 `dungeon.db` 에 넣는다(손으로 `docker compose cp` 하면 파일 소유자가 호스트 사용자여서 앱이 쓰지 못해 로그인이 500 이 된다) ④ 서버를 띄우고 뜰 때까지 기다린다. 새 서버에서도 된다.
 - 되살린 뒤에는 백업 시점의 진도가 그대로이고 관리자·학생 로그인이 된다(설치 묶음 시험이 이 길을 돈다). 백업 뒤에 쓴 진도는 돌아오지 않는다.
-- 지우기(데이터까지): `docker compose down -v`. 볼륨 이름이 고정이라 폴더를 바꿔도 같은 데이터가 지워진다.
+- 지우기(데이터까지): `docker compose down -v` 는 그 폴더의 `.env` 가 가리키는 볼륨을 지운다. `.env` 에 `DUNGEON_VOLUME` 이 없으면 `dungeon-data`(폴더를 바꿔도 같은 볼륨), 있으면(위 「v0.1.4 이하로 만든 서버」처럼 옛 볼륨을 이어 받은 설치) 그 이름의 볼륨이다. 지우기 전에 `docker volume ls` 로 이름을 확인하고, `.env` 가 없는 폴더에서 돌리면 비어 있는 기본 볼륨만 지워지고 이어 받은 데이터는 남는다.
 
 설치 묶음에는 제3자 구성 요소 목록(`THIRD-PARTY-LICENSES.md`), 라이선스 전문(`licenses/`), javac 고지(`javac-notice.md`), 소스 제공 안내(`SOURCE-OFFER.md`), javac 본체(OpenJDK)와 teavm-javac 소스(`source/`)가 함께 든다.
 
@@ -100,11 +100,11 @@ location / {
 - 막는 것: 컨테이너에서 바깥으로 나가는 연결(컨테이너 네트워크의 바깥 방향).
 - 그대로 두는 것: 학생·강사 브라우저가 들어오는 게시 포트. 이미 맺어진 연결의 응답도 허용한다.
 
-규칙은 서버의 방화벽 도구에 맞게 쓴다. 이 문서는 개발 문서의 「한계」와 같은 내용이다.
+규칙은 서버의 방화벽 도구에 맞게 쓴다.
 
 ## 백엔드 설정과 첫 관리자
 
-백엔드는 Spring Boot 하나이고 데이터는 SQLite 파일 하나(`<데이터 폴더>/dungeon.db`)다. 설치본에서는 데이터 폴더를 볼륨으로 건다. 스키마는 Flyway 가 띄울 때마다 알아서 올린다(`backend/src/main/resources/db/migration`).
+백엔드는 Spring Boot 하나이고 데이터는 SQLite 파일 하나(`<데이터 폴더>/dungeon.db`)다. 설치본에서는 데이터 폴더를 볼륨으로 건다. 스키마는 Flyway 가 띄울 때마다 알아서 올린다([마이그레이션 폴더](https://github.com/sandcorporation/code-adventure/tree/main/backend/src/main/resources/db/migration)).
 
 ## 설정 값
 
@@ -122,7 +122,7 @@ location / {
 | `DUNGEON_ADMIN_RESET` | `true` 면 관리자 비밀번호를 서버에서 다시 정한다(아래 「비밀번호를 잊었을 때」) | 꺼짐 |
 | `DUNGEON_RUNNER` | 기본 실행기. `teavm`(브라우저에서 컴파일·실행) 또는 `server`(백엔드가 별도 JVM 에서 실행, 로그인한 계정만) | `teavm` |
 
-서버는 학생이 낸 코드를 다시 컴파일해 별을 판정하므로(`docs/progress.md`) 이미지가 JRE 가 아니라 JDK 다. 동시 판정 수·메모리는 `dungeon.judge.*` 설정(같은 문서)으로 조절하고, 판정은 코드 하나당 자식 JVM 하나(최대 힙 128m)를 잠깐 쓴다. 설치본 compose 는 컨테이너를 비루트·읽기 전용·권한 없음으로 열고 메모리 2g·CPU 2·프로세스 512개로 막는다(`.env` 의 `DUNGEON_MEMORY`·`DUNGEON_CPUS`·`DUNGEON_PIDS` 로 바꾼다. 학생 수가 많아 동시 판정이 밀리면 메모리를 늘린다).
+서버는 학생이 낸 코드를 다시 컴파일해 별을 판정하므로([판정 문서](https://github.com/sandcorporation/code-adventure/blob/main/docs/progress.md)) 이미지가 JRE 가 아니라 JDK 다. 동시 판정 수·메모리는 `dungeon.judge.*` 설정(같은 문서)으로 조절하고, 판정은 코드 하나당 자식 JVM 하나(최대 힙 128m)를 잠깐 쓴다. 설치본 compose 는 컨테이너를 비루트·읽기 전용·권한 없음으로 열고 메모리 2g·CPU 2·프로세스 512개로 막는다(`.env` 의 `DUNGEON_MEMORY`·`DUNGEON_CPUS`·`DUNGEON_PIDS` 로 바꾼다. 학생 수가 많아 동시 판정이 밀리면 메모리를 늘린다).
 
 ## 첫 관리자 만들기
 
@@ -130,7 +130,7 @@ location / {
 
 1. 처음 띄울 때 `DUNGEON_ADMIN_USERNAME` 과 `DUNGEON_ADMIN_PASSWORD` 를 함께 준다. 백엔드가 학원 하나와 학원 관리자 하나를 만든다(비밀번호는 BCrypt 해시로만 저장한다).
 2. 관리자가 로그인한 뒤에는 이 두 값을 환경에서 지운다. 학원 관리자가 이미 있으면 값이 있어도 아무것도 만들지 않는다(다른 계정을 덮어쓰지 않는다).
-3. 이후 학원·반·강사·학생 계정은 학원 관리자가 관리 화면(`/admin`)에서 만든다(같은 일을 하는 API 는 `docs/accounts.md`).
+3. 이후 학원·반·강사·학생 계정은 학원 관리자가 관리 화면(`/admin`)에서 만든다(같은 일을 하는 API 는 [계정 문서](https://github.com/sandcorporation/code-adventure/blob/main/docs/accounts.md)).
 
 두 값을 모두 비워 두면 관리자 없이 뜨고, 로그에 경고만 남긴다. 하나만 주거나 비밀번호가 8자 미만이면 백엔드가 뜨지 않는다.
 
@@ -148,7 +148,7 @@ docker run -e DUNGEON_DATA_DIR=/data -v dungeon-data:/data \
 
 ## 비밀번호를 잊었을 때
 
-학원 관리자는 다른 계정의 비밀번호를 관리 화면(`/admin`)에서 다시 정할 수 있다(잠금도 풀린다). 강사·관리자 계정은 틀린 비밀번호를 여러 번 보내도 잠기지 않고 시도 사이 간격만 점점 늘어난다(그 사이 온 시도는 429, 최대 2초 — `docs/accounts.md`). 학생 계정은 5번 틀리면 10분 잠기고 관리자가 `/admin` 에서 푼다.
+학원 관리자는 다른 계정의 비밀번호를 관리 화면(`/admin`)에서 다시 정할 수 있다(잠금도 풀린다). 강사·관리자 계정은 틀린 비밀번호를 여러 번 보내도 잠기지 않고 시도 사이 간격만 점점 늘어난다(그 사이 온 시도는 429, 최대 2초 — [계정 문서](https://github.com/sandcorporation/code-adventure/blob/main/docs/accounts.md)). 학생 계정은 5번 틀리면 10분 잠기고 관리자가 `/admin` 에서 푼다.
 
 ### 관리자 비밀번호를 서버에서 다시 정하기
 
