@@ -17,13 +17,13 @@ import { chapterOf, CHAPTERS, levelLabel, levelNumber, levelNumberId, type Level
 import { playOnce } from "./play.ts";
 import { previewTrace, toLevelData } from "./preview.ts";
 import { failNotes } from "./fail-note.ts";
-import { worldLevel, worldNotes, worldRunOf } from "./world-notes.ts";
+import { missedWorldClues, worldLevel, worldNotes, worldRunOf } from "./world-notes.ts";
 import { apiItems } from "./api-list.ts";
 import { buildResult, goalLines, type ResultModel } from "./result.ts";
 import { ResultView, type ResultAction } from "./result-view.ts";
 import { callTeacher, hintCards, pointLine, type PointedLine } from "./hints.ts";
 import { HintView } from "./hint-view.ts";
-import { chapterComplete, hiddenChapterOf, hiddenLevelId, HINT_STEPS, hintLockedText, hintState, unlockNews } from "./rules.ts";
+import { chapterComplete, hiddenChapterOf, hiddenLevelId, HINT_STEPS, hintAfterFails, hintLockedText, hintState, unlockNews } from "./rules.ts";
 import { starsOf, type Progress } from "./progress.ts";
 import { editorFolded, type Phase } from "./fold.ts";
 import { statusText, transition, type PlayEffect, type PlayEvent } from "./playback.ts";
@@ -584,7 +584,8 @@ export class LevelScreen implements Screen {
     const progress = this.ctx.progress();
     const src = this.editor.source();
     const failLines = this.runNotes ?? failNotes({ ...trace.end, turnList: trace.turns }, (line) => toEditorLine(line, src, this.editor.shownRange()), this.level, src);
-    const model = buildResult(this.level, trace, failLines);
+    const worldClues = trace.end.reason === "escaped" ? missedWorldClues(trace, this.level, (line) => toEditorLine(line, src, this.editor.shownRange()), src) : [];
+    const model = buildResult(this.level, trace, failLines, worldClues);
     const n = levelNumber(this.level.id);
     const next = model.escaped ? nextAfter(this.ctx.catalog, progress, this.level.id, n) : null;
     const retry = () => {
@@ -605,7 +606,7 @@ export class LevelScreen implements Screen {
     if (!model.escaped) {
       const hs = hintState(progress, this.level.id);
       if (hs.available) actions.push({ keys: ["h"], kbd: HINT_KEY_LABEL, label: "힌트", run: () => { retry(); this.openHint(); } });
-      else notes.push(hintLockedText(hs.fails));
+      else notes.push(hintLockedText(hs.fails, hintAfterFails(this.level.id)));
     }
     if (next) {
       actions.push({ keys: ["r"], kbd: "R", label: "다시", run: retry });
@@ -728,7 +729,7 @@ export class LevelScreen implements Screen {
       e.preventDefault();
       const hs = hintState(this.ctx.progress(), this.level.id);
       if (hs.available) this.openHint();
-      else this.setStatus(hintLockedText(hs.fails));
+      else this.setStatus(hintLockedText(hs.fails, hintAfterFails(this.level.id)));
       return;
     }
     if (e.key === "Escape" && !e.ctrlKey && !e.altKey && !e.metaKey) {

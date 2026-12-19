@@ -12,8 +12,10 @@ test("벽에 막힌 걸음이 있으면 몇 번이고 마지막이 어느 줄인
   const notes = failNotes(failed([turn(3, "move"), turn(4, "blocked"), turn(4, "blocked"), turn(6, "move")]), same);
   assert.deepEqual(notes, [
     "벽에 2번 막혔어요 · 마지막으로 막힌 곳은 4번째 줄",
+    "벽에 막힌 2번은 모두 4번째 줄이에요 · 그 줄의 걸음 2번이 모두 벽에 막혀 걷지 못했어요",
     "막히기 전에 마지막으로 걸어간 곳은 3번째 줄 · 거기서 몇 칸을 걸었는지, 길이 이어진 쪽을 보고 있는지 보세요",
-    "마지막으로 실행한 줄은 6번째 줄이에요",
+    // 끝 걸음이 막히지 않고 끝났으니(앞서 막힌 일이 있어도) 출구까지 더 가야 한다
+    "마지막으로 실행한 줄은 6번째 줄이에요 · 출구까지 더 가야 해요",
   ]);
 });
 
@@ -59,8 +61,9 @@ test("1-9: 막힌 줄은 막힌 명령의 줄이고, 그 앞에서 마지막으�
   const run = [...walk(1, 10), turn(2, "turn"), ...walk(3, 3), turn(4, "turn"), ...bump(5, 4)];
   const notes = failNotes(failed(run), same);
   assert.equal(notes[0], "벽에 4번 막혔어요 · 마지막으로 막힌 곳은 5번째 줄");
-  assert.match(notes[1], /3번째 줄/);
-  assert.match(notes[1], /걸어/);
+  const before = notes.find((n) => /^막히기 전에/.test(n)) ?? "";
+  assert.match(before, /3번째 줄/);
+  assert.match(before, /걸어/);
   assert.ok(!notes.join("").includes("정답"));
 });
 

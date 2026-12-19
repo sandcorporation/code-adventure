@@ -31,14 +31,14 @@ function pointOf(name: string) {
 test("1-20: 모퉁이 한 칸 앞에서 멈춰 벽을 세 번 밀면 막힌 곳은 처음 막힌 5번째 줄이다(뒤의 7번째 줄이 아니다)", () => {
   const notes = notesOf("corner-short-steps");
   assert.equal(notes[0], "벽에 3번 막혔어요 · 마지막으로 막힌 곳은 5번째 줄");
-  assert.match(notes[1], /막히기 전에 마지막으로 걸어간 곳은 3번째 줄/);
+  assert.ok(notes.some((n) => /막히기 전에 마지막으로 걸어간 곳은 3번째 줄/.test(n)), notes.join(" / "));
   assert.equal(pointOf("corner-short-steps")?.line, 5, "힌트도 같은 줄을 짚는다");
 });
 
 test("1-20: step(10) 하나로 열 번 막혀도 그 줄(5번째)을 짚고 모퉁이 앞 줄도 알려 준다", () => {
   const notes = notesOf("corner-short-loop");
   assert.equal(notes[0], "벽에 10번 막혔어요 · 마지막으로 막힌 곳은 5번째 줄");
-  assert.match(notes[1], /3번째 줄/);
+  assert.ok(notes.some((n) => /^막히기 전에 .*3번째 줄/.test(n)), notes.join(" / "));
   assert.equal(pointOf("corner-short-loop")?.line, 5);
 });
 
