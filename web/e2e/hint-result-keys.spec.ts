@@ -121,3 +121,18 @@ test("결과 창은 어떻게 열려도 초점이 창 안에 있고, 창 밖을 
   await expect(page.locator("[data-screen=result]")).toBeVisible({ timeout: 0 });
   await expect.poll(() => inside(page, "[data-screen=result]")).toBe(true);
 });
+
+test("결과 창 Esc 는 힌트 창처럼 창만 닫고 단계에 머문다 — 코드도 그대로, 지도로 나가지 않는다 (#161)", async ({ page }) => {
+  await open(page, "level-001");
+  await runWrong(page);
+  await page.keyboard.press("Escape");
+  await expect(page.locator("[data-screen=result]")).toHaveCount(0);
+  await expect(page).toHaveURL(/#\/level\/level-001/);
+  await expect(page.locator("[data-role=level-title]")).toBeVisible();
+  await expect(area(page)).toBeFocused();
+  await expect(area(page)).toHaveValue(new RegExp(WRONG.replace(/[()]/g, "\\$&")));
+  // 닫은 뒤에도 다시 실행할 수 있다
+  await page.keyboard.press("Control+Enter");
+  await expect(page.locator("[data-screen=result]")).toBeVisible({ timeout: 0 });
+  await expect(page).toHaveURL(/#\/level\/level-001/);
+});

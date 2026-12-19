@@ -14,6 +14,8 @@ export class ClassScreen implements Screen {
   private readonly kpis = el("div", "kpis");
   private readonly body = el("tbody");
   private readonly error = el("div", "form-error");
+  /** 낭독기용 알림 영역: 새 호출·끝낸 호출을 말한다(눈에는 안 보인다) */
+  private readonly live = el("div", "sr-only");
   private readonly empty = el("div", "dim");
   private readonly picker = el("select", "btn");
   private readonly onKey = (e: KeyboardEvent) => this.key(e);
@@ -21,6 +23,10 @@ export class ClassScreen implements Screen {
   private classroom: Classroom | null = null;
   private students: ClassStudent[] = [];
   private selected: number | null = null;
+  /** 처음 읽은 뒤인가(처음 읽은 호출은 새 소식이 아니다) */
+  private loaded = false;
+  /** 다시 그린 뒤 초점을 줄 학생(끝내기 단추가 사라져도 초점이 body 로 떨어지지 않게) */
+  private focusAfter: number | null = null;
   private timer: ReturnType<typeof setTimeout> | undefined;
   private disposed = false;
 
@@ -31,19 +37,25 @@ export class ClassScreen implements Screen {
   ) {
     this.error.setAttribute("role", "alert");
     this.error.dataset.role = "class-error";
+    this.live.setAttribute("role", "status");
+    this.live.setAttribute("aria-live", "polite");
+    this.live.setAttribute("aria-atomic", "true");
+    this.live.dataset.role = "class-live";
     this.empty.dataset.role = "class-empty";
     this.picker.setAttribute("aria-label", "반");
     this.picker.hidden = true;
     this.picker.onchange = () => this.ctx.go({ name: "class", id: Number(this.picker.value) });
 
     const table = el("table");
+    // 행을 고르면(aria-selected) 낭독기가 「선택됨」으로 읽도록 격자로 둔다
+    table.setAttribute("role", "grid");
     table.setAttribute("aria-label", "반 학생 진도");
     const heads = el("tr");
     for (const h of ["학생", "지금 문제", "챕터 별", "실패", "힌트", "상태"]) heads.append(el("th", "", h));
     const thead = el("thead");
     thead.append(heads);
     table.append(thead, this.body);
-    this.box.append(this.head, this.kpis, this.error, table, this.empty, this.footer());
+    this.box.append(this.head, this.kpis, this.error, this.live, table, this.empty, this.footer());
     this.root.append(this.box);
     ctx.setCrumb("반 진도");
     document.addEventListener("keydown", this.onKey);
@@ -97,6 +109,8 @@ export class ClassScreen implements Screen {
   }
 
   private render(data: ClassProgress): void {
+    const before = this.students;
+    const focus = this.focusedInBody();
     this.students = data.students;
     if (this.selected !== null && !data.students.some((s) => s.id === this.selected)) this.selected = null;
     const sum = summarize(data.students);
@@ -113,8 +127,42 @@ export class ClassScreen implements Screen {
       this.kpi(sum.fullStarPercent === null ? "—" : `${sum.fullStarPercent}%`, "★3 단계 비율", false, "full"),
     );
 
-    this.body.replaceChildren(...data.students.map((s) => this.row(s)));
+    this.body.replaceChildren(...data.students.map((s, i) => this.row(s, i)));
     this.empty.textContent = data.students.length === 0 ? "이 반에 학생이 없어요" : "";
+    if (this.loaded) this.announce(before, data.students);
+    this.loaded = true;
+    this.restoreFocus(focus);
+  }
+
+  /** 행을 다시 그리기 전에 초점이 어느 학생의 행·단추에 있었는가. */
+  private focusedInBody(): { id: number; button: boolean } | null {
+    const a = document.activeElement;
+    if (!(a instanceof HTMLElement) || !this.body.contains(a)) return null;
+    const id = Number(a.closest<HTMLElement>("tr")?.dataset.student);
+    return Number.isFinite(id) ? { id, button: a.matches("button") } : null;
+  }
+
+  /** 다시 그린 행에 초점을 되돌린다(행이 새로 만들어져도, 호출이 끝나 위치가 바뀌어도 그 학생을 따라간다). */
+  private restoreFocus(before: { id: number; button: boolean } | null): void {
+    const id = this.focusAfter ?? before?.id ?? null;
+    this.focusAfter = null;
+    if (id === null) return;
+    const tr = this.body.querySelector<HTMLElement>(`tr[data-student="${id}"]`);
+    if (!tr) return;
+    const button = before?.button && before.id === id ? tr.querySelector<HTMLElement>("button") : null;
+    (button ?? tr).focus({ preventScroll: true });
+  }
+
+  /** 새 호출·끝난 호출을 알림 영역에 쓴다(낭독기가 읽는다). */
+  private announce(before: ClassStudent[], now: ClassStudent[]): void {
+    const was = new Map(before.map((s) => [s.id, s]));
+    const lines: string[] = [];
+    for (const s of now) {
+      const prev = was.get(s.id);
+      if (s.call && !prev?.call) lines.push(`${s.displayName} 학생이 선생님을 불렀어요 · ${currentLabel(s, this.ctx.catalog)}`);
+      else if (!s.call && prev?.call) lines.push(`${s.displayName} 호출을 끝냈어요 · ${statusOf(s).text}`);
+    }
+    if (lines.length) this.live.replaceChildren(el("div", "", lines.join(". ")));
   }
 
   private kpi(value: string, label: string, alert: boolean, key: string): HTMLElement {
@@ -124,12 +172,13 @@ export class ClassScreen implements Screen {
     return k;
   }
 
-  private row(s: ClassStudent): HTMLElement {
+  private row(s: ClassStudent, index: number): HTMLElement {
     const status = statusOf(s);
     const tr = el("tr", s.call ? "raise" : "");
     tr.dataset.student = String(s.id);
     tr.dataset.status = status.kind;
-    tr.tabIndex = -1;
+    // 탭으로는 고른 행(없으면 첫 행) 하나만 들어간다
+    tr.tabIndex = s.id === this.selected || (this.selected === null && index === 0) ? 0 : -1;
     if (s.id === this.selected) tr.setAttribute("aria-selected", "true");
     tr.onclick = () => this.select(s.id);
 
@@ -173,14 +222,20 @@ export class ClassScreen implements Screen {
   private select(id: number): void {
     this.selected = id;
     for (const tr of Array.from(this.body.rows)) {
-      if (tr.dataset.student === String(id)) tr.setAttribute("aria-selected", "true");
+      const mine = tr.dataset.student === String(id);
+      if (mine) tr.setAttribute("aria-selected", "true");
       else tr.removeAttribute("aria-selected");
+      tr.tabIndex = mine ? 0 : -1;
+      // 고른 행으로 초점을 옮긴다: 낭독기가 그 행(선택됨)을 읽는다
+      if (mine) tr.focus({ preventScroll: false });
     }
   }
 
   /** 호출을 끝내고(손을 내리고) 바로 다시 읽는다. */
   private async endCall(userId: number): Promise<void> {
     if (!this.classroom) return;
+    this.selected = userId;
+    this.focusAfter = userId;
     try {
       await this.port.endCall(this.classroom.id, userId);
       this.error.textContent = "";

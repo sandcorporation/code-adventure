@@ -599,7 +599,8 @@ export class LevelScreen implements Screen {
     };
     const chapter = n === null ? null : (chapterOf(n) ?? hiddenChapterOf(n));
     const toMap = () => this.ctx.go({ name: "map", chapter: chapter ?? undefined });
-    const actions: ResultAction[] = [{ keys: ["Escape"], kbd: "Esc", label: "단계 지도", run: toMap }];
+    // Esc 는 힌트 창처럼 창만 닫고 이 단계에 머문다(장면은 끝난 그대로 둔다). 지도로는 단추·Enter, 또는 코드 칸에서 Esc 두 번
+    const actions: ResultAction[] = [{ keys: ["Escape"], kbd: "Esc", label: "닫기", run: () => this.backToEditing() }];
     // 잠긴 줄 때문에 친 글이 버려졌으면 그 사실과 고칠 수 있는 줄(지나가는 알림은 이 결과와 이어지지 않는다)
     const notes: string[] = this.droppedText ? [this.droppedText] : [];
     // 열림 소식: 이번 실행으로 새로 열린 보스방·완주 배지·숨은 던전

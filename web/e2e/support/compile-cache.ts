@@ -76,8 +76,53 @@ export async function installCompileCache(context: BrowserContext): Promise<void
   });
 }
 
-export const test = base.extend<{ compileCache: boolean }>({
+/**
+ * 잠긴 단계는 주소로도 못 들어간다(#161). 시험이 `page.goto("/#/level/level-041")` 처럼 단계를 바로 열면, 그 단계가 열리도록
+ * 앞 단계(1–200 중 그 앞의 것)를 3별로 푼 진도를 브라우저 저장소에 채워 둔다 — 이미 저장소에 있는 단계는 건드리지 않는다.
+ * 그 단계와 뒤의 단계는 처음 그대로다. 숨은 던전(901–)·챕터 밖 번호는 채우지 않는다. 잠금 자체를 보는 시험은 `test.use({ openLevels: false })`.
+ */
+const PROGRESS_KEY = "dungeon.progress";
+const LEVEL_URL = /#\/level\/level-(\d{3})(?:$|[/?])/;
+
+/** 앞 단계(1 … upto-1)를 3별로 푼 진도를 저장소에 채운다(이미 있는 단계는 그대로). 브라우저 안에서 도는 함수다. */
+const fillBefore = ([key, upto]: readonly [string, number]): void => {
+  try {
+    const p = JSON.parse(localStorage.getItem(key) ?? "{}") as { levels?: Record<string, unknown> };
+    p.levels ??= {};
+    for (let i = 1; i < upto; i++) {
+      const id = `level-${String(i).padStart(3, "0")}`;
+      p.levels[id] ??= { stars: { escape: true, treasure: true, code: true }, tries: 1, fails: 0, hints: 0 };
+    }
+    localStorage.setItem(key, JSON.stringify(p));
+  } catch {
+    /* 저장소를 못 쓰면 채우지 않는다 */
+  }
+};
+
+export const test = base.extend<{ compileCache: boolean; openLevels: boolean }>({
   compileCache: [true, { option: true }],
+  openLevels: [true, { option: true }],
+  page: async ({ page, openLevels }, use) => {
+    if (openLevels) {
+      const goto = page.goto.bind(page);
+      page.goto = async (url, options) => {
+        const n = Number(LEVEL_URL.exec(url)?.[1]);
+        const fill = n > 1 && n <= 200;
+        if (fill) await page.addInitScript(fillBefore, [PROGRESS_KEY, n] as const);
+        const res = await goto(url, options);
+        // 주소의 # 뒤만 바뀐 이동은 페이지를 새로 읽지 않아 위 채우기가 돌지 않는다: 채우고 다시 읽는다
+        // (이동한 화면이 이미 잠긴 단계라 지도로 되돌려 보냈을 수 있어, 주소를 단계로 되돌린 뒤 읽는다)
+        if (fill && res === null) {
+          const hash = url.slice(url.indexOf("#"));
+          await page.evaluate(fillBefore, [PROGRESS_KEY, n] as const);
+          await page.evaluate((h) => history.replaceState(null, "", h), hash);
+          await page.reload();
+        }
+        return res;
+      };
+    }
+    await use(page);
+  },
   context: async ({ context, compileCache }, use) => {
     if (compileCache) await installCompileCache(context);
     await use(context);

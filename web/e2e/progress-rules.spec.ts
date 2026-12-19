@@ -47,3 +47,24 @@ test("챕터를 3별로 끝내면 숨은 던전에 들어갈 수 있다", async 
   await page.goto("/#/level/level-901");
   await expect(page.locator("[data-role=level-title]")).toContainText("level-901");
 });
+
+// 잠긴 일반 단계도 주소로는 못 들어간다(#161): 지도가 「잠김」으로 보이는 단계는 지도로 돌려보낸다. 단계를 바로 여는 다른 시험은 앞 단계를 채워 둔다(support/compile-cache)
+test.describe("잠긴 단계 주소", () => {
+  test.use({ openLevels: false });
+
+  for (const id of ["level-003", "level-081", "level-181"]) {
+    test(`${id} 는 앞 단계를 풀기 전엔 주소로도 못 들어가고 지도로 돌아간다`, async ({ page }) => {
+      await page.goto(`/#/level/${id}`);
+      await expect(page).toHaveURL(/#\/map/);
+      await expect(page.locator("[data-role=level-title]")).toHaveCount(0);
+      // 그 단계가 든 층의 지도로 가서 「잠김」 칸이 보인다
+      await expect(page.locator(`[data-level="${id}"]`)).toHaveClass(/lock/);
+    });
+  }
+
+  test("앞 단계를 탈출 별로 풀면 같은 주소로 들어간다", async ({ page }) => {
+    await seed(page, { "level-002": { stars: { escape: true, treasure: false, code: false }, tries: 1, fails: 0, hints: 0 } });
+    await page.goto("/#/level/level-003");
+    await expect(page.locator("[data-role=level-title]")).toContainText("1-3");
+  });
+});

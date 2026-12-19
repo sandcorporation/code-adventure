@@ -18,7 +18,7 @@ import org.springframework.mock.web.MockHttpSession;
  * 채점 자리(동시 3)를 한 학생이 다 쥐지 못하게: 제출과 실행이 계정별로 같은 잠금을 쓴다 — 한 계정은 한 건만, 겹치면 429.
  */
 class JudgeSlotFairnessApiTest extends ApiTestBase {
-    private static final String LEVEL = "level-003";
+    private static final String LEVEL = "level-001";
     private static final String LOOP =
             "import kr.sandcorp.dungeon.*;\npublic class Bad extends Adventure {\n    @Override\n    public void run() {\n        while (true) { }\n    }\n}\n";
 

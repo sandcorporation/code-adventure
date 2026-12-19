@@ -52,3 +52,19 @@ test("teacher.md 의 상태 목록이 화면(statusOf)의 글과 같다", async 
   const line = doc.split("\n").find((l) => l.includes("상태(")) ?? "";
   for (const t of texts) assert.ok(line.includes(t), `teacher.md 상태 목록에 「${t}」가 없다`);
 });
+
+test("설치 묶음 안내(INSTALL.md)에 강사 화면: 찾는 길·상태 뜻·단축키가 있고 상태 글이 화면과 같다 (#161)", () => {
+  const src = readFileSync(join(root, "web/src/app/class-progress.ts"), "utf8");
+  const body = src.slice(src.indexOf("export function statusOf"), src.indexOf("export function hintLabel"));
+  const statuses = [...new Set([...body.matchAll(/text: "([^"]+)"/g)].map((m) => m[1]))];
+  assert.ok(statuses.length >= 4, "statusOf 에서 상태 글을 못 읽었다");
+  const doc = readFileSync(join(root, "docs/install.md"), "utf8");
+  const start = doc.indexOf("## 강사 화면");
+  assert.ok(start >= 0, "install.md 에 「강사 화면」 절이 없다");
+  const next = doc.indexOf("\n## ", start + 3);
+  const section = doc.slice(start, next < 0 ? undefined : next);
+  assert.match(section, /반 진도/, "찾는 길(「반 진도」)이 없다");
+  assert.match(section, /강사.*로그인|로그인.*강사/, "강사가 로그인하면 열린다는 말이 없다");
+  for (const s of statuses) assert.ok(section.includes(s), `상태 「${s}」의 뜻이 없다`);
+  for (const k of ["↑", "↓", "`C`"]) assert.ok(section.includes(k), `단축키 ${k} 가 없다`);
+});

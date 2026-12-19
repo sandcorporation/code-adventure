@@ -75,13 +75,26 @@ test("단계가 빠진 챕터는 완주가 아니다", () => {
   assert.equal(chapterComplete(c, all3(range(1, 19)), 1), false);
 });
 
-test("숨은 던전 들어가기: 열쇠 없이 막고, 그 밖의 단계는 막지 않는다", () => {
+test("숨은 던전 들어가기: 열쇠 없이 막고, 챕터 밖(시험용·번호 밖) 단계는 막지 않는다", () => {
   const done = all3(range(1, 20));
   assert.equal(canEnter(catalog, emptyProgress(), "level-901"), false);
   assert.equal(canEnter(catalog, done, "level-901"), true);
-  assert.equal(canEnter(catalog, emptyProgress(), "level-007"), true);
   assert.equal(canEnter(catalog, emptyProgress(), "e2e-run"), true);
   assert.equal(canEnter(catalog, emptyProgress(), "level-950"), true);
+});
+
+test("잠긴 일반 단계는 주소로도 막는다: 지도의 「잠김」과 같은 판정이다 (#161)", () => {
+  const all = new Catalog(range(1, 200).map(lv));
+  for (const n of [3, 81, 181]) {
+    assert.equal(canEnter(all, emptyProgress(), id(n)), false, `${id(n)} 는 처음엔 잠겨 있다`);
+    assert.equal(canEnter(all, emptyProgress(), id(n)), isOpen(all, emptyProgress(), n));
+    // 바로 앞 단계를 풀면 열린다(5-1·10-1 은 앞 층 보스방을 풀어야 한다)
+    const prev = all3([n - 1]);
+    assert.equal(canEnter(all, prev, id(n)), true, `${id(n)} 는 앞 단계를 풀면 열린다`);
+  }
+  assert.equal(canEnter(all, emptyProgress(), "level-001"), true);
+  // 앞 단계를 풀지 않고 별만 어디선가 받았다고 열리지 않는다
+  assert.equal(canEnter(all, run(emptyProgress(), 5, { escape: "missed", treasure: "earned", code: "earned" }), "level-006"), false);
 });
 
 test("보스방 들어가기: 챕터 별 관문 전에는 주소로도 막는다", () => {

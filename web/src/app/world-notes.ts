@@ -4,7 +4,7 @@ import type { Trace, WorldRun } from "../runner/types.ts";
 import { failNotes } from "./fail-note.ts";
 
 /** 변형 판이 기본 판 위에 덮어쓸 수 있는 칸(엔진 `Level.VARIANT_KEYS` 와 같다). */
-const VARIANT_KEYS = ["map", "heroDir", "turnLimit", "monsters", "doors", "traps", "shout", "ask", "keys", "keyOrder", "gates", "spell", "spellBook"];
+export const VARIANT_KEYS = ["map", "heroDir", "turnLimit", "monsters", "doors", "traps", "shout", "ask", "keys", "keyOrder", "gates", "spell", "spellBook"];
 
 /** 이름이 `name` 인 변형 판의 완전한 단계(기본 판에 변형 칸을 덮어쓴 것). 변형은 변형을 갖지 않는다. 그런 판이 없으면 null. */
 export function worldLevel(level: LevelJson, name: string): LevelJson | null {
