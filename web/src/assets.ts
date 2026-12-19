@@ -115,7 +115,11 @@ function fetchManifest(base: string): Promise<Manifest | null> {
 /** 고정 모형과 `ids` 를 받는다. 못 받은 것은 createModel 때 코드 도형으로 대신한다. 이미 받았거나 받는 중인 것은 다시 받지 않는다. */
 export async function loadAssets(base = `${import.meta.env.BASE_URL}assets/`, ids: readonly AssetId[] = FIXED_ASSET_IDS): Promise<void> {
   const manifest = await fetchManifest(base);
-  if (!manifest) return;
+  if (!manifest) {
+    // 목록을 못 받으면 받을 것이 없다: 「끝났다」로 매듭지어야 화면이 빈 채로 기다리지 않고 코드 도형으로 이어 간다(#127).
+    for (const id of new Set([...FIXED_ASSET_IDS, ...ids])) settled.add(`${base}${id}`);
+    return;
+  }
   await Promise.all(
     [...new Set([...FIXED_ASSET_IDS, ...ids])].map((id) => {
       const key = `${base}${id}`;

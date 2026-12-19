@@ -41,4 +41,8 @@ export interface Screen {
   focus(): void;
   /** 키 감시·그림판 같은 것을 정리한다 */
   dispose(): void;
+  /** 창이 좁아져 안내로 바뀔 때: 상태(코드·결과)는 두고 키 감시·그림 갱신만 멈춘다. 없으면 dispose 한다 */
+  park?(): void;
+  /** 다시 넓어졌을 때: park 한 화면을 되살린다 */
+  resume?(): void;
 }

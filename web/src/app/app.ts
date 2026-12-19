@@ -59,6 +59,7 @@ export class App implements AppContext {
   private route: Route | null = null;
   /** 지금 안내 화면을 보이는 중인가(좁은 창·터치 전용 기기) */
   private notice = false;
+  private parked: { route: Route; screen: Screen } | null = null;
   private readonly crumb = el("span", "crumb");
   private readonly host = el("main", "screens");
 
@@ -233,12 +234,29 @@ export class App implements AppContext {
   private show(route: Route, force = false): void {
     const needsDesktop = currentNeedsDesktop();
     if (!force && this.route && this.screen && sameRoute(route, this.route) && route.name !== "map" && needsDesktop === this.notice) return;
+    const prevRoute = this.route;
+    const prev = this.screen;
     this.route = route;
-    this.screen?.dispose();
     this.screen = null;
+    // 좁아져 안내로 바뀌어도 같은 단계 화면이면 코드·결과를 잃지 않게 접어 둔다(#127). 다른 곳으로 가면 버린다.
+    const keep = needsDesktop && !this.notice && prev?.park && prevRoute && route.name === "level" && sameRoute(prevRoute, route);
+    if (keep && prev) {
+      prev.park?.();
+      this.parked = { route, screen: prev };
+    } else {
+      prev?.dispose();
+      if (!(this.parked && !needsDesktop && sameRoute(this.parked.route, route))) this.dropParked();
+    }
     this.notice = needsDesktop;
     if (needsDesktop) {
       this.mount(new DesktopNotice(this));
+      return;
+    }
+    if (this.parked && sameRoute(this.parked.route, route)) {
+      const back = this.parked.screen;
+      this.parked = null;
+      back.resume?.();
+      this.mount(back);
       return;
     }
     const level = route.name === "level" ? this.catalog.get(route.id) : undefined;
@@ -270,6 +288,11 @@ export class App implements AppContext {
     else if (route.name === "login") screen = new LoginScreen(this);
     else screen = new StartScreen(this);
     this.mount(screen);
+  }
+
+  private dropParked(): void {
+    this.parked?.screen.dispose();
+    this.parked = null;
   }
 
   private mount(screen: Screen): void {

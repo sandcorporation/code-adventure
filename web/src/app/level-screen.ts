@@ -218,7 +218,10 @@ export class LevelScreen implements Screen {
   }
 
   focus(): void {
-    this.editor.focus();
+    // 좁은 창에서 돌아왔을 때처럼 결과·힌트가 떠 있으면 키는 그쪽이 받는다(편집기가 Esc 를 먼저 가로채지 않게)
+    if (this.phase === "result" && this.result) this.result.focus();
+    else if (this.phase === "hint" && this.hint) this.hint.focus?.();
+    else this.editor.focus();
   }
 
   private syncEscHint(inCode: boolean): void {
@@ -604,6 +607,19 @@ export class LevelScreen implements Screen {
     this.hint = null;
     this.phase = "idle";
     this.editor.focus();
+  }
+
+  /** 창이 좁아져 안내가 뜨는 동안: 키 감시와 그림 갱신을 멈추고 코드·결과는 그대로 둔다. */
+  park(): void {
+    cancelAnimationFrame(this.raf);
+    document.removeEventListener("keydown", this.onKeyBound);
+  }
+
+  resume(): void {
+    if (this.disposed) return;
+    document.addEventListener("keydown", this.onKeyBound);
+    this.last = performance.now();
+    this.raf = requestAnimationFrame((t) => this.frame(t));
   }
 
   dispose(): void {
