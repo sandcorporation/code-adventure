@@ -72,6 +72,14 @@ test("학생 문맥에서 강사를 부르면 강사 문맥에 손든 표시가 
   await s.keyboard.press("h");
   await expect(hint.locator('[data-hint="skeleton"]')).not.toHaveClass(/lock/);
   await s.keyboard.press("h");
+  // 선생님 부르기는 한 번 더 물어본다(#114): 아직 아니에요 → 그대로, 부르기 → 호출
+  await expect(hint.locator("[data-role=confirm-teacher]")).toBeVisible();
+  await expect(hint.locator('[data-hint="teacher"]')).toHaveClass(/lock/);
+  await hint.locator("[data-role=confirm-no]").click();
+  await expect(hint.locator("[data-role=confirm-teacher]")).toHaveCount(0);
+  await expect(hint.locator('[data-hint="teacher"]')).toHaveClass(/lock/);
+  await s.keyboard.press("h");
+  await hint.locator("[data-role=confirm-yes]").click();
   await expect(hint.locator('[data-hint="teacher"]')).not.toHaveClass(/lock/);
 
   // 강사 화면은 새로고침 없이 다시 읽어 손든 표시를 띄운다

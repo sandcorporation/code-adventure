@@ -106,7 +106,8 @@ test("1–3층 장소는 서로 다른 바닥·벽 모형과 소품 세트를 �
 
 test("장소는 테마 위에 자기 3D 색만 덮어쓴다", () => {
   const forest = theme.themes.forest;
-  assert.deepEqual(regionPalette(regions["dungeon"], forest), forest);
+  assert.deepEqual(regionPalette({ ...regions["dungeon"], palette: {} }, forest), forest);
+  assert.equal(regionPalette(regions["dungeon"], forest).hero, forest.hero);
   const ruined = regionPalette(regions["ruined-entrance"], forest);
   assert.equal(ruined.floor, regions["ruined-entrance"].palette.floor);
   assert.equal(ruined.hero, forest.hero);
@@ -141,7 +142,7 @@ for (const region of Object.values(regions)) {
   for (const [key, t] of Object.entries(theme.themes)) {
     test(`대비: ${region.id} · ${key} — 주인공·상자·출구가 바닥에서, 길이 벽에서 뚜렷하다`, () => {
       const m = measure(region, regionPalette(region, t), loadModelColors(region), WALL_OPACITY, distance);
-      rows.push(`${region.id}\t${key}\t주인공/바닥 ${m.heroFloor.toFixed(2)}\t출구/바닥 ${m.exitFloor.toFixed(2)}\t상자 ΔE ${m.chestDeltaE.toFixed(1)}\t길/벽 ${m.pathOverWall.toFixed(2)}`);
+      rows.push(`${region.id}\t${key}\t주인공/바닥 ${m.heroFloor.toFixed(2)}\t출구/바닥 ${m.exitFloor.toFixed(2)}\t상자/바닥 ${m.chestFloor.toFixed(2)}\t윤곽선/바닥 ${m.outlineFloor.toFixed(2)}\t상자 ΔE ${m.chestDeltaE.toFixed(1)}\t길/벽 ${m.pathOverWall.toFixed(2)}`);
       assert.deepEqual(violations(m), []);
     });
   }
@@ -155,7 +156,7 @@ test("대비 검사가 실제로 나쁜 팔레트를 잡는다", () => {
   const dark = measure(region, { ...t, floor: t.wall, floor2: t.wall, wall: t.floor }, tex, WALL_OPACITY, distance);
   assert.ok(violations(dark).some((v) => v.startsWith("길/벽")), "길이 벽보다 어두운 팔레트를 놓쳤다");
   // 주인공이 바닥색
-  const same = measure(region, { ...t, hero: t.floor, floor2: t.floor }, tex, WALL_OPACITY, distance);
+  const same = measure(region, { ...t, hero: t.floor, floor2: t.floor }, tex, WALL_OPACITY, distance, false);
   assert.ok(violations(same).some((v) => v.startsWith("주인공/바닥")), "주인공이 바닥에 묻힌 팔레트를 놓쳤다");
   // 짙은 안개가 모든 것을 같은 색으로 지움
   const fogged = { ...region, fog: { color: "#808080", near: 1, far: 2 } };
@@ -163,5 +164,5 @@ test("대비 검사가 실제로 나쁜 팔레트를 잡는다", () => {
 });
 
 test.after(() => {
-  console.log(`장소별 대비 (한도: 주인공·출구/바닥 ≥ ${LIMITS.objectRatio}, 상자 ΔE ≥ ${LIMITS.chestDeltaE}, 길/벽 ≥ ${LIMITS.pathOverWall}; 가장 먼 거리 ${distance.toFixed(1)})\n${rows.join("\n")}`);
+  console.log(`장소별 대비 (한도: 주인공·상자·출구/바닥 ≥ ${LIMITS.objectRatio}(윤곽선 포함), 상자 ΔE ≥ ${LIMITS.chestDeltaE}, 길/벽 ≥ ${LIMITS.pathOverWall}; 가장 먼 거리 ${distance.toFixed(1)})\n${rows.join("\n")}`);
 });

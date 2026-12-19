@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { GLTFLoader, type GLTF } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { clone as cloneSkinned } from "three/examples/jsm/utils/SkeletonUtils.js";
+import { addOutline, inkFor } from "./outline.ts";
 import type { Palette } from "./theme";
 
 /**
@@ -51,6 +52,8 @@ export interface Model {
   readonly amount: number;
   /** 지금 테마에서 이 모형에 곱한(칠한) 색 `rrggbb`. 시험이 읽는다. 칠하는 색이 없으면 "". */
   color(): string;
+  /** 윤곽선 색 `rrggbb`(주인공·상자·출구만). 윤곽선이 없으면 "". */
+  outline(): string;
 }
 
 /** 장면이 늘 쓰는 모형의 ID(장소와 무관). 장소가 고르는 모형은 장소 표(regions.json)가 말한다. */
@@ -59,6 +62,8 @@ export const FIXED_ASSET_IDS: readonly AssetId[] = Object.keys(FIXED_ROLES);
 /** 벽보다 낮아야 하는 구조물(캐릭터는 벽보다 커도 된다). 소품은 칸에서 높이 한도를 따로 받는다. */
 export const LOW_ASSETS: readonly AssetId[] = ["exit-stairs", "chest", "doorway", "spikes"];
 const LOW_ROLES = new Set<Role>(["exit", "treasure", "door", "trap"]);
+/** 윤곽선을 두르는 자리: 바닥 위에서 늘 찾아야 하는 것들(주인공·상자·출구). */
+const OUTLINED = new Set<Role>(["hero", "treasure", "exit"]);
 
 /** 에셋 파일의 질감 위에 곱하는 테마 토큰. 나머지 자리는 자기 색 그대로다. */
 const TINT: Partial<Record<Role, string>> = { floor: "floor", wall: "wall", door: "wall", exit: "acc", hero: "hero", key: "star" };
@@ -168,6 +173,7 @@ function base(id: AssetId, source: Model["source"], object: THREE.Object3D): Mod
     _target: 0,
     paint: (_p: Palette) => {},
     color: () => "",
+    outline: () => "",
     update(dt: number) {
       m._amount += (m._target - m._amount) * Math.min(1, dt * LERP_RATE);
       if (Math.abs(m._target - m._amount) < 0.001) m._amount = m._target;
@@ -262,6 +268,17 @@ function fromGlb(id: AssetId, role: Role, gltf: GLTF): Model {
     });
     m.paint = (p) => mats.forEach((x) => x.color.set(p[token]));
     m.color = () => mats[0]?.color.getHexString() ?? "";
+  }
+
+  // 윤곽선: 바닥이 밝은 판에서도 또렷하게(#116). 색은 칠할 때 바닥에 맞춰 고른다
+  if (OUTLINED.has(role)) {
+    const line = addOutline(outer);
+    const paint = m.paint;
+    m.paint = (p) => {
+      paint(p);
+      line.setColor(inkFor(p));
+    };
+    m.outline = line.color;
   }
 
   // 동작(idle·walk·attack·hit)

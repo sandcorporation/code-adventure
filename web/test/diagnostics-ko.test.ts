@@ -66,7 +66,7 @@ test("감춘 줄의 오류는 줄 번호 없이 알린다", () => {
   const lay = computeLayout(full, "run");
   const [d] = explainDiagnostics([{ severity: "error", line: 1, column: -1, message: sym("class", "Adventure") }], full, lay.shown);
   assert.equal(d.line, -1);
-  assert.match(d.text, /^보이지 않는 부분에서 오류가 났어요: /);
+  assert.match(d.text, /^편집기에 안 보이는 부분\(맨 위나 맨 아래\)에 문제가 있어요/);
 });
 
 test("file 범위는 전체 줄 그대로, 줄을 모르면 문구만", () => {

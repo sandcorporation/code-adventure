@@ -21,6 +21,8 @@ export interface LevelJson {
   visible: "run" | "method" | "class" | "file";
   api: string[];
   newApi?: string[];
+  /** 문제 제목 아래 안내 한 줄(첫 단계가 시작 코드는 초안임을 알린다) */
+  guide?: string;
   hints?: { line?: string; skeleton?: string };
   /** 세계 변형(길이·보물 위치를 바꾼 판). 화면에는 기본 판을 보이고 실행기가 모든 판에서 보물을 줍는지 본다 */
   variants?: { name: string; map: string[] }[];

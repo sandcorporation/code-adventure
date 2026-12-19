@@ -43,7 +43,13 @@
   },
   "regions": {
     "dungeon": {
-      "name": "던전"
+      "name": "던전",
+      "palette": {
+        "floor": "#e8eaf2",
+        "floor2": "#d4d8e6",
+        "wall": "#8a92ac",
+        "base": "#3e4560"
+      }
     },
     "ruined-entrance": {
       "name": "무너진 입구",
