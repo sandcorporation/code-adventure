@@ -31,6 +31,7 @@ CI 가 빨강이면 `gh run list -R sandcorporation/code-adventure` → `gh run 
 | backend | `./gradlew :backend:build` |
 | web | `cd web && npm ci && npm run build` (타입 검사 포함) · `npm test`(단위 시험: `web/test/` 에 두면 CI 가 저절로 돈다, 워크플로를 고치지 않는다) |
 | assets | `cd assets && npm ci && npm test && npm run check` (팩 받기·전체 재생성은 `npm run build`) |
+| 렌더 성능(fps·삼각형·draw call, 결과 `docs/render-performance.md`) | `cd web && node scripts/render-bench/render-bench.mjs --sizes 29x17 --gl sw` |
 | 저장소 규칙(제품 이름 grep) | `./gradlew :test` |
 | 설치본 길(Docker, 학생·강사 끝까지) | `./gradlew runtimeDeps && scripts/install/e2e.sh`(묶음을 만들어 그 묶음만으로 띄우고 `web/install/` 시험을 돈다. 이미지가 없으면 `docker build` 부터라 오래 걸린다. 끝나면 `down -v`. 단계 사진은 `SHOTS_DIR`) |
 

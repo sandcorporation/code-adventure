@@ -8,6 +8,7 @@ type Dungeon = {
   player: { state(): { turn: number; finished: boolean; playing: boolean }; goTo(n: number): void; pause(): void; play(): void; setSpeed(v: number): void };
   stage: {
     entities(): Info[];
+    renderStats(): { calls: number; triangles: number };
     colors(): Record<string, string>;
     wallInfo(): { opacity: number; transparent: boolean; depthWrite: boolean; castShadow: boolean }[];
     occluders(c: { x: number; y: number }, eye?: { x: number; y: number; z: number }): { opacity: number; depthWrite: boolean }[];
@@ -57,6 +58,13 @@ test.describe("순찰·문·함정 Trace", () => {
     expect(find(l, "m1")).toMatchObject({ x: 3, z: 2 });
     expect(find(l, "d1").state).toBe("closed");
     expect(find(l, "t1").state).toBe("on");
+  });
+
+  test("바닥·벽은 칸 수와 상관없이 합친 메시로 그린다(draw call 이 개체 수만큼만)", async ({ page }) => {
+    await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+    const { calls } = await page.evaluate(() => window.dungeon.stage.renderStats());
+    // 칸마다 메시를 따로 그리면 칸 수(여기 9×4 판은 36칸)에 개체 수를 더한 만큼 든다
+    expect(calls).toBeLessThan(45);
   });
 
   test("걸을 때 walk, 멈추면 idle 동작", async ({ page }) => {

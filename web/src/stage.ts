@@ -2,9 +2,11 @@ import * as THREE from "three";
 import { createModel, type Action, type AssetId, type Model } from "./assets";
 import { fitCamera } from "./camera-fit";
 import { placeAt, type Player } from "./player";
+import { FLOOR_TRIANGLES, MAX_PIXEL_RATIO, WALL_TRIANGLES } from "./render-budget";
 import { regionOf, regionPalette, type Region } from "./regions";
 import { onThemeChange, palette, type Palette } from "./theme";
 import type { LevelData } from "./trace";
+import { batchTiles, type TileBatch } from "./tile-batch";
 import { World } from "./world";
 
 const CAMERA_FIT = { fov: 36 };
@@ -32,14 +34,16 @@ export class Stage {
   private readonly scene = new THREE.Scene();
   private readonly camera = new THREE.PerspectiveCamera(CAMERA_FIT.fov, 1, 0.1, 200);
   private readonly models: Model[] = [];
+  /** 문틀(움직이는 벽). 칸 벽은 `wallBatch` 한 메시다. */
   private readonly walls: Model[] = [];
+  private wallBatch: TileBatch | null = null;
   private readonly hero: Mover;
   private readonly monsters: Mover[] = [];
   private readonly fixtures: Fixture[] = [];
   /** 보물 칸의 상자와, 주인공이 그 칸에 처음 닿는 턴(닿지 않으면 null). */
   private treasure: { model: Model; cell: { x: number; y: number }; pickTurn: number | null } | null = null;
   private world: World;
-  private readonly tracked: Record<string, Model> = {};
+  private readonly tracked: Record<string, { color(): string }> = {};
   private lastTime = performance.now();
   private readonly region: Region;
   private readonly offTheme: () => void;
@@ -50,7 +54,7 @@ export class Stage {
     this.region = regionOf(level.id);
     // 그림자는 어디서도 쓰지 않는다(벽이 그림자를 드리우지 않는다).
     this.renderer.shadowMap.enabled = false;
-    this.renderer.setPixelRatio(window.devicePixelRatio);
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, MAX_PIXEL_RATIO));
     host.prepend(this.renderer.domElement);
     this.renderer.domElement.dataset.role = "stage";
 
@@ -64,15 +68,13 @@ export class Stage {
 
     const doorCells = new Map([...this.world.doorCells].map(([id, c]) => [`${c.x},${c.y}`, id]));
     const trapCells = new Map([...this.world.trapCells].map(([id, c]) => [`${c.x},${c.y}`, id]));
+    // 바닥·벽은 칸마다 메시를 따로 두면 draw call 이 칸 수만큼 든다: 같은 모형끼리 한 메시로 합친다.
+    const floorCells: { x: number; y: number }[][] = [[], []];
+    const wallCells: { x: number; y: number }[] = [];
     level.map.forEach((row, y) => {
       [...row].forEach((ch, x) => {
-        const floor = this.place(this.region.models.floor, x, y, (x + y) % 2 === 1);
-        this.tracked[(x + y) % 2 === 1 ? "floorAlt" : "floor"] ??= floor;
-        if (ch === "#") {
-          const w = this.place(this.region.models.wall, x, y);
-          this.walls.push(w);
-          this.tracked.wall ??= w;
-        }
+        floorCells[(x + y) % 2].push({ x, y });
+        if (ch === "#") wallCells.push({ x, y });
         if (ch === "E") this.tracked.exit = this.place("exit-stairs", x, y);
         if (ch === "T") this.treasure = { model: this.place("chest", x, y), cell: { x, y }, pickTurn: null };
         const door = doorCells.get(`${x},${y}`);
@@ -81,6 +83,14 @@ export class Stage {
         if (trap) this.addTrap(trap, x, y);
       });
     });
+    floorCells.forEach((cells, alt) => {
+      const batch = batchTiles(this.template(this.region.models.floor, alt === 1), cells, { cull: { down: true, side: true }, triangleBudget: FLOOR_TRIANGLES });
+      this.tracked[alt === 1 ? "floorAlt" : "floor"] = batch.model;
+      this.scene.add(batch.model.object);
+    });
+    this.wallBatch = batchTiles(this.template(this.region.models.wall), wallCells, { cull: { down: true }, triangleBudget: WALL_TRIANGLES });
+    this.tracked.wall = this.wallBatch.model;
+    this.scene.add(this.wallBatch.model.object);
 
     const kinds = new Map((level.monsters ?? []).map((m) => [m.id, m.kind]));
     for (const m of this.world.snap(0).monsters.keys()) {
@@ -142,15 +152,21 @@ export class Stage {
     this.renderer.domElement.remove();
   }
 
-  private place(id: AssetId, x: number, y: number, alt = false): Model {
+  /** 장면에 넣지 않는 견본 모형(합칠 것). 칠은 테마가 바뀔 때마다 `models` 가 해 준다. */
+  private template(id: AssetId, alt = false): Model {
     const model = createModel(id);
     if (alt) {
       const paint = model.paint;
       model.paint = (p) => paint({ ...p, floor: p.floor2 });
     }
+    this.models.push(model);
+    return model;
+  }
+
+  private place(id: AssetId, x: number, y: number): Model {
+    const model = this.template(id);
     model.object.position.x = x;
     model.object.position.z = y;
-    this.models.push(model);
     this.scene.add(model.object);
     return model;
   }
@@ -234,6 +250,12 @@ export class Stage {
     this.renderer.render(this.scene, this.camera);
   }
 
+  /** 시험·측정이 읽는, 마지막으로 그린 한 프레임의 draw call·삼각형 수. */
+  renderStats(): { calls: number; triangles: number } {
+    const r = this.renderer.info.render;
+    return { calls: r.calls, triangles: r.triangles };
+  }
+
   /** 시험이 벽 설정(반투명·그림자 없음)을 읽는 용. */
   wallInfo(): { opacity: number; transparent: boolean; depthWrite: boolean; castShadow: boolean }[] {
     const out: ReturnType<Stage["wallInfo"]> = [];
@@ -256,13 +278,23 @@ export class Stage {
     const ray = new THREE.Raycaster(from, dir.normalize(), 0, dist);
     this.scene.updateMatrixWorld(true);
     const seen = new Map<string, { x: number; z: number; opacity: number; depthWrite: boolean }>();
-    for (const hit of ray.intersectObjects(this.walls.map((w) => w.object), true)) {
+    const targets = [...this.walls.map((w) => w.object), ...(this.wallBatch?.meshes ?? [])];
+    for (const hit of ray.intersectObjects(targets, true)) {
       const mat = (hit.object as THREE.Mesh).material as THREE.MeshStandardMaterial;
       if (!mat.transparent) continue;
-      let root: THREE.Object3D = hit.object;
-      while (root.parent && root.parent !== this.scene) root = root.parent;
-      const key = `${root.position.x},${root.position.z}`;
-      seen.set(key, { x: root.position.x, z: root.position.z, opacity: mat.opacity, depthWrite: mat.depthWrite });
+      let cellX: number;
+      let cellZ: number;
+      const batched = this.wallBatch?.cellOfFace(hit.object as THREE.Mesh, hit.faceIndex ?? 0);
+      if (this.wallBatch?.meshes.includes(hit.object as THREE.Mesh) && batched) {
+        cellX = batched.x;
+        cellZ = batched.y;
+      } else {
+        let root: THREE.Object3D = hit.object;
+        while (root.parent && root.parent !== this.scene) root = root.parent;
+        cellX = root.position.x;
+        cellZ = root.position.z;
+      }
+      seen.set(`${cellX},${cellZ}`, { x: cellX, z: cellZ, opacity: mat.opacity, depthWrite: mat.depthWrite });
     }
     return [...seen.values()];
   }
