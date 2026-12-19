@@ -5,7 +5,23 @@ public class Solution extends Adventure {
     public void run() {
         while (hero.canStep()) {
             if (hero.isTrapAhead()) {
-                hero.rest(2);
+                hero.rest();
+            } else {
+                hero.step();
+            }
+        }
+        hero.turnRight();
+        while (hero.canStep()) {
+            if (hero.isTrapAhead()) {
+                hero.rest();
+            } else {
+                hero.step();
+            }
+        }
+        hero.turnLeft();
+        while (hero.canStep()) {
+            if (hero.isTrapAhead()) {
+                hero.rest();
             } else {
                 hero.step();
             }

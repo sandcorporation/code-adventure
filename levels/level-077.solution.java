@@ -3,12 +3,15 @@ import kr.sandcorp.dungeon.*;
 public class Solution extends Adventure {
     @Override
     public void run() {
-        while (hero.canStep()) {
-            if (hero.isTrapAhead()) {
-                hero.rest(2);
-                continue;
+        for (int i = 0; i < 3; i++) {
+            while (hero.canStep()) {
+                if (hero.isTrapAhead()) {
+                    hero.rest();
+                    continue;
+                }
+                hero.step();
             }
-            hero.step();
+            hero.turnRight();
         }
     }
 }

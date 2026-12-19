@@ -3,7 +3,7 @@ import kr.sandcorp.dungeon.*;
 public class Solution extends Adventure {
     @Override
     public void run() {
-        while (true) {
+        for (int i = 0; i < 6; i++) {
             while (hero.canStep()) {
                 hero.step();
             }

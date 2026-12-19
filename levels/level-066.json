@@ -3,66 +3,60 @@
   "id": "level-066",
   "title": "막다른 길의 보물",
   "map": [
-    "###########",
-    "#E..S....T#",
-    "###########"
+    "#######################",
+    "####S##################",
+    "####.###.##############",
+    "####.###.##############",
+    "####........###########",
+    "###########.###########",
+    "###########..##########",
+    "###########.#.##.######",
+    "###########.T.....E####",
+    "#######################",
+    "#######################"
   ],
   "variants": [
     {
-      "name": "가로로 늘린 판 (13×3)",
+      "name": "첫 복도가 긴 판",
       "map": [
-        "#############",
-        "#E..S......T#",
-        "#############"
-      ]
-    },
-    {
-      "name": "가로로 많이 늘린 판 (16×3)",
-      "map": [
-        "################",
-        "#E..S.........T#",
-        "################"
+        "#######################",
+        "####S##################",
+        "####.##################",
+        "####.###.##############",
+        "####.###.##############",
+        "####........###########",
+        "###########.###########",
+        "###########..##########",
+        "###########.#.##.######",
+        "###########...T...E####",
+        "#######################"
       ],
-      "turnLimit": 29
+      "turnLimit": 35
     },
     {
-      "name": "가로로 늘린 판 (12×3)",
+      "name": "복도가 늘어난 판",
       "map": [
-        "############",
-        "#E..S.....T#",
-        "############"
-      ]
+        "#######################",
+        "####S##################",
+        "####.##################",
+        "####.###.##############",
+        "####.###.##############",
+        "####.......############",
+        "##########.############",
+        "##########..###########",
+        "##########.#.##.#######",
+        "##########...T....E####",
+        "#######################"
+      ],
+      "turnLimit": 35
     }
   ],
-  "heroDir": "E",
-  "turnLimit": 19,
-  "stars": {
-    "escape": true,
-    "treasure": null,
-    "code": {
-      "uses": [
-        "while"
-      ]
-    }
-  },
-  "startCode": "public void run() {\n    while (hero.canStep()) {\n        hero.step();\n    }\n    // 막다른 길이다. 돌아서 나가자.\n}",
+  "heroDir": "S",
+  "turnLimit": 33,
+  "stars": {"escape": true, "treasure": null, "code": {"uses": ["while"]}},
+  "startCode": "public void run() {\n    while (hero.isBlocked()) {\n        hero.step();\n    }\n    hero.turnLeft();\n    while (hero.canStep()) {\n        hero.step();\n    }\n    hero.turnRight();\n    while (hero.canStep()) {\n        hero.step();\n    }\n    hero.turnLeft();\n    while (hero.canStep()) {\n        hero.step();\n    }\n}",
   "visible": "run",
-  "api": [
-    "hero.step",
-    "hero.turn",
-    "hero.turnLeft",
-    "hero.turnRight",
-    "hero.rest",
-    "Direction",
-    "for",
-    "if",
-    "else",
-    "hero.isBlocked",
-    "hero.canStep",
-    "hero.isTrapAhead",
-    "hero.isEnemyAhead",
-    "while"
-  ],
+  "api": ["hero.step", "hero.turn", "hero.turnLeft", "hero.turnRight", "hero.rest", "Direction", "for", "if", "else", "hero.isBlocked", "hero.canStep", "hero.isTrapAhead", "hero.isEnemyAhead", "while"],
   "newApi": [],
-  "naiveExpect": { "earns": ["escape"], "misses": ["treasure", "code"], "missedWorlds": ["가로로 늘린 판 (13×3)", "가로로 많이 늘린 판 (16×3)", "가로로 늘린 판 (12×3)"], "missedKeys": [] }
+  "naiveExpect": {"earns": ["escape"], "misses": ["treasure", "code"], "missedWorlds": ["첫 복도가 긴 판", "복도가 늘어난 판"], "missedKeys": []}
 }

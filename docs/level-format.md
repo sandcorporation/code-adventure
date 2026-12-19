@@ -102,7 +102,7 @@
 | `api` | 고유 장치가 기대는 학생 API `{id, since}`. 표(`student-api.json`)의 `since` 가 같고 그 층 안이며, 그 전 단계의 `api` 목록에 없어야 한다(시험, 어기면 실패) |
 | `pending` | (선택) 아직 표에 없는 API 를 기다리는 티켓 |
 
-`MapGrammarTest` 가 파일 자체(층 1–10, 상한 안, 범위 순서)를 실패로 시험하고, 지금 1–200단계를 문법에 대 본 위반 수·첫 사용 단계 `api` 목록 경고를 `engine/build/map-grammar-violations.txt` 에 남긴다(실패로 올린 층 밖은 경고만, 빌드는 안 깨진다). 같은 수가 `docs/level-map-baseline.md` 머리에 있다. 1층(1–19단계)은 문법·난이도 곡선 어긋남이 시험을 깬다. `LevelMeasures.ENFORCED_FLOORS` 가 실패로 올린 층 수이고(지금 1), 나머지 층은 경고로만 남는다. 층 지도를 새로 그린 티켓이 그 상수를 하나 올린다. 보스방(20번 자리)은 문법 시험 밖이다.
+`MapGrammarTest` 가 파일 자체(층 1–10, 상한 안, 범위 순서)를 실패로 시험하고, 지금 1–200단계를 문법에 대 본 위반 수·첫 사용 단계 `api` 목록 경고를 `engine/build/map-grammar-violations.txt` 에 남긴다(실패로 올린 층 밖은 경고만, 빌드는 안 깨진다). 같은 수가 `docs/level-map-baseline.md` 머리에 있다. 1–4층(1–19·21–39·41–59·61–79단계)은 문법·난이도 곡선 어긋남이 시험을 깬다. `LevelMeasures.ENFORCED_FLOORS` 가 실패로 올린 층 수이고(지금 4), 나머지 층은 경고로만 남는다. 층 지도를 새로 그린 티켓이 그 상수를 하나 올린다. 보스방(20번 자리)은 문법 시험 밖이다.
 
 ## 순진한 풀이 기대
 

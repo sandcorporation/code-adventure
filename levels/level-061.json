@@ -3,70 +3,48 @@
   "id": "level-061",
   "title": "끝까지 걷기",
   "map": [
-    "###########",
-    "#S..T....E#",
-    "###########"
+    "#######################",
+    "#######.###############",
+    "#######.###############",
+    "##S..............T..E##",
+    "#############.#########",
+    "#############.#########",
+    "#######################"
   ],
   "variants": [
     {
-      "name": "긴 복도",
+      "name": "첫 복도가 긴 판",
       "map": [
-        "###############",
-        "#S.........T.E#",
-        "###############"
+        "#########################",
+        "######.##################",
+        "######.##################",
+        "#S..................T..E#",
+        "############.############",
+        "############.############",
+        "#########################"
       ],
-      "turnLimit": 14
+      "turnLimit": 30
     },
     {
-      "name": "보물이 끝 쪽에 있는 복도",
+      "name": "첫 복도가 긴 판 2",
       "map": [
-        "#############",
-        "#S........TE#",
-        "#############"
+        "###########################",
+        "######.####################",
+        "######.####################",
+        "#S....................T..E#",
+        "############.##############",
+        "############.##############",
+        "###########################"
       ],
-      "turnLimit": 12
-    },
-    {
-      "name": "아주 긴 복도",
-      "map": [
-        "#################",
-        "#S............TE#",
-        "#################"
-      ],
-      "turnLimit": 16
+      "turnLimit": 33
     }
   ],
   "heroDir": "E",
-  "turnLimit": 10,
-  "stars": {
-    "escape": true,
-    "treasure": null,
-    "code": {
-      "uses": [
-        "while"
-      ]
-    }
-  },
+  "turnLimit": 26,
+  "stars": {"escape": true, "treasure": null, "code": {"uses": ["while"]}},
   "startCode": "public void run() {\n    while (hero.isBlocked()) {\n        hero.step();\n    }\n}",
   "visible": "run",
-  "api": [
-    "hero.step",
-    "hero.turn",
-    "hero.turnLeft",
-    "hero.turnRight",
-    "hero.rest",
-    "Direction",
-    "for",
-    "if",
-    "else",
-    "hero.isBlocked",
-    "hero.canStep",
-    "hero.isTrapAhead",
-    "hero.isEnemyAhead",
-    "while"
-  ],
-  "newApi": [
-    "while"
-  ],
-  "naiveExpect": { "earns": ["escape"], "misses": ["treasure", "code"], "missedWorlds": ["긴 복도", "보물이 끝 쪽에 있는 복도", "아주 긴 복도"], "missedKeys": [] }
+  "api": ["hero.step", "hero.turn", "hero.turnLeft", "hero.turnRight", "hero.rest", "Direction", "for", "if", "else", "hero.isBlocked", "hero.canStep", "hero.isTrapAhead", "hero.isEnemyAhead", "while"],
+  "newApi": ["while"],
+  "naiveExpect": {"earns": ["escape"], "misses": ["treasure", "code"], "missedWorlds": ["첫 복도가 긴 판", "첫 복도가 긴 판 2"], "missedKeys": []}
 }

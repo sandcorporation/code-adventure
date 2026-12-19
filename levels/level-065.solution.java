@@ -9,9 +9,11 @@ public class Solution extends Adventure {
         while (hero.canStep()) {
             hero.step();
         }
-        while (hero.isBlocked()) {
-            hero.turnLeft();
+        hero.turnRight();
+        while (hero.canStep()) {
+            hero.step();
         }
+        hero.turnLeft();
         while (hero.canStep()) {
             hero.step();
         }

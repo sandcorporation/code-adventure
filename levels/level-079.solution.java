@@ -6,9 +6,9 @@ public class Solution extends Adventure {
         for (int i = 0; i < 3; i++) {
             while (hero.canStep()) {
                 if (hero.isTrapAhead()) {
-                    hero.rest(2);
+                    hero.rest();
                 } else if (hero.isEnemyAhead()) {
-                    hero.rest(2);
+                    hero.rest();
                 } else {
                     hero.step();
                 }

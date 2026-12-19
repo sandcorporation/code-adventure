@@ -6,27 +6,19 @@ public class Solution extends Adventure {
         for (int i = 0; i < 2; i++) {
             while (hero.canStep()) {
                 if (hero.isTrapAhead()) {
-                    hero.rest(2);
-                } else if (hero.isEnemyAhead()) {
-                    hero.rest(2);
+                    hero.rest();
                 } else {
                     hero.step();
                 }
             }
-            hero.turnRight();
-            hero.step(2);
             hero.turnRight();
             while (hero.canStep()) {
                 if (hero.isTrapAhead()) {
-                    hero.rest(2);
-                } else if (hero.isEnemyAhead()) {
-                    hero.rest(2);
+                    hero.rest();
                 } else {
                     hero.step();
                 }
             }
-            hero.turnLeft();
-            hero.step(2);
             hero.turnLeft();
         }
     }
