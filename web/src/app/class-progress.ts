@@ -61,13 +61,21 @@ export function chapterPercent(s: ClassStudent): number {
   return s.chapterStarsMax > 0 ? Math.round((s.chapterStars / s.chapterStarsMax) * 100) : 0;
 }
 
-export type StatusKind = "call" | "stuck" | "idle" | "working";
+export type StatusKind = "call" | "stuck" | "idle" | "done" | "working";
 
-/** 상태 칸: 호출 중 · 막힘 · 시작 전 · 풀이 중. */
+/** 챕터 별 칸의 이름(툴팁 글 · 낭독 글). 안 시작한 학생은 별 0개가 아니라 「시작 전」이다. */
+export function gaugeLabel(s: ClassStudent): { text: string; aria: string } {
+  if (!s.current) return { text: "시작 전", aria: "시작 전" };
+  const text = s.chapter ? `${s.chapter}챕터 별 ${s.chapterStars}개, 최대 ${s.chapterStarsMax}개` : "챕터 밖 단계";
+  return { text, aria: `${text} · 전체 별 ${s.stars}개` };
+}
+
+/** 상태 칸: 호출 중 · 막힘 · 시작 전 · 깼어요(마지막 실행이 탈출) · 풀이 중. */
 export function statusOf(s: ClassStudent): { kind: StatusKind; text: string } {
   if (s.call) return { kind: "call", text: callLabel(s.call) };
   if (s.stuck) return { kind: "stuck", text: "막힘" };
   if (!s.current) return { kind: "idle", text: "시작 전" };
+  if (s.current.lastEnd === "escaped") return { kind: "done", text: "깼어요" };
   return { kind: "working", text: "풀이 중" };
 }
 

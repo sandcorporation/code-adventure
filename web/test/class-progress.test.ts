@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import type { ClassStudent } from "../src/admin/api.ts";
-import { chapterPercent, currentLabel, hintLabel, statusOf, summarize, waitLabel } from "../src/app/class-progress.ts";
+import { chapterPercent, currentLabel, gaugeLabel, hintLabel, statusOf, summarize, waitLabel } from "../src/app/class-progress.ts";
 import { Catalog } from "../src/app/levels.ts";
 import { parseRoute, routeHref } from "../src/app/router.ts";
 
@@ -50,6 +50,27 @@ test("상태 칸: 호출 > 막힘 > 시작 전 > 풀이 중", () => {
   assert.deepEqual(statusOf(student({ stuck: true, current: at("level-001", 3) })), { kind: "stuck", text: "막힘" });
   assert.deepEqual(statusOf(student()), { kind: "idle", text: "시작 전" });
   assert.deepEqual(statusOf(student({ current: at("level-001") })), { kind: "working", text: "풀이 중" });
+});
+
+test("상태 칸: 마지막 실행이 탈출이면 깼어요, 실패였으면 풀이 중으로 갈린다", () => {
+  const cleared = { ...at("level-001"), lastEnd: "escaped", stars: { escape: true, treasure: true, code: true } };
+  assert.deepEqual(statusOf(student({ current: cleared })), { kind: "done", text: "깼어요" });
+  assert.deepEqual(statusOf(student({ current: { ...at("level-001", 1), lastEnd: "failed" } })), { kind: "working", text: "풀이 중" });
+  // 깬 단계를 다시 풀다가 실패한 학생은 풀이 중이다
+  assert.deepEqual(statusOf(student({ current: { ...cleared, lastEnd: "failed" } })), { kind: "working", text: "풀이 중" });
+  // 힌트만 열고 돌려 보지 않은 단계(lastEnd 없음)도 풀이 중
+  assert.deepEqual(statusOf(student({ current: at("level-001", 0, ["line"]) })), { kind: "working", text: "풀이 중" });
+});
+
+test("챕터 별 칸 이름: 안 시작한 학생은 시작 전, 챕터 밖 단계는 챕터 밖으로 읽힌다", () => {
+  assert.equal(gaugeLabel(student()).text, "시작 전");
+  assert.equal(gaugeLabel(student()).aria, "시작 전");
+  const inChapter = student({ current: at("level-027"), chapter: 2, chapterStars: 5, chapterStarsMax: 60, stars: 9 });
+  assert.equal(gaugeLabel(inChapter).text, "2챕터 별 5개, 최대 60개");
+  assert.equal(gaugeLabel(inChapter).aria, "2챕터 별 5개, 최대 60개 · 전체 별 9개");
+  const hidden = student({ current: at("level-901"), stars: 4 });
+  assert.equal(gaugeLabel(hidden).text, "챕터 밖 단계");
+  assert.equal(gaugeLabel(hidden).aria, "챕터 밖 단계 · 전체 별 4개");
 });
 
 test("행 글: 지금 문제 이름표·힌트 단계 수·챕터 별 막대", () => {

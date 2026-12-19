@@ -1,6 +1,6 @@
 // 강사 화면: 한 반의 진도·별·힌트·지금 단계와 손든 학생. 서버에 몇 초마다 다시 묻는다(새로고침 없이 갱신).
 import type { ClassProgress, ClassStudent, Classroom } from "../admin/api.ts";
-import { chapterPercent, currentLabel, hintLabel, statusOf, summarize, type ClassPort } from "./class-progress.ts";
+import { chapterPercent, currentLabel, gaugeLabel, hintLabel, statusOf, summarize, type ClassPort } from "./class-progress.ts";
 import { el, isTyping, keyHint } from "./dom.ts";
 import type { AppContext, Screen } from "./screen.ts";
 
@@ -139,10 +139,10 @@ export class ClassScreen implements Screen {
     bar.append(fill);
     const chapter = el("td");
     const gauge = el("div", "gauge");
-    const gaugeText = s.chapter ? `${s.chapter}챕터 별 ${s.chapterStars}개, 최대 ${s.chapterStarsMax}개` : "챕터 밖 단계";
-    gauge.title = gaugeText;
+    const gaugeName = gaugeLabel(s);
+    gauge.title = gaugeName.text;
     gauge.setAttribute("role", "img");
-    gauge.setAttribute("aria-label", `${gaugeText} · 전체 별 ${s.stars}개`);
+    gauge.setAttribute("aria-label", gaugeName.aria);
     gauge.append(bar, el("span", "dim", `★ ${s.stars}`));
     chapter.append(gauge);
 
