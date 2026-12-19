@@ -4,6 +4,7 @@
 //  - 한 턴 실행·되감기(#14): 재생은 `player`(Player)가 한다. 키는 onKey 의 `phase` 에 맞는 갈래에 더한다.
 //  - 진행 규칙(#15): 열림·힌트 판정은 rules.ts, 이 화면은 힌트 화면(hint)과 결과 화면의 열림 소식·숨은 던전 들어가기만 붙인다.
 //  - 진도 저장(#17): ctx.record 한 곳. 이 화면은 저장소가 무엇인지 모른다.
+import { turnNote } from "./turn-note.ts";
 import { Editor, RUN_EVENT, type RunDetail } from "../editor.ts";
 import { readApiTable } from "../api-table.ts";
 import { Player } from "../player.ts";
@@ -42,6 +43,7 @@ export class LevelScreen implements Screen {
   private readonly view = el("div", "view");
   private readonly status = el("span", "status");
   private readonly turnChip = el("div", "chip turnchip");
+  private readonly noteChip = el("div", "chip notechip");
   private readonly scrub = el("div", "chip scrub");
   private readonly seek = el("input");
   private readonly diag = el("ul", "diag");
@@ -76,7 +78,7 @@ export class LevelScreen implements Screen {
 
     // 3D 장면
     if (hasMap) this.stage = new Stage(this.view, toLevelData(level), this.player);
-    this.view.append(this.goalsChip(), this.turnChip, this.scrubChip());
+    this.view.append(this.goalsChip(), this.turnChip, this.noteChip, this.scrubChip());
 
     // 오른쪽: 과제 · 파일 · 편집기 · 오류 · 열린 명령 · 실행 줄
     const side = el("div", "side");
@@ -406,6 +408,10 @@ export class LevelScreen implements Screen {
     const s = this.player.state();
     const ran = this.player.trace.end.reason !== "pending";
     this.turnChip.textContent = ran ? `턴 ${s.turn} / ${s.total}` : this.level.turnLimit ? `턴 한도 ${this.level.turnLimit}` : "";
+    const note = ran ? turnNote(this.player.trace, s.turn) : null;
+    this.noteChip.textContent = note?.text ?? "";
+    if (note) this.noteChip.dataset.kind = note.kind;
+    else delete this.noteChip.dataset.kind;
     this.seek.value = String(s.turn);
     this.root.dataset.turn = String(s.turn);
     this.root.dataset.total = String(s.total);

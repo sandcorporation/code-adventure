@@ -27,6 +27,13 @@ export interface LevelJson {
   monsters?: { id?: string; kind?: string; path: [number, number][] }[];
   doors?: { id?: string; x: number; y: number; open: number; closed: number; phase?: number }[];
   traps?: { id?: string; x: number; y: number; on: number; off: number; phase?: number }[];
+  /** 8층: 열쇠 칸(번호는 목록 순서). 줍는 차례는 keyOrder */
+  keys?: { x: number; y: number }[];
+  keyOrder?: number[];
+  /** 10층: 공방 문. 주문(`hero.cast`)으로 열기 전에는 벽처럼 막는다 */
+  gates?: { name: string; x: number; y: number }[];
+  /** 7층 보스: 맞는 답(`hero.answer`)을 하기 전까지 출구가 닫혀 있다 */
+  ask?: { question: number; answer: number };
 }
 
 export const LEVELS_PER_CHAPTER = 20;

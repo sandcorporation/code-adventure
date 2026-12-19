@@ -22,6 +22,9 @@ export function previewTrace(level: LevelJson): Trace {
         y: t.y,
         state: cycleOn(t.phase, t.on, t.off) ? ("on" as const) : ("off" as const),
       })),
+      // 열쇠·공방 문은 있는 판에만 적는다(엔진 Trace.initial 과 같다)
+      ...(level.keys?.length ? { keys: level.keys.map((k, i) => ({ no: i, x: k.x, y: k.y })) } : {}),
+      ...(level.gates?.length ? { gates: level.gates.map((g) => ({ id: g.name, x: g.x, y: g.y, state: "closed" as const })) } : {}),
     },
     turns: [],
     end: { reason: "pending", turns: 0, message: null },
@@ -36,5 +39,6 @@ export function toLevelData(level: LevelJson): LevelData {
     map: level.map ?? [],
     heroDir: level.heroDir,
     monsters: (level.monsters ?? []).map((m, i) => ({ id: m.id ?? `m${i + 1}`, kind: m.kind })),
+    exitLocked: !!level.ask,
   };
 }

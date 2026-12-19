@@ -16,12 +16,12 @@ const CAMERA_FIT = { fov: 36 };
 type FloorToken = "floor" | "floor2" | "base";
 
 interface Mover { model: Model; kind: "hero" | "monster"; id: string; facing: number }
-interface Fixture { model: Model; kind: "door" | "trap"; id: string }
+interface Fixture { model: Model; kind: "door" | "trap" | "gate" | "exit-lock"; id: string }
 
 /** 시험이 읽는 개체 한 줄. */
 export interface EntityInfo {
   id: string;
-  kind: "hero" | "monster" | "door" | "trap" | "treasure";
+  kind: "hero" | "monster" | "door" | "trap" | "treasure" | "key" | "gate" | "exit-lock";
   asset: AssetId;
   source: Model["source"];
   x: number;
@@ -59,6 +59,8 @@ export class Stage {
   private readonly hero: Mover;
   private readonly monsters: Mover[] = [];
   private readonly fixtures: Fixture[] = [];
+  /** 열쇠 모형: 주운 턴의 절반을 넘으면 감춘다. */
+  private readonly keyModels: { model: Model; id: string }[] = [];
   /** 보물 칸의 상자와, 주인공이 그 칸에 처음 닿는 턴(닿지 않으면 null). */
   private treasure: { model: Model; cell: { x: number; y: number }; pickTurn: number | null } | null = null;
   private world: World;
@@ -76,7 +78,7 @@ export class Stage {
   private readonly software = SOFTWARE_GL;
 
   constructor(private readonly host: HTMLElement, private readonly level: LevelData, private player: Player) {
-    this.world = new World(player.trace);
+    this.world = new World(player.trace, { exitLocked: level.exitLocked });
     this.region = regionOf(level.id);
     // 그림자는 어디서도 쓰지 않는다(벽이 그림자를 드리우지 않는다).
     this.renderer.shadowMap.enabled = false;
@@ -93,6 +95,8 @@ export class Stage {
 
     const doorCells = new Map([...this.world.doorCells].map(([id, c]) => [`${c.x},${c.y}`, id]));
     const trapCells = new Map([...this.world.trapCells].map(([id, c]) => [`${c.x},${c.y}`, id]));
+    const gateCells = new Map([...this.world.gateCells].map(([id, c]) => [`${c.x},${c.y}`, id]));
+    const keyCells = new Map([...this.world.keyCells].map(([id, c]) => [`${c.x},${c.y}`, id]));
     // 바닥·벽은 칸마다 메시를 따로 두면 draw call 이 칸 수만큼 든다: 같은 모형끼리 한 메시로 합친다.
     const floorCells: Record<FloorToken, { x: number; y: number }[]> = { floor: [], floor2: [], base: [] };
     const wallCells: { x: number; y: number }[] = [];
@@ -101,12 +105,23 @@ export class Stage {
         // 벽 칸 밑의 바닥은 `base` 색(장소가 정하지 않으면 길 바닥과 같다)이다 — 길이 벽 밑 바닥보다 밝게 읽히게.
         floorCells[ch === "#" ? "base" : (x + y) % 2 === 1 ? "floor2" : "floor"].push({ x, y });
         if (ch === "#") wallCells.push({ x, y });
-        if (ch === "E") this.tracked.exit = this.place("exit-stairs", "exit", x, y);
+        if (ch === "E") {
+          this.tracked.exit = this.place("exit-stairs", "exit", x, y);
+          // 잠긴 출구(물음·열쇠가 있는 판): 문틀이 출구 칸을 가로막고 있다가 열린다
+          if (this.world.snap(0).exit === "locked") this.addDoor("exit", x, y, "exit-lock");
+        }
         if (ch === "T") this.treasure = { model: this.place("chest", "treasure", x, y), cell: { x, y }, pickTurn: null };
         const door = doorCells.get(`${x},${y}`);
         if (door) this.addDoor(door, x, y);
         const trap = trapCells.get(`${x},${y}`);
         if (trap) this.addTrap(trap, x, y);
+        const gate = gateCells.get(`${x},${y}`);
+        if (gate) this.addDoor(gate, x, y, "gate");
+        const key = keyCells.get(`${x},${y}`);
+        if (key !== undefined) {
+          const model = this.place("key", "key", x, y);
+          this.keyModels.push({ model, id: key });
+        }
       });
     });
     const trackedAs = { floor: "floor", floor2: "floorAlt", base: "base" } as const;
@@ -151,7 +166,7 @@ export class Stage {
    */
   setPlayer(player: Player): void {
     this.player = player;
-    this.world = new World(player.trace);
+    this.world = new World(player.trace, { exitLocked: this.level.exitLocked });
     this.findPickTurn();
   }
 
@@ -234,11 +249,11 @@ export class Stage {
     return ch !== undefined && ch !== "#" && ch !== DECOR_CELL;
   }
 
-  private addDoor(id: string, x: number, y: number): void {
+  private addDoor(id: string, x: number, y: number, kind: "door" | "gate" | "exit-lock" = "door"): void {
     const model = this.place("doorway", "door", x, y);
     // 틀은 통로를 가로지른다: 통로가 가로(x)면 그대로, 세로면 돌린다.
     if (!this.open(x - 1, y) && !this.open(x + 1, y)) model.object.rotation.y = Math.PI / 2;
-    this.fixtures.push({ model, kind: "door", id });
+    this.fixtures.push({ model, kind, id });
     this.walls.push(model);
   }
 
@@ -331,12 +346,21 @@ export class Stage {
 
     // 문·함정: 턴의 절반을 넘으면 다음 상태를 보인다
     const snap = f.t >= 0.5 ? to : from;
-    for (const fx of this.fixtures) {
-      fx.model.setOn(fx.kind === "door" ? snap.doors.get(fx.id) === "open" : snap.traps.get(fx.id) === "on");
-    }
+    for (const fx of this.fixtures) fx.model.setOn(this.fixtureOn(fx, snap));
+    for (const k of this.keyModels) k.model.object.visible = snap.keys.get(k.id) !== "taken";
 
     this.models.forEach((m) => m.update(dt));
     this.renderer.render(this.scene, this.camera);
+  }
+
+  /** 문틀·함정이 지금 「열림·켜짐」인가. 공방 문은 열린 뒤, 잠긴 출구는 열린 뒤에 열림. */
+  private fixtureOn(fx: Fixture, snap: ReturnType<World["snap"]>): boolean {
+    switch (fx.kind) {
+      case "door": return snap.doors.get(fx.id) === "open";
+      case "gate": return snap.gates.get(fx.id) === "open";
+      case "exit-lock": return snap.exit === "open";
+      default: return snap.traps.get(fx.id) === "on";
+    }
   }
 
   /** 시험·측정이 읽는, 마지막으로 그린 한 프레임의 draw call·삼각형 수. */
@@ -424,9 +448,10 @@ export class Stage {
     add("hero", "hero", this.hero.model, { action: this.hero.model.action });
     for (const m of this.monsters) add("monster", m.id, m.model, { action: m.model.action });
     if (this.treasure) add("treasure", "treasure", this.treasure.model, { state: this.treasure.model.object.visible ? "present" : "taken" });
+    for (const k of this.keyModels) add("key", k.id, k.model, { state: k.model.object.visible ? "present" : "taken" });
     for (const fx of this.fixtures) {
       const target = fx.model.amount;
-      const state = fx.kind === "door" ? (target > 0.5 ? "open" : "closed") : target > 0.5 ? "on" : "off";
+      const state = fx.kind === "trap" ? (target > 0.5 ? "on" : "off") : target > 0.5 ? "open" : "closed";
       add(fx.kind, fx.id, fx.model, { state, amount: target });
     }
     return out;

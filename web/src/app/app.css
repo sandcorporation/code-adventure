@@ -79,6 +79,10 @@ select.btn { padding: 5px 8px; }
 .goals .s { color: var(--star); margin-right: 6px; }
 .turnchip { top: 14px; right: 14px; color: var(--dim); font-variant-numeric: tabular-nums; }
 .turnchip:empty { display: none; }
+.notechip { top: 14px; left: 50%; transform: translateX(-50%); font-weight: 600; }
+.notechip:empty { display: none; }
+.notechip[data-kind="answer-right"], .notechip[data-kind="key"], .notechip[data-kind="gate"] { color: var(--ok); }
+.notechip[data-kind="answer-wrong"] { color: var(--danger); }
 .scrub { left: 14px; right: 14px; bottom: 14px; display: flex; gap: 8px; align-items: center; color: var(--dim); }
 .scrub input { flex: 1; accent-color: var(--acc); }
 .screen.game { overflow: hidden; }

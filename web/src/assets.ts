@@ -15,7 +15,7 @@ export type AssetId = string;
  * 장면이 고정으로 쓰는 모형(주인공·몬스터·문·함정·상자·출구)은 아래 표가 말한다.
  * 그래서 assets.yaml 에 ID 를 더하고 장소 표에 적기만 하면 코드를 고치지 않고 쓴다.
  */
-export type Role = "floor" | "wall" | "prop" | "door" | "trap" | "exit" | "treasure" | "hero" | "monster";
+export type Role = "floor" | "wall" | "prop" | "door" | "trap" | "exit" | "treasure" | "key" | "hero" | "monster";
 
 const FIXED_ROLES: Record<string, Role> = {
   hero: "hero",
@@ -24,6 +24,7 @@ const FIXED_ROLES: Record<string, Role> = {
   doorway: "door",
   spikes: "trap",
   chest: "treasure",
+  key: "key",
   "exit-stairs": "exit",
 };
 
@@ -60,7 +61,11 @@ export const LOW_ASSETS: readonly AssetId[] = ["exit-stairs", "chest", "doorway"
 const LOW_ROLES = new Set<Role>(["exit", "treasure", "door", "trap"]);
 
 /** 에셋 파일의 질감 위에 곱하는 테마 토큰. 나머지 자리는 자기 색 그대로다. */
-const TINT: Partial<Record<Role, string>> = { floor: "floor", wall: "wall", door: "wall", exit: "acc", hero: "hero" };
+const TINT: Partial<Record<Role, string>> = { floor: "floor", wall: "wall", door: "wall", exit: "acc", hero: "hero", key: "star" };
+
+/** 열쇠 모형은 누워 있는 작은 물건(0.5 칸)이라 키워서 칸 위에 띄운다. */
+const KEY_SCALE = 1.8;
+const KEY_HOVER = 0.28;
 
 /** 벽 칸을 채우려고 늘리는 배율의 한도(얇은 벽을 한 칸 두께로 만들 때 4배면 된다). */
 const WALL_FILL_MAX = 4;
@@ -207,10 +212,16 @@ function fromGlb(id: AssetId, role: Role, gltf: GLTF): Model {
       box = new THREE.Box3().setFromObject(outer);
     }
   }
+  if (role === "key") {
+    inner.scale.multiplyScalar(KEY_SCALE);
+    outer.updateMatrixWorld(true);
+    box = new THREE.Box3().setFromObject(outer);
+  }
   const c = box.getCenter(new THREE.Vector3());
   inner.position.set(-c.x, role === "floor" ? -box.max.y : -box.min.y, -c.z);
 
   const m = base(id, "glb", outer);
+  if (role === "key") spinKey(m, outer);
   const token = TINT[role];
   if (token) {
     const mats: THREE.MeshStandardMaterial[] = [];
@@ -273,6 +284,21 @@ function fromGlb(id: AssetId, role: Role, gltf: GLTF): Model {
     };
   }
   return m;
+}
+
+/** 열쇠: 칸 위에 떠서 천천히 돌며 오르내린다(움직임 줄이기 설정이면 가만히 뜬다). */
+function spinKey(m: ReturnType<typeof base>, outer: THREE.Object3D): void {
+  let time = 0;
+  const still = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  outer.position.y = KEY_HOVER;
+  const baseUpdate = m.update;
+  m.update = (dt) => {
+    baseUpdate(dt);
+    if (still) return;
+    time += dt;
+    outer.rotation.y = time * 1.6;
+    outer.position.y = KEY_HOVER + Math.sin(time * 2.4) * 0.04;
+  };
 }
 
 function isUnder(o: THREE.Object3D, name: string): boolean {
@@ -466,6 +492,26 @@ function chestShape(): Model {
   return m;
 }
 
+/** 열쇠: 고리와 자루. 에셋 파일이 빠졌을 때만 보인다. */
+function keyShape(): Model {
+  const g = new THREE.Group();
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(0.1, 0.035, 6, 10), mat());
+  ring.position.set(-0.2, 0, 0);
+  const shaft = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.05, 0.05), mat());
+  const tooth = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.05, 0.12), mat());
+  tooth.position.set(0.15, 0, 0.06);
+  g.add(ring, shaft, tooth);
+  g.position.y = KEY_HOVER;
+  const holder = new THREE.Group();
+  holder.add(g);
+  const m = base("key", "shape", holder);
+  const parts = [tint(ring, "star"), tint(shaft, "star"), tint(tooth, "star")];
+  m.paint = painter(parts);
+  m.color = firstColor(parts);
+  spinKey(m, g);
+  return m;
+}
+
 /** 소품: 작은 상자. 에셋 파일이 빠졌을 때만 보인다. */
 function propShape(id: AssetId): Model {
   const mesh = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.4, 0.4), mat());
@@ -494,4 +540,5 @@ const SHAPES: Partial<Record<AssetId, () => Model>> = {
   doorway: doorShape,
   spikes: spikesShape,
   chest: chestShape,
+  key: keyShape,
 };

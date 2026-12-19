@@ -49,6 +49,8 @@ export interface LevelData {
   heroDir?: Dir;
   /** 몬스터 종류 글자만 읽는다(칸은 Trace.initial 이 정본). */
   monsters?: { id: string; kind?: string }[];
+  /** 물음(`ask`)이 있는 판: 맞는 답을 하기 전까지 출구가 닫혀 있다 */
+  exitLocked?: boolean;
 }
 
 /** 지도에서 모험가 시작 칸·출구 칸을 찾는다. */

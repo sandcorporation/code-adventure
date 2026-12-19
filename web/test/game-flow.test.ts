@@ -183,3 +183,12 @@ test("실행 전 장면은 엔진이 적는 initial 과 같다(순찰·문·함�
   assert.equal(pre.turns.length, 0);
   assert.equal(pre.end.reason, "pending");
 });
+
+test("실행 전 장면은 엔진이 적는 initial 과 같다(열쇠·공방 문)", () => {
+  const keys = JSON.parse(readFileSync(new URL("../../levels/level-142.json", import.meta.url), "utf8")) as LevelJson;
+  assert.deepEqual(previewTrace(keys).initial, fixture("level-142.trace.json").initial);
+  const gates = fixture("gates.level.json") as LevelJson;
+  assert.deepEqual(previewTrace(gates).initial, fixture("gates.trace.json").initial);
+  const ask = JSON.parse(readFileSync(new URL("../../levels/level-121.json", import.meta.url), "utf8")) as LevelJson;
+  assert.deepEqual(previewTrace(ask).initial, fixture("level-121.trace.json").initial);
+});
