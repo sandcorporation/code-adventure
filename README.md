@@ -22,7 +22,10 @@ npm run dev -- --port 5174             # 포트 바꾸기
                                        # 루트 brand.json 을 바꾸면 dev 서버를 다시 띄운다(vite 설정이 시작할 때 한 번 읽는다)
 
 # 로그인·진도 서버(선택): 화면의 /api 는 8080 으로 간다. 다른 주소는 DUNGEON_API 로
-./gradlew :backend:bootRun
+# 첫 관리자: 환경 변수로 정한다(비밀번호는 8자 이상, 기본값 없음 — 비우면 만들지 않는다). 처음 띄울 때만 만든다.
+DUNGEON_ADMIN_USERNAME=owner DUNGEON_ADMIN_PASSWORD=<정한 비밀번호> DUNGEON_ACADEMY_NAME=<학원 이름> ./gradlew :backend:bootRun
+# 8080 을 다른 것이 쓰면 서버 포트를 바꾸고(SERVER_PORT) 화면에 같은 주소를 알린다
+SERVER_PORT=9090 DUNGEON_ADMIN_USERNAME=owner DUNGEON_ADMIN_PASSWORD=<정한 비밀번호> ./gradlew :backend:bootRun
 DUNGEON_API=http://localhost:9090 npm run dev
 ```
 
