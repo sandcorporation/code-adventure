@@ -33,6 +33,9 @@ const TABLE: Array<[string, string]> = [
   ["array required, but int found", "[ ] 는 배열에만 쓸 수 있어요. int 값이에요"],
   ["array required, but List<Enemy> found", "[ ] 는 배열에만 쓸 수 있어요. List<Enemy> 값이에요"],
   ["Careful is not abstract and does not override abstract method act(Hero) in Strategy", "Careful 에 Strategy 이 약속한 act 메서드가 없어요. 채워 넣어 주세요"],
+  // 안쪽 클래스는 「Solution.Careful」, 다른 패키지의 약속은 「kr.sandcorp.dungeon.Strategy」로 적힌다(#152)
+  ["Solution.Careful is not abstract and does not override abstract method act(kr.sandcorp.dungeon.Hero) in Strategy", "Careful 에 Strategy 이 약속한 act 메서드가 없어요. 채워 넣어 주세요"],
+  ["Careful is not abstract and does not override abstract method act(kr.sandcorp.dungeon.Hero) in kr.sandcorp.dungeon.Strategy", "Careful 에 Strategy 이 약속한 act 메서드가 없어요. 채워 넣어 주세요"],
   ["method turn in class Adventure cannot be applied to given types;\n  required: no arguments\n  found:    int", "turn 에 넣은 값의 개수나 형이 맞지 않아요"],
   ["method onBlocked() is already defined in class Solution", "onBlocked 이름의 메서드를 이미 만들었어요. 같은 메서드가 둘이면 하나를 지워 주세요"],
   ["method walk(int) is already defined in class Solution", "walk 이름의 메서드를 이미 만들었어요. 같은 메서드가 둘이면 하나를 지워 주세요"],

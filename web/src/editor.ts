@@ -43,6 +43,10 @@ export class Editor {
   private editable: Range[];
   private prev = "";
   private selHint = 0;
+  /** 입력 직전에 고른 곳: 잠긴 줄을 건드려 막힌 입력은 이 선택을 그대로 되돌려 놓는다(커서만 글 앞으로 가지 않게). */
+  private selBefore: { start: number; end: number; dir: "forward" | "backward" | "none" } = { start: 0, end: 0, dir: "none" };
+  /** ↑↓ 로 줄을 옮길 때 기억하는 칸(짧은 줄을 지나도 원래 칸으로 돌아오게). at = 그 칸을 만든 커서 자리 */
+  private goal: { col: number; at: number } | null = null;
   private comp: Completion | null = null;
   private index = 0;
 
@@ -96,6 +100,7 @@ export class Editor {
 
     this.area.addEventListener("beforeinput", () => {
       this.selHint = this.area.selectionStart;
+      this.selBefore = { start: this.area.selectionStart, end: this.area.selectionEnd, dir: this.area.selectionDirection };
     });
     this.area.addEventListener("input", () => this.onInput());
     this.area.addEventListener("keydown", (e) => this.onKey(e));
@@ -180,6 +185,7 @@ export class Editor {
   // ── 편집 ──────────────────────────────────────────────
 
   private onInput(): void {
+    this.goal = null;
     const old = this.prev;
     const cur = this.area.value;
     const sel = this.area.selectionStart;
@@ -207,8 +213,8 @@ export class Editor {
     // 잠긴 줄을 고치는 입력은 무시하고, 말없이 사라지지 않게 알린다.
     this.say(`잠긴 줄은 고칠 수 없어요. ${describeLines(lineKinds(old, this.editable))}`);
     this.area.value = old;
-    const caret = Math.min(this.selHint, old.length);
-    this.area.setSelectionRange(caret, caret);
+    const b = this.selBefore;
+    this.area.setSelectionRange(Math.min(b.start, old.length), Math.min(b.end, old.length), b.dir);
     this.closePopup();
   }
 
@@ -397,6 +403,41 @@ export class Editor {
     return true;
   }
 
+  /**
+   * ↑↓ 는 줄 번호가 붙은 줄(논리 줄) 하나씩 옮긴다. 브라우저 기본은 줄바꿈된 줄에서 화면 줄 하나씩이라 줄 번호와 어긋난다(#152).
+   * 칸은 처음 누를 때의 칸을 기억해, 짧은 줄을 지나도 긴 줄에서는 원래 칸으로 돌아온다. 첫 줄의 ↑ 는 글 맨 앞, 끝 줄의 ↓ 는 글 맨 끝.
+   */
+  private lineVerticalKey(e: KeyboardEvent): boolean {
+    if ((e.key !== "ArrowUp" && e.key !== "ArrowDown") || e.altKey || e.ctrlKey || e.metaKey) return false;
+    e.preventDefault();
+    const v = this.area.value;
+    const backward = this.area.selectionDirection === "backward";
+    const head = backward ? this.area.selectionStart : this.area.selectionEnd;
+    const anchor = backward ? this.area.selectionEnd : this.area.selectionStart;
+    const start = head === 0 ? 0 : v.lastIndexOf("\n", head - 1) + 1;
+    const col = this.goal && this.goal.at === head ? this.goal.col : head - start;
+    let target: number;
+    if (e.key === "ArrowUp") {
+      if (start === 0) target = 0;
+      else {
+        const prev = start === 1 ? 0 : v.lastIndexOf("\n", start - 2) + 1;
+        target = Math.min(prev + col, start - 1);
+      }
+    } else {
+      const nl = v.indexOf("\n", head);
+      if (nl < 0) target = v.length;
+      else {
+        const nn = v.indexOf("\n", nl + 1);
+        target = Math.min(nl + 1 + col, nn < 0 ? v.length : nn);
+      }
+    }
+    this.goal = { col, at: target };
+    if (!e.shiftKey) this.area.setSelectionRange(target, target);
+    else this.area.setSelectionRange(Math.min(anchor, target), Math.max(anchor, target), target < anchor ? "backward" : "forward");
+    this.announceLine();
+    return true;
+  }
+
   private onKey(e: KeyboardEvent): void {
     // 읽기 전용(실행 중)에는 입력 사건이 없어서 글자 키를 여기서 알린다.
     if (this.locked && e.key.length === 1 && !e.ctrlKey && !e.altKey && !e.metaKey) this.say("실행하는 동안에는 코드를 고칠 수 없어요.");
@@ -432,7 +473,7 @@ export class Editor {
         return;
       }
     }
-    if (this.lineEdgeKey(e)) return;
+    if (this.lineEdgeKey(e) || this.lineVerticalKey(e)) return;
     if (e.key === "Escape" && !e.ctrlKey && !e.altKey && !e.metaKey && !e.shiftKey) {
       // 코드 칸에서 나온다(Tab 은 들여쓰기라 키보드만으로는 칸 밖에 못 닿는다). 단계를 떠나는 건 칸 밖에서 한 번 더 누를 때다.
       e.preventDefault();
