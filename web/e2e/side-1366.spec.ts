@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { mkdirSync } from "node:fs";
+import { fastReplay } from "./support/fast-replay";
 
 // 1366×768 에서 코드 쪽(#139): 쓸 수 있는 명령 목록 전체·긴 주석·잠긴 줄 알림·결과 창의 초점.
 const KEY = "dungeon.progress";
@@ -15,6 +16,7 @@ async function open(page: Page, n: number) {
   await page.setViewportSize({ width: 1366, height: 768 });
   await page.goto(`/#/level/level-${String(n).padStart(3, "0")}`);
   await expect(area(page)).toBeFocused();
+  await fastReplay(page);
 }
 
 test("쓸 수 있는 명령 목록은 다 보이거나, 펼치는 단추로 끝까지 읽힌다", async ({ page }) => {
@@ -86,7 +88,7 @@ test("결과 창: Tab 이 창 밖으로 새지 않고, 다시 하기로 닫으�
   await area(page).fill("    hero.step(1);");
   await page.keyboard.press("Control+Enter");
   const dlg = page.locator("[data-screen=result]");
-  await expect(dlg).toBeVisible({ timeout: 60_000 });
+  await expect(dlg).toBeVisible({ timeout: 0 });
   const inside = () => page.evaluate(() => document.querySelector("[data-screen=result]")!.contains(document.activeElement));
   for (let i = 0; i < 6; i++) {
     await page.keyboard.press("Tab");

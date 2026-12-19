@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { mkdirSync } from "node:fs";
+import { fastReplay } from "./support/fast-replay";
 
 // 보스방 실패(#138): 문·함정·몬스터로 끝난 판은 그 일이 난 줄과 몇 턴 일찍/늦게였는지 실마리를 주고,
 // 결과 카드는 모험가가 서 있는 칸을 덮지 않는다. 실제 틀린 코드를 돌린다(1-20 · 5-20).
@@ -17,13 +18,15 @@ async function openBoss(page: Page, chapter: number): Promise<string> {
   await page.setViewportSize({ width: 1366, height: 768 });
   await page.goto(`/#/level/${id}`);
   await expect(area(page)).toBeFocused();
+  await fastReplay(page);
   return id;
 }
 
 async function runCode(page: Page, body: string) {
   await area(page).fill(body);
   await page.keyboard.press("Control+Enter");
-  await expect(page.locator("[data-screen=result]")).toBeVisible({ timeout: 60_000 });
+  // 재생은 fastReplay 로 빠르다. 결과 화면이 나오는 것을 사건으로 기다리고, 끊는 것은 칸 한도(15초) 하나다.
+  await expect(page.locator("[data-screen=result]")).toBeVisible({ timeout: 0 });
 }
 
 /** 결과 카드 상자와 모험가가 선 칸의 화면 위치가 겹치지 않는다. */

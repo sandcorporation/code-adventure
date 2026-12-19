@@ -1,6 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
+import { fastReplay } from "./support/fast-replay";
 
 // 세계 변형(#71): 41단계는 판 둘(복도가 늘어난 판·첫 복도가 긴 판)이 더 있다. 화면은 기본 판을 보이고, 결과에 놓친 판이 보인다.
 // SHOTS_DIR 를 주면 시작·결과 화면을 그 폴더에 사진으로 남긴다.
@@ -24,6 +25,7 @@ test.beforeEach(async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto("/#/level/level-041");
   await expect(area(page)).toBeFocused();
+  await fastReplay(page);
 });
 
 test("목표에 「모든 판」이 보이고 화면은 기본 판이다", async ({ page }) => {
