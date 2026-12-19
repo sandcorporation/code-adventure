@@ -162,6 +162,13 @@ test("설치본: 학생 1단계부터 힌트까지, 강사 반 진도와 호출�
     await expect(hint.locator('[data-hint="skeleton"] pre')).toContainText("hero.step(▮);");
     await shot(s, "hint-2-skeleton");
     await s.keyboard.press("h");
+    // 선생님 부르기는 한 번 더 물어본다(#114): 아직 아니에요 → 그대로, 부르기 → 호출
+    await expect(hint.locator("[data-role=confirm-teacher]")).toBeVisible();
+    await expect(hint.locator('[data-hint="teacher"]')).toHaveClass(/lock/);
+    await hint.locator("[data-role=confirm-no]").click();
+    await expect(hint.locator("[data-role=confirm-teacher]")).toHaveCount(0);
+    await s.keyboard.press("h");
+    await hint.locator("[data-role=confirm-yes]").click();
     await expect(hint.locator('[data-hint="teacher"]')).not.toHaveClass(/lock/);
     await shot(s, "hint-3-teacher");
   });
@@ -183,6 +190,7 @@ test("설치본: 학생 1단계부터 힌트까지, 강사 반 진도와 호출�
     await t.goto("/");
     await signIn(t, TEACHER, "teacher");
     await expect(t).toHaveURL(/#\/class$/);
+    await expect(t.locator("[data-role=admin-link]")).toHaveAttribute("href", "/admin");
     await expect(t.locator(".eyebrow")).toContainText(`${ROOM} · 학생 1명`);
     const row = t.locator("[data-student]", { hasText: "이학생" });
     await expect(row.locator("[data-role=call-pill]")).toBeVisible({ timeout: 15_000 });

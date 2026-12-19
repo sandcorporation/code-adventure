@@ -5,8 +5,8 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import java.util.Map;
 import java.util.Set;
-import java.util.concurrent.ConcurrentHashMap;
 import kr.sandcorp.dungeon.Json;
+import kr.sandcorp.dungeon.backend.progress.JudgeGate;
 import kr.sandcorp.dungeon.backend.progress.JudgeRunner;
 import kr.sandcorp.dungeon.backend.progress.LevelCatalog;
 import kr.sandcorp.dungeon.backend.security.AccountPrincipal;
@@ -37,11 +37,12 @@ class RunnerController {
     private final LevelCatalog levels;
     private final int maxCodeChars;
     private final String defaultRunner;
-    /** 지금 실행 중인 계정. 한 사람이 동시에 여럿 부르지 못하게 한다. */
-    private final Set<Long> running = ConcurrentHashMap.newKeySet();
+    /** 계정별 채점 잠금(제출과 같은 것). 한 사람이 동시에 여럿 부르지 못하게 한다. */
+    private final JudgeGate gate;
 
     RunnerController(
             JudgeRunner judge,
+            JudgeGate gate,
             LevelCatalog levels,
             @Value("${dungeon.judge.max-code-chars}") int maxCodeChars,
             @Value("${dungeon.runner.default}") String defaultRunner) {
@@ -49,6 +50,7 @@ class RunnerController {
             throw new IllegalStateException("DUNGEON_RUNNER 는 teavm 또는 server 여야 한다: " + defaultRunner);
         }
         this.judge = judge;
+        this.gate = gate;
         this.levels = levels;
         this.maxCodeChars = maxCodeChars;
         this.defaultRunner = defaultRunner;
@@ -69,8 +71,7 @@ class RunnerController {
     ResponseEntity<String> run(@AuthenticationPrincipal AccountPrincipal me, @RequestBody @Valid RunRequest body) {
         String json = levels.json(body.levelId()).orElseThrow(() -> ApiException.notFound("단계"));
         if (body.code().length() > maxCodeChars) throw new ApiException(HttpStatus.CONTENT_TOO_LARGE, "코드가 너무 길다(" + maxCodeChars + "자까지)");
-        if (!running.add(me.id())) throw new ApiException(HttpStatus.TOO_MANY_REQUESTS, "이미 실행 중이다. 끝난 뒤에 다시 누른다");
-        try {
+        try (var permit = gate.enter(me.id())) {
             long limit = timeLimitMs(json);
             JudgeRunner.Raw raw = judge.runRaw(json, limit, body.code());
             if (raw.early() != null) {
@@ -88,8 +89,6 @@ class RunnerController {
                 throw new ApiException(HttpStatus.INTERNAL_SERVER_ERROR, "실행하지 못했다");
             }
             return ok(result);
-        } finally {
-            running.remove(me.id());
         }
     }
 

@@ -22,7 +22,7 @@ import org.springframework.stereotype.Component;
 /**
  * 제출 코드를 규칙 엔진으로 다시 돌려 별을 판정한다. 학생 코드는 서버 프로세스 안에서 돌리지 않는다:
  * 컴파일·허용 목록 검사·실행을 모두 따로 띄운 JVM({@code kr.sandcorp.dungeon.JudgeCli})이 하고, 이 쪽은 결과 파일만 읽는다.
- * 그 JVM 은 힙이 작고 환경 변수가 비어 있고 보안 관리자가 학생 코드의 파일·네트워크·프로세스 접근을 막고 시간 안에 안 끝나면 죽인다. 한꺼번에 도는 수는 {@code dungeon.judge.concurrency} 로 막는다.
+ * 그 JVM 은 힙이 작고 환경 변수가 비어 있고 보안 관리자가 학생 코드의 파일·네트워크·프로세스 접근을 막고 시간 안에 안 끝나면 죽인다. 한꺼번에 도는 수는 {@code dungeon.judge.concurrency} 로 막고, 컴파일은 실행 한도와 따로 {@code dungeon.judge.compile-limit} 안에 끝나야 한다(넘으면 시간 초과).
  */
 @Component
 public class JudgeRunner {
@@ -33,13 +33,15 @@ public class JudgeRunner {
     private final String maxHeap;
     private final Semaphore slots;
     private final Duration queueWait;
+    private final Duration compileLimit;
 
     JudgeRunner(
             @Value("${dungeon.data-dir}") String dataDir,
             @Value("${dungeon.judge.slack}") Duration slack,
             @Value("${dungeon.judge.max-heap}") String maxHeap,
             @Value("${dungeon.judge.concurrency}") int concurrency,
-            @Value("${dungeon.judge.queue-wait}") Duration queueWait)
+            @Value("${dungeon.judge.queue-wait}") Duration queueWait,
+            @Value("${dungeon.judge.compile-limit}") Duration compileLimit)
             throws IOException {
         this.classpath = EngineLibs.locate(Path.of(dataDir).toAbsolutePath());
         org.slf4j.LoggerFactory.getLogger(JudgeRunner.class).info("판정 JVM 클래스 경로: {}", classpath);
@@ -47,6 +49,7 @@ public class JudgeRunner {
         this.maxHeap = maxHeap;
         this.slots = new Semaphore(concurrency, true);
         this.queueWait = queueWait;
+        this.compileLimit = compileLimit;
     }
 
     /** 판정 JVM 의 결과 파일 원문(`json`), 아니면 일찍 끝난 이유(`early`: 시간 초과·실패). 둘 중 하나만 있다. */
@@ -94,7 +97,7 @@ public class JudgeRunner {
             cmd.addAll(hardenedJvmArgs(maxHeap, dir, policy));
             cmd.addAll(List.of(
                     "-cp", String.join(File.pathSeparator, classpath.stream().map(Path::toString).toList()),
-                    "kr.sandcorp.dungeon.JudgeCli", level.toString(), src.toString(), out.toString()));
+                    "kr.sandcorp.dungeon.JudgeCli", level.toString(), src.toString(), out.toString(), Long.toString(compileLimit.toMillis())));
             ProcessBuilder pb = new ProcessBuilder(cmd).directory(dir.toFile());
             pb.environment().clear();
             Path log = dir.resolve("judge.log");

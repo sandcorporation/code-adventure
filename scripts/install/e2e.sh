@@ -45,3 +45,15 @@ export INSTALL_URL="http://127.0.0.1:$port" INSTALL_ADMIN_PASSWORD="$password"
 export SHOTS_DIR="${SHOTS_DIR:-$root/web/test-results/install-shots}"
 npm run e2e:install
 echo "단계 사진: $SHOTS_DIR"
+
+# 백업·되살리기: 진도를 쓰고(WAL 에 있다) → backup.sh → 더 쓰고 → down -v 로 데이터를 지운 새 서버에 restore.sh
+# → 진도가 백업 시점과 같고 관리자·학생 로그인이 된다. 묶음의 두 스크립트를 그대로 쓴다.
+export RESTORE_STATE="$work/restore-state.json" COMPOSE_PROJECT_NAME="$project"
+restore_step() { INSTALL_STEP="$1" npm run e2e:install:restore; }
+restore_step before
+"$dir/backup.sh" "$work/backup.db"
+[[ "$(stat -c %a "$work/backup.db")" == "600" ]] || { echo "백업 파일 권한이 600 이 아니다" >&2; exit 1; }
+restore_step after-backup
+"${compose[@]}" down -v
+"$dir/restore.sh" "$work/backup.db"
+restore_step verify

@@ -1,7 +1,7 @@
 // 설치 묶음 폴더를 채운다(zip 만들기 전까지). 사용: node scripts/install/stage.mjs <폴더> <버전> <이미지 이름>
 // 문서·제3자 목록·라이선스 전문·teavm-javac 소스 묶음·javac 본체(OpenJDK) 소스 묶음을 한 폴더에 모은다.
 import { createHash } from "node:crypto";
-import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { chmodSync, copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { gunzipSync } from "node:zlib";
@@ -38,6 +38,11 @@ export async function stage(out, version, image) {
   const tag = version.replace(/^v/, "");
   writeFileSync(join(out, "compose.yaml"), read("deploy/compose.yaml").replaceAll("ghcr.io/sandcorporation/dungeon:latest", `${image}:${tag}`));
   copyFileSync(join(root, "deploy/env.example"), join(out, "env.example"));
+  // 백업(실행 중에도 일관된 한 파일)·되살리기 한 줄 명령. 설명은 INSTALL.md.
+  for (const script of ["backup.sh", "restore.sh"]) {
+    copyFileSync(join(root, "deploy", script), join(out, script));
+    chmodSync(join(out, script), 0o755);
+  }
   copyFileSync(join(root, "docs/install.md"), join(out, "INSTALL.md"));
   copyFileSync(join(root, "docs/javac-notice.md"), join(out, "javac-notice.md"));
   const contact = JSON.parse(read("brand.json")).sourceOfferContact;

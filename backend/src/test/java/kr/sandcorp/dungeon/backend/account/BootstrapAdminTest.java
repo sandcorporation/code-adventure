@@ -23,7 +23,11 @@ class BootstrapAdminTest extends ApiTestBase {
     }
 
     private BootstrapAdmin bootstrap(String academy, String user, String password) {
-        return new BootstrapAdmin(accounts, academies, encoder, academy, user, password, "");
+        return new BootstrapAdmin(accounts, academies, encoder, academy, user, password, "", false);
+    }
+
+    private BootstrapAdmin reset(String user, String password) {
+        return new BootstrapAdmin(accounts, academies, encoder, "", user, password, "", true);
     }
 
     @Test
@@ -59,5 +63,34 @@ class BootstrapAdminTest extends ApiTestBase {
         assertThrows(IllegalStateException.class, () -> bootstrap("", "owner", "short").run(null));
         assertThrows(IllegalStateException.class, () -> bootstrap("", "bad name!", "install-secret-1").run(null));
         assertFalse(accounts.anyAdmin());
+    }
+
+    /** 서버에서 관리자 비밀번호를 다시 정하고 잠금·틀린 횟수를 지우는 길: DUNGEON_ADMIN_RESET=true. */
+    @Test
+    void resetFlagSetsTheNamedAdminsPasswordAndClearsTheLock() throws Exception {
+        bootstrap("우리 학원", "owner", "install-secret-1").run(null);
+        long id = accounts.findByUsername("owner").orElseThrow().id();
+        // 이전 판이 남긴 잠금
+        jdbc.sql("UPDATE app_user SET failed_logins = 5, locked_until = :t WHERE id = :id").param("t", System.currentTimeMillis() + 600_000).param("id", id).update();
+        assertTrue(accounts.lockedUntil(id, System.currentTimeMillis()).isPresent());
+        reset("owner", "brand-new-secret-2").run(null);
+        assertTrue(accounts.lockedUntil(id, System.currentTimeMillis()).isEmpty());
+        mvc.perform(post("/api/auth/login").with(xsrf()).contentType("application/json")
+                        .content("{\"username\":\"owner\",\"password\":\"brand-new-secret-2\"}"))
+                .andExpect(status().isOk());
+        mvc.perform(post("/api/auth/login").with(xsrf()).contentType("application/json")
+                        .content("{\"username\":\"owner\",\"password\":\"install-secret-1\"}"))
+                .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void resetFlagNeverTouchesNonAdminsAndNeedsBothValues() {
+        bootstrap("우리 학원", "owner", "install-secret-1").run(null);
+        long academy = accounts.findByUsername("owner").orElseThrow().academyId();
+        accounts.insert(academy, "teacher1", encoder.encode("teacher-secret-1"), "t", Role.INSTRUCTOR);
+        assertThrows(IllegalStateException.class, () -> reset("teacher1", "brand-new-secret-2").run(null));
+        assertThrows(IllegalStateException.class, () -> reset("nobody", "brand-new-secret-2").run(null));
+        assertThrows(IllegalStateException.class, () -> reset("", "").run(null));
+        assertTrue(encoder.matches("teacher-secret-1", accounts.findByUsername("teacher1").orElseThrow().passwordHash()));
     }
 }

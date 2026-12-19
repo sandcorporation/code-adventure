@@ -7,25 +7,76 @@
 설치 묶음(`dungeon-install-<버전>.zip`, 릴리스에 붙는다)을 풀고 그 폴더에서:
 
 ```sh
-cp env.example .env          # DUNGEON_ADMIN_PASSWORD 를 정해 넣는다(8자 이상, 기본값 없음)
+cp env.example .env          # 아래 값을 정해 넣는다
 docker compose up -d
 ```
 
-`http://<서버 주소>:8080` 이 열리면 `.env` 의 아이디·비밀번호로 로그인한다. 로그인한 뒤에는 `.env` 에서 `DUNGEON_ADMIN_PASSWORD` 줄을 지운다(이미 관리자가 있으면 값이 있어도 아무것도 만들지 않는다).
+`.env` 에서 **처음 띄우기 전에** 정할 것:
 
-갱신(데이터는 볼륨에 그대로 남는다):
+- `DUNGEON_ADMIN_USERNAME` · `DUNGEON_ADMIN_PASSWORD`: 첫 학원 관리자(비밀번호 8자 이상, 기본값 없음). 이미 관리자가 있는 서버(데이터 볼륨을 이어 쓸 때)에서는 비밀번호 줄을 비워도 된다.
+- `DUNGEON_ACADEMY_NAME`: 학원 이름. **처음 띄울 때만 적용된다** — 나중에 `.env` 를 고쳐도 이미 만들어진 학원 이름은 바뀌지 않으니 처음에 정한다.
+- `BRAND_CONTACT_EMAIL`: 소스 요청 연락처(아래).
 
-```sh
-docker compose pull && docker compose up -d
-```
+첫 로그인과 계정 만들기:
 
-특정 판으로 고정하려면 `.env` 에 `DUNGEON_IMAGE=ghcr.io/sandcorporation/dungeon:<버전>` 을 둔다. 포트는 `DUNGEON_PORT`.
+1. `http://<서버 주소>:8080` 을 열고 「로그인」에서 `.env` 의 관리자 아이디·비밀번호로 로그인한다. 로그인하면 위 막대에 「관리」 버튼이 보인다.
+2. 「관리」 또는 주소창에 `http://<서버 주소>:8080/admin` 을 열면 관리 화면이다. 반·강사·학생 계정은 여기서 만든다(명단을 붙여 넣어 한꺼번에도 된다).
+3. 로그인되는 것을 본 뒤 `.env` 에서 `DUNGEON_ADMIN_PASSWORD` 줄을 지우고 컨테이너를 다시 만든다: `docker compose up -d`(환경이 바뀌면 컨테이너가 새로 만들어진다 — 데이터는 볼륨에 그대로). 이미 관리자가 있으면 값이 있어도 아무것도 만들지 않지만, 비밀번호를 설정 파일에 남겨 두지 않는다.
+
+### 갱신
+
+데이터는 볼륨에 그대로 남는다. 새 판으로 올리는 길은 둘이다.
+
+- **새 묶음으로**: 새 버전의 설치 묶음을 새 폴더에 풀고, 옛 폴더의 `.env` 를 그 폴더로 복사한 뒤 `docker compose up -d`. 묶음의 `compose.yaml` 이 그 판의 이미지를 가리킨다.
+- **이미지 이름만 바꿔서**: `.env` 에 `DUNGEON_IMAGE=ghcr.io/sandcorporation/dungeon:<버전>` 을 두고 `docker compose pull && docker compose up -d`.
+
+`docker compose pull` 만 하면 묶음에 박힌 판을 다시 받을 뿐 새 판으로 오르지 않는다. 올리기 전에 아래 「백업과 되살리기」로 백업을 뜬다. 포트는 `DUNGEON_PORT`.
 
 소스 요청 연락처는 `.env` 의 `BRAND_CONTACT_EMAIL` 에 넣는다. 서버가 고지문(`http://<서버 주소>/api/source-offer`)에 채워 내준다. 비어 있으면 서버가 시작 때 경고한다.
 
-백업은 볼륨의 `dungeon.db` 한 파일이다: `docker compose cp dungeon:/data/dungeon.db ./dungeon.db.bak`. 지우기(데이터까지): `docker compose down -v`.
+### 백업과 되살리기
+
+묶음에 두 파일이 든다(묶음 폴더에서 실행한다).
+
+```sh
+./backup.sh                      # 지금 데이터를 dungeon-backup-<날짜-시각>.db 한 파일로(서버는 멈추지 않는다)
+./restore.sh dungeon-backup-….db # 되살리기
+```
+
+`dungeon.db` 파일을 그냥 복사하면 안 된다 — 실행 중인 SQLite 는 최근 쓰기를 `dungeon.db-wal` 에 두고 있어서 복사본에서 최근 진도가 빠진다. `backup.sh` 는 SQLite 가 읽기 한 번 안에서 일관된 복사본을 만들게 한다(`java -jar /app/app.jar backup`).
+
+- 백업 파일에는 학생 이름·진도·제출한 코드가 들어 있다(개인정보). `backup.sh` 가 권한 600 으로 만든다. 서버 밖(다른 디스크·학원이 정한 보관 장소)에 두되 그 폴더의 접근을 막고, 보관 기간이 지나면 지운다. 메일·공용 폴더로 보내지 않는다.
+- 되살리기 순서(`restore.sh` 가 한다): ① 서버를 멈춘다 ② 지금 데이터를 볼륨 안 `dungeon.db.before-restore` 로 옮겨 둔다 ③ 백업 파일을 앱 사용자 소유로 `dungeon.db` 에 넣는다(손으로 `docker compose cp` 하면 파일 소유자가 호스트 사용자여서 앱이 쓰지 못해 로그인이 500 이 된다) ④ 서버를 띄우고 뜰 때까지 기다린다. 새 서버에서도 된다.
+- 되살린 뒤에는 백업 시점의 진도가 그대로이고 관리자·학생 로그인이 된다(설치 묶음 시험이 이 길을 돈다). 백업 뒤에 쓴 진도는 돌아오지 않는다.
+- 지우기(데이터까지): `docker compose down -v`.
 
 설치 묶음에는 제3자 구성 요소 목록(`THIRD-PARTY-LICENSES.md`), 라이선스 전문(`licenses/`), javac 고지(`javac-notice.md`), 소스 제공 안내(`SOURCE-OFFER.md`), javac 본체(OpenJDK)와 teavm-javac 소스(`source/`)가 함께 든다.
+
+### TLS(HTTPS)
+
+학원 밖에서도 접속하게 하거나 로그인 정보가 학원 망을 지나가는 것이 마음에 걸리면 HTTPS 로 연다. 앱은 TLS 를 직접 하지 않는다 — 앞에 리버스 프록시(Caddy·nginx 등)를 두고 인증서는 프록시가 맡는다.
+
+1. `.env` 에 `DUNGEON_TLS_PROXY=true` 를 두고 `docker compose up -d`. 로그인 쿠키(세션·XSRF)에 `Secure` 가 걸리고, 앱이 프록시가 보내는 `X-Forwarded-Proto`·`X-Forwarded-Host` 를 믿는다. **HTTPS 로만 접속할 때 켠다** — `Secure` 쿠키는 평문 HTTP 로 여는 주소에서는 저장되지 않아 로그인이 되지 않는다.
+2. 프록시가 `127.0.0.1:8080`(`DUNGEON_PORT`)으로 넘기게 한다. 서버 방화벽에서 8080 은 프록시 쪽에서만 열리게 막는다(그렇지 않으면 평문 주소로도 들어온다).
+
+```
+# Caddy (Caddyfile) — 인증서와 X-Forwarded-* 는 Caddy 가 알아서 한다
+dungeon.example.org {
+    reverse_proxy 127.0.0.1:8080
+}
+```
+
+```
+# nginx (server 블록 안; 인증서 줄은 생략)
+location / {
+    proxy_pass http://127.0.0.1:8080;
+    proxy_set_header Host $host;
+    proxy_set_header X-Forwarded-Proto $scheme;
+    proxy_set_header X-Forwarded-Host $host;
+}
+```
+
+켠 뒤에는 브라우저 개발자 도구(저장소 → 쿠키)에서 `JSESSIONID`·`XSRF-TOKEN` 에 `Secure` 가 붙었는지 본다.
 
 ## 서버 준비: 바깥 통신 차단은 서버 방화벽에서
 
@@ -50,7 +101,9 @@ docker compose pull && docker compose up -d
 | `DUNGEON_ADMIN_USERNAME` | 첫 학원 관리자 아이디(영문·숫자·`._-`, 3~40자) | **없음** |
 | `DUNGEON_ADMIN_PASSWORD` | 첫 학원 관리자 비밀번호(8자 이상, 72바이트 이하) | **없음** |
 | `DUNGEON_ADMIN_DISPLAY_NAME` | 관리자에게 보일 이름 | 아이디 |
-| `DUNGEON_ACADEMY_NAME` | 첫 학원 이름 | `학원` |
+| `DUNGEON_ACADEMY_NAME` | 첫 학원 이름. 처음 띄울 때만 적용된다 | `학원` |
+| `DUNGEON_TLS_PROXY` | `true` 면 쿠키에 `Secure`, 프록시의 `X-Forwarded-*` 를 믿는다(위 「TLS」) | 꺼짐 |
+| `DUNGEON_ADMIN_RESET` | `true` 면 관리자 비밀번호를 서버에서 다시 정한다(아래 「비밀번호를 잊었을 때」) | 꺼짐 |
 | `DUNGEON_RUNNER` | 기본 실행기. `teavm`(브라우저에서 컴파일·실행) 또는 `server`(백엔드가 별도 JVM 에서 실행, 로그인한 계정만) | `teavm` |
 
 서버는 학생이 낸 코드를 다시 컴파일해 별을 판정하므로(`docs/progress.md`) 이미지가 JRE 가 아니라 JDK 다. 동시 판정 수·메모리는 `dungeon.judge.*` 설정(같은 문서)으로 조절하고, 판정은 코드 하나당 자식 JVM 하나(최대 힙 128m)를 잠깐 쓴다. 설치본 compose 는 컨테이너를 비루트·읽기 전용·권한 없음으로 열고 메모리 2g·CPU 2·프로세스 512개로 막는다(`.env` 의 `DUNGEON_MEMORY`·`DUNGEON_CPUS`·`DUNGEON_PIDS` 로 바꾼다. 학생 수가 많아 동시 판정이 밀리면 메모리를 늘린다).
@@ -61,7 +114,7 @@ docker compose pull && docker compose up -d
 
 1. 처음 띄울 때 `DUNGEON_ADMIN_USERNAME` 과 `DUNGEON_ADMIN_PASSWORD` 를 함께 준다. 백엔드가 학원 하나와 학원 관리자 하나를 만든다(비밀번호는 BCrypt 해시로만 저장한다).
 2. 관리자가 로그인한 뒤에는 이 두 값을 환경에서 지운다. 학원 관리자가 이미 있으면 값이 있어도 아무것도 만들지 않는다(다른 계정을 덮어쓰지 않는다).
-3. 이후 학원·반·강사·학생 계정은 학원 관리자가 API(`docs/accounts.md`)로 만든다.
+3. 이후 학원·반·강사·학생 계정은 학원 관리자가 관리 화면(`/admin`)에서 만든다(같은 일을 하는 API 는 `docs/accounts.md`).
 
 두 값을 모두 비워 두면 관리자 없이 뜨고, 로그에 경고만 남긴다. 하나만 주거나 비밀번호가 8자 미만이면 백엔드가 뜨지 않는다.
 
@@ -79,4 +132,16 @@ docker run -e DUNGEON_DATA_DIR=/data -v dungeon-data:/data \
 
 ## 비밀번호를 잊었을 때
 
-학원 관리자는 다른 계정의 비밀번호를 API 로 다시 정할 수 있다. 마지막 관리자를 잃었다면 데이터 폴더의 `dungeon.db` 에서 `app_user` 의 `ACADEMY_ADMIN` 행을 지우고 위 1단계를 다시 한다.
+학원 관리자는 다른 계정의 비밀번호를 관리 화면(`/admin`)에서 다시 정할 수 있다(잠금도 풀린다). 강사·관리자 계정은 틀린 비밀번호를 여러 번 보내도 잠기지 않고 응답만 점점 늦어진다(`docs/accounts.md`). 학생 계정은 5번 틀리면 10분 잠기고 관리자가 `/admin` 에서 푼다.
+
+### 관리자 비밀번호를 서버에서 다시 정하기
+
+관리자 비밀번호를 잃었거나 관리자 로그인이 안 될 때, 서버를 만질 수 있는 사람이 한다. `.env` 에 아래 세 줄을 두고 컨테이너를 다시 만든다(`docker compose up -d` — 환경이 바뀌면 컨테이너가 새로 만들어진다):
+
+```sh
+DUNGEON_ADMIN_RESET=true
+DUNGEON_ADMIN_USERNAME=<다시 정할 관리자 아이디>
+DUNGEON_ADMIN_PASSWORD=<새 비밀번호, 8자 이상>
+```
+
+그 관리자의 비밀번호가 새 값으로 바뀌고 로그인 잠금·틀린 횟수가 지워진다. 그 아이디가 학원 관리자가 아니면 아무것도 바꾸지 않고 서버가 뜨지 않는다(`docker compose logs`). 로그인되는 것을 본 뒤 세 줄을 `.env` 에서 지우고 `docker compose up -d` 로 다시 만든다 — 남겨 두면 다시 띄울 때마다 비밀번호가 그 값으로 돌아간다.

@@ -86,23 +86,24 @@ public class AccountRepository {
     }
 
     /**
-     * 틀린 횟수를 하나 올리고 한도에 닿으면 그 자리에서 잠근다(한 문장이라 동시 실패도 놓치지 않는다).
-     * 지난 잠금의 흔적(횟수·시각)은 먼저 지운다.
+     * 로그인 시도를 비밀번호를 검사하기 **전에** 센다(한 문장이라 동시 요청도 하나씩 차례대로 셈이 된다).
+     * 잠겨 있으면 세지 않고 빈 값을 돌려준다. 아니면 올린 뒤의 시도 횟수를 돌려준다 — 성공하면 {@link #clearLoginFailures} 가 지운다.
+     * 학생은 횟수가 {@code maxFailures} 에 닿는 그 시도에서 잠금을 건다(그 시도 자신은 검사한다). 강사·관리자는 잠그지 않는다
+     * (학생이 틀린 비밀번호로 잠가 둘 수 없게). 지난 잠금의 흔적은 이 시도에서 0 부터 다시 센다.
      */
-    @org.springframework.transaction.annotation.Transactional
-    public void recordLoginFailure(long id, int maxFailures, long nowMillis, long lockedUntilMillis) {
-        jdbc.sql("UPDATE app_user SET failed_logins = 0, locked_until = NULL"
-                        + " WHERE id = :id AND locked_until IS NOT NULL AND locked_until <= :now")
+    public java.util.OptionalInt beginLoginAttempt(long id, int maxFailures, long nowMillis, long lockedUntilMillis) {
+        String count = "(CASE WHEN locked_until IS NOT NULL AND locked_until <= :now THEN 1 ELSE failed_logins + 1 END)";
+        return jdbc.sql("UPDATE app_user SET failed_logins = " + count + ","
+                        + " locked_until = CASE WHEN role <> 'STUDENT' THEN NULL WHEN " + count + " >= :max THEN :until ELSE NULL END"
+                        + " WHERE id = :id AND (locked_until IS NULL OR locked_until <= :now) RETURNING failed_logins")
                 .param("id", id)
                 .param("now", nowMillis)
-                .update();
-        jdbc.sql("UPDATE app_user SET failed_logins = failed_logins + 1,"
-                        + " locked_until = CASE WHEN failed_logins + 1 >= :max THEN :until ELSE locked_until END"
-                        + " WHERE id = :id")
-                .param("id", id)
                 .param("max", maxFailures)
                 .param("until", lockedUntilMillis)
-                .update();
+                .query(Integer.class)
+                .optional()
+                .map(java.util.OptionalInt::of)
+                .orElseGet(java.util.OptionalInt::empty);
     }
 
     /** 틀린 횟수와 잠금을 지운다(로그인 성공, 관리자 풀기, 비밀번호 다시 정하기). */

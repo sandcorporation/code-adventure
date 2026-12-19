@@ -22,7 +22,7 @@
 
 | 메서드·경로 | 누가 | 내용 |
 |---|---|---|
-| `POST /api/auth/login` `{username, password}` | 누구나 | 성공 시 계정(`id, academyId, username, displayName, role, active`), 실패는 401(아이디·비밀번호 어느 쪽이 틀렸는지 알리지 않는다), 잠긴 계정은 429 |
+| `POST /api/auth/login` `{username, password}` | 누구나 | 성공 시 계정(`id, academyId, username, displayName, role, active`), 실패는 401(아이디·비밀번호 어느 쪽이 틀렸는지 알리지 않는다), 잠긴 학생 계정은 429 |
 | `POST /api/auth/logout` | 로그인 | 204 |
 | `GET /api/me` · `GET /api/academy` | 로그인 | 자기 계정 · 자기 학원 |
 | `GET /api/classrooms` | 로그인 | 관리자는 학원의 모든 반, 강사·학생은 자기가 속한 반 |
@@ -38,6 +38,17 @@
 | `POST /api/accounts/{id}/unlock` | 관리자 | 로그인 시도 제한으로 잠긴 계정 풀기(204) |
 
 오류는 `{"message": "…"}` 로 온다.
+
+## 로그인 시도 제한
+
+계정 기준으로 센다(학원 PC 여럿이 한 주소를 쓴다). 시도는 비밀번호를 검사하기 **전에** 한 문장으로 세고 그 값으로 거절한다 — 한꺼번에 수백 건을 보내도 비밀번호를 검사받는 횟수는 한도(`dungeon.security.login.max-failures`, 5)를 넘지 못한다.
+
+| 계정 | 한도를 넘으면 |
+|---|---|
+| 학생 | `lock-duration`(10분) 동안 로그인 막음(429). 옳은 비밀번호도 거절한다. 관리자가 `/admin` 에서 풀거나 비밀번호를 다시 정하면 풀린다 |
+| 강사·학원 관리자 | **막지 않는다**(학생이 틀린 비밀번호로 이 계정을 잠가 둘 수 없게). 한도를 넘긴 틀림부터 `staff-delay-step`(250ms) 에서 두 배씩 `staff-delay-max`(2s) 까지 응답을 늦춘다. 로그인에 성공하면 횟수가 지워진다 |
+
+관리자 비밀번호를 잃었거나 잠금이 남아 있으면 서버에서 푼다: `docs/install.md` 「관리자 비밀번호를 서버에서 다시 정하기」.
 
 ## 스키마(`V1__accounts.sql`, `V2__login_lock.sql`)
 
