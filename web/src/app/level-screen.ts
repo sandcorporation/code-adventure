@@ -17,8 +17,9 @@ import { chapterOf, CHAPTERS, levelLabel, levelNumber, levelNumberId, type Level
 import { playOnce } from "./play.ts";
 import { previewTrace, toLevelData } from "./preview.ts";
 import { failNotes } from "./fail-note.ts";
+import { worldLevel, worldNotes, worldRunOf } from "./world-notes.ts";
 import { apiItems } from "./api-list.ts";
-import { buildResult, goalLines } from "./result.ts";
+import { buildResult, goalLines, type ResultModel } from "./result.ts";
 import { ResultView, type ResultAction } from "./result-view.ts";
 import { callTeacher, hintCards, pointLine, type PointedLine } from "./hints.ts";
 import { HintView } from "./hint-view.ts";
@@ -52,7 +53,14 @@ export class LevelScreen implements Screen {
   private readonly seek = el("input");
   private readonly diag = el("ul", "diag");
   private readonly runButton = el("button", "btn primary");
-  private readonly stage: Stage | null = null;
+  private stage: Stage | null = null;
+  /** 지금 장면이 그리는 판: 기본은 이 단계, 놓친 판을 볼 때는 그 변형 판 */
+  private sceneLevel: LevelJson;
+  /** 마지막 실행의 Trace(놓친 판을 보고 돌아올 결과) */
+  private lastTrace: Trace | null = null;
+  /** 놓친 판을 보는 중이면 그 판 이름 */
+  private viewing: string | null = null;
+  private readonly worldScenes = new Map<string, LevelJson>();
   private player: Player;
   private phase: Phase = "idle";
   private result: ResultView | null = null;
@@ -83,6 +91,7 @@ export class LevelScreen implements Screen {
 
   constructor(private readonly ctx: AppContext, private readonly level: LevelJson, private readonly replay?: ReplayOptions) {
     const hasMap = !!level.map && level.map.length > 0;
+    this.sceneLevel = level;
     this.player = new Player(previewTrace(level) as ViewTrace, hasMap ? startPose(toLevelData(level)) : { x: 0, y: 0, dir: "E" });
     this.player.setSpeed(PLAYBACK_SPEED);
     this.editor = new Editor(level, ctx.progress().levels[level.id]?.lastCode);
@@ -385,11 +394,12 @@ export class LevelScreen implements Screen {
     this.dispatch({ type: "forward" });
   }
 
-  private installPlayer(trace: ViewTrace): void {
-    const hasMap = !!this.level.map && this.level.map.length > 0;
-    this.player = new Player(trace, hasMap ? startPose(toLevelData(this.level)) : { x: 0, y: 0, dir: "E" });
+  private installPlayer(trace: ViewTrace, scene: LevelJson = this.level): void {
+    const hasMap = !!scene.map && scene.map.length > 0;
+    this.player = new Player(trace, hasMap ? startPose(toLevelData(scene)) : { x: 0, y: 0, dir: "E" });
     this.player.setSpeed(PLAYBACK_SPEED);
     this.player.subscribe(() => this.syncTurn());
+    this.useScene(scene);
     this.stage?.setPlayer(this.player);
     this.seek.max = String(this.player.total);
     this.scrub.hidden = false;
@@ -417,6 +427,11 @@ export class LevelScreen implements Screen {
       case "stepBack": this.player.stepBack(); break;
       case "result": this.showResult(this.player.trace as unknown as Trace); return "stop";
       case "cancel":
+        if (this.viewing !== null) {
+          // 놓친 판을 보다가 그만: 결과로 돌아간다
+          this.backToResult();
+          return "stop";
+        }
         this.cancelPlayback();
         this.backToEditing();
         this.setStatus("");
@@ -424,8 +439,8 @@ export class LevelScreen implements Screen {
     }
   }
 
-  private startPlayback(trace: ViewTrace): void {
-    this.installPlayer(trace);
+  private startPlayback(trace: ViewTrace, scene: LevelJson = this.level): void {
+    this.installPlayer(trace, scene);
     this.phase = this.replay ? "idle" : "playing";
     this.editor.blur();
     this.player.play();
@@ -439,10 +454,22 @@ export class LevelScreen implements Screen {
     this.resetScene();
   }
 
+  /** 장면을 `scene` 판으로 바꾼다(놓친 판 보기·돌아오기). 판이 같으면 그대로 둔다. */
+  private useScene(scene: LevelJson): void {
+    if (scene === this.sceneLevel) return;
+    this.stage?.dispose();
+    this.sceneLevel = scene;
+    this.stage = scene.map && scene.map.length > 0 ? new Stage(this.view, toLevelData(scene), this.player) : null;
+    this.stage?.setOverview(this.folded);
+  }
+
   private resetScene(): void {
+    this.viewing = null;
+    delete this.root.dataset.world;
     this.player = new Player(previewTrace(this.level) as ViewTrace, this.level.map ? startPose(toLevelData(this.level)) : { x: 0, y: 0, dir: "E" });
     this.player.setSpeed(PLAYBACK_SPEED);
     this.player.subscribe(() => this.syncTurn());
+    this.useScene(this.level);
     this.stage?.setPlayer(this.player);
     this.scrub.hidden = true;
     this.syncTurn();
@@ -478,7 +505,82 @@ export class LevelScreen implements Screen {
     result.root.dataset.pos = pick ? pick[0] : "tr";
   }
 
+  /** 놓친 판 `name` 을 그 판의 지도·장치 위에서 그 판의 기록대로 재생한다. 끝나면 그 판의 틀린 줄 카드가 선다. */
+  private viewWorld(name: string): void {
+    const base = this.lastTrace;
+    const run = base ? worldRunOf(base, name) : null;
+    const world = this.worldScene(name);
+    if (!base || !run || !world) return;
+    this.result?.root.remove();
+    this.result = null;
+    this.viewing = name;
+    this.root.dataset.world = name;
+    const view: ViewTrace = { schema: 1, level: this.level.id, initial: (run.initial ?? previewTrace(world).initial) as ViewTrace["initial"], turns: run.turns as ViewTrace["turns"], end: run.end, stars: {} };
+    this.setStatus("");
+    this.startPlayback(view, world);
+  }
+
+  /** 놓친 판의 단계 모양(같은 판을 다시 볼 때 장면을 새로 짓지 않게 이름마다 하나만 만든다). */
+  private worldScene(name: string): LevelJson | null {
+    let scene = this.worldScenes.get(name);
+    if (!scene) {
+      scene = worldLevel(this.level, name) ?? undefined;
+      if (scene) this.worldScenes.set(name, scene);
+    }
+    return scene ?? null;
+  }
+
+  /** 놓친 판 보기를 마치고 기본 판의 결과 카드로 돌아온다. */
+  private backToResult(): void {
+    const base = this.lastTrace;
+    this.player.pause();
+    this.result?.root.remove();
+    this.result = null;
+    this.viewing = null;
+    delete this.root.dataset.world;
+    if (!base) return;
+    this.installPlayer(base as unknown as ViewTrace);
+    this.player.goTo(this.player.total);
+    this.showResult(base);
+  }
+
+  /** 놓친 판 하나의 재생이 끝났다: 그 판에서 틀린 줄 카드(별 없이)를 세운다. */
+  private showWorld(trace: Trace): void {
+    const name = this.viewing;
+    const base = this.lastTrace;
+    const run = name && base ? worldRunOf(base, name) : null;
+    const world = name ? this.worldScene(name) : null;
+    if (!name || !base || !run || !world) return;
+    const src = this.editor.source();
+    const lines = worldNotes(run, (line) => toEditorLine(line, src, this.editor.shownRange()), world, src);
+    const others = (base.missedWorlds ?? []).filter((w) => w !== name && worldRunOf(base, w));
+    const rows: ResultModel["rows"] = [...lines.map((text) => ({ kind: "miss" as const, text }))];
+    if (others.length) rows.push({ kind: "note", text: "다른 놓친 판", worlds: others });
+    const model: ResultModel = { stars: { escape: false, treasure: false, code: false }, earned: 0, escaped: run.end.reason === "escaped", turns: run.end.turns, rows };
+    const back = () => this.backToResult();
+    const again = () => {
+      this.result?.root.remove();
+      this.result = null;
+      this.viewWorld(name);
+    };
+    const actions: ResultAction[] = [
+      { keys: ["r"], kbd: "R", label: "다시 보기", run: again },
+      { keys: ["Escape", "Enter"], kbd: "Esc", label: "결과로", primary: true, run: back },
+    ];
+    this.phase = "result";
+    this.result = new ResultView({ title: `${levelLabel(this.level.id)} · ${name}`, model, actions, world: true, onWorld: (w) => this.viewWorld(w) });
+    this.view.append(this.result.root);
+    if (!model.escaped) this.keepFailSpotVisible(trace);
+    this.result.focus();
+    this.setStatus("");
+  }
+
   private showResult(trace: Trace): void {
+    if (this.viewing !== null) {
+      this.showWorld(trace);
+      return;
+    }
+    this.lastTrace = trace;
     const progress = this.ctx.progress();
     const src = this.editor.source();
     const failLines = this.runNotes ?? failNotes({ ...trace.end, turnList: trace.turns }, (line) => toEditorLine(line, src, this.editor.shownRange()), this.level, src);
@@ -515,7 +617,7 @@ export class LevelScreen implements Screen {
       actions.push({ keys: ["r", "Enter"], kbd: "R", label: "다시", primary: true, run: retry });
     }
     this.phase = "result";
-    this.result = new ResultView({ title: `${levelLabel(this.level.id)} · ${this.level.title}`, model, best: starsOf(progress, this.level.id), notes, actions });
+    this.result = new ResultView({ title: `${levelLabel(this.level.id)} · ${this.level.title}`, model, best: starsOf(progress, this.level.id), notes, actions, onWorld: (w) => this.viewWorld(w) });
     this.view.append(this.result.root);
     if (!model.escaped) this.keepFailSpotVisible(trace);
     this.result.focus();

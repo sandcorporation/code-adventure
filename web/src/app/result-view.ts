@@ -23,6 +23,10 @@ export interface ResultViewOptions {
   /** 결과 아래에 덧붙는 알림 줄(열림 소식 등) */
   notes?: string[];
   actions: ResultAction[];
+  /** 놓친 판 이름을 눌렀을 때(없으면 이름은 글자일 뿐이다) */
+  onWorld?: (name: string) => void;
+  /** 놓친 판 하나를 보는 카드: 별·최고 기록 줄 없이 `data-screen="world"` */
+  world?: boolean;
 }
 
 export class ResultView {
@@ -31,20 +35,22 @@ export class ResultView {
 
   constructor(opts: ResultViewOptions) {
     this.actions = opts.actions;
-    this.root.dataset.screen = "result";
+    this.root.dataset.screen = opts.world ? "world" : "result";
     this.root.setAttribute("role", "dialog");
-    this.root.setAttribute("aria-label", "결과");
+    this.root.setAttribute("aria-label", opts.world ? "놓친 판" : "결과");
     this.root.tabIndex = -1;
 
     const card = el("div", "card");
     card.append(el("h3", "", opts.title));
-    const big = starRow(opts.model.stars, "bigstars");
-    big.setAttribute("aria-label", `이번 결과 별 ${opts.model.earned}개`);
-    const now = el("div", "this-run");
-    now.dataset.role = "this-run";
-    now.append(el("span", "tag", "이번"), big);
-    card.append(now);
-    if (opts.best) {
+    if (!opts.world) {
+      const big = starRow(opts.model.stars, "bigstars");
+      big.setAttribute("aria-label", `이번 결과 별 ${opts.model.earned}개`);
+      const now = el("div", "this-run");
+      now.dataset.role = "this-run";
+      now.append(el("span", "tag", "이번"), big);
+      card.append(now);
+    }
+    if (opts.best && !opts.world) {
       const rec = el("div", "best-run");
       rec.dataset.role = "best-run";
       const stars = starRow(opts.best, "beststars");
@@ -63,8 +69,13 @@ export class ResultView {
       if (r.worlds?.length) {
         const worlds = el("span", "worlds");
         for (const w of r.worlds) {
-          const chip = el("span", "world", w);
+          const chip = opts.onWorld ? el("button", "world") : el("span", "world");
+          chip.append(w);
           chip.dataset.world = w;
+          if (chip instanceof HTMLButtonElement) {
+            chip.type = "button";
+            chip.onclick = () => opts.onWorld?.(w);
+          }
           worlds.append(chip);
         }
         row.append(worlds);
@@ -114,6 +125,8 @@ export class ResultView {
       return true;
     }
     if (e.ctrlKey || e.altKey || e.metaKey) return false;
+    // 놓친 판 이름에 초점이 있으면 Enter·Space 는 그 이름이 받는다(브라우저가 누른 것으로 친다)
+    if ((e.key === "Enter" || e.key === " ") && document.activeElement instanceof HTMLElement && document.activeElement.classList.contains("world") && this.root.contains(document.activeElement)) return false;
     const key = e.key.length === 1 ? e.key.toLowerCase() : e.key;
     const hit = this.actions.find((a) => a.keys.includes(key));
     if (!hit) return false;

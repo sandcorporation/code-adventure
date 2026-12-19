@@ -52,6 +52,7 @@
 | `stars` | 별마다 `earned` 받음 · `missed` 놓침 · `pending` 판정 규칙이 아직 없는 자리 |
 | `missed` | 놓친(`missed`) 별마다 빠진 이유 한 줄. 놓치지 않은 별은 없다 |
 | `missedKeys` | (선택) 순서대로 줍지 못한 열쇠 번호 목록(기본 판 기준, 차례 순). 열쇠를 다 주웠거나 열쇠가 없으면 칸 자체가 없다 |
+| `worldRuns` | (선택) `missedWorlds` 의 판마다 그 판에서 돌린 기록, 같은 차례: `{ "name", "initial", "turns", "end" }`(칸의 뜻은 위 `initial`·`turns`·`end` 와 같다. 별·`missed` 는 없다). 지도·장치는 단계 파일의 변형 칸이 정본이다(기본 판 위에 덮어쓴 것). `missedWorlds` 가 없으면 이 칸도 없다 |
 | `missedWorlds` | (선택) 보물을 못 주운 세계 변형 판의 이름 목록([level-format.md](level-format.md) 「세계 변형」). 변형이 없거나 모든 판에서 주웠거나 기본 판에서 이미 보물 별을 놓쳤으면 칸 자체가 없다. 있으면 `stars.treasure` 는 `missed` |
 
 `changes[].type`:

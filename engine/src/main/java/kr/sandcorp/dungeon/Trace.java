@@ -70,6 +70,9 @@ public final class Trace {
         }
     }
 
+    /** 놓친 변형 판에서 돌린 기록. 판의 지도·장치는 단계 파일의 변형 칸이 정본이다. */
+    public record WorldRun(String name, Trace trace) {}
+
     public final String levelId;
     /** 첫 턴 전 세계의 몬스터·문·함정 모습(JSON 조각). */
     String initialJson = "{}";
@@ -81,6 +84,8 @@ public final class Trace {
     public final String[] starReasons = new String[3];
     /** 보물을 못 주운 세계 변형 판의 이름(없으면 빈 목록). 기본 판에서 보물 별 조건을 채웠을 때만 변형 판을 돌린다. */
     public final List<String> missedWorlds = new ArrayList<>();
+    /** {@link #missedWorlds} 의 판마다 그 판에서 돌린 기록(같은 순서). 결과 화면이 놓친 판을 다시 보여 주려고 싣는다. 별·놓친 이유는 없다. */
+    public final List<WorldRun> worldRuns = new ArrayList<>();
     /** 기본 판에서 못 주운 열쇠의 번호(주워야 하는 순서대로, 없으면 빈 목록). */
     public final List<Integer> missedKeys = new ArrayList<>();
 
@@ -104,9 +109,7 @@ public final class Trace {
         return c;
     }
 
-    public String toJson() {
-        StringBuilder b = new StringBuilder("{\"schema\":1,\"level\":").append(Json.quote(levelId));
-        b.append(",\"initial\":").append(initialJson);
+    private void turnsAndEndJson(StringBuilder b) {
         b.append(",\"turns\":[");
         for (int k = 0; k < turns.size(); k++) {
             if (k > 0) b.append(',');
@@ -114,6 +117,12 @@ public final class Trace {
         }
         b.append("],\"end\":{\"reason\":").append(Json.quote(end.json)).append(",\"turns\":").append(turns.size());
         b.append(",\"message\":").append(message == null ? "null" : Json.quote(message)).append('}');
+    }
+
+    public String toJson() {
+        StringBuilder b = new StringBuilder("{\"schema\":1,\"level\":").append(Json.quote(levelId));
+        b.append(",\"initial\":").append(initialJson);
+        turnsAndEndJson(b);
         b.append(",\"stars\":{");
         for (Star s : Star.values()) {
             if (s.ordinal() > 0) b.append(',');
@@ -133,6 +142,17 @@ public final class Trace {
             for (int k = 0; k < missedWorlds.size(); k++) {
                 if (k > 0) b.append(',');
                 b.append(Json.quote(missedWorlds.get(k)));
+            }
+            b.append(']');
+        }
+        if (!worldRuns.isEmpty()) {
+            b.append(",\"worldRuns\":[");
+            for (int k = 0; k < worldRuns.size(); k++) {
+                if (k > 0) b.append(',');
+                WorldRun w = worldRuns.get(k);
+                b.append("{\"name\":").append(Json.quote(w.name())).append(",\"initial\":").append(w.trace().initialJson);
+                w.trace().turnsAndEndJson(b);
+                b.append('}');
             }
             b.append(']');
         }

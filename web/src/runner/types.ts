@@ -42,8 +42,18 @@ export interface Trace {
   missed?: Record<string, string>;
   /** 보물을 못 주운 세계 변형 판의 이름. 없으면 칸이 없다 */
   missedWorlds?: string[];
+  /** `missedWorlds` 의 판마다 그 판에서 돌린 기록(같은 차례). 지도·장치는 단계 파일의 변형 칸이 정본이다 */
+  worldRuns?: WorldRun[];
   /** 순서대로 줍지 못한 열쇠 번호. 없으면 칸이 없다 */
   missedKeys?: number[];
+}
+
+/** 놓친 변형 판 하나의 기록(별 없음). */
+export interface WorldRun {
+  name: string;
+  initial?: Record<string, unknown>;
+  turns: Trace["turns"];
+  end: Trace["end"];
 }
 
 /** 단계 데이터(levels/level-NNN.json)를 읽은 것. 실행기는 `id` 와, 엔진에 그대로 넘길 원문만 쓴다. */

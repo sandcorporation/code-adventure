@@ -55,3 +55,44 @@ test("모든 판에서 보물을 줍는 풀이는 3별", async ({ page }) => {
   await expect(resultCard(page).locator(".world")).toHaveCount(0);
   await shot(page, "3-result-all-worlds");
 });
+
+const CODE = "hero.step(5);\nhero.turnRight();\nhero.step(5);";
+const worldCard = (page: Page) => page.locator("[data-screen=world]");
+
+test("놓친 판 이름을 누르면 그 판에서 돌려 본 재생이 나오고, Esc 로 결과로 돌아온다", async ({ page }) => {
+  test.setTimeout(90_000);
+  await runCode(page, CODE);
+  const chip = resultCard(page).locator('.world[data-world="첫 복도가 긴 판"]');
+  await expect(chip).toHaveJSProperty("tagName", "BUTTON");
+  await chip.click();
+  await expect(resultCard(page)).toHaveCount(0);
+  await expect(worldCard(page)).toBeVisible({ timeout: 15_000 });
+  await expect(page.locator(".screen.game")).toHaveAttribute("data-world", "첫 복도가 긴 판");
+  await expect(worldCard(page).locator(".row").first()).not.toBeEmpty();
+  await expect(worldCard(page).locator(".bigstars")).toHaveCount(0);
+  await shot(page, "4-world-view");
+  await page.keyboard.press("Escape");
+  await expect(resultCard(page)).toBeVisible();
+  await expect(page.locator(".screen.game")).not.toHaveAttribute("data-world", /.+/);
+  await expect(resultCard(page).locator(".bigstars")).toHaveAttribute("data-stars", "1");
+});
+
+test("놓친 판은 키보드만으로 고른다: Tab 으로 이름에 가서 Enter, 다른 놓친 판으로 옮겨 보고 Esc 로 돌아온다", async ({ page }) => {
+  test.setTimeout(90_000);
+  await runCode(page, CODE);
+  const chips = resultCard(page).locator(".world");
+  await page.keyboard.press("Tab");
+  await expect(chips.first()).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(worldCard(page)).toBeVisible({ timeout: 15_000 });
+  await expect(page.locator(".screen.game")).toHaveAttribute("data-world", "복도가 늘어난 판");
+  // 카드의 다른 놓친 판 이름도 키로 닿는다
+  await page.keyboard.press("Tab");
+  const other = worldCard(page).locator(".world").first();
+  await expect(other).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page.locator(".screen.game")).toHaveAttribute("data-world", "첫 복도가 긴 판");
+  await expect(worldCard(page)).toBeVisible({ timeout: 15_000 });
+  await page.keyboard.press("Escape");
+  await expect(resultCard(page)).toBeVisible();
+});

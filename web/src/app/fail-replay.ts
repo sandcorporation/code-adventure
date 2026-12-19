@@ -117,7 +117,33 @@ export function passing(turns: RecordedTurn[], entry: number, spot: Cell, world:
     return !!r && i >= 0 && (!r.hit || r.hit.t > i);
   };
   const ok = reaches;
+  /** 들어선 턴 앞의 쉬는 턴을 줄(소스 줄)마다 이어진 한 덩이로 묶는다. 같은 줄이 떨어진 덩이로 여럿(반복 안의 쉬기)이면 값 하나로 바꿀 수 없어 뺀다. */
+  const sites = (): { line: number; from: number; count: number }[] => {
+    const runs: { line: number; from: number; count: number }[] = [];
+    for (let i = 0; i < entry; i++) {
+      if (base[i].kind !== "rest") continue;
+      const last = runs[runs.length - 1];
+      if (last && last.from + last.count === i && turns[i].line === last.line) last.count++;
+      else runs.push({ line: turns[i].line, from: i, count: 1 });
+    }
+    return runs.filter((r) => r.line > 0 && runs.filter((o) => o.line === r.line).length === 1);
+  };
   return {
+    /**
+     * 학생이 코드에서 바꿀 수 있는 값은 쉬기 줄의 턴 수다. 그 줄 하나의 쉬는 턴만 바꿔(나머지는 그대로) 다시 돌려
+     * 칸에 닿을 때까지 아무것에도 안 부딪히는 가장 가까운 값을 줄이는 쪽(`below`)과 늘리는 쪽(`above`)에서 찾는다.
+     * 칸에 가까운 줄부터. 못 찾으면 값이 null.
+     */
+    restSites(): { line: number; count: number; below: number | null; above: number | null }[] {
+      return sites().reverse().map((site) => {
+        const withCount = (n: number): Op[] => [...base.slice(0, site.from), ...rests(n), ...base.slice(site.from + site.count)];
+        let below: number | null = null;
+        for (let n = site.count - 1; n >= 0 && below === null; n--) if (ok(withCount(n))) below = n;
+        let above: number | null = null;
+        for (let n = site.count + 1; n <= site.count + 60 && above === null; n++) if (ok(withCount(n))) above = n;
+        return { line: site.line, count: site.count, below, above };
+      });
+    },
     /** 칸에 들어선 뒤 `w` 턴(들어선 턴 포함)을 서 있어도 무사한가 */
     stays: (w: number): boolean => {
       const r = replay([...base, ...rests(w - 1)], start, world);

@@ -32,7 +32,7 @@ try {
   const t = await jvm.run(c.compiled, { id, json }, { wallMs: 20_000 });
   const out = join(outArg ?? join(here, "..", "fixtures", "boss-fail"), `${name}.json`);
   mkdirSync(dirname(out), { recursive: true });
-  writeFileSync(out, JSON.stringify({ level: id, body, shownStart: lay.shown.start, source, end: t.end, turns: t.turns, stars: t.stars, missed: t.missed }));
+  writeFileSync(out, JSON.stringify({ level: id, body, shownStart: lay.shown.start, source, end: t.end, turns: t.turns, stars: t.stars, missed: t.missed, ...(t.missedWorlds?.length ? { missedWorlds: t.missedWorlds, worldRuns: t.worldRuns } : {}) }));
   console.log(`${name}: ${t.end.reason} ${t.end.turns}턴 ${t.end.message ?? ""}`);
 } finally {
   jvm.dispose();

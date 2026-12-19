@@ -269,9 +269,16 @@ public final class Simulation {
     private static Trace runWorlds(Level level, String source, java.util.function.Function<Level, Simulation> runner) {
         Simulation base = runner.apply(level);
         List<String> missed = new ArrayList<>();
+        List<Trace.WorldRun> runs = new ArrayList<>();
         if (!level.variants.isEmpty() && base.treasureEarned()) {
-            for (Level v : level.variants) if (!runner.apply(v).worldCleared()) missed.add(v.variantName);
+            for (Level v : level.variants) {
+                Simulation sim = runner.apply(v);
+                if (sim.worldCleared()) continue;
+                missed.add(v.variantName);
+                runs.add(new Trace.WorldRun(v.variantName, sim.trace));
+            }
         }
+        base.trace.worldRuns.addAll(runs);
         return base.judge(source, missed);
     }
 

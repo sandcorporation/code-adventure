@@ -58,7 +58,8 @@ test("1-20: 문에 끼면 그 줄과 몇 턴 일찍/늦게였는지를 알려 �
   const card = page.locator("[data-screen=result]");
   await page.screenshot({ path: `${SHOTS}/1-20-fail.png` });
   await expect(card).toContainText(/\d+번째 줄/);
-  await expect(card).toContainText(/\d+턴 (일찍|늦게)/);
+  await expect(card).toContainText(/문은 \d+턴 열리고 \d+턴 닫혀요/);
+  await expect(card).toContainText("지금은 쉬는 턴이 없어요");
   await expectSpotUncovered(page);
 });
 
@@ -66,7 +67,7 @@ const spiral = "    int n = 1;\n    for (int i = 0; i < 4; i++) {\n        hero.
 
 // 5-20 나선 뒤 rest(k) 로 때를 어긋나게 걷는다: k=3 문 · 4 함정 · 5 몬스터
 for (const [rest, note, shot] of [[3, /문이 닫히는 순간/, "5-20-door"], [4, /함정이 켜지는 순간/, "5-20-trap"], [5, /몬스터와 마주친/, "5-20-monster"]] as const) {
-  test(`5-20: rest(${rest}) 뒤 부딪히면 그 줄과 몇 턴 일찍/늦게였는지를 알려 주고 카드가 그 칸을 덮지 않는다`, async ({ page }) => {
+  test(`5-20: rest(${rest}) 뒤 부딪히면 그 줄과 장치 주기·지금 쉬는 값을 알려 주고 카드가 그 칸을 덮지 않는다`, async ({ page }) => {
     mkdirSync(SHOTS, { recursive: true });
     await openBoss(page, 5);
     await runCode(page, `${spiral}    hero.rest(${rest});\n    hero.step(10);`);
@@ -74,7 +75,8 @@ for (const [rest, note, shot] of [[3, /문이 닫히는 순간/, "5-20-door"], [
     await page.screenshot({ path: `${SHOTS}/${shot}-fail.png` });
     await expect(card).toContainText(note);
     await expect(card).toContainText(/\d+번째 줄/);
-    await expect(card).toContainText(/\d+턴 (일찍|늦게)/);
+    await expect(card).toContainText(/(문은 \d+턴 열리고 \d+턴 닫혀요|함정은 \d+턴 켜지고 \d+턴 꺼져요|몬스터는 \d+턴마다)/);
+    await expect(card).toContainText(`쉬는 줄(${spiral.split("\n").length}번째 줄)은 지금 ${rest}턴이에요`);
     await expectSpotUncovered(page);
   });
 }
@@ -106,6 +108,9 @@ for (const rest of [1, 2, 5]) {
     await page.screenshot({ path: `${SHOTS}/1-20-fail-rest${rest}.png` });
     await expect(page.locator("[data-screen=result]")).not.toContainText(/벽에 \d+번 막혔어요/);
     if (rest === 1) expect(said.get(1)).toMatch(/그 전에 닫힌 문에 1번 막히기도 했어요/);
+    // 지금 쉬는 값과 문 주기로 말해 다음 시도를 고를 수 있다(값마다 문장이 다르다)
+    expect(said.get(rest)).toMatch(new RegExp(`쉬는 줄\\(5번째 줄\\)은 지금 ${rest}턴이에요`));
+    expect(said.get(rest)).toMatch(/문은 4턴 열리고 2턴 닫혀요/);
   });
 }
 
@@ -115,7 +120,7 @@ test("1-20: 문 칸 위에서 쉬다 끼면 「일찍 닿으면」이 아니라 
   await runCode(page, `${toDoor}    hero.rest(2);\n    hero.step();\n    hero.rest(3);\n    hero.step(10);`);
   const card = page.locator("[data-screen=result]");
   await page.screenshot({ path: `${SHOTS}/1-20-fail-door-rest.png` });
-  await expect(card).toContainText("문 칸 위에서 쉬다가 닿은 지 3턴째에 문이 닫혔어요 · 2턴까지만 더 머물면 지나가요");
+  await expect(card).toContainText("문 칸 위에서 쉬다가 닿은 지 3턴째에 문이 닫혔어요 · 문은 4턴 열리고 2턴 닫혀요 · 2턴까지만 더 머물면 지나가요");
   await expect(card).not.toContainText("일찍 닿");
 });
 

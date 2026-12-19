@@ -14,11 +14,40 @@ export type { WorldRules };
 
 type Turn = FailSource["turnList"][number];
 
-function shiftText(early: number | null, late: number | null, pass: string): string {
-  const parts: string[] = [];
-  if (early !== null) parts.push(`${early}턴 일찍`);
-  if (late !== null) parts.push(`${late}턴 늦게`);
-  return parts.length ? ` · 그 칸에 ${parts.join(" 닿거나 ")} 닿으면 ${pass}` : "";
+/** 부딪힌 장애물이 되풀이하는 주기를 말로(문은 열림·닫힘, 함정은 켜짐·꺼짐, 몬스터는 제자리로 돌아오는 턴 수). 모르면 빈 글. */
+function cycleText(kind: "door" | "trap" | "monster", world: WorldRules | undefined, id: string): string {
+  if (!world) return "";
+  if (kind === "door") {
+    const d = world.doors?.find((x, i) => (x.id ?? `d${i + 1}`) === id);
+    return d ? `문은 ${d.open}턴 열리고 ${d.closed}턴 닫혀요` : "";
+  }
+  if (kind === "trap") {
+    const t = world.traps?.find((x, i) => (x.id ?? `t${i + 1}`) === id);
+    return t ? `함정은 ${t.on}턴 켜지고 ${t.off}턴 꺼져요` : "";
+  }
+  const m = world.monsters?.find((x, i) => (x.id ?? `m${i + 1}`) === id);
+  if (!m) return "";
+  const n = m.path.length;
+  return `몬스터는 ${m.mode === "loop" ? n : n === 1 ? 1 : 2 * (n - 1)}턴마다 같은 자리로 돌아와요`;
+}
+
+/**
+ * 코드에서 바꿀 값(쉬기 줄의 턴 수)을 지금 값 기준으로 말한다. 기록을 다시 돌려 실제로 지나가는 값만 싣고, 못 찾으면 말하지 않는다(null).
+ * 기준이 도착 시각이 아니라 코드에 적힌 쉬는 값이라, 줄이는지 늘리는지가 헷갈리지 않는다.
+ */
+function restAdvice(replay: ReturnType<typeof passing> | null, pass: string, where: (full: number) => string): string | null {
+  if (!replay) return null;
+  for (const site of replay.restSites()) {
+    const at = where(site.line);
+    if (!at) continue;
+    const parts: string[] = [];
+    if (site.below !== null) parts.push(site.below === 0 ? "쉬지 않" : `${site.below}턴으로 줄이`);
+    if (site.above !== null) parts.push(`${site.above}턴으로 늘리`);
+    const head = `쉬는 줄(${at})은 지금 ${site.count}턴이에요`;
+    return parts.length ? `${head} · ${parts.join("거나 ")}면 ${pass}` : `${head} · 그 값 하나만 바꿔서는 이 칸을 지나가지 못해요 · 걷는 칸 수나 다른 쉬기도 함께 보세요`;
+  }
+  const late = replay.late();
+  return late !== null ? `지금은 쉬는 턴이 없어요 · 이 칸에 닿기 전 어딘가에서 ${late}턴 쉬어 가면 ${pass}` : null;
 }
 
 const isBlocked = (t: Turn): boolean => t.changes.some((c) => c.type === "blocked");
@@ -38,7 +67,7 @@ export function stuckStart(turns: { changes: { type?: unknown }[] }[]): number {
 }
 
 /** 문·함정·몬스터로 끝난 판의 마지막 걸음: 그 일이 난 줄과 (닿는 때·머무는 시간을) 어떻게 바꾸면 지나가는지(정답 명령은 주지 않는다). */
-function collisionNote(turns: FailSource["turnList"], world: WorldRules | undefined, where: (full: number) => string): string | null {
+function collisionNote(turns: FailSource["turnList"], world: WorldRules | undefined, where: (full: number) => string): string[] | null {
   const lastIdx = turns.length - 1;
   const last = turns[lastIdx];
   const hit = last.changes.find((c) => c.type === "collision");
@@ -51,32 +80,39 @@ function collisionNote(turns: FailSource["turnList"], world: WorldRules | undefi
   const trap = world?.traps?.find((t, i) => (t.id ?? `t${i + 1}`) === id);
   const monster = world?.monsters?.find((m, i) => (m.id ?? `m${i + 1}`) === id);
   const kind = door || /^d\d/.test(id) ? "door" : trap || /^t\d/.test(id) ? "trap" : monster || /^m\d/.test(id) ? "monster" : null;
-  if (!kind || !spot) return line ? `부딪힌 줄은 ${line}이에요` : null;
+  if (!kind || !spot) return line ? [`부딪힌 줄은 ${line}이에요`] : null;
 
   // 엔진은 서 있는 칸에서 쉬거나 돌 때도 충돌을 낸다: 그 칸에 들어선 턴(entry)부터 끝까지가 머문 시간이다
   let entry = lastIdx;
   while (entry > 0 && turns[entry - 1].hero && same(turns[entry - 1].hero as Cell, spot)) entry--;
   const extra = lastIdx - entry;
   const doing = last.action === "rest" ? "쉬다가" : last.action === "turnLeft" || last.action === "turnRight" ? "몸을 돌리다가" : "서 있다가";
-  const waited = turns.slice(0, entry).filter((t) => t.changes.some((c) => c.type === "blocked") || (t.action ?? "rest") === "rest" && !t.changes.some((c) => c.type === "move" || c.type === "turn")).length;
-  const pass = kind === "monster" ? "비켜 가요" : "지나가요";
+  const pass = kind === "monster" ? "이 몬스터를 비켜 가요" : kind === "trap" ? "이 함정을 지나가요" : "이 문을 지나가요";
   // 기록을 같은 규칙으로 다시 돌려 맞을 때만 「어떻게 하면 지나가는지」를 말한다(틀린 실마리를 주느니 말하지 않는다)
   const replay = world && reproduces(turns, world) ? passing(turns, entry, spot, world) : null;
 
+  const cycle = cycleText(kind, world, id);
+  // 장애물이 여럿이면 하나를 맞추고 다음에 걸리는 일이 되풀이된다(쉬는 값을 이리저리 바꾸게 되는 까닭)
+  const obstacles = (world?.doors?.length ?? 0) + (world?.traps?.length ?? 0) + (world?.monsters?.length ?? 0);
+  const several = obstacles > 1 ? `이 판에는 문·함정·몬스터가 모두 ${obstacles}개라 하나를 맞춰도 다음 것에 걸릴 수 있어요` : null;
+  const tail = (...parts: (string | null)[]) => parts.filter((p) => p).map((p) => ` · ${p}`).join("");
   if (extra === 0) {
     const arrived = kind === "door" ? "문이 닫히는 순간 문 칸에 서 있었어요" : kind === "trap" ? "함정이 켜지는 순간 함정 칸에 서 있었어요" : "몬스터와 마주친 줄이에요";
-    const early = replay?.early() ?? null;
-    const late = replay?.late() ?? null;
-    return `${at}${arrived}${waited > 0 ? ` · 닿기 전에 ${waited}턴을 기다렸어요` : ""}${shiftText(early, late, pass)}`;
+    const advice = restAdvice(replay, pass, where);
+    // 쉬는 줄이 아직 없는데 막힌 줄이 반복문 안(여러 번 도는 줄)이면, 쉬기를 그 안에 넣으면 걸음마다 쉬어 판이 틀어진다
+    const repeats = turns.filter((t) => t.line === last.line && t.action !== "rest").length;
+    const loop = advice !== null && advice.startsWith("지금은 쉬는 턴이 없어요") && repeats >= 3 ? "이 줄은 반복해서 돌아요 · 쉬는 줄을 반복 안에 넣으면 걸음마다 쉬어요" : null;
+    return [`${at}${arrived}${tail(cycle, advice, loop)}`, ...(advice && several ? [several] : [])];
   }
   const where2 = kind === "door" ? "문 칸 위에서" : kind === "trap" ? "함정 칸 위에서" : "그 칸에서";
   const event = kind === "door" ? "문이 닫혔어요" : kind === "trap" ? "함정이 켜졌어요" : "몬스터와 마주쳤어요";
-  const head = `${at}${where2} ${doing} 닿은 지 ${extra}턴째에 ${event}`;
-  if (!replay) return head;
+  const head = `${at}${where2} ${doing} 닿은 지 ${extra}턴째에 ${event}${tail(cycle)}`;
+  if (!replay) return [head];
   let most = 0;
   for (let w = extra; w >= 1; w--) if (replay.stays(w)) { most = w; break; }
-  if (most > 0) return `${head} · ${most - 1 > 0 ? `${most - 1}턴까지만 더 머물면` : "머물지 않고 바로 떠나면"} ${pass}`;
-  return `${head}${shiftText(replay.early(), replay.late(), pass)}`;
+  if (most > 0) return [`${head} · ${most - 1 > 0 ? `${most - 1}턴까지만 더 머물면` : "머물지 않고 바로 떠나면"} 지나가요`];
+  const advice = restAdvice(replay, pass, where);
+  return [`${head}${tail(advice)}`, ...(advice && several ? [several] : [])];
 }
 
 /** 벽·닫힌 문에 막힌 걸음을 센다. 끝낸 원인이 따로 있으면(`lead` 가 거짓) 지나간 일로만 말한다. */
@@ -348,7 +384,7 @@ export function failNotes(end: FailSource, toLine: (fullLine: number) => number,
   if (turns[turns.length - 1].changes.some((c) => c.type === "collision")) {
     if (/몬스터/.test(end.message ?? "")) out.push("몬스터가 오가는 길이에요 · 부딪히기 전에 잠깐 기다리면 지나가요");
     const hit = collisionNote(turns, world, where);
-    if (hit) out.push(hit);
+    if (hit) out.push(...hit);
     out.push(...bumpNotes(turns, world, where, false));
     return out;
   }
