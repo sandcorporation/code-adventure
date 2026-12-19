@@ -65,7 +65,8 @@ test.describe("순찰·문·함정 Trace", () => {
     await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
     const { calls } = await page.evaluate(() => window.dungeon.stage.renderStats());
     // 칸마다 메시를 따로 그리면 칸 수(여기 9×4 판은 36칸)에 개체 수를 더한 만큼 든다
-    expect(calls).toBeLessThan(45);
+    // 고정으로 더해지는 것(처음 방향 화살표 2·길 가장자리 선 1 …)을 넉넉히 허용한다: 칸마다였다면 82 쯤이다
+    expect(calls).toBeLessThan(60);
   });
 
   test("걸을 때 walk, 멈추면 idle 동작", async ({ page }) => {

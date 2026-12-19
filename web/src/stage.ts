@@ -6,6 +6,7 @@ import { placeAt, type Player } from "./player";
 import { DECOR_CELL, placeDecor, placeProps, PROP_BASE, type PropSpec } from "./props";
 import { FLOOR_TRIANGLES, isSoftwareRenderer, pixelRatioFor, WALL_TRIANGLES } from "./render-budget";
 import { regionOf, regionPalette, type Region } from "./regions";
+import { roadEdges } from "./road-edge";
 import { arrowSpot } from "./start-arrow";
 import { onThemeChange, palette, type Palette } from "./theme";
 import type { LevelData } from "./trace";
@@ -14,6 +15,8 @@ import { World } from "./world";
 
 const CAMERA_FIT = { fov: 36 };
 
+/** 길 가장자리 선을 바닥 위에 띄우는 높이(바닥 윗면이 0) */
+const ROAD_EDGE_Y = 0.04;
 type FloorToken = "floor" | "floor2" | "base";
 
 interface Mover { model: Model; kind: "hero" | "monster"; id: string; facing: number }
@@ -58,6 +61,8 @@ export class Stage {
   /** 장식 막힘 칸(`P`) 위의 소품. */
   private readonly decorModels: { model: Model; x: number; y: number }[] = [];
   private readonly hero: Mover;
+  /** 길 가장자리 선: 벽과 맞닿은 길 칸 변의 밝은 선, 메시 하나(#132). 색은 테마 outline 토큰. */
+  private roadEdge?: { mesh: THREE.Mesh; material: THREE.MeshBasicMaterial };
   private startArrow?: { holder: THREE.Group; fill: THREE.MeshBasicMaterial; edge: THREE.MeshBasicMaterial };
   private readonly monsters: Mover[] = [];
   private readonly fixtures: Fixture[] = [];
@@ -139,6 +144,7 @@ export class Stage {
     this.tracked.wall = this.wallBatch.model;
     this.scene.add(this.wallBatch.model.object);
 
+    this.addRoadEdge();
     this.placeProps();
 
     const kinds = new Map((level.monsters ?? []).map((m) => [m.id, m.kind]));
@@ -268,10 +274,30 @@ export class Stage {
     const p = regionPalette(this.region, theme);
     this.scene.background = new THREE.Color(p["scene-bg"]);
     this.models.forEach((m) => m.paint(p));
+    this.roadEdge?.material.color.set(p.outline);
     if (this.startArrow) {
       this.startArrow.fill.color.set(p.star);
       this.startArrow.edge.color.set(p.outline);
     }
+  }
+
+  /** 길 가장자리 선(#132): 직사각형마다 두 삼각형, 모두 한 메시라 draw call 하나가 는다. */
+  private addRoadEdge(): void {
+    const rects = roadEdges(this.level.map);
+    if (rects.length === 0) return;
+    const pos = new Float32Array(rects.length * 18);
+    let o = 0;
+    for (const r of rects) {
+      const [x0, x1, z0, z1] = [r.x - r.w / 2, r.x + r.w / 2, r.z - r.d / 2, r.z + r.d / 2];
+      for (const [x, z] of [[x0, z0], [x0, z1], [x1, z1], [x0, z0], [x1, z1], [x1, z0]]) pos.set([x, ROAD_EDGE_Y, z], (o += 3) - 3);
+    }
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+    const material = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide });
+    const mesh = new THREE.Mesh(geometry, material);
+    mesh.name = "road-edge";
+    this.scene.add(mesh);
+    this.roadEdge = { mesh, material };
   }
 
   /** 처음 방향 표시: 출발 칸 앞 바닥에 놓은 납작한 화살표. 첫 걸음을 떼기 전(턴 0)에만 보인다. */

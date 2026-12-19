@@ -142,7 +142,7 @@ for (const region of Object.values(regions)) {
   for (const [key, t] of Object.entries(theme.themes)) {
     test(`대비: ${region.id} · ${key} — 주인공·상자·출구가 바닥에서, 길이 벽에서 뚜렷하다`, () => {
       const m = measure(region, regionPalette(region, t), loadModelColors(region), WALL_OPACITY, distance);
-      rows.push(`${region.id}\t${key}\t주인공/바닥 ${m.heroFloor.toFixed(2)}\t출구/바닥 ${m.exitFloor.toFixed(2)}\t상자/바닥 ${m.chestFloor.toFixed(2)}\t윤곽선/바닥 ${m.outlineFloor.toFixed(2)}\t상자 ΔE ${m.chestDeltaE.toFixed(1)}\t길/벽 ${m.pathOverWall.toFixed(2)}`);
+      rows.push(`${region.id}\t${key}\t주인공/바닥 ${m.heroFloor.toFixed(2)}\t출구/바닥 ${m.exitFloor.toFixed(2)}\t상자/바닥 ${m.chestFloor.toFixed(2)}\t윤곽선/바닥 ${m.outlineFloor.toFixed(2)}\t상자 ΔE ${m.chestDeltaE.toFixed(1)}\t길 바닥/벽 ${m.floorOverWall.toFixed(2)}\t길(선 포함)/벽 ${m.pathOverWall.toFixed(2)}`);
       assert.deepEqual(violations(m), []);
     });
   }
@@ -153,8 +153,11 @@ test("대비 검사가 실제로 나쁜 팔레트를 잡는다", () => {
   const tex = loadModelColors(region);
   const t = theme.themes.forest;
   // 길이 벽보다 어두움
-  const dark = measure(region, { ...t, floor: t.wall, floor2: t.wall, wall: t.floor }, tex, WALL_OPACITY, distance);
+  const inverted = { ...t, floor: t.wall, floor2: t.wall, wall: t.floor };
+  const dark = measure(region, inverted, tex, WALL_OPACITY, distance, true, false);
   assert.ok(violations(dark).some((v) => v.startsWith("길/벽")), "길이 벽보다 어두운 팔레트를 놓쳤다");
+  // 길 가장자리 선이 있어도 바닥이 벽보다 어두운 팔레트는 걸린다
+  assert.ok(violations(measure(region, inverted, tex, WALL_OPACITY, distance)).some((v) => v.startsWith("길 바닥/벽")), "선이 거꾸로 된 팔레트를 덮었다");
   // 주인공이 바닥색
   const same = measure(region, { ...t, hero: t.floor, floor2: t.floor }, tex, WALL_OPACITY, distance, false);
   assert.ok(violations(same).some((v) => v.startsWith("주인공/바닥")), "주인공이 바닥에 묻힌 팔레트를 놓쳤다");

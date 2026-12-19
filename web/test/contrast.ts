@@ -202,12 +202,14 @@ export interface Thresholds {
   objectRatio: number;
   /** 보조: 상자는 색(ΔE)도 이만큼 달라야 한다 */
   chestDeltaE: number;
-  /** 길 칸이 벽 칸보다 이만큼 밝아야 한다(밝기 비, 명세 #77: 2:1) */
+  /** 길이 벽 칸보다 이만큼 밝아야 한다(밝기 비, 명세 #77: 2:1). 길 가장자리 선(src/road-edge.ts)이 있으면 선과 벽 칸의 비도 센다 */
   pathOverWall: number;
+  /** 선이 없어도 바닥 자체는 벽 칸보다 이만큼 밝아야 한다 — 선이 팔레트가 거꾸로 된 것을 덮지 못하게 */
+  floorOverWall: number;
 }
 
 /** 한도. 장소가 늘어도 같은 값으로 잰다. */
-export const LIMITS: Thresholds = { objectRatio: 3, chestDeltaE: 20, pathOverWall: 2 };
+export const LIMITS: Thresholds = { objectRatio: 3, chestDeltaE: 20, pathOverWall: 2, floorOverWall: 1.2 };
 
 export interface Measure {
   heroFloor: number;
@@ -215,6 +217,8 @@ export interface Measure {
   chestFloor: number;
   chestDeltaE: number;
   pathOverWall: number;
+  /** 길 바닥만(선 없이)의 벽 칸 대비 */
+  floorOverWall: number;
   /** 윤곽선만의 바닥 대비(윤곽선이 없으면 0) */
   outlineFloor: number;
 }
@@ -238,6 +242,7 @@ export function measure(
   wallOpacity: number,
   fogDistance: number,
   outline = true,
+  roadEdge = true,
 ): Measure {
   const fog = region.fog ?? undefined;
   const amount = fogAt(fog, fogDistance);
@@ -249,7 +254,7 @@ export function measure(
   const wall = show(tex.wall, p.wall);
   // 윤곽선은 빛을 받지 않는 한 색이라 안개만 섞인다
   const ink = mix(hexRgb(inkFor(p)), fog ? hexRgb(fog.color) : hexRgb(inkFor(p)), amount);
-  const out: Measure = { heroFloor: Infinity, exitFloor: Infinity, chestFloor: Infinity, chestDeltaE: Infinity, pathOverWall: Infinity, outlineFloor: outline ? Infinity : 0 };
+  const out: Measure = { heroFloor: Infinity, exitFloor: Infinity, chestFloor: Infinity, chestDeltaE: Infinity, pathOverWall: Infinity, floorOverWall: Infinity, outlineFloor: outline ? Infinity : 0 };
   for (const token of ["floor", "floor2"]) {
     const floor = show(tex.floor, p[token]);
     const wallCell = mix(show(tex.base, p.base ?? p[token]), wall, wallOpacity);
@@ -261,7 +266,10 @@ export function measure(
     out.chestDeltaE = Math.min(out.chestDeltaE, deltaE(chest, floor));
     // 길이 벽 칸보다 어두우면 1 아래가 되어 한도에서 걸린다
     const path = (luminance(floor) + 0.05) / (luminance(wallCell) + 0.05);
-    out.pathOverWall = Math.min(out.pathOverWall, path);
+    out.floorOverWall = Math.min(out.floorOverWall, path);
+    // 길 가장자리 선은 윤곽선과 같은 색이라 같은 `ink`; 선과 벽 칸의 비가 더 크면 그쪽으로 센다
+    const line = roadEdge ? (luminance(ink) + 0.05) / (luminance(wallCell) + 0.05) : 0;
+    out.pathOverWall = Math.min(out.pathOverWall, Math.max(path, line));
   }
   return out;
 }
@@ -274,5 +282,6 @@ export function violations(m: Measure, limits: Thresholds = LIMITS): string[] {
   if (m.chestFloor < limits.objectRatio) out.push(`상자/바닥 ${m.chestFloor.toFixed(2)} < ${limits.objectRatio}`);
   if (m.chestDeltaE < limits.chestDeltaE) out.push(`상자-바닥 ΔE ${m.chestDeltaE.toFixed(1)} < ${limits.chestDeltaE}`);
   if (m.pathOverWall < limits.pathOverWall) out.push(`길/벽 ${m.pathOverWall.toFixed(2)} < ${limits.pathOverWall}`);
+  if (m.floorOverWall < limits.floorOverWall) out.push(`길 바닥/벽 ${m.floorOverWall.toFixed(2)} < ${limits.floorOverWall}`);
   return out;
 }
