@@ -66,6 +66,8 @@ export class LevelScreen implements Screen {
   private lastSource = "";
   /** 진도를 저장하지 못했다는 안내(재생 상태 글 뒤에 붙는다) */
   private saveError = "";
+  /** 컴파일·실행 중에 F10 이 눌렸다: 끝나면 연속 재생 대신 한 턴씩 보기로 선다(눌림이 사라지지 않게). */
+  private stepAfter = false;
   private pointed: PointedLine | null = null;
   private aiText: string | null = null;
   private raf = 0;
@@ -310,11 +312,12 @@ export class LevelScreen implements Screen {
     if (!this.level.map) return;
     this.cancelPlayback();
     this.phase = "busy";
+    this.stepAfter = false;
     this.showDiag([]);
     this.editor.setLocked(true);
     this.runButton.disabled = true;
     try {
-      const out = await playOnce(this.ctx.runner, this.level, source, this.editor.shownRange(), (p) => this.setStatus(p === "compile" ? "컴파일 중…" : "실행 중…"));
+      const out = await playOnce(this.ctx.runner, this.level, source, this.editor.shownRange(), (p) => this.setStatus(this.busyText(p)));
       if (this.disposed) return;
       if (out.kind === "compile-error") {
         this.showDiag(out.diagnostics.map((d) => ({ text: d.text, raw: d.raw })));
@@ -322,13 +325,17 @@ export class LevelScreen implements Screen {
         this.backToEditing();
         return;
       }
-      await this.finishRun(out.trace, step);
+      await this.finishRun(out.trace, step || this.stepAfter);
     } catch (err) {
       if (this.disposed) return;
       this.showDiag([{ text: `실행하지 못했어요: ${err instanceof Error ? err.message : String(err)}` }]);
       this.setStatus("");
       this.backToEditing();
     }
+  }
+
+  private busyText(p: "compile" | "run"): string {
+    return `${p === "compile" ? "컴파일 중…" : "실행 중…"}${this.stepAfter ? " 끝나면 한 턴씩 봐요" : ""}`;
   }
 
   private async finishRun(trace: Trace, step: boolean): Promise<void> {
@@ -587,7 +594,15 @@ export class LevelScreen implements Screen {
       }
       return;
     }
-    if (this.phase === "busy") return;
+    if (this.phase === "busy") {
+      // 컴파일·실행이 끝나기 전에 누른 F10 은 끝난 뒤 한 턴 가는 것으로 이어 간다
+      if (e.key === "F10" && !e.ctrlKey && !e.altKey && !e.metaKey && !this.stepAfter) {
+        e.preventDefault();
+        this.stepAfter = true;
+        this.setStatus(`${this.status.textContent ?? ""} 끝나면 한 턴씩 봐요`.trim());
+      }
+      return;
+    }
     if (e.key === "F10") {
       e.preventDefault();
       if (this.replay) this.startStepping(this.replay.trace as ViewTrace);

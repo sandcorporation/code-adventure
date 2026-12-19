@@ -52,7 +52,7 @@ const RULES: Array<[RegExp, string]> = [
   [/^incomparable types/i, "서로 비교할 수 없는 값이에요"],
   [new RegExp(`^(\\w+) cannot be dereferenced`, "i"), "$1 값에는 . 으로 부를 명령이 없어요"],
   [new RegExp(`^array required, but (${T}) found`, "i"), "[ ] 는 배열에만 쓸 수 있어요. $1 값이에요"],
-  [/^(\w+) is not abstract and does not override abstract method (\w+)\([^)]*\) in (\w+)/i, "$1 에 $3 이 약속한 $2 메서드가 없어요. 채워 넣어 주세요"],
+  [/^(?:[\w$]+\.)*([\w$]+) is not abstract and does not override abstract method (\w+)\([^)]*\) in (?:[\w$]+\.)*([\w$]+)/i, "$1 에 $3 이 약속한 $2 메서드가 없어요. 채워 넣어 주세요"],
   [/^non-static (method|variable) (\w+).* cannot be referenced from a static context/i, "$2 은 이 자리에서 바로 쓸 수 없어요"],
   [/^(\w+) has private access in (\w+)/i, "$1 은 private 이라 밖에서 쓸 수 없어요"],
   [/^unreported exception (\w+)/i, "$1 예외를 처리하지 않았어요. try-catch 로 감싸 보세요"],
