@@ -2,10 +2,10 @@ import { type Page } from "@playwright/test";
 import { expect, test } from "./support/compile-cache";
 import { fastReplay } from "./support/fast-replay";
 import { mkdirSync } from "node:fs";
+import { SHOTS } from "./support/shots";
 
 // 리뷰 5바퀴(#152): 겹친 컴파일 오류가 잘리지 않고 한국어로 나온다 · 잠긴 줄이 걸린 전체 선택 지우기·입력은 알림을 내고
 // 글자가 잠긴 줄 앞에 붙지 않는다 · ↑↓ 는 줄 번호가 붙은 줄(논리 줄) 단위 · 처음 F10 한 번에 한 턴이 간다.
-const SHOTS = process.env.SHOTS_DIR ?? "/tmp/ca-152-shots";
 const area = (page: Page) => page.locator(".editor-area");
 const KEY = "dungeon.progress";
 const star3 = { escape: true, treasure: true, code: true };

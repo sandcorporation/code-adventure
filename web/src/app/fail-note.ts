@@ -161,7 +161,8 @@ function wallCount(turns: FailSource["turnList"], walls: number, isDoorCell: (t:
     const [line, n] = lines[0];
     if (n !== walls) return null; // 안 보이는 줄에서도 막혔다: 한 줄 문장이 틀리니 말하지 않는다
     const tries = turns.filter((t) => t.line === line && t.changes.some((c) => c.type === "move" || c.type === "blocked")).length;
-    return `벽에 막힌 ${walls}번은 모두 ${where(line)}이에요 · 그 줄의 걸음 ${tries}번${n === tries ? "이 모두 벽에 막혀 걷지 못했어요" : ` 가운데 ${n}번은 벽에 막혀 걷지 못했어요`}`;
+    // 막힌 줄은 앞 문장(`벽에 N번 막혔어요 · 마지막으로 막힌 곳은 …`)이 이미 말했다: 여기서는 그 줄의 걸음 가운데 몇 번이 막혔는지만 더한다
+    return `그 줄의 걸음 ${tries}번${n === tries ? "이 모두 벽에 막혀 걷지 못했어요" : ` 가운데 ${n}번은 벽에 막혀 걷지 못했어요`}`;
   }
   return `벽에 막힌 ${walls}번은 이번 실행 전체를 센 값이에요 · ${lines.map(([line, n]) => `${where(line)} ${n}번`).join(" · ")}`;
 }
@@ -257,7 +258,7 @@ function bumpNotes(turns: FailSource["turnList"], world: WorldRules | undefined,
     const turned = cause?.turnLine ? where(cause.turnLine) : "";
     out.push(
       cause?.kind === "short"
-        ? `${head} · 길은 그 줄이 걷던 방향으로 ${cause.more}칸 더 이어져 있어요 · 그 줄에서 걷는 칸 수가 모자랐어요`
+        ? `${head} · 길은 그 줄이 걷던 방향으로 벽까지 ${cause.more}칸 더 이어져 있어요 · 그 줄에서 걷는 칸 수가 모자랐어요`
         : cause?.kind === "turn"
           ? `${head} · 거기까지 걸은 칸 수는 맞아요 · ${turned ? `이 칸에서 길은 보던 쪽이 아니라 다른 쪽으로 이어져요 · 몸을 돌린 줄(${turned})의 방향을 보세요` : "걷던 방향 앞은 벽이고 길은 다른 쪽으로 이어져요 · 몸을 돌리는 줄이 없어요 · 길이 이어진 쪽을 보고 있는지 보세요"}`
           : cause?.kind === "over"
@@ -390,25 +391,30 @@ function useOf(t: Turn): Use | null {
 }
 
 /**
- * 끝에서 같은 걸음(칸·방향·줄이 같은 턴들)이 한 바퀴씩 되풀이되고 있는가. 가장 짧은 한 바퀴(1턴짜리 포함)를 찾고, 세 번 이상 되풀이됐을 때만 말한다.
- * 한 바퀴에 든 줄과 막혀서 선 칸 수, 막힌 뒤 몸을 돌린 줄도 함께 준다.
+ * 끝에서 같은 걸음(칸·방향·줄이 같은 턴들)이 한 바퀴씩 되풀이되고 있는가. 세 번 이상 되풀이됐을 때만 말한다.
+ * 끝을 가장 길게 덮는 한 바퀴를 고른다(같으면 가장 짧은 것): 한 바퀴 끝의 같은 턴 셋(`rest(3)`·같은 칸 연속 막힘)이
+ * 바깥 한 바퀴(11턴×5)를 1턴 되풀이로 가리지 않게 한다. 한 바퀴에 든 줄과 막혀서 선 칸 수, 막힌 뒤 몸을 돌린 줄도 함께 준다.
  */
 export function endingCycle(turns: FailSource["turnList"]): { period: number; times: number; lines: number[]; blockedSpots: number; turnLines: number[] } | null {
   const sig = turns.map((t) => `${t.hero?.x},${t.hero?.y},${t.hero?.dir ?? ""},${t.line},${isBlocked(t) ? "b" : ""}`); // 벽에 닿아 선 걸음은 막혀서 선 걸음과 다른 걸음이다
   const n = sig.length;
+  let best: { p: number; times: number; covered: number } | null = null;
   for (let p = 1; p * 3 <= n + 2; p++) {
     let len = 0;
     while (n - 1 - len - p >= 0 && sig[n - 1 - len] === sig[n - 1 - len - p]) len++;
     const times = Math.floor(len / p) + 1;
     if (times < 3) continue;
-    const loop = turns.slice(n - p);
-    const lines = [...new Set(loop.map((t) => t.line))].sort((a, b) => a - b);
-    const blocked = loop.filter(isBlocked);
-    const spots = new Set(blocked.map((t) => `${t.hero?.x},${t.hero?.y}`)).size;
-    const turnLines = [...new Set(loop.filter((t, i) => t.changes.some((c) => c.type === "turn") && (loop[i - 1] ?? turns[n - p - 1])?.changes.some((c) => c.type === "blocked")).map((t) => t.line))].sort((a, b) => a - b);
-    return { period: p, times, lines, blockedSpots: spots, turnLines };
+    const covered = len + p; // 끝에서부터 이 한 바퀴로 되풀이되는 턴 수
+    if (!best || covered > best.covered) best = { p, times, covered };
   }
-  return null;
+  if (!best) return null;
+  const { p, times } = best;
+  const loop = turns.slice(n - p);
+  const lines = [...new Set(loop.map((t) => t.line))].sort((a, b) => a - b);
+  const blocked = loop.filter(isBlocked);
+  const spots = new Set(blocked.map((t) => `${t.hero?.x},${t.hero?.y}`)).size;
+  const turnLines = [...new Set(loop.filter((t, i) => t.changes.some((c) => c.type === "turn") && (loop[i - 1] ?? turns[n - p - 1])?.changes.some((c) => c.type === "blocked")).map((t) => t.line))].sort((a, b) => a - b);
+  return { period: p, times, lines, blockedSpots: spots, turnLines };
 }
 
 /** 끝의 되풀이를 한 문장으로(없거나 제자리 쉬기뿐이거나 줄이 안 보이면 null). */
@@ -446,8 +452,11 @@ function limitNotes(limit: string, turns: FailSource["turnList"], where: (full: 
   if (cycleLine) out.push(cycleLine);
   out.push(`턴을 쓴 곳 · ${sorted.slice(0, 3).map(([k, c]) => `${k} ${c}턴`).join(" · ")}`);
   const top = [...byLine.entries()].sort((a, b) => b[1] - a[1] || a[0] - b[0]).find(([line]) => where(line));
-  if (top) out.push(`가장 턴을 많이 쓴 곳은 ${where(top[0])}(${top[1]}턴)`);
-  if (advice) out.push(advice);
+  // 되풀이 문장이 이미 그 한 줄을 짚었으면(한 줄이 같은 곳에서 막혀 되풀이) 가장 많이 쓴 곳·막힘 충고는 같은 말이다
+  const cycle = cycleLine ? endingCycle(turns) : null;
+  const saidOne = !!cycle && cycle.lines.length === 1 && cycle.blockedSpots > 0;
+  if (top && !(saidOne && cycle.lines[0] === top[0])) out.push(`가장 턴을 많이 쓴 곳은 ${where(top[0])}(${top[1]}턴)`);
+  if (advice && !(saidOne && kind === "막힘")) out.push(advice);
   return out;
 }
 
@@ -609,8 +618,11 @@ export function failNotes(end: FailSource, toLine: (fullLine: number) => number,
   out.push(...unrun);
   const passed = passedNote(turns, world);
   if (passed) out.push(passed);
-  const lastLine = where(turns[turns.length - 1].line);
-  if (lastLine) {
+  const lastTurn = turns[turns.length - 1];
+  const lastLine = where(lastTurn.line);
+  // 끝 걸음이 벽에 막혔고 그 줄이 「마지막으로 막힌 곳」으로 이미 말한 줄이면 같은 줄을 또 말하지 않는다
+  const told = isBlocked(lastTurn) && lastTurn.line === turns[stuckStart(turns)]?.line;
+  if (lastLine && !told) {
     const keys = /열쇠/.test(end.message ?? "");
     // 끝 걸음이 막혀 있으면 막힌 일이 까닭이고, 막히지 않고 끝났으면(앞서 막힌 일이 있었어도) 더 가야 하는 것이다
     const more = isBlocked(turns[turns.length - 1]) ? "" : keys && !turns.some(isBlocked) ? " · 열쇠는 정해진 순서대로만 주워져요 · 주운 순서를 확인해 보세요" : " · 출구까지 더 가야 해요";

@@ -2,11 +2,11 @@ import { type Page } from "@playwright/test";
 import { expect, test } from "./support/compile-cache";
 import { mkdirSync } from "node:fs";
 import { fastReplay } from "./support/fast-replay";
+import { SHOTS } from "./support/shots";
 
 // 힌트 창·결과 창의 키보드와 힌트를 여는 규칙(#143): 못 여는 까닭이 보이고, 하단 글이 꺾이지 않고,
 // 힌트 창은 Tab 을 가두며 Esc 한 번에 닫혀 편집기로 돌아가고, 결과 창이 열리면 초점은 늘 창 안이다.
 const KEY = "dungeon.progress";
-const SHOTS = process.env.SHOTS_DIR ?? "/tmp/ca-rv4w-shots";
 const area = (page: Page) => page.locator(".editor-area");
 const WRONG = "hero.step();";
 
@@ -142,7 +142,7 @@ test("힌트 잠김에서 Alt+H: 잠긴 까닭이 알림 영역(role=status)으�
   const live = page.getByRole("status").filter({ hasText: "힌트는 3번 더 틀리면 열려요" });
   await expect(live).toHaveCount(1);
   await expect(page.locator("[data-screen=hint]")).toHaveCount(0);
-  await page.screenshot({ path: `${process.env.SHOTS_DIR ?? "/tmp/ca-rv8a-shots"}/hint-locked-alt-h.png` });
+  await page.screenshot({ path: `${SHOTS}/hint-locked-alt-h.png` });
   // 같은 키를 또 누르면 같은 글이 다시 읽힌다(알림 영역의 내용이 새로 쓰인다)
   await live.evaluate((n) => {
     (window as unknown as { __liveWrites: number }).__liveWrites = 0;
@@ -160,7 +160,7 @@ test("결과 창이 열리면 초점이 창 안 으뜸 동작 단추로 간다",
     const a = document.activeElement as HTMLElement | null;
     return { tag: a?.tagName ?? null, inDialog: !!a?.closest("[data-screen=result]"), primary: a?.classList.contains("primary") ?? false };
   });
-  await page.screenshot({ path: `${process.env.SHOTS_DIR ?? "/tmp/ca-rv8a-shots"}/result-focus.png` });
+  await page.screenshot({ path: `${SHOTS}/result-focus.png` });
   expect(where).toEqual({ tag: "BUTTON", inDialog: true, primary: true });
   // 초점이 있는 단추를 Enter 로 누르면 그 단추의 동작이 돈다(다시 → 코드 칸으로 돌아간다)
   await page.keyboard.press("Enter");

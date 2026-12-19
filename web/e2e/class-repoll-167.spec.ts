@@ -1,10 +1,10 @@
 import { type Browser, type Page } from "@playwright/test";
 import { expect, test } from "./support/compile-cache";
 import { mkdirSync } from "node:fs";
+import { SHOTS } from "./support/shots";
 
 // 강사 화면 폴링(#167): 바뀌지 않은 행은 그대로 두어, 고른 행의 초점·낭독이 3초마다 되풀이되지 않는다.
 // 낭독기는 초점이 새로 들어오는 요소를 읽는다 — 그래서 「폴링 두 번 뒤 고른 행이 같은 요소이고 초점 사건이 더 없는가」를 본다.
-const SHOTS = process.env.SHOTS_DIR ?? "/tmp/ca-rv8a-shots";
 const FAIL_CODE = "import kr.sandcorp.dungeon.Adventure;\n\npublic class Fail extends Adventure {\n    @Override\n    public void run() {\n        hero.step();\n    }\n}\n";
 
 async function api(page: Page, method: string, path: string, body?: unknown): Promise<unknown> {

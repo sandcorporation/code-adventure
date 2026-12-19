@@ -39,7 +39,7 @@ const said = (name: string, hide: number[] = []) => notesOf(name, hide).join(" /
 test("벽 막힘: 한 줄에서만 막혔으면 모두 그 줄이고, 그 줄의 걸음 가운데 몇 번이 막혔는지 말한다", () => {
   const notes = notesOf("corner-short-loop");
   assert.equal(notes[0], "벽에 10번 막혔어요 · 마지막으로 막힌 곳은 5번째 줄", "첫 문장은 그대로");
-  assert.ok(notes.includes("벽에 막힌 10번은 모두 5번째 줄이에요 · 그 줄의 걸음 10번이 모두 벽에 막혀 걷지 못했어요"), notes.join(" / "));
+  assert.ok(notes.includes("그 줄의 걸음 10번이 모두 벽에 막혀 걷지 못했어요"), notes.join(" / "));
 });
 
 test("벽 막힘: 줄이 여럿이면 이번 실행 전체를 센 값이라 하고 줄마다 몇 번인지 보여 준다", () => {
@@ -50,7 +50,7 @@ test("벽 막힘: 줄이 여럿이면 이번 실행 전체를 센 값이라 하�
 test("벽 막힘: 걷다가 벽에 닿았으면(칸 수가 지나침) 방향이 아니라 칸 수를 보라고 말한다", () => {
   // 1-20 첫 줄 hero.step(5): 4칸을 걷고 1번 막힌다. 방향은 맞다.
   const notes = notesOf("wall-over1");
-  assert.ok(notes.includes("벽에 막힌 1번은 모두 1번째 줄이에요 · 그 줄의 걸음 5번 가운데 1번은 벽에 막혀 걷지 못했어요"), notes.join(" / "));
+  assert.ok(notes.includes("그 줄의 걸음 5번 가운데 1번은 벽에 막혀 걷지 못했어요"), notes.join(" / "));
   assert.ok(notes.some((n) => /^1번째 줄은 4칸을 걷고 벽에 닿았어요 · 걸으려던 칸 수/.test(n)), notes.join(" / "));
   assert.ok(!notes.some((n) => /길이 이어진 쪽을 보고 있는지/.test(n)), `방향이 맞는데 방향을 보라고 하지 않는다: ${notes.join(" / ")}`);
 });

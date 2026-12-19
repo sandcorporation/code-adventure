@@ -59,7 +59,7 @@ test("1-20 칸 수 모자람: 길이 걷던 방향으로 몇 칸 더 이어져 �
   const notes = notesOf("clue-165", "s1-20-steps-short");
   const cause = notes.find((n) => /^막히기 전에 마지막으로 걸어간 곳은 1번째 줄/.test(n));
   assert.ok(cause, notes.join(" / "));
-  assert.match(cause, /길은 그 줄이 걷던 방향으로 1칸 더 이어져 있어요 · 그 줄에서 걷는 칸 수가 모자랐어요/);
+  assert.match(cause, /길은 그 줄이 걷던 방향으로 벽까지 1칸 더 이어져 있어요 · 그 줄에서 걷는 칸 수가 모자랐어요/);
   noAnswer(notes.join(" "));
 });
 

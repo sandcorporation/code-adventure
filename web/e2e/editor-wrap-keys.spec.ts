@@ -1,10 +1,10 @@
 import { type Page } from "@playwright/test";
 import { expect, test } from "./support/compile-cache";
 import { mkdirSync } from "node:fs";
+import { SHOTS } from "./support/shots";
 
 // 줄바꿈된 긴 줄에서 Home·End·Shift+Home·Shift+End 는 화면 줄이 아니라 줄 번호가 붙은 줄(논리 줄)의 처음·끝으로 간다(#144).
 // 또 컴파일 오류 중 영어로 남던 두 가지는 한국어 문장과 줄 번호로 나온다.
-const SHOTS = process.env.SHOTS_DIR ?? "/tmp/ca-rv4w-shots";
 const area = (page: Page) => page.locator(".editor-area");
 const LONG = "// " + "가나다라 마바사 ".repeat(18);
 

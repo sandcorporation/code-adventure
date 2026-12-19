@@ -2,10 +2,10 @@ import { type Page } from "@playwright/test";
 import { expect, test } from "./support/compile-cache";
 import { mkdirSync } from "node:fs";
 import { fastReplay } from "./support/fast-replay";
+import { SHOTS } from "./support/shots";
 
 // 1366×768 에서 코드 쪽(#139): 쓸 수 있는 명령 목록 전체·긴 주석·잠긴 줄 알림(결과 창의 초점은 hint-result-keys.spec.ts 가 본다).
 const KEY = "dungeon.progress";
-const SHOTS = process.env.SHOTS_DIR ?? "/tmp/rv3w-shots";
 const star3 = { escape: true, treasure: true, code: true };
 const area = (page: Page) => page.locator(".editor-area");
 
