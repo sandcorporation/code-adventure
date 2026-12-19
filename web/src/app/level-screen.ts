@@ -258,7 +258,7 @@ export class LevelScreen implements Screen {
     this.before = this.ctx.progress();
     const shown = this.editor.shownRange();
     this.lastSource = this.editor.source();
-    this.pointed = pointLine(trace.turns, this.lastSource, shown.start);
+    this.pointed = pointLine(trace.turns, this.lastSource, shown.start, shown.end);
     this.aiText = null;
     let saveError = "";
     this.saveError = "";

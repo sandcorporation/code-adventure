@@ -159,6 +159,21 @@ test("줄 짚기: 학생 파일 전체 줄을 편집기에 보이는 줄로 바�
   assert.equal(pointLine([{ line: 2 }], src, shownStart), null); // 보이는 범위 밖
 });
 
+test("줄 짚기: 학생이 안 쓴 숨은 닫는 괄호는 글에 붙이지 않는다", () => {
+  const src = "import x;\npublic class A {\n    public void run() {\n        hero.step(1); }\n}";
+  const shownStart = src.indexOf("        hero.step(1)");
+  const shownEnd = src.indexOf(" }\n}"); // 보이는 구간은 `hero.step(1);` 까지, `}` 는 숨은 틀
+  assert.deepEqual(pointLine([{ line: 4 }], src, shownStart, shownEnd), { line: 1, text: "hero.step(1);" });
+});
+
+test("줄 짚기: 막힌 걸음이 있으면 마지막 막힌 줄을, 없으면 마지막 줄을 짚는다", () => {
+  const src = "import x;\npublic class A {\n    public void run() {\n        hero.step(3);\n        hero.step(9);\n        hero.turn(Direction.LEFT);\n    }\n}";
+  const shownStart = src.indexOf("        hero.step(3)");
+  const turns = [{ line: 4, changes: [{ type: "move" }] }, { line: 5, changes: [{ type: "blocked" }] }, { line: 6, changes: [{ type: "turn" }] }];
+  assert.deepEqual(pointLine(turns, src, shownStart), { line: 2, text: "hero.step(9);" });
+  assert.deepEqual(pointLine([turns[0], turns[2]], src, shownStart), { line: 3, text: "hero.turn(Direction.LEFT);" });
+});
+
 test("챕터 1–3 단계에는 답안 뼈대가 있다", () => {
   const dir = new URL("../../levels/", import.meta.url);
   const files = readdirSync(dir).filter((f) => /^level-0(0[1-9]|[1-5]\d|60)\.json$/.test(f));

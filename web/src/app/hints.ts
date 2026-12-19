@@ -40,16 +40,19 @@ export interface PointedLine {
 }
 
 /**
- * 마지막 실행의 마지막 턴이 일으킨 줄(`turns[].line`, 학생 파일 전체 기준)을 편집기에 보이는 줄로 바꿔 짚는다.
- * 보이는 범위 밖이거나 줄을 모르면 null.
+ * 마지막 실행에서 막힌 걸음이 있으면 마지막으로 막힌 턴의, 없으면 마지막 턴의 줄(`turns[].line`, 학생 파일 전체 기준)을 편집기에 보이는 줄로 바꿔 짚는다.
+ * `shownEnd` 를 주면 보이는 구간 밖의 글(숨은 닫는 괄호 등)은 줄 글에서 뺀다. 보이는 범위 밖이거나 줄을 모르면 null.
  */
-export function pointLine(turns: { line: number }[], source: string, shownStart: number): PointedLine | null {
-  const last = [...turns].reverse().find((t) => t.line > 0);
+export function pointLine(turns: { line: number; changes?: { type?: unknown }[] }[], source: string, shownStart: number, shownEnd = source.length): PointedLine | null {
+  const real = turns.filter((t) => t.line > 0);
+  const last = [...real].reverse().find((t) => t.changes?.some((c) => c.type === "blocked")) ?? real[real.length - 1];
   if (!last) return null;
   const all = source.split("\n");
   const prefixLines = source.slice(0, shownStart).split("\n").length - 1;
   const line = last.line - prefixLines;
-  const text = all[last.line - 1]?.trim();
+  const lineStart = all.slice(0, last.line - 1).reduce((n, l) => n + l.length + 1, 0);
+  const full = all[last.line - 1] ?? "";
+  const text = source.slice(Math.max(lineStart, shownStart), Math.min(lineStart + full.length, shownEnd)).trim();
   return line >= 1 && text ? { line, text } : null;
 }
 
