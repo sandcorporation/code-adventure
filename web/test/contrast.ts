@@ -217,13 +217,14 @@ export interface Measure {
 
 export interface ModelColors { floor: Texture; wall: Texture; chest: Texture; exit: Texture; hero: Texture }
 
-export function loadModelColors(): ModelColors {
-  return { floor: textureOf("floor"), wall: textureOf("wall"), chest: textureOf("chest"), exit: textureOf("exit-stairs"), hero: textureOf("hero") };
+/** 장소가 쓰는 바닥·벽 모형과 고정 모형(상자·출구·주인공)의 질감 색. */
+export function loadModelColors(region: { models: { floor: string; wall: string } }): ModelColors {
+  return { floor: textureOf(region.models.floor), wall: textureOf(region.models.wall), chest: textureOf("chest"), exit: textureOf("exit-stairs"), hero: textureOf("hero") };
 }
 
 /**
  * 한 장소를 한 테마에서 본 대비. 물건은 길 칸(밝은·어두운 두 바닥색) 위에서 재고, 가장 나쁜 값을 돌려준다.
- * 벽 칸은 반투명 벽이 바닥 위에 절반 섞인 모습이다. `fogDistance` 는 화면에서 가장 먼 물건의 거리.
+ * 벽 칸은 반투명 벽이 밑 바닥(`base` 칠, 없으면 길 바닥 `floor` 칠) 위에 절반 섞인 모습이다. `fogDistance` 는 화면에서 가장 먼 물건의 거리.
  */
 export function measure(
   region: { light: Light; fog: Fog | null },
@@ -243,7 +244,7 @@ export function measure(
   const out: Measure = { heroFloor: Infinity, exitFloor: Infinity, chestDeltaE: Infinity, pathOverWall: Infinity };
   for (const token of ["floor", "floor2"]) {
     const floor = show(tex.floor, p[token]);
-    const wallCell = mix(floor, wall, wallOpacity);
+    const wallCell = mix(show(tex.floor, p.base ?? p[token]), wall, wallOpacity);
     out.heroFloor = Math.min(out.heroFloor, ratio(hero, floor));
     out.exitFloor = Math.min(out.exitFloor, ratio(exit, floor));
     out.chestDeltaE = Math.min(out.chestDeltaE, deltaE(chest, floor));

@@ -67,3 +67,23 @@ test("합친 모형도 테마 색을 칠하면 같은 재질에 먹는다", () =
   assert.equal(mat.color.getHexString(), "112233");
   assert.equal(batch.model.color(), "112233");
 });
+
+test("이웃 칸이 마주 닿은 옆면은 뺀다(안쪽 칸이 가장 적다) — 판 가장자리 쪽은 그대로 남는다", () => {
+  const cells = board(3, 3);
+  const plain = batchTiles(createModel("wall"), cells, { cull: { down: true } });
+  const shared = batchTiles(createModel("wall"), cells, { cull: { down: true }, hideShared: true });
+  assert.ok(shared.triangleCount < plain.triangleCount, `${shared.triangleCount} < ${plain.triangleCount}`);
+  assert.equal(plain.triangleCount, 9 * plain.trianglesPerCell[0]);
+  // 가운데 칸(4번째 삼각형 묶음)의 면은 가장자리 칸보다 적다
+  const center = cells.findIndex((c) => c.x === 1 && c.y === 1);
+  const corner = cells.findIndex((c) => c.x === 0 && c.y === 0);
+  const count = (idx: number) => {
+    const m = shared.meshes[0];
+    let n = 0;
+    for (let f = 0; f < shared.triangleCount; f++) if (shared.cellOfFace(m, f) === cells[idx]) n++;
+    return n;
+  };
+  assert.ok(count(center) < count(corner), `가운데 ${count(center)} < 모서리 ${count(corner)}`);
+  assert.deepEqual(shared.cellOfFace(shared.meshes[0], 0), cells[0]);
+  assert.deepEqual(shared.cellOfFace(shared.meshes[0], shared.triangleCount - 1), cells[8]);
+});

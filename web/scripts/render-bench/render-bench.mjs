@@ -9,6 +9,7 @@
 //     --play-seconds 0         재생 구간 길이(초). 0 이면 끝까지
 //     --shot <파일>            시작 화면 사진 · --shot-play <파일> 재생 중간 사진
 //     --prep "<js>"            재기 전에 화면에서 돌릴 코드(실험용). `window.dungeon.stage` 로 장면을 만진다
+//     --region <단계 id>       측정용 판의 장소를 그 단계의 장소로 바꾼다(level-001 = 1층, level-021 = 2층, level-041 = 3층). 기본은 기본 장소(던전)
 //     --label <글>             결과 줄에 붙일 이름 · --out <파일.jsonl> 결과를 덧붙일 파일
 //     --uncapped               화면 갱신 상한(60)을 풀고 잰다: 60/30/20 으로 뭉치지 않은 실제 처리량(여유)이 보인다
 //     --root <web 폴더>        다른 판(예: 최적화 전 체크아웃)의 web/ 을 띄워 잰다 (기본: 이 저장소)
@@ -36,6 +37,7 @@ const { values: opt } = parseArgs({
     shot: { type: "string" },
     "shot-play": { type: "string" },
     prep: { type: "string" },
+    region: { type: "string" },
     label: { type: "string", default: "" },
     out: { type: "string" },
     uncapped: { type: "boolean", default: false },
@@ -73,6 +75,7 @@ async function measure(size) {
   if (size !== "level-001") {
     const [cols, rows] = size.split("x").map(Number);
     const { level, trace } = makeBoard(cols, rows, +opt.turns);
+    if (opt.region) { level.id = opt.region; trace.level = opt.region; }
     turns = trace.turns.length;
     const esm = (json) => ({ contentType: "text/javascript", body: `export default ${JSON.stringify(json)};` });
     await page.route(/fixtures\/world\.level\.json/, (r) => r.fulfill(esm(level)));

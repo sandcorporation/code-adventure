@@ -104,7 +104,10 @@ export async function loadAssets(base = `${import.meta.env.BASE_URL}assets/`, id
   );
 }
 
-export function createModel(id: AssetId, role: Role | undefined = FIXED_ROLES[id]): Model {
+/** 기본 장소(`dungeon`)가 쓰는 처음의 바닥·벽: 자리를 말하지 않아도 이 자리로 부른다. */
+const DEFAULT_REGION_ROLES: Record<string, Role> = { floor: "floor", wall: "wall" };
+
+export function createModel(id: AssetId, role: Role | undefined = FIXED_ROLES[id] ?? DEFAULT_REGION_ROLES[id]): Model {
   if (!role) throw new Error(`자리를 모르는 모형: ${id}`);
   const gltf = loaded.get(id);
   if (gltf) return fromGlb(id, role, gltf);

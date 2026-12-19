@@ -54,20 +54,20 @@
         "ruined-box"
       ],
       "palette": {
-        "scene-bg": "#17141a",
-        "floor": "#f6f0e6",
-        "floor2": "#e4ddd0",
-        "wall": "#a9b3d4",
-        "base": "#8e8b9a"
+        "scene-bg": "#1a1622",
+        "floor": "#f0f0ff",
+        "floor2": "#dcdcf4",
+        "wall": "#a9b4d6",
+        "base": "#6a7498"
       },
       "light": {
         "ambient": {
-          "color": "#a9aecb",
-          "intensity": 1.3
+          "color": "#c8d0f0",
+          "intensity": 1.6
         },
         "sun": {
-          "color": "#ffd2a0",
-          "intensity": 2.6,
+          "color": "#fff0dc",
+          "intensity": 3.0,
           "position": [
             -6,
             8,
@@ -90,19 +90,19 @@
       ],
       "palette": {
         "scene-bg": "#0f1618",
-        "floor": "#d9d0c0",
-        "floor2": "#c8bfae",
-        "wall": "#8aa0a8",
-        "base": "#7a8078"
+        "floor": "#f0f2ff",
+        "floor2": "#dcdff4",
+        "wall": "#7c98a4",
+        "base": "#66726e"
       },
       "light": {
         "ambient": {
-          "color": "#8fb0b8",
-          "intensity": 1.2
+          "color": "#c0d8ec",
+          "intensity": 1.7
         },
         "sun": {
-          "color": "#c8e6e0",
-          "intensity": 2.3,
+          "color": "#ffecd8",
+          "intensity": 3.0,
           "position": [
             5,
             9,
@@ -127,19 +127,19 @@
       ],
       "palette": {
         "scene-bg": "#101a12",
-        "floor": "#e8d9b8",
-        "floor2": "#d6c6a4",
-        "wall": "#7fae68",
-        "base": "#8a8068"
+        "floor": "#ecf0e4",
+        "floor2": "#d6dece",
+        "wall": "#6aa856",
+        "base": "#4f8a3c"
       },
       "light": {
         "ambient": {
-          "color": "#b8d4a8",
-          "intensity": 1.4
+          "color": "#c8e0c0",
+          "intensity": 1.5
         },
         "sun": {
-          "color": "#fff0c0",
-          "intensity": 2.5,
+          "color": "#fff4d0",
+          "intensity": 2.8,
           "position": [
             5,
             9,

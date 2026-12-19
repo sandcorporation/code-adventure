@@ -1,5 +1,6 @@
 import { readFile } from "node:fs/promises";
 import { loadAssets } from "../src/assets.ts";
+import { regionAssetIds } from "../src/regions.ts";
 
 const ASSETS = new URL("../public/assets/", import.meta.url);
 
@@ -45,6 +46,6 @@ export async function loadTestAssets(): Promise<void> {
     const bytes = await readFile(file);
     return new Response(url.pathname.endsWith(".glb") ? withoutTextures(bytes) : bytes);
   }) as typeof fetch;
-  await loadAssets("http://test/assets/");
+  await loadAssets("http://test/assets/", regionAssetIds());
   globalThis.fetch = realFetch;
 }

@@ -1,5 +1,5 @@
 import regionsFile from "../regions.json" with { type: "json" };
-import { FIXED_ASSET_IDS, type AssetId } from "./assets";
+import { FIXED_ASSET_IDS, type AssetId } from "./assets.ts";
 import { chapterOf, levelNumber } from "./app/levels.ts";
 import type { Palette } from "./theme";
 

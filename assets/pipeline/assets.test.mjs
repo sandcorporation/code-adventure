@@ -75,7 +75,7 @@ test('이미 만든 결과물이 목록과 맞는다', async () => {
 
 test('KayKit 팩마다 출처·라이선스가 제3자 목록에 있다', () => {
   const kay = catalog.packs.filter((p) => p.id.startsWith('kaykit-'));
-  assert.equal(kay.length, 4);
+  assert.equal(kay.length, 6);
   const used = new Set(catalog.assets.flatMap((a) => packsOf(catalog, a)));
   for (const p of kay) assert.ok(used.has(p.id), `${p.id} 를 쓰는 에셋이 없다`);
   assert.deepEqual(checkNotices(catalog), []);

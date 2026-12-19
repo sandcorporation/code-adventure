@@ -1,9 +1,9 @@
 import * as THREE from "three";
-import { assetInfo, createModel, WALL_HEIGHT, type Action, type AssetId, type Model, type Role } from "./assets";
+import { assetInfo, createModel, type Action, type AssetId, type Model, type Role } from "./assets";
 import { fitDistance, placeCamera } from "./camera-fit";
 import { glideStep, prefersReducedMotion, sameState, type CamState } from "./camera-glide";
 import { placeAt, type Player } from "./player";
-import { placeProps, type PropSpec } from "./props";
+import { placeProps, PROP_BASE, type PropSpec } from "./props";
 import { FLOOR_TRIANGLES, pixelRatioFor, WALL_TRIANGLES } from "./render-budget";
 import { regionOf, regionPalette, type Region } from "./regions";
 import { onThemeChange, palette, type Palette } from "./theme";
@@ -104,13 +104,15 @@ export class Stage {
       });
     });
     const trackedAs = { floor: "floor", floor2: "floorAlt", base: "base" } as const;
-    for (const token of ["floor", "floor2", "base"] as const) {
-      if (floorCells[token].length === 0) continue;
-      const batch = batchTiles(this.template(this.region.models.floor, "floor", token), floorCells[token], { cull: { down: true, side: true }, triangleBudget: FLOOR_TRIANGLES });
+    const tokens = (["floor", "floor2", "base"] as const).filter((t) => floorCells[t].length > 0);
+    // 바닥 합친 메시는 색마다 하나지만 삼각형 예산은 전체로 FLOOR_TRIANGLES 의 두 배다(색이 둘이던 때와 같다).
+    const floorBudget = Math.floor((2 * FLOOR_TRIANGLES) / tokens.length);
+    for (const token of tokens) {
+      const batch = batchTiles(this.template(this.region.models.floor, "floor", token), floorCells[token], { cull: { down: true, side: true }, triangleBudget: floorBudget });
       this.tracked[trackedAs[token]] = batch.model;
       this.scene.add(batch.model.object);
     }
-    this.wallBatch = batchTiles(this.template(this.region.models.wall, "wall"), wallCells, { cull: { down: true }, triangleBudget: WALL_TRIANGLES });
+    this.wallBatch = batchTiles(this.template(this.region.models.wall, "wall"), wallCells, { cull: { down: true }, triangleBudget: WALL_TRIANGLES, hideShared: true });
     this.tracked.wall = this.wallBatch.model;
     this.scene.add(this.wallBatch.model.object);
 
@@ -199,11 +201,11 @@ export class Stage {
   private placeProps(): void {
     const specs: PropSpec[] = this.region.props.map((id) => {
       const i = assetInfo(id);
-      return { id, tall: (i?.height ?? 0.4) > WALL_HEIGHT, triangles: i?.triangles ?? 12 };
+      return { id, height: i?.height ?? 0.4, triangles: i?.triangles ?? 12 };
     });
     for (const p of placeProps(this.level.map, this.level.id, specs)) {
       const model = createModel(p.id, "prop");
-      model.object.position.set(p.x + p.dx, 0, p.y + p.dz);
+      model.object.position.set(p.x + p.dx, PROP_BASE, p.y + p.dz);
       model.object.rotation.y = p.yaw;
       model.object.scale.multiplyScalar(p.scale);
       this.propModels.push({ model, x: p.x, y: p.y });
