@@ -144,7 +144,8 @@ PY
 "${compose[@]}" stop dungeon
 "$newdir/restore.sh" "$work/old-v7.db"
 restore_step verify
-migrated="$("${compose[@]}" exec -T dungeon cat /data/dungeon.db > "$work/after-old.db" && python3 -I - "$work/after-old.db" <<'PY'
+"$newdir/backup.sh" "$work/after-old.db" # 이주는 WAL 에 있다 — 파일만 읽으면 안 보인다(백업 스크립트가 일관된 사본을 뜬다)
+migrated="$(python3 -I - "$work/after-old.db" <<'PY'
 import sqlite3, sys
 db = sqlite3.connect("file:%s?mode=ro" % sys.argv[1], uri=True)
 print(db.execute("SELECT MAX(CAST(version AS INTEGER)) FROM flyway_schema_history").fetchone()[0], db.execute("SELECT COUNT(*) FROM app_user WHERE session_version <> 0").fetchone()[0])
@@ -163,9 +164,11 @@ if [[ -n "${OLD_IMAGE:-}" ]]; then
   docker stop "$old_id" >/dev/null
   docker run --rm -v "$old_data:/data" --entrypoint cat "$OLD_IMAGE" /data/dungeon.db > "$work/old-real.db"
   docker rm "$old_id" >/dev/null
+  # 앱 사용자 소유 파일이라 호스트에서는 못 지운다 — 같은 이미지로 비운다(임시 폴더 정리가 걸리지 않게)
+  docker run --rm -v "$old_data:/data" --entrypoint sh "$OLD_IMAGE" -c 'rm -rf /data/* /data/.[!.]* 2>/dev/null; true'
   "$newdir/restore.sh" "$work/old-real.db"
   jar="$work/old.cookies"
-  curl -fsS -c "$jar" -b "$jar" "http://127.0.0.1:$port/api/me" -o /dev/null || true
+  curl -sS -c "$jar" -b "$jar" "http://127.0.0.1:$port/api/me" -o /dev/null # XSRF 쿠키를 받는다(로그인 전이라 401)
   token="$(awk '$6=="XSRF-TOKEN"{print $7}' "$jar")"
   login_body="$(curl -fsS -c "$jar" -b "$jar" -H "X-XSRF-TOKEN: $token" -H 'Content-Type: application/json' -d "{\"username\":\"owner\",\"password\":\"$password\"}" "http://127.0.0.1:$port/api/auth/login")"
   [[ "$login_body" == *'"role":"ACADEMY_ADMIN"'* ]] || { echo "옛 판($OLD_IMAGE) DB 를 되살린 뒤 관리자 로그인이 안 된다: $login_body" >&2; exit 1; }
