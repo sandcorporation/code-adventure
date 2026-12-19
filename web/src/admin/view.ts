@@ -1,6 +1,7 @@
 import { classroomCountLabel } from "./counts";
 import { api, ApiError, type Account, type Classroom, type Role } from "./api";
 import { parsePaste } from "./paste";
+import { isSessionEnd, sessionEndText } from "./session-end";
 
 type Attrs = Record<string, string | boolean | ((e: Event) => void)>;
 
@@ -168,7 +169,7 @@ export class AdminView {
 
   /** 로그인한 채로 401 을 받았다 = 비밀번호가 바뀌었거나 계정이 꺼져 세션이 끊겼다. 로그인 화면으로 돌아간다. */
   private endSession(e: unknown): boolean {
-    if (!this.me || !(e instanceof ApiError) || e.status !== 401) return false;
+    if (!this.me || !isSessionEnd(e)) return false;
     this.me = null;
     this.pwFor = null;
     this.sessionEnded = true;
@@ -184,7 +185,7 @@ export class AdminView {
       this.sessionEnded = false;
       // 화면에 붙은 뒤에 채워야 낭독기가 알림으로 읽는다
       queueMicrotask(() => {
-        error.textContent = "로그인이 끝났다(비밀번호가 바뀌었거나 계정이 꺼졌다). 다시 로그인해라";
+        error.textContent = sessionEndText(false);
         error.hidden = false;
       });
     }

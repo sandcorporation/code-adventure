@@ -45,6 +45,9 @@ export class LoginScreen implements Screen {
     };
     this.root.append(box);
     ctx.setCrumb("");
+    // 세션이 끊겨 온 길이면 까닭을 먼저 말한다. 화면에 붙은 뒤에 채워야 낭독기가 알림으로 읽는다
+    const note = ctx.endedNote();
+    if (note) queueMicrotask(() => (this.error.textContent = note));
   }
 
   private async send(): Promise<void> {
@@ -60,7 +63,8 @@ export class LoginScreen implements Screen {
     try {
       await this.ctx.login(username, this.pass.value);
       // 강사는 풀이가 아니라 자기 반을 보러 온다
-      this.ctx.go(this.ctx.account()?.role === "INSTRUCTOR" && this.ctx.classes() ? { name: "class" } : { name: "start" });
+      // 세션이 끊겨서 온 길이면 끊기기 전에 있던 화면으로 돌아간다
+      this.ctx.go(this.ctx.afterLogin() ?? (this.ctx.account()?.role === "INSTRUCTOR" && this.ctx.classes() ? { name: "class" } : { name: "start" }));
     } catch (e) {
       this.error.textContent = e instanceof ApiError ? (e.status === 429 ? lockedMessage(e.retryAfter) : e.message) : "서버에 닿지 않아요";
       this.pass.value = "";

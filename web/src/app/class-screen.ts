@@ -32,6 +32,8 @@ export class ClassScreen implements Screen {
   private focusAfter: number | null = null;
   private timer: ReturnType<typeof setTimeout> | undefined;
   private disposed = false;
+  /** 세션이 끊겨 읽기를 멈췄는가(#175): 알림·로그인 길은 앱이 한 곳에서 보인다 */
+  private ended = false;
 
   constructor(
     private readonly ctx: AppContext,
@@ -79,7 +81,7 @@ export class ClassScreen implements Screen {
       this.fail(e);
       return;
     }
-    if (this.disposed) return;
+    if (this.disposed || this.ended) return;
     this.classroom = this.classrooms.find((c) => c.id === this.wanted) ?? this.classrooms[0] ?? null;
     if (!this.classroom) {
       this.empty.textContent = "맡은 반이 없어요";
@@ -104,11 +106,19 @@ export class ClassScreen implements Screen {
     } catch (e) {
       this.fail(e);
     }
-    if (!this.disposed) this.timer = setTimeout(() => void this.refresh(), CLASS_POLL_MS);
+    if (!this.disposed && !this.ended) this.timer = setTimeout(() => void this.refresh(), CLASS_POLL_MS);
   }
 
   private fail(e: unknown): void {
     if (this.disposed) return;
+    if (this.ctx.sessionEnded(e)) {
+      // 세션이 끊겼다: 다시 읽지 않는다. 마지막으로 읽은 표는 흐리게 남긴다
+      this.ended = true;
+      clearTimeout(this.timer);
+      this.error.textContent = "";
+      this.root.dataset.ended = "true";
+      return;
+    }
     this.error.textContent = e instanceof Error ? e.message : "서버에 닿지 않아요";
   }
 
@@ -272,7 +282,7 @@ export class ClassScreen implements Screen {
 
   /** 호출을 끝내고(손을 내리고) 바로 다시 읽는다. */
   private async endCall(userId: number): Promise<void> {
-    if (!this.classroom) return;
+    if (!this.classroom || this.ended) return;
     this.selected = userId;
     this.focusAfter = userId;
     try {
@@ -281,6 +291,7 @@ export class ClassScreen implements Screen {
     } catch (e) {
       this.fail(e);
     }
+    if (this.ended) return;
     clearTimeout(this.timer);
     await this.refresh();
   }

@@ -2,7 +2,7 @@ import type { HintProvider } from "./hints.ts";
 import type { Catalog } from "./levels.ts";
 import type { Account } from "../admin/api.ts";
 import type { ClassPort } from "./class-progress.ts";
-import type { Progress, ProgressStore } from "./progress.ts";
+import type { Progress, ProgressStore, RunRecord } from "./progress.ts";
 import type { Route } from "./router.ts";
 import type { Runner } from "../runner/types.ts";
 
@@ -18,6 +18,15 @@ export interface AppContext {
   record: ProgressStore["record"];
   /** 로그인한 사람. 없으면 이 브라우저에만 진도를 둔다 */
   account(): Account | null;
+  /**
+   * 로그인한 채 받은 오류가 「세션이 끊겼다」(401)면 앱이 한 곳에서 알리고(위 막대 아래 알림·로그인 길) true 를 돌려준다.
+   * 호출한 화면은 하던 요청·되풀이를 멈춘다. `run` 은 서버에 못 낸 풀이로, 다시 로그인하면 앱이 이어서 낸다.
+   */
+  sessionEnded(e: unknown, run?: RunRecord): boolean;
+  /** 세션이 끊긴 뒤 로그인 화면이 말할 까닭. 끊기지 않았으면 null */
+  endedNote(): string | null;
+  /** 로그인한 뒤 돌아갈 화면(끊기기 전에 있던 곳). 한 번 부르면 비운다. 없으면 null */
+  afterLogin(): Route | null;
   /** 로그인할 수 있는 서버가 있는가 */
   canLogin(): boolean;
   login(username: string, password: string): Promise<void>;

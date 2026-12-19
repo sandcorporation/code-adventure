@@ -29,6 +29,7 @@ import { editorFolded, type Phase } from "./fold.ts";
 import { statusText, transition, type PlayEffect, type PlayEvent } from "./playback.ts";
 import { nextAfter } from "./unlock.ts";
 import type { AppContext, Screen } from "./screen.ts";
+import { isSessionEnd } from "../admin/session-end.ts";
 
 /** 재생 속도(초당 턴 수). */
 const PLAYBACK_SPEED = 4;
@@ -780,7 +781,14 @@ export class LevelScreen implements Screen {
     }
     this.confirmingTeacher = false;
     if (before.next !== null && (!first || before.opened === 0)) {
-      await this.ctx.revealHint(this.level.id);
+      try {
+        await this.ctx.revealHint(this.level.id);
+      } catch (err) {
+        // 세션이 끊겼다: 위 알림이 말한다. 힌트는 다시 로그인한 뒤에 연다
+        if (!isSessionEnd(err)) throw err;
+        if (!this.disposed) this.renderHint();
+        return;
+      }
       if (before.next === "teacher") callTeacher({ levelId: this.level.id, fails: before.fails });
       if (before.next === "line") void this.askAi();
     } else if (!first && before.opened >= HINT_STEPS.length) {
@@ -795,7 +803,12 @@ export class LevelScreen implements Screen {
 
   /** 강사가 끝낸 호출을 같은 단계에서 다시 올린다. */
   private async recall(): Promise<void> {
-    await this.ctx.recallTeacher(this.level.id);
+    try {
+      await this.ctx.recallTeacher(this.level.id);
+    } catch (err) {
+      if (isSessionEnd(err)) return;
+      throw err;
+    }
     if (!this.disposed) callTeacher({ levelId: this.level.id, fails: hintState(this.ctx.progress(), this.level.id).fails });
   }
 

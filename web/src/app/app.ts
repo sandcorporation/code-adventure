@@ -1,5 +1,6 @@
 // 앱 틀: 위 막대(이름·경로·테마) + 화면 하나. 주소(해시)가 바뀌면 화면을 갈아 끼운다.
-import type { Account } from "../admin/api.ts";
+import { ApiError, type Account } from "../admin/api.ts";
+import { isSessionEnd, sessionEndText } from "../admin/session-end.ts";
 import { applyTheme, currentTheme, nextTheme, themeKeys, themeName } from "../theme.ts";
 import type { Runner } from "../runner/types.ts";
 import { showsAdminLink } from "./admin-link.ts";
@@ -11,7 +12,7 @@ import { LevelScreen } from "./level-screen.ts";
 import { chapterOf, levelNumber, type Catalog, type LevelJson } from "./levels.ts";
 import type { Trace as ViewTrace } from "../trace.ts";
 import { MapScreen } from "./map-screen.ts";
-import { emptyProgress, type Progress, type ProgressStore } from "./progress.ts";
+import { emptyProgress, type Progress, type ProgressStore, type RunRecord } from "./progress.ts";
 import { parseRoute, routeHref, sameRoute, type Route } from "./router.ts";
 import type { AppContext, Screen } from "./screen.ts";
 import { canEnter } from "./rules.ts";
@@ -60,6 +61,14 @@ export class App implements AppContext {
   /** 지금 안내 화면을 보이는 중인가(좁은 창·터치 전용 기기) */
   private notice = false;
   private parked: { route: Route; screen: Screen } | null = null;
+  /**
+   * 로그인한 채로 세션이 끊긴 뒤(#175): 아직 서버에 못 낸 풀이와, 다시 로그인하면 돌아갈 화면.
+   * 학생·강사 화면이 같은 한 곳(`sessionEnded`)으로 알리고, 이 상태가 풀리는 것은 다시 로그인했을 때뿐이다.
+   */
+  private ended: { userId: number; pending: RunRecord[]; back: Route | null } | null = null;
+  /** 세션이 끊겼다는 알림 줄(위 막대 아래). 로그인 화면에서는 로그인 화면이 까닭을 말하니 숨는다 */
+  private readonly endBar = el("div", "session-end");
+  private readonly endText = el("span");
   private readonly crumb = el("span", "crumb");
   private readonly host = el("main", "screens");
 
@@ -84,7 +93,82 @@ export class App implements AppContext {
     if (!this.auth) return;
     this.me = await this.auth.login(username, password);
     await this.useStore(this.auth.store());
+    await this.resumeAfterEnd();
   };
+
+  /** 끊겼던 그 계정으로 다시 들어왔으면 못 낸 풀이를 차례로 내고, 아니면 버린다. 돌아갈 화면은 `afterLogin` 이 한 번 말해 준다. */
+  private async resumeAfterEnd(): Promise<void> {
+    const ended = this.ended;
+    if (!ended) return;
+    const same = this.me?.id === ended.userId;
+    this.ended = same ? { ...ended, pending: [] } : null;
+    if (same) {
+      for (const run of ended.pending) {
+        try {
+          this.current = await this.store.record(run);
+        } catch {
+          /* 이 풀이는 서버가 받지 않았다: 화면은 다시 풀 수 있다 */
+        }
+      }
+    }
+    this.syncEndBar();
+  }
+
+  /** 세션이 끊겼던 화면으로 돌아갈 길(로그인 직후 한 번). 없으면 null */
+  afterLogin = (): Route | null => {
+    const back = this.ended?.back ?? null;
+    this.ended = null;
+    this.syncEndBar();
+    return back;
+  };
+
+  endedNote = (): string | null => (this.ended ? this.endMessage() : null);
+
+  private endMessage(): string {
+    const pending = this.ended?.pending.length ?? 0;
+    return pending > 0 ? `${sessionEndText(true)}. 방금 푼 풀이는 아직 저장되지 않았어요 — 다시 로그인하면 이어서 저장해요` : sessionEndText(true);
+  }
+
+  /**
+   * 로그인한 채로 401 을 받았다 = 비밀번호가 바뀌었거나 계정이 꺼져 세션이 끊겼다. 화면마다 따로 말하지 않고 여기서 한 번 알린다.
+   * 끊겼다는 요청이면 true — 호출한 화면은 하던 요청·되풀이를 멈춘다. `run` 은 서버에 못 낸 풀이(다시 로그인하면 이어서 낸다).
+   */
+  sessionEnded = (e: unknown, run?: RunRecord): boolean => {
+    if (!isSessionEnd(e) || (!this.me && !this.ended)) return false;
+    if (this.me) {
+      this.ended = { userId: this.me.id, pending: [], back: this.route };
+      this.me = null;
+      this.store = this.guest;
+      this.renderWho();
+    }
+    if (run && this.ended) this.ended.pending.push(run);
+    this.syncEndBar();
+    return true;
+  };
+
+  private syncEndBar(): void {
+    const show = this.ended !== null && this.route?.name !== "login";
+    this.endText.textContent = this.ended ? this.endMessage() : "";
+    this.endBar.hidden = !show;
+  }
+
+  /** 세션이 끊긴 뒤 서버에 거는 요청은 보내지 않고 같은 까닭으로 막는다(풀이는 다시 로그인하면 낸다). */
+  private endedError(): ApiError {
+    return new ApiError(401, "로그인이 끝났어요");
+  }
+
+  private async guarded<T>(call: () => Promise<T>, run?: RunRecord): Promise<T> {
+    if (this.ended) {
+      this.sessionEnded(new ApiError(401, ""), run);
+      throw this.endedError();
+    }
+    try {
+      return await call();
+    } catch (e) {
+      if (this.sessionEnded(e, run)) throw this.endedError();
+      throw e;
+    }
+  }
 
   logout = async (): Promise<void> => {
     if (!this.auth) return;
@@ -157,16 +241,16 @@ export class App implements AppContext {
   progress = (): Progress => this.current;
 
   record: ProgressStore["record"] = async (run) => {
-    this.current = await this.store.record(run);
+    this.current = await this.guarded(() => this.store.record(run), run);
     return this.current;
   };
 
   revealHint: ProgressStore["revealHint"] = async (levelId) => {
-    this.current = await this.store.revealHint(levelId);
+    this.current = await this.guarded(() => this.store.revealHint(levelId));
     return this.current;
   };
 
-  recallTeacher: ProgressStore["recallTeacher"] = (levelId) => this.store.recallTeacher(levelId);
+  recallTeacher: ProgressStore["recallTeacher"] = (levelId) => this.guarded(() => this.store.recallTeacher(levelId));
 
   setCrumb = (text: string): void => {
     this.crumb.textContent = text;
@@ -181,7 +265,14 @@ export class App implements AppContext {
   /** 위 막대를 세우고 T 로 테마를 바꾸게 한다. */
   private async boot(): Promise<void> {
     await this.startSession();
-    this.root.replaceChildren(this.topBar(), this.host);
+    this.endBar.hidden = true;
+    this.endBar.setAttribute("role", "alert");
+    this.endBar.dataset.role = "session-end";
+    const again = el("button", "btn small", "다시 로그인");
+    again.type = "button";
+    again.onclick = () => this.go({ name: "login" });
+    this.endBar.append(this.endText, again);
+    this.root.replaceChildren(this.topBar(), this.endBar, this.host);
     this.renderWho();
     document.addEventListener("keydown", (e) => {
       // T 는 테마. 글을 치는 중에는 Alt+T 만.
@@ -237,6 +328,7 @@ export class App implements AppContext {
     const prevRoute = this.route;
     const prev = this.screen;
     this.route = route;
+    this.syncEndBar();
     this.screen = null;
     // 좁아져 안내로 바뀌어도 같은 단계 화면이면 코드·결과를 잃지 않게 접어 둔다(#127). 다른 곳으로 가면 버린다.
     const keep = needsDesktop && !this.notice && prev?.park && prevRoute && route.name === "level" && sameRoute(prevRoute, route);

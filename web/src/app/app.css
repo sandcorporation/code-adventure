@@ -159,6 +159,9 @@ select.btn { padding: 5px 8px; }
 /* 로그인 */
 .who { display: flex; align-items: center; gap: 10px; }
 .who-name { font-weight: 600; }
+/* 세션이 끊겼다는 알림 줄(#175): 위 막대 바로 아래, 다시 로그인하는 단추와 함께 */
+.session-end { flex: none; display: flex; align-items: center; gap: 12px; padding: 8px 20px; font-size: 13px; background: var(--acc-soft); border-bottom: 1px solid var(--acc); color: var(--ink); }
+.session-end[hidden] { display: none; }
 .field { display: block; width: 100%; margin-bottom: 10px; padding: 9px 12px; font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; }
 .field:focus-visible { outline: 2px solid var(--acc); outline-offset: 1px; }
 .form-error { min-height: 18px; margin-bottom: 8px; font-size: 13px; color: var(--danger, var(--ink)); }
