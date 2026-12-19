@@ -21,10 +21,10 @@
       "device": "깊이를 재서 돌아오는 곁길",
       "api": [{ "id": "hero.ask", "since": 121 }, { "id": "hero.answer", "since": 121 }] },
     { "floor": 8, "place": "보물 창고", "width": [13, 17], "height": [9, 13], "rooms": [5, 12], "forks": [2, 8],
-      "device": "문으로 이어진 칸칸 방", "api": [], "pending": "열쇠 순서 배열 API(141단계, #93)" },
+      "device": "문으로 이어진 칸칸 방", "api": [{ "id": "hero.getKeyOrder", "since": 141 }] },
     { "floor": 9, "place": "함정 기계실", "width": [27, 27], "height": [5, 11], "rooms": [0, 0], "forks": [3, 9],
       "device": "엇갈려 켜지는 함정 물결, 순찰 고리", "api": [] },
     { "floor": 10, "place": "골렘 공방", "width": [21, 29], "height": [11, 17], "rooms": [3, 5], "forks": [3, 10],
-      "device": "작업대 방, 주문 이름 Map 문", "api": [], "pending": "주문 이름 Map API(181단계, #93)" }
+      "device": "작업대 방, 주문 이름 Map 문", "api": [{ "id": "hero.getSpell", "since": 181 }, { "id": "hero.getSpellBook", "since": 181 }, { "id": "hero.cast", "since": 181 }] }
   ]
 }

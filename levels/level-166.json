@@ -3,45 +3,49 @@
   "id": "level-166",
   "title": "보물을 들고 돌아서기",
   "map": [
-    "##############",
-    "#E..S.....T..#",
-    "##############"
+    "###########################",
+    "##.##.##.##.########.###.##",
+    "#E...............S.....T..#",
+    "####.####.########.########",
+    "###########################"
   ],
   "variants": [
     {
       "name": "4칸 더 긴 길, 보물이 다른 곳",
       "map": [
-        "##################",
-        "#E..S..........T.#",
-        "##################"
+        "#############################",
+        "#####.#######.######.########",
+        "#E.............S..........T.#",
+        "##.#########.###.####.#######",
+        "#############################"
       ],
-      "heroDir": "E",
-      "turnLimit": 35
+      "turnLimit": 52
     },
     {
       "name": "2칸 더 긴 길, 보물이 다른 곳",
       "map": [
-        "################",
-        "#E..S.........T#",
-        "################"
+        "########################",
+        "####.####.########.#####",
+        "#E..........S.........T#",
+        "######.####.####.###.###",
+        "########################"
       ],
-      "heroDir": "E",
-      "turnLimit": 33
+      "turnLimit": 46
     },
     {
       "name": "5칸 더 긴 길, 보물이 다른 곳",
       "map": [
-        "###################",
-        "#E..S.......T.....#",
-        "###################"
+        "############################",
+        "############.#######.##.####",
+        "#E...........S.......T.....#",
+        "####.#########.####.####.###",
+        "############################"
       ],
-      "heroDir": "E",
-      "turnLimit": 29
+      "turnLimit": 42
     }
   ],
   "heroDir": "E",
-  "turnLimit": 25,
-  "sight": 3,
+  "turnLimit": 42,
   "stars": {
     "escape": true,
     "treasure": null,
@@ -49,7 +53,7 @@
       "maxLines": 1
     }
   },
-  "startCode": "@Override\npublic void onTreasure() {\n    hero.turnLeft();\n}\n\n@Override\npublic void run() {\n    hero.step(40);\n}",
+  "startCode": "@Override\npublic void onTreasure() {\n    hero.turnLeft();\n}\n\n@Override\npublic void run() {\n    hero.step(50);\n}",
   "visible": "class",
   "api": [
     "hero.step",
@@ -94,10 +98,30 @@
     "ArrayList",
     "onBlocked",
     "field",
-    "onTreasure"
+    "onTreasure",
+    "hero.isDoorOpen",
+    "hero.getShout",
+    "hero.ask",
+    "hero.answer",
+    "hero.getKeyOrder"
   ],
   "newApi": [
     "onTreasure"
   ],
-  "naiveExpect": { "earns": ["escape"], "misses": ["treasure", "code"], "missedWorlds": ["4칸 더 긴 길, 보물이 다른 곳", "2칸 더 긴 길, 보물이 다른 곳", "5칸 더 긴 길, 보물이 다른 곳"], "missedKeys": [] }
+  "naiveExpect": {
+    "earns": [
+      "escape"
+    ],
+    "misses": [
+      "treasure",
+      "code"
+    ],
+    "missedWorlds": [
+      "4칸 더 긴 길, 보물이 다른 곳",
+      "2칸 더 긴 길, 보물이 다른 곳",
+      "5칸 더 긴 길, 보물이 다른 곳"
+    ],
+    "missedKeys": []
+  },
+  "sight": 3
 }

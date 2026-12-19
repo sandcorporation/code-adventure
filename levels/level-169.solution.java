@@ -8,6 +8,6 @@ public class Solution extends Adventure {
 
     @Override
     public void run() {
-        hero.step(30);
+        hero.step(60);
     }
 }

@@ -534,7 +534,12 @@
     "List.size",
     "List.get",
     "List.add",
-    "hero.scanList"
+    "hero.scanList",
+    "hero.isDoorOpen",
+    "hero.getShout",
+    "hero.ask",
+    "hero.answer",
+    "hero.getKeyOrder"
   ],
   "naiveExpect": { "earns": ["escape"], "misses": ["treasure", "code"], "missedWorlds": ["둘째 줄이 빈다", "넷째 줄이 빈다", "맨 아랫줄이 빈다"], "missedKeys": [] }
 }

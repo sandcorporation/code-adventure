@@ -1,19 +1,28 @@
 import kr.sandcorp.dungeon.*;
-import java.util.*;
 
 public class Solution extends Adventure {
     @Override
     public void run() {
-        boolean[] taken = new boolean[10];
+        boolean[] taken = new boolean[8];
         for (Enemy e : hero.scan()) {
-            taken[e.getX()] = true;
+            taken[e.getX() / 4] = true;
         }
-        int lane = 3;
+        int lane = 0;
         while (taken[lane]) {
-            lane += 2;
+            lane++;
         }
-        hero.step(lane - 1);
+        hero.step(1 + 4 * lane);
         hero.turn(Direction.RIGHT);
-        hero.step(6);
+        while (hero.canStep()) {
+            hero.step();
+        }
+        hero.turn(Direction.LEFT);
+        while (hero.canStep()) {
+            hero.step();
+        }
+        hero.turn(Direction.RIGHT);
+        while (hero.canStep()) {
+            hero.step();
+        }
     }
 }

@@ -32,14 +32,14 @@ final class LevelMeasures {
      * 실패로 올린 층 수: 1층부터 이 수까지는 지도 문법·난이도 곡선 어긋남이 시험을 깬다. 나머지 층은 경고로만 찍는다.
      * 층 지도를 새로 그리는 티켓이 끝날 때마다 하나씩 올린다. 보스방(20번 자리)은 지도를 다시 그린 층에서도 문법 시험 밖이다.
      */
-    static final int ENFORCED_FLOORS = 7;
+    static final int ENFORCED_FLOORS = 10;
 
     /**
      * 보스방(20번 자리)을 아직 다시 그리지 않은 층. 이 층은 「보스 > 같은 층 1–19 최대」 줄만 실패에서 뺀다
      * (지도를 다시 그려 1–19 가 올라간 만큼 옛 보스 점수가 못 따라간다). 층 안 1→19 오름·구간 평균·층 평균 쌍은 그대로 건다.
      * 보스방을 다시 그리는 티켓이 이 목록에서 자기 층을 지운다.
      */
-    static final java.util.Set<Integer> BOSS_NOT_REDRAWN_FLOORS = java.util.Set.of(5, 6, 7);
+    static final java.util.Set<Integer> BOSS_NOT_REDRAWN_FLOORS = java.util.Set.of(5, 6, 7, 8, 9, 10);
 
     private LevelMeasures() {}
 

@@ -1,74 +1,163 @@
 {
   "schema": 1,
   "id": "level-142",
-  "title": "숫자 채우기",
+  "title": "열쇠 줍기 표",
   "map": [
-    "#######",
-    "#S..###",
-    "###.###",
-    "###.###",
-    "###..T#",
-    "#####.#",
-    "#####.#",
-    "#####.#",
-    "#####E#",
-    "#######"
+    "#############",
+    "#####...#...#",
+    "#####...#...#",
+    "#####...#...#",
+    "######.###.##",
+    "#...#...#...#",
+    "#S......T..E#",
+    "#...#...#...#",
+    "#############"
   ],
   "variants": [
     {
-      "name": "긴 복도",
+      "name": "거꾸로 줍는 판",
       "map": [
-        "##########",
-        "#S....####",
-        "#####.####",
-        "#####....#",
-        "########.#",
-        "########.#",
-        "########T#",
-        "########.#",
-        "########E#",
-        "##########"
+        "#############",
+        "#####...#...#",
+        "#####...#...#",
+        "#####...#...#",
+        "######.###.##",
+        "#...#...#...#",
+        "#S......T..E#",
+        "#...#...#...#",
+        "#############"
       ],
-      "heroDir": "E",
-      "turnLimit": 999
+      "keys": [
+        {
+          "x": 2,
+          "y": 6
+        },
+        {
+          "x": 6,
+          "y": 3
+        },
+        {
+          "x": 10,
+          "y": 3
+        },
+        {
+          "x": 6,
+          "y": 6
+        }
+      ],
+      "keyOrder": [
+        2,
+        0,
+        1,
+        3
+      ],
+      "turnLimit": 72
     },
     {
-      "name": "둘째 줄이 길다",
+      "name": "가운데부터 줍는 판",
       "map": [
-        "########",
-        "#S...###",
-        "####.###",
-        "####.###",
-        "####.###",
-        "####...#",
-        "######T#",
-        "######E#",
-        "########"
+        "#############",
+        "#####...#...#",
+        "#####...#...#",
+        "#####...#...#",
+        "######.###.##",
+        "#...#...#...#",
+        "#S......T..E#",
+        "#...#...#...#",
+        "#############"
       ],
-      "heroDir": "E",
-      "turnLimit": 999
+      "keys": [
+        {
+          "x": 2,
+          "y": 6
+        },
+        {
+          "x": 6,
+          "y": 3
+        },
+        {
+          "x": 10,
+          "y": 3
+        },
+        {
+          "x": 6,
+          "y": 6
+        }
+      ],
+      "keyOrder": [
+        0,
+        2,
+        3,
+        1
+      ],
+      "turnLimit": 57
     },
     {
-      "name": "첫 줄이 한 칸",
+      "name": "처음이 마지막인 판",
       "map": [
-        "#######",
-        "#S.####",
-        "##.####",
-        "##.####",
-        "##.####",
-        "##.####",
-        "##....#",
-        "#####T#",
-        "#####.#",
-        "#####E#",
-        "#######"
+        "#############",
+        "#####...#...#",
+        "#####...#...#",
+        "#####...#...#",
+        "######.###.##",
+        "#...#...#...#",
+        "#S......T..E#",
+        "#...#...#...#",
+        "#############"
       ],
-      "heroDir": "E",
-      "turnLimit": 999
+      "keys": [
+        {
+          "x": 2,
+          "y": 6
+        },
+        {
+          "x": 6,
+          "y": 3
+        },
+        {
+          "x": 10,
+          "y": 3
+        },
+        {
+          "x": 6,
+          "y": 6
+        }
+      ],
+      "keyOrder": [
+        3,
+        2,
+        1,
+        0
+      ],
+      "turnLimit": 67
     }
   ],
   "heroDir": "E",
-  "turnLimit": 18,
+  "turnLimit": 72,
+  "keys": [
+    {
+      "x": 2,
+      "y": 6
+    },
+    {
+      "x": 6,
+      "y": 3
+    },
+    {
+      "x": 10,
+      "y": 3
+    },
+    {
+      "x": 6,
+      "y": 6
+    }
+  ],
+  "keyOrder": [
+    3,
+    1,
+    2,
+    0
+  ],
   "stars": {
     "escape": true,
     "treasure": true,
@@ -78,7 +167,7 @@
       ]
     }
   },
-  "startCode": "public void run() {\n    Direction[] turns = new Direction[]{Direction.RIGHT, Direction.LEFT, Direction.RIGHT};\n    int[] lens = new int[4];\n    for (int i = 0; i < lens.length; i++) {\n        // 막힐 때까지 걸으며 lens[i] 에 칸 수를 센다\n        // 돌 차례면 turns[i] 쪽으로 돈다\n    }\n}",
+  "startCode": "void face(Compass c) {\n    while (hero.getFacing() != c) {\n        hero.turnRight();\n    }\n}\n\nvoid goX(int x) {\n    if (x > hero.getX()) {\n        face(Compass.EAST);\n        hero.step(x - hero.getX());\n    }\n    if (x < hero.getX()) {\n        face(Compass.WEST);\n        hero.step(hero.getX() - x);\n    }\n}\n\nvoid goY(int y) {\n    if (y > hero.getY()) {\n        face(Compass.SOUTH);\n        hero.step(y - hero.getY());\n    }\n    if (y < hero.getY()) {\n        face(Compass.NORTH);\n        hero.step(hero.getY() - y);\n    }\n}\n\npublic void run() {\n    int[] xs = {2, 6, 10, 6};\n    int[] ys = {6, 3, 3, 6};\n    // 순서대로 열쇠 칸에 다녀오세요\n}\n",
   "visible": "method",
   "api": [
     "hero.step",
@@ -112,7 +201,30 @@
     "method",
     "params",
     "return",
-    "array"
+    "array",
+    "hero.isDoorOpen",
+    "hero.getShout",
+    "hero.ask",
+    "hero.answer",
+    "hero.getKeyOrder"
   ],
-  "naiveExpect": { "earns": ["escape"], "misses": ["treasure", "code"], "missedWorlds": ["긴 복도", "둘째 줄이 길다", "첫 줄이 한 칸"], "missedKeys": [] }
+  "hints": {
+    "line": "ys[k] 가 열쇠 칸의 y 다. 열쇠를 줍고 복도(y 6)로 돌아오는 것까지가 한 번이다. 마지막에 출구 칸으로 간다.",
+    "skeleton": "for (int i = 0; i < order.length; i++) {\n    int k = order[i];\n    goX(xs[k]);\n    goY(ys[k]);\n    goY(6);\n}"
+  },
+  "naiveExpect": {
+    "earns": [
+      "escape"
+    ],
+    "misses": [
+      "treasure",
+      "code"
+    ],
+    "missedWorlds": [
+      "거꾸로 줍는 판",
+      "가운데부터 줍는 판",
+      "처음이 마지막인 판"
+    ],
+    "missedKeys": []
+  }
 }

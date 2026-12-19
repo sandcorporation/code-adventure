@@ -1,28 +1,12 @@
 import kr.sandcorp.dungeon.*;
-import java.util.*;
 
 public class Naive extends Adventure {
     @Override
     public void run() {
-        for (int i = 0; i < 4; i++) {
-            while (hero.isTrapAhead() || hero.isEnemyAhead()) {
-                hero.rest(2);
-            }
-            hero.step();
-        }
-        hero.turn(Direction.RIGHT);
-        for (int i = 0; i < 3; i++) {
-            while (hero.isTrapAhead() || hero.isEnemyAhead()) {
-                hero.rest(2);
-            }
-            hero.step();
-        }
-        hero.turn(Direction.LEFT);
-        for (int i = 0; i < 5; i++) {
-            while (hero.isTrapAhead() || hero.isEnemyAhead()) {
-                hero.rest(2);
-            }
-            hero.step();
-        }
+        hero.step(4);
+        hero.turnRight();
+        hero.step(3);
+        hero.turnLeft();
+        hero.step(18);
     }
 }

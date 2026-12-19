@@ -1,5 +1,4 @@
 import kr.sandcorp.dungeon.*;
-import java.util.*;
 
 public class Naive extends Adventure {
     @Override
@@ -7,9 +6,6 @@ public class Naive extends Adventure {
         hero.step(4);
         hero.turnLeft();
         hero.turnRight();
-        hero.step(5);
-        hero.turnLeft();
-        hero.turnRight();
-        hero.step(4);
+        hero.step(10);
     }
 }

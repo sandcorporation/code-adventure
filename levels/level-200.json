@@ -437,7 +437,15 @@
     "String",
     "String.length",
     "String.equals",
-    "String.charAt"
+    "String.charAt",
+    "hero.isDoorOpen",
+    "hero.getShout",
+    "hero.ask",
+    "hero.answer",
+    "hero.getKeyOrder",
+    "hero.getSpell",
+    "hero.getSpellBook",
+    "hero.cast"
   ],
   "newApi": [],
   "naiveExpect": { "earns": ["escape"], "misses": ["treasure", "code"], "missedWorlds": ["8칸 더 긴 길, 보물이 다른 곳", "2칸 더 긴 길, 보물이 다른 곳", "4칸 더 긴 길, 보물이 다른 곳"], "missedKeys": [] }

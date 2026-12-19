@@ -299,7 +299,12 @@
     "onBlocked",
     "field",
     "onTreasure",
-    "onEnemySeen"
+    "onEnemySeen",
+    "hero.isDoorOpen",
+    "hero.getShout",
+    "hero.ask",
+    "hero.answer",
+    "hero.getKeyOrder"
   ],
   "newApi": [],
   "naiveExpect": { "earns": ["escape"], "misses": ["treasure", "code"], "missedWorlds": ["1칸 더 긴 길, 순찰이 다른 때 시작, 보물이 다른 곳", "5칸 더 긴 길, 순찰이 다른 때 시작, 보물이 다른 곳", "2칸 더 긴 길, 순찰이 다른 때 시작, 보물이 다른 곳"], "missedKeys": [] }
