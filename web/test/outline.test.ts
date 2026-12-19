@@ -47,3 +47,18 @@ test("바닥·벽·몬스터·문에는 윤곽선이 없다", () => {
     assert.equal(m.outline(), "");
   }
 });
+
+// #129: 껍질이 부푸는 방향은 몸과 같이 스킨된 법선이다 — 기본 자세의 `normal` 을 그대로 쓰면 걷는 동안 윤곽선이 몸에서 떨어진다.
+import { outlineVertex } from "../src/outline.ts";
+
+test("윤곽선 셰이더는 스킨된 법선으로 부풀린다(기본 자세 법선을 그대로 더하지 않는다)", () => {
+  const base = "void main() {\n#include <begin_vertex>\n#include <skinning_vertex>\n#include <project_vertex>\n}";
+  const out = outlineVertex(base);
+  assert.ok(out.includes("uniform float outlineWidth;"));
+  // 스킨 행렬로 법선을 변환한 뒤 그 법선으로 더한다
+  assert.match(out, /#ifdef USE_SKINNING[\s\S]*bindMatrixInverse \* outlineSkin \* bindMatrix[\s\S]*outlineNormal = \( outlineSkin \* vec4\( normal, 0\.0 \) \)\.xyz;[\s\S]*#endif/);
+  assert.match(out, /transformed \+= normalize\( outlineNormal \) \* outlineWidth;/);
+  assert.doesNotMatch(out, /transformed \+= normalize\(\s*normal\s*\)/);
+  // 스킨 셰이더 조각 뒤에 놓인다(transformed 가 스킨된 위치가 된 다음)
+  assert.ok(out.indexOf("#include <skinning_vertex>") < out.indexOf("transformed +="));
+});

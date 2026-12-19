@@ -18,6 +18,27 @@ export function inkFor(p: Palette): string {
   return p.outline;
 }
 
+/**
+ * 껍질 꼭짓점 셰이더: 부풀리는 방향은 몸과 같이 스킨된 법선이어야 한다. `normal` 속성은 뼈대가 움직이기 전(기본 자세)의 법선이라
+ * 걷기·돌기 동안 그대로 쓰면 껍질이 몸을 따라가지 못하고 옛 방향으로 부푼다(#129). MeshBasicMaterial 은 환경맵이 없으면
+ * `skinnormal_vertex` 를 넣지 않으므로 같은 식을 여기서 직접 적용한다.
+ */
+export function outlineVertex(vertexShader: string): string {
+  return vertexShader
+    .replace("void main() {", "uniform float outlineWidth;\nvoid main() {")
+    .replace(
+      "#include <skinning_vertex>",
+      `#include <skinning_vertex>
+  vec3 outlineNormal = normal;
+  #ifdef USE_SKINNING
+    mat4 outlineSkin = skinWeight.x * boneMatX + skinWeight.y * boneMatY + skinWeight.z * boneMatZ + skinWeight.w * boneMatW;
+    outlineSkin = bindMatrixInverse * outlineSkin * bindMatrix;
+    outlineNormal = ( outlineSkin * vec4( normal, 0.0 ) ).xyz;
+  #endif
+  transformed += normalize( outlineNormal ) * outlineWidth;`,
+    );
+}
+
 const hulls = new WeakMap<THREE.BufferGeometry, THREE.BufferGeometry>();
 
 /** 모서리마다 법선이 갈라진 도형은 껍질을 부풀리면 틈이 벌어진다: 위치가 같은 점을 합쳐 매끈한 법선을 다시 구한다. */
@@ -50,9 +71,7 @@ export function addOutline(root: THREE.Object3D, worldWidth = OUTLINE_WIDTH): { 
   const width = { value: worldWidth };
   material.onBeforeCompile = (shader) => {
     shader.uniforms.outlineWidth = width;
-    shader.vertexShader = shader.vertexShader
-      .replace("void main() {", "uniform float outlineWidth;\nvoid main() {")
-      .replace("#include <skinning_vertex>", "#include <skinning_vertex>\n  transformed += normalize(normal) * outlineWidth;");
+    shader.vertexShader = outlineVertex(shader.vertexShader);
   };
   const meshes: THREE.Mesh[] = [];
   root.traverse((o) => {
