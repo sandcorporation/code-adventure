@@ -18,7 +18,7 @@ import org.springframework.test.web.servlet.ResultActions;
 /**
  * 강사·관리자 로그인: 막지는 않고(학생이 잠가 둘 수 없게) 계정마다 「다음 시도 허용 시각」을 둔다.
  * 그 전에 온 시도는 비밀번호를 검사하지 않고 429 로 거절한다. 간격은 늘어나되 상한이 있다.
- * 여기서는 쿠키 없이(처음 보는 기기 한 칸) 센다. 기기별 칸은 {@link StaffLoginDeviceCookieApiTest}.
+ * 여기서는 쿠키 없이(처음 보는 기기 칸(한 주소)) 센다. 기기별 칸은 {@link StaffLoginDeviceCookieApiTest}.
  * 시험이 시계에 기대지 않게 간격을 길게(1분 → 상한 4분) 두고, 시간이 흐른 것은 DB 의 허용 시각을 당겨 흉내 낸다.
  */
 @TestPropertySource(

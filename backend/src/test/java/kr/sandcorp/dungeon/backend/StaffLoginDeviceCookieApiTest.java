@@ -20,7 +20,7 @@ import org.springframework.test.web.servlet.MvcResult;
 
 /**
  * 강사·관리자 로그인 제한은 계정 × 기기로 건다(OWASP 기기 쿠키). 그 계정으로 로그인에 성공한 브라우저는 서명 쿠키를 받고,
- * 쿠키가 없거나 맞지 않는 시도는 「처음 보는 기기」 한 칸을 함께 쓴다. 학생 스크립트가 아이디를 두드려도 그 칸만 막힌다.
+ * 쿠키가 없거나 맞지 않는 시도는 「처음 보는 기기」 칸을 원격 주소별로 쓴다(주소별 칸은 {@link StaffLoginRemoteAddressApiTest}). 학생 스크립트가 아이디를 두드려도 그 주소의 칸만 막힌다.
  * 기본 설정(간격 250ms → 기기 2초·처음 보는 기기 60초)으로 돈다.
  */
 class StaffLoginDeviceCookieApiTest extends ApiTestBase {
@@ -102,12 +102,12 @@ class StaffLoginDeviceCookieApiTest extends ApiTestBase {
         long before = System.currentTimeMillis();
         for (int i = 0; i < 20; i++) {
             tryLogin("inst-a1", "wrong-pass-1", null);
-            long next = windowGap("inst-a1", "");
+            long next = windowGap("inst-a1", "ip:127.0.0.1");
             assertTrue(next - before <= 60_000 + 5_000, "처음 보는 기기의 간격은 60초를 넘지 않는다: " + (next - before));
             windowsPass("inst-a1");
         }
         tryLogin("inst-a1", "wrong-pass-1", null);
-        long gap = windowGap("inst-a1", "") - System.currentTimeMillis();
+        long gap = windowGap("inst-a1", "ip:127.0.0.1") - System.currentTimeMillis();
         assertTrue(gap > 50_000, "처음 보는 기기의 간격은 60초까지 늘어난다: " + gap);
         assertEquals(429, tryLogin("inst-a1", PASSWORD, null).getResponse().getStatus());
     }
@@ -142,7 +142,7 @@ class StaffLoginDeviceCookieApiTest extends ApiTestBase {
         Cookie device = browserOf("inst-a1");
         for (int i = 0; i < 5; i++) assertEquals(401, tryLogin("inst-a1", "wrong-pass-1", device).getResponse().getStatus());
         assertEquals(429, tryLogin("inst-a1", PASSWORD, device).getResponse().getStatus(), "그 기기의 창은 닫혀 있다");
-        assertEquals(0L, windowGap("inst-a1", ""), "다른 기기(처음 보는 기기)의 칸은 건드리지 않았다");
+        assertEquals(0L, windowGap("inst-a1", "ip:127.0.0.1"), "다른 기기(처음 보는 기기)의 칸은 건드리지 않았다");
         windowsPass("inst-a1");
         assertEquals(200, tryLogin("inst-a1", PASSWORD, device).getResponse().getStatus());
     }

@@ -119,8 +119,8 @@ public class AccountRepository {
     /**
      * 강사·관리자의 로그인 시도를 계정 × 기기 칸에 센다(비밀번호를 검사하기 전, 한 문장). 잠그지 않는다(학생이 틀린 비밀번호로 잠가 둘 수 없게) —
      * 칸의 「다음 시도 허용 시각」 전에 온 시도는 세지 않고 빈 값을 돌려주고, 횟수가 {@code maxFailures} 에 닿은 시도부터 다음 간격이
-     * {@code stepMillis} 에서 두 배씩 {@code capMillis} 까지 늘어난다. {@code deviceId} 가 {@link kr.sandcorp.dungeon.backend.security.DeviceCookies#NEW_DEVICE}
-     * 이면 쿠키 없는 시도가 함께 쓰는 칸이다.
+     * {@code stepMillis} 에서 두 배씩 {@code capMillis} 까지 늘어난다. {@code deviceId} 는 기기 번호이거나
+     * 쿠키 없는 시도의 원격 주소 칸({@code ip:<주소>})이다.
      */
     public java.util.OptionalInt beginStaffLoginAttempt(
             long id, String deviceId, int maxFailures, long nowMillis, long stepMillis, long capMillis) {
@@ -155,6 +155,15 @@ public class AccountRepository {
     /** 강사·관리자가 로그인에 성공했다: 그 기기 칸의 횟수·간격을 지운다(다른 기기 칸은 그대로). */
     public void clearStaffDevice(long id, String deviceId) {
         jdbc.sql("DELETE FROM staff_login_window WHERE user_id = :id AND device_id = :dev").param("id", id).param("dev", deviceId).update();
+    }
+
+    /** 그 기기 번호의 쿠키를 철회한다(처음 보는 기기로 취급된다). 이미 철회된 번호면 아무 일도 없다. */
+    public void revokeDevice(long id, String deviceId) {
+        jdbc.sql("INSERT OR IGNORE INTO staff_device_revoked (user_id, device_id) VALUES (:id, :dev)").param("id", id).param("dev", deviceId).update();
+    }
+
+    public boolean deviceRevoked(long id, String deviceId) {
+        return jdbc.sql("SELECT COUNT(*) FROM staff_device_revoked WHERE user_id = :id AND device_id = :dev").param("id", id).param("dev", deviceId).query(Long.class).single() > 0;
     }
 
     /** 틀린 횟수·잠금·모든 기기 칸의 간격을 지운다(관리자 풀기, 비밀번호 다시 정하기, 학생 로그인 성공). */
