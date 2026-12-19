@@ -90,8 +90,22 @@ export class ResultView {
     this.root.focus({ preventScroll: true });
   }
 
+  /** Tab · Shift+Tab 은 창 안(단추들)에서만 돈다. 창 자체(초점 -1)에서 시작하면 첫/끝 단추로 간다. */
+  private trapTab(e: KeyboardEvent): boolean {
+    const items = Array.from(this.root.querySelectorAll<HTMLElement>("button:not([disabled])"));
+    if (!items.length) {
+      this.root.focus({ preventScroll: true });
+      return true;
+    }
+    const at = items.indexOf(document.activeElement as HTMLElement);
+    const next = at < 0 ? (e.shiftKey ? items.length - 1 : 0) : (at + (e.shiftKey ? items.length - 1 : 1)) % items.length;
+    items[next].focus();
+    return true;
+  }
+
   /** 맞는 동작이 있으면 실행하고 true. */
   handleKey(e: KeyboardEvent): boolean {
+    if (e.key === "Tab" && !e.ctrlKey && !e.altKey && !e.metaKey) return this.trapTab(e);
     // 힌트는 어디서나 Alt+H 로 적혀 있다(여기서는 H 만 눌러도 된다)
     if (isHintNextKey(e)) {
       const hint = this.actions.find((a) => a.keys.includes("h"));

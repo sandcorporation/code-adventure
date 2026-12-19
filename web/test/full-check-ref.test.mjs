@@ -1,4 +1,4 @@
-// full-check 는 디스패치한 브랜치를 시험해야 한다(#118): 모든 checkout 이 같은 ref 식을 받고, 예약 실행은 main 머리를 본다.
+// full-check 는 디스패치한 브랜치(`--ref`)의 머리를 시험한다(#118·#137): 모든 checkout 이 github.sha 를 받고, `ref` 입력은 없다(main 에서 남의 ref 를 돌리면 main 초록·main 캐시로 새므로).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -25,15 +25,27 @@ function checkouts() {
   return found;
 }
 
-test('workflow_dispatch 에 ref 입력이 있다', () => {
-  assert.match(yml, /workflow_dispatch:[\s\S]*?\n\s+ref:\n\s+description:/);
+test('workflow_dispatch 에 ref 입력이 없다', () => {
+  assert.doesNotMatch(yml, /\n\s+ref:\n\s+description:/);
+  assert.doesNotMatch(yml, /inputs\.ref/);
 });
 
-test('모든 checkout 이 돌린 ref 를 받는다', () => {
+test('모든 checkout 이 github.sha 를 받는다', () => {
   const all = checkouts();
   assert.ok(all.length >= 7, `checkout ${all.length}곳`);
   for (const b of all) {
-    assert.match(b, /ref:\s*"?\$\{\{ inputs\.ref \|\| github\.sha \}\}"?/, b);
+    assert.match(b, /ref:\s*"?\$\{\{ github\.sha \}\}"?/, b);
     assert.doesNotMatch(b, /ref:\s*main\b/, b);
   }
+});
+
+test('브랜치 run 은 건너뛰기 판단 없이 전체를 돌고, 마지막 초록은 main run 만 센다', () => {
+  assert.match(yml, /IS_MAIN: \$\{\{ github\.ref == 'refs\/heads\/main' \}\}/);
+  assert.match(yml, /"\$IS_MAIN" != true/);
+  const sh = readFileSync(new URL('../../scripts/ci/last-green.sh', import.meta.url), 'utf8');
+  assert.match(sh, /select\(\.head_branch == \\"main\\"\)/);
+});
+
+test('이미지 캐시는 main 만 저장한다', () => {
+  assert.match(yml, /cache-to: \$\{\{ github\.ref == 'refs\/heads\/main' && 'type=gha,mode=max' \|\| '' \}\}/);
 });

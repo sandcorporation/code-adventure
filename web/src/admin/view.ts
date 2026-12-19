@@ -1,3 +1,4 @@
+import { classroomCountLabel } from "./counts";
 import { api, ApiError, type Account, type Classroom, type Role } from "./api";
 import { parsePaste } from "./paste";
 
@@ -215,7 +216,7 @@ export class AdminView {
               },
             },
             h("span", {}, c.name),
-            h("span", { class: "adm-dim" }, `${this.membership.get(c.id)?.length ?? 0}명`),
+            h("span", { class: "adm-dim" }, classroomCountLabel(this.accounts, this.membership.get(c.id) ?? [])),
           ),
         ),
       ),

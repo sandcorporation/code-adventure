@@ -1,8 +1,10 @@
 name: full-check
 
 # 주기 전체 검사: main 을 30분마다 전체로 돈다(예약 실행의 github.sha 가 main 머리). 마지막으로 초록이었던 커밋과 같으면 건너뛴다.
-# 브랜치로 디스패치하면(`gh workflow run full-check --ref <브랜치>` 또는 입력 ref) 모든 잡이 그 머리 sha 를 체크아웃한다.
-# 「마지막 초록」은 main 의 run 만 센다(last-green.sh) — 브랜치 run 이 초록이어도 main 의 건너뛰기 판단에는 안 든다.
+# 브랜치 시험은 `gh workflow run full-check --ref <브랜치>` 로만 한다 — 모든 잡이 그 브랜치 머리(github.sha)를 체크아웃하고, 이 워크플로 파일도 그 브랜치의 것을 쓴다.
+# 별도 `ref` 입력은 없다: main 에서 남의 ref 를 돌리면 run 기록엔 main 머리가 남아 「main 초록」으로 셈해지고, 그 코드가 main 범위 캐시(release.yml 이 읽는다)를 쓰게 된다.
+# 브랜치 run 은 gate 가 늘 전체를 돌리고(마지막 초록과 비교하지 않는다), 「마지막 초록」은 main 에서 돈 run 만 센다(last-green.sh).
+# 캐시는 GitHub 이 run 의 ref 별로 가른다 — 브랜치 run 이 저장한 캐시는 그 브랜치 범위에만 남고 main·태그(release.yml)는 읽지 못한다. 이미지 캐시(buildx gha)는 main 만 저장한다.
 # 빨개지면 「마지막 초록 이후 커밋」을 잡 요약에 남긴다.
 on:
   schedule:
@@ -13,13 +15,9 @@ on:
         description: "마지막 초록과 같은 커밋이어도 전체를 돈다"
         type: boolean
         default: false
-      ref:
-        description: "시험할 브랜치·태그·sha (비우면 디스패치한 ref 의 머리)"
-        type: string
-        default: ""
 
 concurrency:
-  group: full-check
+  group: full-check-${{ github.ref }}
   cancel-in-progress: false
 
 permissions:
@@ -38,17 +36,18 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ inputs.ref || github.sha }}
+          ref: ${{ github.sha }}
           fetch-depth: 0
       - id: gate
         env:
           GH_TOKEN: ${{ github.token }}
           FORCE: ${{ inputs.force }}
-          REF_NAME: ${{ inputs.ref || github.ref_name }}
+          REF_NAME: ${{ github.ref_name }}
+          IS_MAIN: ${{ github.ref == 'refs/heads/main' }}
         run: |
           last=$(scripts/ci/last-green.sh || true)
           head=$(git rev-parse HEAD)
-          if [[ "$FORCE" == true || "$last" != "$head" ]]; then run=true; else run=false; fi
+          if [[ "$FORCE" == true || "$IS_MAIN" != true || "$last" != "$head" ]]; then run=true; else run=false; fi
           echo "run=$run" >> "$GITHUB_OUTPUT"
           echo "last_green=$last" >> "$GITHUB_OUTPUT"
           {
@@ -63,7 +62,7 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
-        with: { ref: "${{ inputs.ref || github.sha }}" }
+        with: { ref: "${{ github.sha }}" }
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 21, cache: gradle }
       - run: ./gradlew :engine:test --console=plain
@@ -75,7 +74,7 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
-        with: { ref: "${{ inputs.ref || github.sha }}" }
+        with: { ref: "${{ github.sha }}" }
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 21, cache: gradle }
       - run: ./gradlew :backend:build --console=plain
@@ -87,7 +86,7 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
-        with: { ref: "${{ inputs.ref || github.sha }}" }
+        with: { ref: "${{ github.sha }}" }
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm, cache-dependency-path: web/package-lock.json }
       - uses: actions/cache@v4
@@ -124,7 +123,7 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
-        with: { ref: "${{ inputs.ref || github.sha }}" }
+        with: { ref: "${{ github.sha }}" }
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm, cache-dependency-path: assets/package-lock.json }
       - run: npm ci
@@ -139,7 +138,7 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
-        with: { ref: "${{ inputs.ref || github.sha }}" }
+        with: { ref: "${{ github.sha }}" }
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 21, cache: gradle }
       - uses: actions/setup-node@v4
@@ -162,7 +161,7 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
-        with: { ref: "${{ inputs.ref || github.sha }}" }
+        with: { ref: "${{ github.sha }}" }
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 21, cache: gradle }
       - run: ./gradlew :test --console=plain
@@ -185,7 +184,7 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
-        with: { ref: "${{ inputs.ref || github.sha }}" }
+        with: { ref: "${{ github.sha }}" }
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       # 실행기 산출물은 Docker 안에서 받지 않는다(teavm.org 가 러너에 html 을 줄 때가 있다): release.yml 의 이미지 잡과 같이 캐시 → 받기 → 고정 소스 빌드
@@ -211,7 +210,7 @@ jobs:
           load: true
           tags: dungeon-install-e2e:0.0.0-e2e
           cache-from: type=gha
-          cache-to: type=gha,mode=max
+          cache-to: ${{ github.ref == 'refs/heads/main' && 'type=gha,mode=max' || '' }}
       - run: ./gradlew runtimeDeps --console=plain
       - run: npm ci
         working-directory: web
@@ -268,6 +267,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ inputs.ref || github.sha }}
+          ref: ${{ github.sha }}
           fetch-depth: 0
       - run: scripts/ci/commits-since-green.sh "${{ needs.gate.outputs.last_green }}"

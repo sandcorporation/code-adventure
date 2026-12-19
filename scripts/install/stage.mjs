@@ -33,14 +33,16 @@ export async function fetchSource() {
   return buf;
 }
 
-export async function stage(out, version, image) {
+// 묶음 안 문서·설정 조각. 묶음에는 저장소의 docs/ 가 없으므로 저장소 안 문서를 가리키는 말은 묶음 안 이름(INSTALL.md)으로 바꾼다.
+export function stageTexts(out, version, image) {
   mkdirSync(join(out, "source"), { recursive: true });
   const tag = version.replace(/^v/, "");
-  writeFileSync(join(out, "compose.yaml"), read("deploy/compose.yaml").replaceAll("ghcr.io/sandcorporation/dungeon:latest", `${image}:${tag}`));
-  copyFileSync(join(root, "deploy/env.example"), join(out, "env.example"));
+  const inBundle = (t) => t.replaceAll("docs/install.md", "INSTALL.md").replaceAll("docs/progress.md", "https://github.com/sandcorporation/code-adventure/blob/main/docs/progress.md");
+  writeFileSync(join(out, "compose.yaml"), inBundle(read("deploy/compose.yaml").replaceAll("ghcr.io/sandcorporation/dungeon:latest", `${image}:${tag}`)));
+  writeFileSync(join(out, "env.example"), inBundle(read("deploy/env.example")));
   // 백업(실행 중에도 일관된 한 파일)·되살리기 한 줄 명령. 설명은 INSTALL.md.
   for (const script of ["backup.sh", "restore.sh"]) {
-    copyFileSync(join(root, "deploy", script), join(out, script));
+    writeFileSync(join(out, script), inBundle(read(`deploy/${script}`)));
     chmodSync(join(out, script), 0o755);
   }
   copyFileSync(join(root, "docs/install.md"), join(out, "INSTALL.md"));
@@ -48,6 +50,10 @@ export async function stage(out, version, image) {
   const contact = JSON.parse(read("brand.json")).sourceOfferContact;
   if (!contact) throw new Error("brand.json 에 sourceOfferContact 칸이 없다");
   writeFileSync(join(out, "SOURCE-OFFER.md"), read("docs/SOURCE-OFFER.md").replaceAll("{{연락처}}", contact));
+}
+
+export async function stage(out, version, image) {
+  stageTexts(out, version, image);
   writeThirdParty(out);
   const v = runnerVersion();
   writeFileSync(join(out, "source", SOURCE_NAME), await fetchSource());
