@@ -1,5 +1,5 @@
 import { complete, expandSnippet, type Completion } from "./completion.ts";
-import { describeLines, lineKinds, type LineKind } from "./editor-lines.ts";
+import { describeLines, droppedNote, lineKinds, type LineKind } from "./editor-lines.ts";
 import { buildSource, canEdit, computeLayout, restoredSource, shiftRanges, type Range, type Visible } from "./layout";
 
 export interface EditorLevel {
@@ -49,6 +49,9 @@ export class Editor {
   private goal: { col: number; at: number } | null = null;
   private comp: Completion | null = null;
   private index = 0;
+  /** 마지막 실행 뒤 잠긴 줄 때문에 버려진 입력 수 · 그동안 들어간 입력이 하나라도 있었는가(결과 창이 말한다) */
+  private dropped = 0;
+  private applied = false;
 
   constructor(private readonly level: EditorLevel, restored?: string) {
     const start = buildSource(level.startCode);
@@ -191,7 +194,17 @@ export class Editor {
     const caret = nl < 0 ? this.area.value.length : nl;
     this.area.setSelectionRange(caret, caret);
     this.commit(caret);
+    this.dropped = 0;
+    this.applied = false;
     this.say("처음 코드로 돌렸어요");
+  }
+
+  /** 마지막 실행 뒤 버려진 입력이 있으면 그 사실과 고칠 수 있는 줄을 말하는 글(없으면 ""). 부르면 센 값을 비운다. */
+  takeDroppedNote(): string {
+    const note = droppedNote(this.dropped, lineKinds(this.area.value, this.editable), !this.applied);
+    this.dropped = 0;
+    this.applied = false;
+    return note;
   }
 
   /** 학생 파일 전체 글(보이지 않는 틀 포함) */
@@ -227,7 +240,8 @@ export class Editor {
         return;
       }
     }
-    // 잠긴 줄을 고치는 입력은 무시하고, 말없이 사라지지 않게 알린다.
+    // 잠긴 줄을 고치는 입력은 무시하고, 말없이 사라지지 않게 알린다. 실행 결과도 이어서 말하게 센다.
+    this.dropped++;
     this.say(`잠긴 줄은 고칠 수 없어요. ${describeLines(lineKinds(old, this.editable))}`);
     this.area.value = old;
     const b = this.selBefore;
@@ -247,6 +261,7 @@ export class Editor {
   }
 
   private commit(caret: number): void {
+    this.applied = true;
     this.prev = this.area.value;
     this.paintBack();
     this.updatePopup(caret);

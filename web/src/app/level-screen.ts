@@ -16,7 +16,7 @@ import { el, keyHint } from "./dom.ts";
 import { chapterOf, CHAPTERS, levelLabel, levelNumber, levelNumberId, type LevelJson, type StarKind } from "./levels.ts";
 import { playOnce } from "./play.ts";
 import { previewTrace, toLevelData } from "./preview.ts";
-import { failNotes } from "./fail-note.ts";
+import { failNotes, runErrorSentence } from "./fail-note.ts";
 import { missedWorldClues, worldLevel, worldNotes, worldRunOf } from "./world-notes.ts";
 import { apiItems } from "./api-list.ts";
 import { buildResult, goalLines, type ResultModel } from "./result.ts";
@@ -81,6 +81,8 @@ export class LevelScreen implements Screen {
   private pointed: PointedLine | null = null;
   /** 마지막 실행의 실마리 글(실행한 적이 없으면 null) */
   private runNotes: string[] | null = null;
+  /** 이번 실행 전에 잠긴 줄 때문에 버려진 입력이 있었다는 결과 알림 글(없으면 "") */
+  private droppedText = "";
   private aiText: string | null = null;
   private raf = 0;
   /** 편집기를 접은 채인가: 연속 재생 중일 때만 true. */
@@ -349,7 +351,8 @@ export class LevelScreen implements Screen {
       await this.finishRun(out.trace);
     } catch (err) {
       if (this.disposed) return;
-      this.showDiag([{ text: `실행하지 못했어요: ${err instanceof Error ? err.message : String(err)}` }]);
+      const raw = err instanceof Error ? err.message : String(err);
+      this.showDiag([{ text: `실행하지 못했어요: ${runErrorSentence(raw)}`, raw }]);
       this.setStatus("");
       this.backToEditing();
     }
@@ -363,6 +366,7 @@ export class LevelScreen implements Screen {
     const stars: Partial<Record<StarKind, "earned" | "missed" | "pending">> = {};
     for (const k of ["escape", "treasure", "code"] as const) stars[k] = trace.stars[k];
     this.before = this.ctx.progress();
+    this.droppedText = this.editor.takeDroppedNote();
     const shown = this.editor.shownRange();
     this.lastSource = this.editor.source();
     this.pointed = pointLine(trace.turns, this.lastSource, shown.start, shown.end);
@@ -596,7 +600,8 @@ export class LevelScreen implements Screen {
     const chapter = n === null ? null : (chapterOf(n) ?? hiddenChapterOf(n));
     const toMap = () => this.ctx.go({ name: "map", chapter: chapter ?? undefined });
     const actions: ResultAction[] = [{ keys: ["Escape"], kbd: "Esc", label: "단계 지도", run: toMap }];
-    const notes: string[] = [];
+    // 잠긴 줄 때문에 친 글이 버려졌으면 그 사실과 고칠 수 있는 줄(지나가는 알림은 이 결과와 이어지지 않는다)
+    const notes: string[] = this.droppedText ? [this.droppedText] : [];
     // 열림 소식: 이번 실행으로 새로 열린 보스방·완주 배지·숨은 던전
     const news = unlockNews(this.ctx.catalog, this.before, progress);
     for (const b of news.boss) notes.push(`보스방이 열렸어요 · ${levelLabelOf(b)}`);

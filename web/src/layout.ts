@@ -173,7 +173,8 @@ export function restoredSource(start: string, visible: Visible, restored: string
     if (restored.slice(b.shown.start, b.shown.end).trim() === "" && start.slice(a.shown.start, a.shown.end).trim() !== "") return null;
     // 닫는 중괄호 줄의 들여쓰기가 본문 끝에 딸려 들어온 꼴(마지막 줄의 줄바꿈까지 지우고 새로 친 코드: `hero.step(2);    }`)도 같은 틀이다
     const joined = restored.slice(b.shown.end) !== tail;
-    if (joined && !(visible === "run" && restored.endsWith(tail) && restored.slice(b.shown.end) === tail.trimStart())) return null;
+    // run 단계는 닫는 중괄호 줄(`    }`)이 본문 끝에 붙은 꼴, method 단계는 클래스 닫는 중괄호 앞에 마지막 줄이 붙은 꼴(`    }}`)이 같은 일이다(#160)
+    if (joined && !(restored.endsWith(tail) && (visible === "method" || (visible === "run" && restored.slice(b.shown.end) === tail.trimStart())))) return null;
     if (withoutImports(savedHead) !== withoutImports(head)) return null;
     // 붙은 꼴은 틀 앞에 줄바꿈 하나를 넣어 편집기가 본문 끝 공백 없이 보여 준다(공백만 달라진다)
     if (joined) return head + restored.slice(b.shown.start, restored.length - tail.length).replace(/[ \t]+$/, "") + "\n" + tail;

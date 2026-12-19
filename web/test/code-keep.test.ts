@@ -47,3 +47,23 @@ test("잠긴 앞뒤가 다르면(단계가 고쳐진 뒤) 열지 않는다", () 
   const { level, start } = setup("level-002");
   assert.equal(restoredSource(start, level.visible, start.replace("public class Solution", "public class Other")), null);
 });
+
+// 리뷰 7바퀴(#160): method 단계(level-101 부터)에서도 끝 줄바꿈 없이 새로 친 코드가 다시 열 때 남는다.
+test("method 단계(2-1 걷기 도우미): 끝 줄바꿈 없이 새로 친 코드도 그대로 남고 닫는 중괄호는 아래 새 줄로 보인다", () => {
+  const { level, start, ran } = setup("level-101");
+  const lay = computeLayout(start, level.visible);
+  const shown = start.slice(lay.shown.start, lay.shown.end);
+  const head = shown.slice(0, shown.indexOf("public void run() {\n") + "public void run() {\n".length);
+  // run 머리까지는 잠겨 있고, 그 아래를 지우고 새로 쳐서 닫는 중괄호까지 쓴 뒤 줄바꿈 없이 실행
+  const typed = head + "        walk(20);\n        hero.turn(Direction.RIGHT);\n    }";
+  assert.equal(restoredSource(start, level.visible, ran(typed)), ran(typed + "\n"));
+});
+
+test("method 단계: 줄바꿈 없이 새로 쳤어도 바뀐 틀(클래스 머리)이면 되살리지 않는다", () => {
+  const { level, start, ran } = setup("level-101");
+  const lay = computeLayout(start, level.visible);
+  const shown = start.slice(lay.shown.start, lay.shown.end);
+  const run = shown.indexOf("public void run() {\n") + "public void run() {\n".length;
+  const typed = shown.slice(0, run) + "        walk(1);\n    }";
+  assert.equal(restoredSource(start, level.visible, ran(typed).replace("public class Solution", "public class Other")), null);
+});

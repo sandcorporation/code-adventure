@@ -386,38 +386,85 @@ export function exceptionSentence(message: string | null): string {
 /** 소스 줄에서 `//` 뒤를 뺀 글(주석 줄이 걸리지 않게). */
 const codeOf = (line: string): string => line.replace(/\/\/.*$/, "");
 
-/** 예외 종류별로 그 예외를 낼 만한 줄(전체 소스 줄 번호)을 소스 글에서 찾는다. 예외가 난 줄을 엔진이 적지 않아 글에서 짐작한다. */
-function suspectLines(name: string, source: string | undefined): number[] {
-  const pattern =
-    name === "NullPointerException" ? /\.get\((?:[^()]|\([^()]*\))*\)\s*\./
-    : name === "ArrayIndexOutOfBoundsException" ? /[A-Za-z_]\w*\s*\[\s*[^\]\s][^\]]*\]/
-    : name === "IndexOutOfBoundsException" || name === "StringIndexOutOfBoundsException" ? /\.(get|charAt|substring|remove)\(/
-    : name === "ArithmeticException" ? /[^/*\s]\s*[\/%]\s*[^/*\s]/
-    : null;
-  if (!pattern || !source) return [];
-  const out: number[] = [];
-  source.split("\n").forEach((raw, i) => {
+/** 값을 안 넣어 null 인 이름: `Type name;`(초기값 없는 참조형 선언)이나 `name = null` 로 둔 것. 이름 → 선언 줄(1부터). */
+function nullNames(lines: string[]): Map<string, number> {
+  const out = new Map<string, number>();
+  lines.forEach((raw, i) => {
     const code = codeOf(raw);
-    if (/^\s*(\*|\/\*)/.test(code) || /\bnew\s+\w+(\[|<)/.test(code) && name === "ArrayIndexOutOfBoundsException") return;
-    if (pattern.test(code)) out.push(i + 1);
+    const bare = /^\s*(?:(?:private|public|protected|static|final|volatile)\s+)*(?:[A-Z][\w.]*(?:<[^;=]*>)?(?:\[\])*|(?:int|long|double|float|short|byte|char|boolean)(?:\[\])+)\s+([A-Za-z_]\w*)\s*;/.exec(code);
+    if (bare) out.set(bare[1], i + 1);
+    for (const m of code.matchAll(/\b([A-Za-z_]\w*)\s*=\s*null\b/g)) out.set(m[1], i + 1);
   });
   return out;
 }
 
-/** 런타임 예외로 끝난 실행의 실마리: 한국어 문장 · 예외를 낼 만한 줄 · 그 앞에 마지막으로 실행한 줄. */
+/** 예외 종류별로 그 예외를 낼 만한 줄(전체 소스 줄 번호)을 소스 글에서 찾는다. 예외가 난 줄을 엔진이 적지 않아 글에서 짐작한다. */
+function suspectLines(name: string, source: string | undefined): number[] {
+  if (!source) return [];
+  const lines = source.split("\n");
+  const NUMBER = /\b(?:Integer|Long|Double|Float|Short|Byte)\.(?:parse\w+|valueOf)\s*\(/;
+  const pattern =
+    name === "NullPointerException" ? /\.get\((?:[^()]|\([^()]*\))*\)\s*\./
+    : name === "ArrayIndexOutOfBoundsException" ? /[A-Za-z_]\w*\s*\[\s*[^\]\s][^\]]*\]/
+    : name === "IndexOutOfBoundsException" || name === "StringIndexOutOfBoundsException" ? /\.(get|charAt|substring|remove|set|add)\(/
+    : name === "ArithmeticException" ? /[^/*\s]\s*[\/%]\s*[^/*\s]/
+    : name === "NumberFormatException" ? NUMBER
+    : name === "ClassCastException" ? /\(\s*[A-Z]\w*(?:<[^()]*>)?(?:\[\])*\s*\)\s*[\w(]/
+    : name === "NegativeArraySizeException" ? /\bnew\s+\w+(?:<[^>]*>)?\s*\[\s*[^\]\s][^\]]*\]/
+    : name === "NoSuchElementException" ? /\.(next|getFirst|getLast|firstElement|lastElement|element|pop|remove|orElseThrow|get)\(\s*\)/
+    : name === "ConcurrentModificationException" || name === "UnsupportedOperationException" ? /\.(add|remove|set|put|clear|sort)\(/
+    : null;
+  const nulls = name === "NullPointerException" ? nullNames(lines) : new Map<string, number>();
+  const nullUse = nulls.size ? new RegExp(`(?<![\\w.])(?:this\\.)?(?:\\w+\\.)?(?:${[...nulls.keys()].join("|")})\\s*(?:\\.|\\[)`) : null;
+  if (!pattern && !nullUse) return [];
+  const out: number[] = [];
+  lines.forEach((raw, i) => {
+    const code = codeOf(raw);
+    if (/^\s*(\*|\/\*)/.test(code)) return;
+    if (/\bnew\s+\w+(\[|<)/.test(code) && name === "ArrayIndexOutOfBoundsException") return;
+    if ((pattern && pattern.test(code)) || (nullUse && nullUse.test(code))) out.push(i + 1);
+  });
+  return out;
+}
+
+/** 예외 종류별로 보라고 하는 말(뒤에 붙는다). */
+const SPOT_HINT: Record<string, string> = {
+  NullPointerException: " · 값을 넣기 전에 쓰고 있지 않은지(null 인지) 보세요",
+  ArithmeticException: " · 나누는 값이 0 이 될 수 있는지 보세요",
+  NumberFormatException: " · 숫자로 바꾸려는 글이 숫자 모양인지 보세요",
+  ClassCastException: " · 바꾸려는 종류가 맞는지 보세요",
+  NegativeArraySizeException: " · 배열 크기가 0 보다 작아지지 않는지 보세요",
+  NoSuchElementException: " · 꺼내기 전에 값이 있는지 보세요",
+  ConcurrentModificationException: " · 목록을 도는 동안 그 목록을 고치고 있지 않은지 보세요",
+  UnsupportedOperationException: " · 고칠 수 없는 목록을 고치고 있지 않은지 보세요",
+};
+
+/** 런타임 예외로 끝난 실행의 실마리: 한국어 문장 · 예외를 낼 만한 줄 · 그 앞에 마지막으로 실행한 줄(없으면 첫 명령 줄). */
 function exceptionNotes(end: FailSource, where: (full: number) => string, source: string | undefined): string[] {
   const name = /^([A-Za-z0-9_.$]+)/.exec((end.message ?? "").trim())?.[1] ?? "";
   const kind = name.slice(name.lastIndexOf(".") + 1);
   const out = [exceptionSentence(end.message)];
   const spots = suspectLines(kind, source).map(where).filter(Boolean);
-  if (spots.length) {
-    const hint = kind === "NullPointerException" ? " · 꺼내려는 이름을 앞에서 넣어 두었는지 보세요" : kind === "ArithmeticException" ? " · 나누는 값이 0 이 될 수 있는지 보세요" : " · 칸 번호가 크기 안인지 보세요";
-    out.push(`예외가 난 곳은 ${spots.slice(0, 3).join(", ")} 근처예요${hint}`);
-  }
+  if (spots.length) out.push(`예외가 난 곳은 ${spots.slice(0, 3).join(", ")} 근처예요${SPOT_HINT[kind] ?? " · 칸 번호가 크기 안인지 보세요"}`);
   const last = end.turnList.length ? where(end.turnList[end.turnList.length - 1].line) : "";
-  if (!end.turnList.length) out.push("모험가가 움직이기 전, 첫 명령을 부르기 전에 났어요");
-  else if (last) out.push(`마지막으로 실행한 줄은 ${last}이에요 · 예외는 그 뒤에서 났어요`);
+  if (!end.turnList.length) {
+    // 첫 명령 전: 보이는 코드의 첫 명령 줄을 말한다(그 줄이 실행되기 전에 난 것이다)
+    const first = source ? codeLines(source).findIndex((l, i) => HERO_ACTION.test(l) && where(i + 1) !== "") : -1;
+    out.push(first >= 0 ? `모험가가 움직이기 전, 첫 명령(${where(first + 1)})을 부르기 전에 났어요 · 그 앞 줄들을 보세요` : "모험가가 움직이기 전, 첫 명령을 부르기 전에 났어요");
+  } else if (last) out.push(`마지막으로 실행한 줄은 ${last}이에요 · 예외는 그 뒤에서 났어요`);
   return out;
+}
+
+/** 실행기가 끝내 못 돌아 던진 오류(wasm 트랩·JS 오류)를 학생 말 한 문장으로. 영어 원문은 화면 글에 남기지 않는다. */
+export function runErrorSentence(raw: string): string {
+  const msg = raw.trim();
+  if (/divide by zero/i.test(msg)) return "0 으로 나눠서 코드가 멈췄어요 · 나누는 값이 0 이 될 수 있는지 보세요";
+  if (/call stack|stack overflow/i.test(msg)) return "메서드가 끝없이 자기 자신을 불러서 코드가 멈췄어요 · 끝내는 조건이 있는지 보세요";
+  if (/out of bounds|index out of range/i.test(msg)) return "배열·목록에 없는 칸을 읽거나 써서 코드가 멈췄어요 · 칸 번호가 크기 안인지 보세요";
+  if (/out of memory|allocation|memory/i.test(msg)) return "메모리를 너무 많이 써서 코드가 멈췄어요";
+  if (/null|undefined/i.test(msg)) return "비어 있는 값(null)을 써서 코드가 멈췄어요 · 값을 넣기 전에 쓰고 있지 않은지 보세요";
+  if (hasHangul.test(msg)) return `코드를 실행하다 멈췄어요 · ${msg}`;
+  return "코드를 실행하다 멈췄어요 · 코드를 고치고 다시 실행해 보세요";
 }
 
 /** `toLine`: 전체 소스 줄 → 편집기 줄(보이는 범위 밖이면 0 이하). `source`: 학생 파일 전체 글(코드 모양을 기록과 맞대어 본다). */
