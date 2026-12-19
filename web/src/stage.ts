@@ -108,7 +108,7 @@ export class Stage {
     // 바닥 합친 메시는 색마다 하나지만 삼각형 예산은 전체로 FLOOR_TRIANGLES 의 두 배다(색이 둘이던 때와 같다).
     const floorBudget = Math.floor((2 * FLOOR_TRIANGLES) / tokens.length);
     for (const token of tokens) {
-      const batch = batchTiles(this.template(this.region.models.floor, "floor", token), floorCells[token], { cull: { down: true, side: true }, triangleBudget: floorBudget });
+      const batch = batchTiles(this.template(token === "base" ? (this.region.models.base ?? this.region.models.floor) : this.region.models.floor, "floor", token), floorCells[token], { cull: { down: true, side: true }, triangleBudget: floorBudget });
       this.tracked[trackedAs[token]] = batch.model;
       this.scene.add(batch.model.object);
     }

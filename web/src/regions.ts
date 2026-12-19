@@ -11,7 +11,7 @@ import type { Palette } from "./theme";
 export interface Region {
   id: string;
   name: string;
-  models: { floor: AssetId; wall: AssetId };
+  models: { floor: AssetId; wall: AssetId; /** 벽 칸 밑 바닥. 없으면 길 바닥 모형과 같다. */ base?: AssetId };
   /** 벽 칸 위에 놓는 소품 ID 들(걸을 수 있는 칸에는 두지 않는다). 비면 소품이 없다. */
   props: AssetId[];
   /** 테마 값을 덮어쓰는 3D 색(scene-bg·floor·floor2·wall·acc 처럼 3D 가 읽는 토큰). 비면 테마의 것을 쓴다. */
@@ -40,7 +40,7 @@ export const regions: Record<string, Region> = Object.fromEntries(
 /** 장소 표가 부르는 모형 ID 전부(고정 모형 포함): 화면에 나오기 전에 받아 둔다. */
 export function regionAssetIds(): AssetId[] {
   const ids = new Set<AssetId>(FIXED_ASSET_IDS);
-  for (const r of Object.values(regions)) for (const id of [r.models.floor, r.models.wall, ...r.props]) ids.add(id);
+  for (const r of Object.values(regions)) for (const id of [...Object.values(r.models), ...r.props]) ids.add(id);
   return [...ids];
 }
 

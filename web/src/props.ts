@@ -22,8 +22,8 @@ export interface PropSpec {
 export const PROP_TRIANGLE_BUDGET = 3200;
 /** 소품이 서는 높이: 벽(반 높이) 위에 선다. */
 export const PROP_BASE = WALL_HEIGHT;
-const MIN_PROPS = 6;
-const MAX_PROPS = 14;
+const MIN_PROPS = 9;
+const MAX_PROPS = 18;
 
 const isOpen = (map: readonly string[], x: number, y: number): boolean => {
   const ch = map[y]?.[x];
@@ -64,15 +64,15 @@ export function propCells(map: readonly string[]): { near: [number, number][]; f
 }
 
 /**
- * 소품이 가리는 북쪽 칸 수. 카메라는 남쪽 위에서 약 46° 로 내려다보므로, 벽 위(PROP_BASE)에 선 소품은 꼭대기가
- * 1.04 칸 높이를 넘으면 바로 북쪽 칸을, 2.08 을 넘으면 두 칸 북쪽까지 가린다.
+ * 소품이 화면에서 덮는 북쪽 칸 수. 카메라는 남쪽 위에서 약 46° 로 내려다보므로 높이 h 는 화면에서 북쪽으로 0.96·h 칸 밀려 보인다.
+ * 소품은 벽 위(PROP_BASE)에 서서 이미 0.48 칸 밀려 있고 발 모양이 반 칸쯤 있으니, 아무리 낮아도 바로 북쪽 칸에 걸친다.
+ * 그래서 북쪽 한 칸은 늘 벽이어야 하고, 꼭대기가 높을수록 더 북쪽 칸까지 간다.
  */
 export function reach(height: number): number {
-  const top = PROP_BASE + height;
-  return top <= 1.04 ? 0 : top <= 2.08 ? 1 : 2;
+  return Math.max(1, Math.ceil((PROP_BASE + height) * 0.96 - 0.25 - 1e-9));
 }
 
-/** 소품이 가릴 북쪽 칸이 모두 벽이면 놓을 수 있다(길 위의 물건을 가리지 않는다). */
+/** 소품이 덮을 북쪽 칸이 모두 벽이면 놓을 수 있다(길 위의 물건을 가리지 않는다). */
 export function mayStand(map: readonly string[], x: number, y: number, height: number): boolean {
   for (let k = 1; k <= reach(height); k++) if (isOpen(map, x, y - k)) return false;
   return true;
@@ -80,13 +80,14 @@ export function mayStand(map: readonly string[], x: number, y: number, height: n
 
 /**
  * 한 단계의 소품 배치. 칸은 벽 칸만이고(걸을 수 있는 칸·출구·상자·문·함정 칸은 모두 `#` 이 아니라 걸러진다),
- * 같은 단계는 늘 같은 배치다. 개수는 길 칸 수에 따라 6–14, 이웃한 칸에는 되도록 겹쳐 놓지 않는다.
+ * 같은 단계는 늘 같은 배치다. 개수는 길 칸 수에 따라 9–16, 이웃한 칸에는 되도록 겹쳐 놓지 않는다.
  */
 export function placeProps(map: readonly string[], levelId: string, props: readonly PropSpec[]): PropPlacement[] {
   if (props.length === 0) return [];
   const rand = rng(seedOf(levelId));
   const walkable = map.reduce((n, row) => n + [...row].filter((c) => c !== "#").length, 0);
-  const want = Math.max(MIN_PROPS, Math.min(MAX_PROPS, Math.round(walkable / 1.5)));
+  const walls = map.reduce((n, row) => n + [...row].filter((c) => c === "#").length, 0);
+  const want = Math.max(MIN_PROPS, Math.min(MAX_PROPS, Math.round(Math.max(walkable / 1.2, walls / 12))));
   const { near, far } = propCells(map);
   const shuffle = <T,>(a: T[]): T[] => {
     for (let i = a.length - 1; i > 0; i--) {
@@ -95,7 +96,14 @@ export function placeProps(map: readonly string[], levelId: string, props: reado
     }
     return a;
   };
-  const order = [...shuffle(near), ...shuffle(far)];
+  // 길 가까운 벽 칸과 먼 벽 칸을 번갈아 써서 소품이 길 옆에만 몰리지 않게 한다.
+  const nearOrder = shuffle(near);
+  const farOrder = shuffle(far);
+  const order: [number, number][] = [];
+  for (let i = 0; i < Math.max(nearOrder.length, farOrder.length); i++) {
+    if (i < nearOrder.length) order.push(nearOrder[i]);
+    if (i < farOrder.length) order.push(farOrder[i]);
+  }
   const out: PropPlacement[] = [];
   let spent = 0;
   const taken = (x: number, y: number, gap: number) => out.some((p) => Math.max(Math.abs(p.x - x), Math.abs(p.y - y)) < gap);

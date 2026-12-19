@@ -177,11 +177,23 @@
       "file": "models/ruined-wall.glb",
       "kind": "tile",
       "size": [
+        0.25,
         1,
-        2,
         1
       ],
-      "triangles": 44,
+      "triangles": 784,
+      "actions": [],
+      "generator": "kaykit"
+    },
+    "ruined-base": {
+      "file": "models/ruined-base.glb",
+      "kind": "tile",
+      "size": [
+        1,
+        0.038,
+        1
+      ],
+      "triangles": 188,
       "actions": [],
       "generator": "kaykit"
     },

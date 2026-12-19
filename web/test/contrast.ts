@@ -215,11 +215,11 @@ export interface Measure {
   pathOverWall: number;
 }
 
-export interface ModelColors { floor: Texture; wall: Texture; chest: Texture; exit: Texture; hero: Texture }
+export interface ModelColors { floor: Texture; base: Texture; wall: Texture; chest: Texture; exit: Texture; hero: Texture }
 
 /** 장소가 쓰는 바닥·벽 모형과 고정 모형(상자·출구·주인공)의 질감 색. */
-export function loadModelColors(region: { models: { floor: string; wall: string } }): ModelColors {
-  return { floor: textureOf(region.models.floor), wall: textureOf(region.models.wall), chest: textureOf("chest"), exit: textureOf("exit-stairs"), hero: textureOf("hero") };
+export function loadModelColors(region: { models: { floor: string; wall: string; base?: string } }): ModelColors {
+  return { floor: textureOf(region.models.floor), base: textureOf(region.models.base ?? region.models.floor), wall: textureOf(region.models.wall), chest: textureOf("chest"), exit: textureOf("exit-stairs"), hero: textureOf("hero") };
 }
 
 /**
@@ -244,7 +244,7 @@ export function measure(
   const out: Measure = { heroFloor: Infinity, exitFloor: Infinity, chestDeltaE: Infinity, pathOverWall: Infinity };
   for (const token of ["floor", "floor2"]) {
     const floor = show(tex.floor, p[token]);
-    const wallCell = mix(show(tex.floor, p.base ?? p[token]), wall, wallOpacity);
+    const wallCell = mix(show(tex.base, p.base ?? p[token]), wall, wallOpacity);
     out.heroFloor = Math.min(out.heroFloor, ratio(hero, floor));
     out.exitFloor = Math.min(out.exitFloor, ratio(exit, floor));
     out.chestDeltaE = Math.min(out.chestDeltaE, deltaE(chest, floor));

@@ -161,7 +161,12 @@ assets:
     kind: tile
     description: 1층 벽. 쌓다 만 돌덩이(무너진 담)
     size: { fit: footprint, value: 1.0 }
-    generator: { type: kaykit, pack: kaykit-dungeon, file: Assets/gltf/column.gltf }
+    generator: { type: kaykit, pack: kaykit-dungeon, file: Assets/gltf/wall_broken.gltf }
+  - id: ruined-base
+    kind: tile
+    description: 1층 벽 칸 밑 바닥. 무늬 없는 큰 돌판
+    size: { fit: footprint, value: 1.0 }
+    generator: { type: kaykit, pack: kaykit-dungeon, file: Assets/gltf/floor_tile_large.gltf }
   - id: ruined-rubble
     kind: prop
     description: 1층 돌무더기

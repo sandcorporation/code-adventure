@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 import { mayStand, PROP_TRIANGLE_BUDGET, placeProps, reach, type PropSpec } from "../src/props.ts";
+import { regionOf } from "../src/regions.ts";
 
 const ROOT = new URL("../../", import.meta.url);
 const SRC = new URL("../src/", import.meta.url);
@@ -61,4 +62,22 @@ test("소품 삼각형은 단계마다 예산 안이고, 같은 단계는 늘 �
 
 test("소품 목록이 비면 아무것도 놓지 않는다", () => {
   assert.deepEqual(placeProps(["#####", "#...#", "#####"], "x", []), []);
+});
+
+const manifest = JSON.parse(readFileSync(new URL("web/public/assets/manifest.json", ROOT), "utf8")) as { assets: Record<string, { size: number[]; triangles: number }> };
+
+test("실제 장소 소품(manifest 의 높이·삼각형)으로도 모든 단계에서 걸을 수 있는 칸에 소품이 없고 길을 덮지 않는다", () => {
+  let total = 0;
+  for (const { id, map } of levels) {
+    const region = regionOf(id);
+    const specs: PropSpec[] = region.props.map((p) => ({ id: p, height: manifest.assets[p].size[1], triangles: manifest.assets[p].triangles }));
+    const placed = placeProps(map, id, specs);
+    total += placed.length;
+    for (const p of placed) {
+      const h = specs.find((s) => s.id === p.id)!.height;
+      for (let k = 0; k <= reach(h); k++) assert.equal(map[p.y - k]?.[p.x] ?? "#", "#", `${id}: ${p.id} (${p.x}, ${p.y}) 가 (${p.x}, ${p.y - k}) 길 칸을 덮는다`);
+    }
+    if (region.props.length > 0) assert.ok(placed.length >= 3, `${id}: 소품 ${placed.length}개`);
+  }
+  assert.ok(total > 0);
 });

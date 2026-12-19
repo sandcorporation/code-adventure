@@ -7,7 +7,8 @@
 | 층 | 장소 | 칸 | ID | 지금 모형(팩) | 교체 후보 |
 |---|---|---|---|---|---|
 | 1 | 무너진 입구 | 바닥 | `ruined-floor` | `floor_tile_small_broken_A` (Dungeon) | `floor_tile_large` (Dungeon) · 유료판·생성 모형 |
-| 1 | 무너진 입구 | 벽 | `ruined-wall` | `column` (Dungeon) | `wall_broken`(784삼각형), `wall_cracked`(2,010삼각형) — 삼각형이 많아 합친 뒤 예산을 넘기지 않는 변형만 |
+| 1 | 무너진 입구 | 벽 | `ruined-wall` | `wall_broken` (Dungeon, 784삼각형) | `wall_cracked`(2,010삼각형) — 삼각형이 많아 합친 뒤 예산을 넘기지 않는 변형만, `column` |
+| 1 | 무너진 입구 | 벽 밑 바닥 | `ruined-base` | `floor_tile_large` (Dungeon) | 유료판·생성 모형 |
 | 1 | 무너진 입구 | 소품 | `ruined-rubble` `ruined-barrel` `ruined-box` | `rubble_half` `barrel_small` `box_large` (Dungeon) | `rubble_large`(788삼각형) |
 | 1 | 무너진 입구 | 소품 | `pillar` `torch` | 기존 고정 모형(Dungeon) | `pillar_decorated` (Dungeon) |
 | 2 | 메아리 동굴 | 바닥 | `cave-floor` | `floor_dirt_large_rocky` (Dungeon) | 유료판·생성 모형 |

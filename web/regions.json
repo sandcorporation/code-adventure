@@ -44,7 +44,8 @@
       "name": "무너진 입구",
       "models": {
         "floor": "ruined-floor",
-        "wall": "ruined-wall"
+        "wall": "ruined-wall",
+        "base": "ruined-base"
       },
       "props": [
         "ruined-rubble",
