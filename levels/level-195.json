@@ -187,7 +187,6 @@
     "hero.cast"
   ],
   "newApi": [
-    "Map",
     "HashMap",
     "Map.put",
     "Map.get",

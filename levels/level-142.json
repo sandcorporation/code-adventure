@@ -167,7 +167,7 @@
       ]
     }
   },
-  "startCode": "void face(Compass c) {\n    while (hero.getFacing() != c) {\n        hero.turnRight();\n    }\n}\n\nvoid goX(int x) {\n    if (x > hero.getX()) {\n        face(Compass.EAST);\n        hero.step(x - hero.getX());\n    }\n    if (x < hero.getX()) {\n        face(Compass.WEST);\n        hero.step(hero.getX() - x);\n    }\n}\n\nvoid goY(int y) {\n    if (y > hero.getY()) {\n        face(Compass.SOUTH);\n        hero.step(y - hero.getY());\n    }\n    if (y < hero.getY()) {\n        face(Compass.NORTH);\n        hero.step(hero.getY() - y);\n    }\n}\n\npublic void run() {\n    int[] xs = {2, 6, 10, 6};\n    int[] ys = {6, 3, 3, 6};\n    // 순서대로 열쇠 칸에 다녀오세요\n}\n",
+  "startCode": "void face(Compass c) {\n    while (hero.getFacing() != c) {\n        hero.turnRight();\n    }\n}\n\nvoid goX(int x) {\n    if (x > hero.getX()) {\n        face(Compass.EAST);\n        hero.step(x - hero.getX());\n    }\n    if (x < hero.getX()) {\n        face(Compass.WEST);\n        hero.step(hero.getX() - x);\n    }\n}\n\nvoid goY(int y) {\n    if (y > hero.getY()) {\n        face(Compass.SOUTH);\n        hero.step(y - hero.getY());\n    }\n    if (y < hero.getY()) {\n        face(Compass.NORTH);\n        hero.step(hero.getY() - y);\n    }\n}\n\npublic void run() {\n    int[] xs = {2, 6, 10, 6};\n    int[] ys = {6, 3, 3, 6};\n    int[] order = hero.getKeyOrder();\n    // order 에 적힌 번호 순서대로 열쇠 칸에 다녀오세요\n}\n",
   "visible": "method",
   "api": [
     "hero.step",

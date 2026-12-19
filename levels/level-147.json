@@ -124,7 +124,8 @@
     "hero.getShout",
     "hero.ask",
     "hero.answer",
-    "hero.getKeyOrder"
+    "hero.getKeyOrder",
+    "foreach"
   ],
   "hints": {
     "line": "walk() 는 막힐 때까지 걷는다. 돌 방향을 배열에서 차례로 꺼내 walk() 뒤에 돈다. 8줄 안으로.",

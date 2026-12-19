@@ -325,7 +325,8 @@
     "hero.getKeyOrder",
     "hero.getSpell",
     "hero.getSpellBook",
-    "hero.cast"
+    "hero.cast",
+    "Map"
   ],
   "newApi": [
     "Enemy.getId",

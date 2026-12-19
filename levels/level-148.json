@@ -220,8 +220,7 @@
     "Enemy.getX",
     "Enemy.getY",
     "Enemy.getDistance",
-    "hero.scan",
-    "foreach"
+    "hero.scan"
   ],
   "hints": {
     "line": "hero.scan() 은 보이는 경비병 목록이다. 하나씩 꺼내(for-each) e.getY() / 4 번 줄에 표시한다. 표시 안 된 첫 줄로 간다.",

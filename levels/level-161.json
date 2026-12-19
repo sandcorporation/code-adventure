@@ -112,7 +112,11 @@
     "hero.getShout",
     "hero.ask",
     "hero.answer",
-    "hero.getKeyOrder"
+    "hero.getKeyOrder",
+    "switch",
+    "List.size",
+    "List.get",
+    "List.add"
   ],
   "newApi": [
     "onBlocked"

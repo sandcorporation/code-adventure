@@ -179,7 +179,8 @@
     "hero.getKeyOrder",
     "hero.getSpell",
     "hero.getSpellBook",
-    "hero.cast"
+    "hero.cast",
+    "Map"
   ],
   "naiveExpect": {
     "earns": [
