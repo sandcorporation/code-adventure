@@ -77,7 +77,7 @@ test("잠긴 계정이 목록에 잠김으로 보이고, 키보드로 풀면 로
   await page.getByRole("tab", { name: "학생" }).click();
   const row = page.getByRole("table", { name: "학생 목록" }).getByRole("row", { name: /gu-reum/ });
   await expect(row).toContainText("잠김");
-  await row.getByRole("button", { name: "잠금 풀기" }).focus();
+  await row.getByRole("button", { name: "이 계정 제한 풀기" }).focus();
   await page.keyboard.press("Enter");
   await expect(row).toContainText("사용 중");
   await login(op, "gu-reum", "password4");

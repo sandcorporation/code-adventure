@@ -35,7 +35,7 @@
 | `POST /api/accounts` `{username, password, displayName, role, classroomIds?}` | 관리자 | 계정 만들기(아이디 중복 409, 비밀번호 8자 미만 400) |
 | `PATCH /api/accounts/{id}` `{displayName?, active?}` | 관리자 | 이름 바꾸기·계정 끄기(자기 자신은 못 끈다) |
 | `PUT /api/accounts/{id}/password` `{password}` | 관리자 | 비밀번호 다시 정하기(잠금도 풀린다) |
-| `POST /api/accounts/{id}/unlock` | 관리자 | 로그인 시도 제한으로 잠긴 계정 풀기(204) |
+| `POST /api/accounts/{id}/unlock` | 관리자 | 로그인 시도 제한(학생 잠금·강사·관리자의 기기별 간격 전부) 풀기(204) |
 
 오류는 `{"message": "…"}` 로 온다.
 
@@ -46,16 +46,27 @@
 | 계정 | 한도를 넘으면 |
 |---|---|
 | 학생 | `lock-duration`(10분) 동안 로그인 막음(429). 옳은 비밀번호도 거절한다. 관리자가 `/admin` 에서 풀거나 비밀번호를 다시 정하면 풀린다 |
-| 강사·학원 관리자 | **막지 않는다**(학생이 틀린 비밀번호로 이 계정을 잠가 둘 수 없게). 계정마다 「다음 시도 허용 시각」을 두어, 한도에 닿은 시도부터 다음 시도까지의 간격이 `staff-delay-step`(250ms) 에서 두 배씩 `staff-delay-max`(2s) 까지 늘어난다. 그 시각 전에 온 시도는 비밀번호를 검사하지 않고 429(`Retry-After` 포함)로 거절한다 — 동시에 몇 건을 보내도 같은 간격 안에서는 한 건만 검사받는다. 거절된 시도는 횟수도 간격도 밀지 않는다. 로그인에 성공하거나 관리자가 비밀번호를 다시 정하면 지워진다 |
+| 강사·학원 관리자 | **막지 않는다**(학생이 틀린 비밀번호로 이 계정을 잠가 둘 수 없게). 「다음 시도 허용 시각」을 **계정 × 기기**마다 둔다 — 한도에 닿은 시도부터 다음 시도까지의 간격이 `staff-delay-step`(250ms) 에서 두 배씩 늘어난다(쿠키가 맞는 기기는 `staff-delay-max`(2s) 까지, 처음 보는 기기는 `staff-new-device-delay-max`(60s) 까지). 그 시각 전에 온 시도는 비밀번호를 검사하지 않고 429(`Retry-After` 포함)로 거절한다 — 동시에 몇 건을 보내도 같은 간격 안에서는 한 건만 검사받는다. 거절된 시도는 횟수도 간격도 밀지 않는다. 로그인에 성공하면 그 기기 칸이 지워지고, 관리자가 비밀번호를 다시 정하거나 「이 계정 제한 풀기」를 누르면 그 계정의 모든 칸이 지워진다 |
+
+### 기기 쿠키(강사·관리자)
+
+학생 PC 의 스크립트가 강사 아이디를 50ms 마다 두드려도 강사가 수업 내내 429 를 받지 않게(OWASP device cookie), 그 계정으로 로그인에 성공한 브라우저는 서명 쿠키 `device` 를 받는다.
+
+- 제한 창을 쿠키가 맞는 기기마다 따로 센다. 쿠키가 없거나 맞지 않는 시도(서명이 깨짐·지어냄·다른 계정의 쿠키)는 「처음 보는 기기」 칸 하나를 함께 쓴다 — 누구나 두드릴 수 있는 그 칸만 막히고 간격은 60초가 상한이다.
+- 쿠키 값은 `<기기 번호>.<HMAC-SHA256 서명>` 이고 `HttpOnly`·`SameSite=Strict`, 경로는 `/api/auth/login`, TLS 프록시 뒤(`DUNGEON_TLS_PROXY=true`)에서는 `Secure` 도 붙는다. 학생에게는 주지 않는다.
+- 서명은 키·계정 번호·기기 번호·비밀번호 해시를 묶는다. 계정 비밀번호를 바꾸면 그 계정의 기기 쿠키가 모두 무효가 된다(새로 로그인하면 다시 받는다).
+- 서명 키는 서버가 처음 뜰 때 데이터 볼륨의 `device-cookie.key`(권한 600)로 만든다. 저장소·이미지에는 없고 설치본마다 다르다. 이 파일이 없어지면(새 볼륨에 되살린 경우 등) 새로 만들고, 옛 쿠키는 처음 보는 기기로 취급될 뿐 아무것도 막히지 않는다. DB 백업에는 들어 있지 않다.
+- 관리자 화면(`/admin`)의 계정 줄에 제한이 걸려 있으면 「제한 중」(학생은 「잠김」)과 「이 계정 제한 풀기」가 보인다(`POST /api/accounts/{id}/unlock`).
 
 관리자 비밀번호를 잃었거나 잠금이 남아 있으면 서버에서 푼다: `docs/install.md` 「관리자 비밀번호를 서버에서 다시 정하기」.
 
-## 스키마(`V1__accounts.sql`, `V2__login_lock.sql`, `V5__staff_login_throttle.sql`)
+## 스키마(`V1__accounts.sql`, `V2__login_lock.sql`, `V5__staff_login_throttle.sql`, `V6__staff_login_window_per_device.sql`)
 
 | 표 | 칸 |
 |---|---|
 | `academy` | `id`, `name`, `created_at` |
-| `app_user` | `id`, `academy_id`, `username`(전체에서 유일), `password_hash`, `display_name`, `role`, `active`, `created_at`, `failed_logins`·`locked_until`(epoch 밀리초, V2), `next_login_at`(강사·관리자의 다음 시도 허용 시각, epoch 밀리초, V5) |
+| `app_user` | `id`, `academy_id`, `username`(전체에서 유일), `password_hash`, `display_name`, `role`, `active`, `created_at`, `failed_logins`·`locked_until`(epoch 밀리초, V2), (V6 에서 `next_login_at` 칸을 `staff_login_window` 로 옮겼다) |
+| `staff_login_window` | `user_id`·`device_id`(쿠키의 기기 번호, 쿠키 없는 시도는 빈 문자열), `failed_logins`, `next_login_at`(그 칸의 다음 시도 허용 시각, epoch 밀리초) — 기본 키 (`user_id`, `device_id`) |
 | `classroom` | `id`, `academy_id`, `name`(학원 안에서 유일), `created_at` |
 | `classroom_member` | `classroom_id`, `user_id` — 반의 학생·강사 |
 

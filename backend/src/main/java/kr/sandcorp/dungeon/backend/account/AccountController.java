@@ -108,7 +108,7 @@ class AccountController {
         accounts.clearLoginFailures(id);
     }
 
-    /** 로그인 시도 제한으로 잠긴 계정을 푼다(안 잠겼으면 아무 일도 없다). */
+    /** 로그인 시도 제한(학생 잠금·강사·관리자의 기기별 간격 전부)을 푼다. 안 걸렸으면 아무 일도 없다. */
     @PostMapping("/{id}/unlock")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     void unlock(@AuthenticationPrincipal AccountPrincipal me, @PathVariable long id) {
@@ -118,7 +118,7 @@ class AccountController {
 
     private AccountView adminView(AccountRow row) {
         AccountView v = row.view();
-        boolean locked = accounts.lockedUntil(row.id(), System.currentTimeMillis()).isPresent();
+        boolean locked = accounts.isLimited(row.id(), System.currentTimeMillis());
         return new AccountView(v.id(), v.academyId(), v.username(), v.displayName(), v.role(), v.active(), locked);
     }
 

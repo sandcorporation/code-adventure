@@ -281,7 +281,7 @@ export class AdminView {
             h("td", {}, a.displayName),
             h("td", {}, a.username),
             h("td", {}, this.classesOf(a.id)),
-            h("td", {}, a.active ? (a.locked ? "잠김" : "사용 중") : "꺼짐"),
+            h("td", {}, a.active ? (a.locked ? (a.role === "STUDENT" ? "잠김" : "제한 중") : "사용 중") : "꺼짐"),
             h("td", { class: "adm-actions" }, ...this.rowActions(a)),
           ),
         ),
@@ -317,7 +317,7 @@ export class AdminView {
         "비밀번호",
       ),
       a.locked
-        ? h("button", { class: "adm-btn primary", "aria-label": `잠금 풀기 · ${a.displayName}`, onclick: () => void this.run(() => api.unlock(a.id), "잠금을 풀었다") }, "잠금 풀기")
+        ? h("button", { class: "adm-btn primary", "aria-label": `이 계정 제한 풀기 · ${a.displayName}`, onclick: () => void this.run(() => api.unlock(a.id), "제한을 풀었다") }, "이 계정 제한 풀기")
         : null,
       h(
         "button",
