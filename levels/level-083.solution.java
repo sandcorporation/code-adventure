@@ -8,9 +8,11 @@ public class Solution extends Adventure {
             hero.step();
             n++;
         }
-        hero.turn(Direction.RIGHT);
+        hero.turnRight();
         hero.step(n);
-        hero.turn(Direction.RIGHT);
+        hero.turnRight();
+        hero.step(n);
+        hero.turnLeft();
         hero.step(n);
     }
 }

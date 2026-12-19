@@ -3,40 +3,87 @@
   "id": "level-091",
   "title": "문이 열릴 때",
   "map": [
-    "#########",
-    "#S...T.E#",
-    "#########"
+    "#################",
+    "####.############",
+    "####.############",
+    "#S........#######",
+    "#######.#.#######",
+    "#######.#...#####",
+    "#########.#######",
+    "#########.####.##",
+    "#########...##.##",
+    "#########.....TE#",
+    "############.####",
+    "############.####",
+    "#################"
   ],
   "variants": [
     {
-      "name": "문 뒤가 긴 복도",
+      "name": "일찍 닿는 판",
       "map": [
-        "##############",
-        "#S.......T..E#",
-        "##############"
+        "#################",
+        "#################",
+        "####.############",
+        "####.############",
+        "###S......#######",
+        "#######.#.#######",
+        "#######.#...#####",
+        "#########.###.###",
+        "#########...#.###",
+        "#########....TE##",
+        "############.####",
+        "############.####",
+        "#################"
       ],
-      "turnLimit": 26
+      "doors": [
+        {
+          "id": "d1",
+          "x": 6,
+          "y": 4,
+          "open": 2,
+          "closed": 3,
+          "phase": 0
+        }
+      ],
+      "turnLimit": 31
     },
     {
-      "name": "문 뒤에서 꺾이는 복도",
+      "name": "늦게 닿는 판",
       "map": [
-        "#########",
-        "#S......#",
-        "#######.#",
-        "#######T#",
-        "#######E#",
-        "#########"
+        "#################",
+        "####.############",
+        "####.############",
+        "##S.......#######",
+        "#######.#.#######",
+        "#######.#...#####",
+        "#########.#######",
+        "#########.#######",
+        "#########.##.####",
+        "#########....####",
+        "#########...TE###",
+        "############.####",
+        "############.####"
       ],
-      "turnLimit": 24
+      "doors": [
+        {
+          "id": "d1",
+          "x": 6,
+          "y": 3,
+          "open": 2,
+          "closed": 3,
+          "phase": 0
+        }
+      ],
+      "turnLimit": 32
     }
   ],
   "heroDir": "E",
-  "turnLimit": 20,
+  "turnLimit": 33,
   "doors": [
     {
       "id": "d1",
-      "x": 4,
-      "y": 1,
+      "x": 6,
+      "y": 3,
       "open": 2,
       "closed": 3,
       "phase": 0
@@ -51,7 +98,7 @@
       ]
     }
   },
-  "startCode": "public void run() {\n    hero.step(2);\n    while (hero.getTurn() % 5 != 1) {   // 문은 5턴마다 2턴 열려요\n        hero.rest(2);\n    }\n    while (hero.canStep()) {\n        hero.step();\n    }\n    hero.turnRight();\n    while (hero.canStep()) {\n        hero.step();\n    }\n}",
+  "startCode": "public void run() {\n    while (hero.getX() < 5) {\n        hero.step();\n    }\n    while (hero.getTurn() % 5 != 1) {   // 문은 5턴마다 2턴 열려요\n        hero.rest();\n    }\n    while (hero.canStep()) {\n        hero.step();\n    }\n    hero.turnRight();\n    while (hero.canStep()) {\n        hero.step();\n    }\n    hero.turnLeft();\n    while (hero.canStep()) {\n        hero.step();\n    }\n}\n",
   "visible": "run",
   "api": [
     "hero.step",
@@ -77,14 +124,28 @@
     "compare",
     "hero.getX",
     "hero.getY",
-    "hero.getTurn"
+    "hero.getTurn",
+    "hero.isDoorOpen",
+    "hero.getShout"
   ],
   "newApi": [
     "hero.getTurn"
   ],
   "hints": {
     "line": "문은 5턴마다 처음 2턴만 열려요. 지나가려면 턴 수를 5 로 나눈 나머지가 0 일 때 들어가야 해요.",
-    "skeleton": "while (hero.getTurn() % 5 != ▮) {\n    hero.turnLeft();\n    hero.turnRight();\n}"
+    "skeleton": "while (hero.getTurn() % 5 != ▮) {\n    hero.rest();\n}"
   },
-  "naiveExpect": { "earns": ["escape"], "misses": ["treasure", "code"], "missedWorlds": ["문 뒤가 긴 복도", "문 뒤에서 꺾이는 복도"], "missedKeys": [] }
+  "naiveExpect": {
+    "earns": [
+      "escape"
+    ],
+    "misses": [
+      "treasure",
+      "code"
+    ],
+    "missedWorlds": [
+      "늦게 닿는 판"
+    ],
+    "missedKeys": []
+  }
 }

@@ -3,61 +3,58 @@
   "id": "level-086",
   "title": "자라는 걸음",
   "map": [
-    "#######",
-    "#E#####",
-    "#.#####",
-    "#.#S.##",
-    "#.##.##",
-    "#T...##",
-    "#######"
+    "#############",
+    "######.######",
+    "######.######",
+    "###......####",
+    "###.####.####",
+    "###.#S.#.####",
+    "#...##.#.####",
+    "###....#...##",
+    "#####.##T####",
+    "#####.##E####",
+    "#############"
   ],
   "variants": [
     {
-      "name": "다섯 번 꺾이는 판",
+      "name": "마디가 적은 판",
       "map": [
-        "########",
-        "#....TE#",
-        "#.######",
-        "#.#S.###",
-        "#.##.###",
-        "#....###",
-        "########"
+        "#############",
+        "######.######",
+        "######.######",
+        "###....TE####",
+        "#...#########",
+        "###.#S.######",
+        "###.##...####",
+        "###....######",
+        "#####.#######",
+        "#####.#######",
+        "#############"
       ],
-      "turnLimit": 23
+      "turnLimit": 28
     },
     {
-      "name": "여섯 번 꺾이는 판",
+      "name": "마디가 많은 판",
       "map": [
-        "########",
-        "#......#",
-        "#.####.#",
-        "#.#S.#.#",
-        "#.##.#.#",
-        "#....#.#",
-        "######T#",
-        "######E#",
-        "########"
+        "##############",
+        "###E##.#######",
+        "###T##.#######",
+        "###.#......###",
+        "#...#.####...#",
+        "###.#.#S.#.###",
+        "###.#.##.#.###",
+        "###.#....#.###",
+        "###.######.###",
+        "###........###",
+        "######.#######",
+        "######.#######",
+        "##############"
       ],
-      "turnLimit": 30
-    },
-    {
-      "name": "일곱 번 꺾이는 판",
-      "map": [
-        "##########",
-        "###......#",
-        "###.####.#",
-        "###.#S.#.#",
-        "###.##.#.#",
-        "###....#.#",
-        "########.#",
-        "#ET......#",
-        "##########"
-      ],
-      "turnLimit": 38
+      "turnLimit": 58
     }
   ],
   "heroDir": "E",
-  "turnLimit": 16,
+  "turnLimit": 37,
   "stars": {
     "escape": true,
     "treasure": null,
@@ -65,7 +62,7 @@
       "maxLines": 6
     }
   },
-  "startCode": "public void run() {\n    int n = 1;\n    hero.step(n);\n    hero.turn(Direction.RIGHT);\n    hero.step(n);   // n 이 자라야 해요\n    hero.turn(Direction.RIGHT);\n    hero.step(n);\n    hero.turn(Direction.RIGHT);\n    hero.step(n);\n}",
+  "startCode": "public void run() {\n    int n = 1;\n    hero.step(n);\n    hero.turn(Direction.RIGHT);\n    hero.step(n);   // n 이 자라야 해요\n    hero.turn(Direction.RIGHT);\n    hero.step(n);\n    hero.turn(Direction.RIGHT);\n    hero.step(n);\n}\n",
   "visible": "run",
   "api": [
     "hero.step",
@@ -87,11 +84,25 @@
     "break",
     "continue",
     "variable",
-    "operator"
+    "operator",
+    "hero.isDoorOpen",
+    "hero.getShout"
   ],
   "hints": {
-    "line": "걸을 때마다 n 이 1 씩 늘어나야 해요. n++ 는 n 을 1 늘려요. 출구에 닿으면 멈추니 반복 횟수는 넉넉하게 8 로 해요.",
-    "skeleton": "int n = 1;\nfor (int i = 0; i < 8; i++) {\n    hero.step(n);\n    hero.turn(Direction.RIGHT);\n    n++;\n}"
+    "line": "걸을 때마다 n 이 1 씩 늘어나야 해요. n++ 는 n 을 1 늘려요. 출구에 닿으면 멈추니 반복 횟수는 넉넉하게 9 로 해요.",
+    "skeleton": "int n = 1;\nfor (int i = 0; i < 9; i++) {\n    hero.step(n);\n    hero.turn(Direction.RIGHT);\n    n++;\n}"
   },
-  "naiveExpect": { "earns": ["escape"], "misses": ["treasure", "code"], "missedWorlds": ["다섯 번 꺾이는 판", "여섯 번 꺾이는 판", "일곱 번 꺾이는 판"], "missedKeys": [] }
+  "naiveExpect": {
+    "earns": [
+      "escape"
+    ],
+    "misses": [
+      "treasure",
+      "code"
+    ],
+    "missedWorlds": [
+      "마디가 많은 판"
+    ],
+    "missedKeys": []
+  }
 }

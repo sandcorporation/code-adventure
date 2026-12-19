@@ -5,13 +5,17 @@ public class Naive extends Adventure {
     public void run() {
         hero.step();
         hero.step();
-        hero.rest();
-        hero.rest();
-        hero.step();
-        hero.step();
-        hero.step();
         hero.step();
         hero.rest();
+        hero.step();
+        hero.step();
+        hero.step();
+        hero.step();
+        hero.step();
+        hero.rest();
+        hero.step();
+        hero.step();
+        hero.step();
         hero.rest();
         hero.step();
         hero.step();

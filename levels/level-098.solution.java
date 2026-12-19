@@ -4,19 +4,19 @@ public class Solution extends Adventure {
     @Override
     public void run() {
         for (int i = 0; i < 12; i++) {
-            int n = 1;
+            int len = 0;
             switch (i % 3) {
                 case 0:
-                    n = 1;
+                    len = 1;
                     break;
                 case 1:
-                    n = 2;
+                    len = 2;
                     break;
                 case 2:
-                    n = 3;
+                    len = 3;
                     break;
             }
-            hero.step(n);
+            hero.step(len);
             if (i % 2 == 0) {
                 hero.turn(Direction.RIGHT);
             } else {

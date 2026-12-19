@@ -4,7 +4,7 @@ public class Solution extends Adventure {
     @Override
     public void run() {
         boolean right = true;
-        for (int i = 0; i < 20; i++) {
+        for (int i = 0; i < 12; i++) {
             for (int k = 0; k < 2; k++) {
                 while (hero.canStep()) {
                     hero.step();

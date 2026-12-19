@@ -4,9 +4,11 @@ public class Naive extends Adventure {
     @Override
     public void run() {
         hero.step(5);
-        hero.turn(Direction.RIGHT);
+        hero.turnRight();
         hero.step(3);
-        hero.turn(Direction.RIGHT);
+        hero.turnRight();
         hero.step(5);
+        hero.turnLeft();
+        hero.step(3);
     }
 }

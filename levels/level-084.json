@@ -3,53 +3,58 @@
   "id": "level-084",
   "title": "더하고 빼기",
   "map": [
-    "########",
-    "#S.....#",
-    "######.#",
-    "######.#",
-    "####E.T#",
-    "########"
+    "#############",
+    "####.########",
+    "####.########",
+    "#S.......####",
+    "#####.##.####",
+    "#####.##.####",
+    "####.....####",
+    "####.########",
+    "####T..######",
+    "####E########",
+    "#############"
   ],
   "variants": [
     {
-      "name": "긴 길",
+      "name": "긴 판",
       "map": [
-        "##########",
-        "#S.......#",
-        "########.#",
-        "########.#",
-        "########.#",
-        "#####E..T#",
-        "##########"
+        "#############",
+        "#####.#######",
+        "#####.#######",
+        "#S.........##",
+        "##########.##",
+        "#######.##.##",
+        "#######.##.##",
+        "#####......##",
+        "#####.#######",
+        "#####.#######",
+        "#####T..#####",
+        "#####E#######",
+        "#############"
       ],
-      "turnLimit": 19
+      "turnLimit": 36
     },
     {
-      "name": "짧은 가로, 낮은 세로",
+      "name": "짧은 판",
       "map": [
-        "#########",
-        "#S......#",
-        "#######.#",
-        "###E...T#",
-        "#########"
+        "#############",
+        "####.########",
+        "####.########",
+        "#S......#####",
+        "####.##.#####",
+        "###.....#####",
+        "###T#########",
+        "###E..#######",
+        "#############",
+        "#############",
+        "#############"
       ],
-      "turnLimit": 17
-    },
-    {
-      "name": "아주 긴 길",
-      "map": [
-        "###########",
-        "#S........#",
-        "#########.#",
-        "#########.#",
-        "####E....T#",
-        "###########"
-      ],
-      "turnLimit": 21
+      "turnLimit": 26
     }
   ],
   "heroDir": "E",
-  "turnLimit": 16,
+  "turnLimit": 29,
   "stars": {
     "escape": true,
     "treasure": null,
@@ -59,7 +64,7 @@
       ]
     }
   },
-  "startCode": "public void run() {\n    int total = 0;   // 첫 길의 칸 수 (a + b)\n    while (hero.canStep()) {\n        hero.step();\n        total++;\n    }\n    hero.turn(Direction.RIGHT);\n    int a = 0;       // 둘째 길의 칸 수\n    while (hero.canStep()) {\n        hero.step();\n        a++;\n    }\n    hero.turn(Direction.RIGHT);\n    hero.step(total - a);   // 셋째 길 b = total - a\n}",
+  "startCode": "public void run() {\n    int total = 0;   // 첫 길의 칸 수 (a + b)\n    while (hero.canStep()) {\n        hero.step();\n        total++;\n    }\n    hero.turn(Direction.RIGHT);\n    int a = 0;       // 둘째 길의 칸 수\n    while (hero.canStep()) {\n        hero.step();\n        a++;\n    }\n    hero.turn(Direction.RIGHT);\n    hero.step(total - a);   // 셋째 길 b = total - a\n    hero.turn(Direction.LEFT);\n    hero.step(a);           // 넷째 길은 둘째 길과 같아요\n}\n",
   "visible": "run",
   "api": [
     "hero.step",
@@ -81,14 +86,28 @@
     "break",
     "continue",
     "variable",
-    "operator"
+    "operator",
+    "hero.isDoorOpen",
+    "hero.getShout"
   ],
   "newApi": [
     "operator"
   ],
   "hints": {
-    "line": "셋째 길은 첫 길(a + b)에서 둘째 길(a)을 뺀 b 예요. 빼기는 - 예요.",
+    "line": "셋째 길은 첫 길(total)에서 둘째 길(a)을 뺀 만큼이에요. 빼기는 - 예요. 넷째 길은 a 칸이에요.",
     "skeleton": "hero.step(total ▮ a);"
   },
-  "naiveExpect": { "earns": ["escape"], "misses": ["treasure", "code"], "missedWorlds": ["긴 길", "짧은 가로, 낮은 세로", "아주 긴 길"], "missedKeys": [] }
+  "naiveExpect": {
+    "earns": [
+      "escape"
+    ],
+    "misses": [
+      "treasure",
+      "code"
+    ],
+    "missedWorlds": [
+      "긴 판"
+    ],
+    "missedKeys": []
+  }
 }

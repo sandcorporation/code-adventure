@@ -105,6 +105,8 @@
     "compare",
     "logic",
     "switch",
+    "hero.isDoorOpen",
+    "hero.getShout",
     "hero.getX",
     "hero.getY",
     "hero.getFacing",

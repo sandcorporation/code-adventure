@@ -9,9 +9,11 @@ public class Solution extends Adventure {
             total++;
         }
         int n = total / 3;
-        hero.turn(Direction.RIGHT);
+        hero.turnRight();
         hero.step(n * 2);
-        hero.turn(Direction.RIGHT);
+        hero.turnRight();
+        hero.step(n);
+        hero.turnLeft();
         hero.step(n);
     }
 }

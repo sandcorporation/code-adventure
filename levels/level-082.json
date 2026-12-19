@@ -3,55 +3,58 @@
   "id": "level-082",
   "title": "두 개의 상자",
   "map": [
-    "########",
-    "#S.....#",
-    "######.#",
-    "######.#",
-    "#E....T#",
-    "########"
+    "#############",
+    "#####.#######",
+    "#####.#######",
+    "###S.....####",
+    "######.#.####",
+    "######.#.####",
+    "###......####",
+    "#...#########",
+    "###T#########",
+    "###E#########",
+    "#############"
   ],
   "variants": [
     {
-      "name": "큰 상자",
+      "name": "가로가 긴 판",
       "map": [
-        "#########",
-        "#S......#",
-        "#######.#",
-        "#######.#",
-        "#######.#",
-        "#E.....T#",
-        "#########"
+        "#############",
+        "######.######",
+        "######.######",
+        "###S.......##",
+        "#######.##.##",
+        "###........##",
+        "#..T#########",
+        "###E#########",
+        "#############",
+        "#############",
+        "#############"
       ],
-      "turnLimit": 21
+      "turnLimit": 31
     },
     {
-      "name": "넓고 낮은 상자",
+      "name": "세로가 긴 판",
       "map": [
-        "##########",
-        "#S.......#",
-        "########.#",
-        "#E......T#",
-        "##########"
+        "#############",
+        "#####.#######",
+        "#####.#######",
+        "###S....#####",
+        "#######.#####",
+        "#####.#.#####",
+        "#####.#.#####",
+        "###.....#####",
+        "#...#########",
+        "###.#########",
+        "###T#########",
+        "###E#########",
+        "#############"
       ],
-      "turnLimit": 21
-    },
-    {
-      "name": "좁고 깊은 상자",
-      "map": [
-        "#######",
-        "#S....#",
-        "#####.#",
-        "#####.#",
-        "#####.#",
-        "#####.#",
-        "#E...T#",
-        "#######"
-      ],
-      "turnLimit": 18
+      "turnLimit": 28
     }
   ],
   "heroDir": "E",
-  "turnLimit": 18,
+  "turnLimit": 28,
   "stars": {
     "escape": true,
     "treasure": null,
@@ -61,7 +64,7 @@
       ]
     }
   },
-  "startCode": "public void run() {\n    int far = 0;   // 가로로 걸은 칸 수\n    while (hero.canStep()) {\n        hero.step();\n        // far 를 1 늘려요\n    }\n    hero.turn(Direction.RIGHT);\n    int deep = 0;  // 세로로 걸은 칸 수\n    // deep 도 같은 방법으로 세어 보세요\n    hero.turn(Direction.RIGHT);\n    hero.step(far);\n}",
+  "startCode": "public void run() {\n    int far = 0;   // 가로로 걸은 칸 수\n    while (hero.canStep()) {\n        hero.step();\n        // far 를 1 늘려요\n    }\n    hero.turn(Direction.RIGHT);\n    int deep = 0;  // 세로로 걸은 칸 수\n    // deep 도 같은 방법으로 세어 보세요\n    hero.turn(Direction.RIGHT);\n    hero.step(far);\n    hero.turn(Direction.LEFT);\n    hero.step(deep);\n}\n",
   "visible": "run",
   "api": [
     "hero.step",
@@ -83,11 +86,26 @@
     "break",
     "continue",
     "variable",
-    "operator"
+    "operator",
+    "hero.isDoorOpen",
+    "hero.getShout"
   ],
   "hints": {
-    "line": "걸을 때마다 far 를 1 늘려 칸 수를 세요. far++ 는 far 를 1 늘려요. 세 번째 길은 far 와 같아요.",
+    "line": "걸을 때마다 far 를 1 늘려 칸 수를 세요. far++ 는 far 를 1 늘려요. 셋째 길은 far, 넷째 길은 deep 칸이에요.",
     "skeleton": "int far = 0;\nwhile (hero.canStep()) {\n    hero.step();\n    ▮\n}"
   },
-  "naiveExpect": { "earns": ["escape"], "misses": ["treasure", "code"], "missedWorlds": ["큰 상자", "넓고 낮은 상자", "좁고 깊은 상자"], "missedKeys": [] }
+  "naiveExpect": {
+    "earns": [
+      "escape"
+    ],
+    "misses": [
+      "treasure",
+      "code"
+    ],
+    "missedWorlds": [
+      "가로가 긴 판",
+      "세로가 긴 판"
+    ],
+    "missedKeys": []
+  }
 }

@@ -3,51 +3,67 @@
   "id": "level-096",
   "title": "북쪽을 보세요",
   "map": [
-    "#####",
-    "#E###",
-    "#.###",
-    "#T###",
-    "#.###",
-    "#.###",
-    "#S###",
-    "#####"
+    "#############",
+    "###########E#",
+    "#########.#T#",
+    "#########...#",
+    "#######.....#",
+    "#######.#####",
+    "#####...#####",
+    "#####.#.#####",
+    "###.....#####",
+    "###.#########",
+    "###.#########",
+    "#...#########",
+    "###.#########",
+    "###S#########",
+    "#############"
   ],
   "variants": [
     {
-      "name": "동쪽을 보고 시작하는 판",
+      "name": "남쪽을 보고 시작하는 판",
       "map": [
-        "#####",
-        "#E###",
-        "#.###",
-        "#T###",
-        "#.###",
-        "#.###",
-        "#S###",
-        "#####"
+        "#############",
+        "########E####",
+        "########T####",
+        "######...####",
+        "#####.#..####",
+        "#####.#..####",
+        "###......####",
+        "###.#########",
+        "###.#########",
+        "#...#########",
+        "###.#########",
+        "###.#########",
+        "###S#########",
+        "#############"
       ],
-      "turnLimit": 12,
-      "heroDir": "E"
+      "heroDir": "S",
+      "turnLimit": 29
     },
     {
-      "name": "서쪽을 보고 시작하는 긴 복도",
+      "name": "동쪽을 보고 시작하는 판",
       "map": [
-        "#####",
-        "#E###",
-        "#.###",
-        "#.###",
-        "#.###",
-        "#.###",
-        "#T###",
-        "#.###",
-        "#S###",
-        "#####"
+        "################",
+        "############.#E#",
+        "############..T#",
+        "########.#.....#",
+        "########.#.#####",
+        "#######....#####",
+        "#####...########",
+        "#####.#.########",
+        "###.....########",
+        "#...############",
+        "###.############",
+        "###S############",
+        "################"
       ],
-      "turnLimit": 14,
-      "heroDir": "W"
+      "heroDir": "E",
+      "turnLimit": 42
     }
   ],
-  "heroDir": "S",
-  "turnLimit": 12,
+  "heroDir": "W",
+  "turnLimit": 36,
   "stars": {
     "escape": true,
     "treasure": null,
@@ -57,7 +73,7 @@
       ]
     }
   },
-  "startCode": "public void run() {\n    while (hero.getFacing() == Compass.NORTH) {\n        hero.turnRight();\n    }\n    while (hero.canStep()) {\n        hero.step();\n    }\n}",
+  "startCode": "public void run() {\n    while (hero.getFacing() == Compass.NORTH) {   // 북쪽이 아닌 동안 돌아야 해요\n        hero.turnRight();\n    }\n    while (hero.canStep()) {\n        hero.step();\n    }\n}\n",
   "visible": "run",
   "api": [
     "hero.step",
@@ -86,15 +102,30 @@
     "hero.getTurn",
     "logic",
     "hero.getFacing",
-    "Compass"
+    "Compass",
+    "hero.isDoorOpen",
+    "hero.getShout"
   ],
   "newApi": [
     "hero.getFacing",
     "Compass"
   ],
   "hints": {
-    "line": "hero.getFacing() 은 지금 보는 방향이에요. 북쪽이 아닌 동안 돌아야 해요.",
+    "line": "hero.getFacing() 은 지금 보는 방향이에요. 북쪽이 아닌 동안 돌아야 해요. 그다음 북쪽 길과 동쪽 길을 번갈아 걸어요.",
     "skeleton": "while (hero.getFacing() ▮ Compass.NORTH) {\n    hero.turnRight();\n}"
   },
-  "naiveExpect": { "earns": ["escape"], "misses": ["treasure", "code"], "missedWorlds": ["동쪽을 보고 시작하는 판", "서쪽을 보고 시작하는 긴 복도"], "missedKeys": [] }
+  "naiveExpect": {
+    "earns": [
+      "escape"
+    ],
+    "misses": [
+      "treasure",
+      "code"
+    ],
+    "missedWorlds": [
+      "남쪽을 보고 시작하는 판",
+      "동쪽을 보고 시작하는 판"
+    ],
+    "missedKeys": []
+  }
 }

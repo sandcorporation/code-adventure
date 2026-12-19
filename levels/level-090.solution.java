@@ -6,11 +6,11 @@ public class Solution extends Adventure {
         while (hero.getX() < 9) {
             hero.step();
         }
-        hero.turn(Direction.RIGHT);
+        hero.turnRight();
         while (hero.getY() < 5) {
             hero.step();
         }
-        hero.turn(Direction.RIGHT);
+        hero.turnRight();
         while (hero.getX() > 3) {
             hero.step();
         }
