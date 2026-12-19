@@ -100,7 +100,6 @@ PY
 }
 restore_step wal-write
 restore_again
-sleep 1
 restore_again
 copies="$(restore_copies)"
 [[ "$(wc -l <<<"$copies")" -eq 2 ]] || { echo "돌아갈 사본이 두 개여야 한다(이름이 겹치면 첫 원본이 사라진다): $copies" >&2; exit 1; }
