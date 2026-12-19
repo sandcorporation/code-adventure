@@ -3,43 +3,25 @@
   "id": "level-021",
   "title": "계단 오르기",
   "map": [
-    "#########",
-    "###S#####",
-    "#....####",
-    "####..###",
-    "#####T.##",
-    "######.E#",
-    "#####..##",
-    "#####..##",
-    "#########"
+    "#############",
+    "#######..E###",
+    "#######.#####",
+    "#####T..#####",
+    "#####.#######",
+    "###...#######",
+    "###.#########",
+    "###S#########",
+    "#############"
   ],
   "heroDir": "E",
-  "turnLimit": 18,
-  "stars": {
-    "escape": true,
-    "treasure": null,
-    "code": {
-      "uses": [
-        "for"
-      ]
-    }
-  },
-  "startCode": "public void run() {\n    for (int i = 0; i < 2; i++) {\n        hero.turnRight();\n        hero.step();\n        hero.turnLeft();\n        hero.step();\n    }\n}",
+  "turnLimit": 26,
+  "stars": {"escape": true, "treasure": null, "code": {"maxLines": 6}},
+  "startCode": "public void run() {\n    for (int i = 0; i < 2; i++) {\n        hero.turnLeft();\n        hero.step(2);\n        hero.turnRight();\n        hero.step(2);\n    }\n}",
   "visible": "run",
-  "api": [
-    "hero.step",
-    "hero.turn",
-    "hero.turnLeft",
-    "hero.turnRight",
-    "hero.rest",
-    "Direction",
-    "for"
-  ],
-  "newApi": [
-    "for"
-  ],
+  "api": ["hero.step", "hero.turn", "hero.turnLeft", "hero.turnRight", "hero.rest", "Direction", "for"],
+  "newApi": ["for"],
   "hints": {
-    "skeleton": "for (int i = 0; i < ▮; i++) {\n    hero.turnRight();\n    hero.step();\n    hero.turnLeft();\n    hero.step();\n}"
+    "skeleton": "for (int i = 0; i < ▮; i++) {\n    hero.turnLeft();\n    hero.step(▮);\n    hero.turnRight();\n    hero.step(▮);\n}"
   },
-  "naiveExpect": { "earns": ["escape", "treasure"], "misses": ["code"], "missedWorlds": [], "missedKeys": [] }
+  "naiveExpect": {"earns": ["escape", "treasure"], "misses": ["code"], "missedWorlds": [], "missedKeys": []}
 }

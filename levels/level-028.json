@@ -3,70 +3,25 @@
   "id": "level-028",
   "title": "열렸다 닫히는 문",
   "map": [
-    "#############",
-    "######.######",
-    "######.######",
-    "#S....T....E#",
-    "#####.##.####",
-    "#####.##.####",
-    "#############"
+    "##############",
+    "##S...########",
+    "###.#.########",
+    "###.#T...#####",
+    "########.#####",
+    "########....##",
+    "###########.##",
+    "###########E##",
+    "##############"
   ],
   "heroDir": "E",
-  "turnLimit": 22,
-  "stars": {
-    "escape": true,
-    "treasure": null,
-    "code": {
-      "maxLines": 5
-    }
-  },
+  "turnLimit": 30,
+  "doors": [{"x": 9, "y": 5, "open": 4, "closed": 1, "phase": 4}],
+  "stars": {"escape": true, "treasure": null, "code": {"maxLines": 10}},
   "startCode": "public void run() {\n    \n}",
   "visible": "run",
-  "api": [
-    "hero.step",
-    "hero.turn",
-    "hero.turnLeft",
-    "hero.turnRight",
-    "hero.rest",
-    "Direction",
-    "for"
-  ],
-  "doors": [
-    {
-      "id": "d1",
-      "x": 3,
-      "y": 3,
-      "open": 4,
-      "closed": 1,
-      "phase": 2
-    },
-    {
-      "id": "d2",
-      "x": 5,
-      "y": 3,
-      "open": 5,
-      "closed": 2,
-      "phase": 1
-    },
-    {
-      "id": "d3",
-      "x": 7,
-      "y": 3,
-      "open": 4,
-      "closed": 1,
-      "phase": 4
-    },
-    {
-      "id": "d4",
-      "x": 9,
-      "y": 3,
-      "open": 4,
-      "closed": 2,
-      "phase": 3
-    }
-  ],
+  "api": ["hero.step", "hero.turn", "hero.turnLeft", "hero.turnRight", "hero.rest", "Direction", "for"],
   "hints": {
-    "skeleton": "for (int i = 0; i < ▮; i++) {\n    hero.rest(▮);\n    hero.step(▮);\n}"
+    "skeleton": "for (int i = 0; i < ▮; i++) {\n    hero.step(▮);\n    hero.turnRight();\n    hero.step(▮);\n    hero.turnLeft();\n}\nhero.rest(▮);\nhero.step(▮);\nhero.turnRight();\nhero.step(▮);"
   },
-  "naiveExpect": { "earns": ["escape", "treasure"], "misses": ["code"], "missedWorlds": [], "missedKeys": [] }
+  "naiveExpect": {"earns": ["escape", "treasure"], "misses": ["code"], "missedWorlds": [], "missedKeys": []}
 }

@@ -3,39 +3,24 @@
   "id": "level-024",
   "title": "탑 한 바퀴",
   "map": [
-    "#########",
-    "###S....#",
-    "#######.#",
-    "###E###.#",
-    "###.###.#",
-    "#.....T.#",
-    "####.####",
-    "####.####",
-    "####.####",
-    "#########"
+    "#############",
+    "###S......###",
+    "#########.###",
+    "#########.###",
+    "###E#####T###",
+    "###.#####.###",
+    "###.#####.###",
+    "###.......###",
+    "#############"
   ],
   "heroDir": "E",
-  "turnLimit": 19,
-  "stars": {
-    "escape": true,
-    "treasure": null,
-    "code": {
-      "maxLines": 5
-    }
-  },
+  "turnLimit": 33,
+  "stars": {"escape": true, "treasure": null, "code": {"maxLines": 5}},
   "startCode": "public void run() {\n    \n}",
   "visible": "run",
-  "api": [
-    "hero.step",
-    "hero.turn",
-    "hero.turnLeft",
-    "hero.turnRight",
-    "hero.rest",
-    "Direction",
-    "for"
-  ],
+  "api": ["hero.step", "hero.turn", "hero.turnLeft", "hero.turnRight", "hero.rest", "Direction", "for"],
   "hints": {
-    "skeleton": "for (int i = 0; i < ▮; i++) {\n    hero.step(▮);\n    hero.turn(▮);\n}\nhero.step(▮);"
+    "skeleton": "for (int i = 0; i < ▮; i++) {\n    hero.step(▮);\n    hero.turnRight();\n}\nhero.step(▮);"
   },
-  "naiveExpect": { "earns": ["escape", "treasure"], "misses": ["code"], "missedWorlds": [], "missedKeys": [] }
+  "naiveExpect": {"earns": ["escape", "treasure"], "misses": ["code"], "missedWorlds": [], "missedKeys": []}
 }

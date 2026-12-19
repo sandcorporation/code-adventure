@@ -3,39 +3,24 @@
   "id": "level-030",
   "title": "계단 다음 방",
   "map": [
-    "########",
-    "###S####",
-    "#....###",
-    "####..##",
-    "#####..#",
-    "######.#",
-    "######.#",
-    "###E..T#",
-    "######.#",
-    "########"
+    "##############",
+    "###S..########",
+    "#####.########",
+    "#####....#####",
+    "#####.#.######",
+    "#####.#T..####",
+    "#########.####",
+    "#########E####",
+    "##############"
   ],
   "heroDir": "E",
-  "turnLimit": 22,
-  "stars": {
-    "escape": true,
-    "treasure": null,
-    "code": {
-      "maxLines": 10
-    }
-  },
+  "turnLimit": 25,
+  "stars": {"escape": true, "treasure": null, "code": {"maxLines": 10}},
   "startCode": "public void run() {\n    \n}",
   "visible": "run",
-  "api": [
-    "hero.step",
-    "hero.turn",
-    "hero.turnLeft",
-    "hero.turnRight",
-    "hero.rest",
-    "Direction",
-    "for"
-  ],
+  "api": ["hero.step", "hero.turn", "hero.turnLeft", "hero.turnRight", "hero.rest", "Direction", "for"],
   "hints": {
-    "skeleton": "for (int i = 0; i < ▮; i++) {\n    hero.turnRight();\n    hero.step();\n    hero.turnLeft();\n    hero.step();\n}\nfor (int i = 0; i < ▮; i++) {\n    hero.turnRight();\n    hero.step(▮);\n}"
+    "skeleton": "for (int i = 0; i < ▮; i++) {\n    hero.step(▮);\n    hero.turnRight();\n    hero.step(▮);\n    hero.turnLeft();\n}\nfor (int i = 0; i < ▮; i++) {\n    hero.step(▮);\n    hero.turnRight();\n}"
   },
-  "naiveExpect": { "earns": ["escape", "treasure"], "misses": ["code"], "missedWorlds": [], "missedKeys": [] }
+  "naiveExpect": {"earns": ["escape", "treasure"], "misses": ["code"], "missedWorlds": [], "missedKeys": []}
 }

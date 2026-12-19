@@ -3,72 +3,25 @@
   "id": "level-029",
   "title": "지나가는 몬스터",
   "map": [
-    "#########",
-    "####.####",
-    "##.#.####",
-    "##.#.####",
-    "#S..T..E#",
-    "####.####",
-    "####.####",
-    "####.####",
-    "#########"
+    "#############",
+    "#S...########",
+    "####.########",
+    "####..T.#####",
+    "#######.#####",
+    "#######....E#",
+    "########.#.##",
+    "#############",
+    "#############"
   ],
   "heroDir": "E",
-  "turnLimit": 20,
-  "stars": {
-    "escape": true,
-    "treasure": null,
-    "code": {
-      "uses": [
-        "for"
-      ]
-    }
-  },
+  "turnLimit": 27,
+  "monsters": [{"path": [[8, 6], [8, 5]], "mode": "pingpong"}],
+  "stars": {"escape": true, "treasure": null, "code": {"maxLines": 8}},
   "startCode": "public void run() {\n    \n}",
   "visible": "run",
-  "api": [
-    "hero.step",
-    "hero.turn",
-    "hero.turnLeft",
-    "hero.turnRight",
-    "hero.rest",
-    "Direction",
-    "for"
-  ],
-  "monsters": [
-    {
-      "path": [
-        [
-          4,
-          7
-        ],
-        [
-          4,
-          6
-        ],
-        [
-          4,
-          5
-        ],
-        [
-          4,
-          4
-        ],
-        [
-          4,
-          3
-        ],
-        [
-          4,
-          2
-        ]
-      ],
-      "mode": "pingpong",
-      "id": "m1"
-    }
-  ],
+  "api": ["hero.step", "hero.turn", "hero.turnLeft", "hero.turnRight", "hero.rest", "Direction", "for"],
   "hints": {
-    "skeleton": "for (int i = 0; i < ▮; i++) {\n    hero.rest(▮);\n    hero.step();\n}"
+    "skeleton": "for (int i = 0; i < ▮; i++) {\n    hero.step(▮);\n    hero.turnRight();\n    hero.step(▮);\n    hero.turnLeft();\n}\nhero.rest();\nhero.step(▮);"
   },
-  "naiveExpect": { "earns": ["escape", "treasure"], "misses": ["code"], "missedWorlds": [], "missedKeys": [] }
+  "naiveExpect": {"earns": ["escape", "treasure"], "misses": ["code"], "missedWorlds": [], "missedKeys": []}
 }

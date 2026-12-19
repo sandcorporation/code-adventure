@@ -4,9 +4,9 @@ public class Solution extends Adventure {
     @Override
     public void run() {
         for (int i = 0; i < 3; i++) {
-            hero.step(4);
-            hero.turn(Direction.RIGHT);
+            hero.step(6);
+            hero.turnRight();
         }
-        hero.step(2);
+        hero.step(3);
     }
 }

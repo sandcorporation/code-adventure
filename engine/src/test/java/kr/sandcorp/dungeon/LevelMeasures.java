@@ -32,15 +32,16 @@ final class LevelMeasures {
      * 실패로 올린 층 수: 1층부터 이 수까지는 지도 문법·난이도 곡선 어긋남이 시험을 깬다. 나머지 층은 경고로만 찍는다.
      * 층 지도를 새로 그리는 티켓이 끝날 때마다 하나씩 올린다. 보스방(20번 자리)은 지도를 다시 그린 층에서도 문법 시험 밖이다.
      */
-    static final int ENFORCED_FLOORS = 1;
+    static final int ENFORCED_FLOORS = 2;
 
     private LevelMeasures() {}
 
-    /** 곡선 위반 줄 가운데 실패로 올린 층의 것(층 안 줄 「N층 …」, 층 평균 줄 「층 평균 N층 …」). */
+    /** 곡선 위반 줄 가운데 실패로 올린 층의 것(층 안 줄 「N층 …」, 층 평균 줄 「층 평균 N층 …」은 두 층 다 실패로 올린 쌍만). */
     static List<String> enforcedCurveViolations(List<Row> rows) {
         return violations(rows).stream().filter(s -> {
             for (int f = 1; f <= ENFORCED_FLOORS; f++) {
-                if (s.startsWith(f + "층 ") || s.startsWith("층 평균 " + f + "층 ")) return true;
+                if (s.startsWith(f + "층 ")) return true;
+                if (f < ENFORCED_FLOORS && s.startsWith("층 평균 " + f + "층 ")) return true;
             }
             return false;
         }).toList();

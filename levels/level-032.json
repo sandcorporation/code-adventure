@@ -3,56 +3,25 @@
   "id": "level-032",
   "title": "문 달린 고리",
   "map": [
-    "#########",
-    "#S....###",
-    "#####.###",
-    "#E###.###",
-    "#.###.###",
-    "#...T...#",
-    "####.####",
-    "####.####",
-    "#########"
+    "#############",
+    "###S.....####",
+    "####.###.####",
+    "####.###.####",
+    "###E####T####",
+    "###.####.####",
+    "###......####",
+    "#############",
+    "#############"
   ],
   "heroDir": "E",
-  "turnLimit": 27,
-  "stars": {
-    "escape": true,
-    "treasure": null,
-    "code": {
-      "maxLines": 9
-    }
-  },
+  "turnLimit": 32,
+  "doors": [{"x": 8, "y": 2, "open": 2, "closed": 3, "phase": 3}, {"x": 7, "y": 6, "open": 4, "closed": 3, "phase": 0}, {"x": 3, "y": 5, "open": 3, "closed": 3, "phase": 4}],
+  "stars": {"escape": true, "treasure": null, "code": {"maxLines": 6}},
   "startCode": "public void run() {\n    \n}",
   "visible": "run",
-  "api": [
-    "hero.step",
-    "hero.turn",
-    "hero.turnLeft",
-    "hero.turnRight",
-    "hero.rest",
-    "Direction",
-    "for"
-  ],
-  "doors": [
-    {
-      "id": "d1",
-      "x": 5,
-      "y": 1,
-      "open": 5,
-      "closed": 2,
-      "phase": 2
-    },
-    {
-      "id": "d2",
-      "x": 5,
-      "y": 5,
-      "open": 5,
-      "closed": 2,
-      "phase": 2
-    }
-  ],
+  "api": ["hero.step", "hero.turn", "hero.turnLeft", "hero.turnRight", "hero.rest", "Direction", "for"],
   "hints": {
-    "skeleton": "for (int i = 0; i < ▮; i++) {\n    hero.rest(▮);\n    hero.step(▮);\n    hero.turn(▮);\n}\nhero.rest(▮);\nhero.step(▮);"
+    "skeleton": "for (int i = 0; i < ▮; i++) {\n    hero.step(▮);\n    hero.turnRight();\n    hero.rest();\n}\nhero.step(▮);"
   },
-  "naiveExpect": { "earns": ["escape", "treasure"], "misses": ["code"], "missedWorlds": [], "missedKeys": [] }
+  "naiveExpect": {"earns": ["escape", "treasure"], "misses": ["code"], "missedWorlds": [], "missedKeys": []}
 }

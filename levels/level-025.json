@@ -4,42 +4,23 @@
   "title": "북쪽 계단",
   "map": [
     "#############",
-    "#########E###",
-    "#########.###",
-    "#######.....#",
-    "#######.##..#",
-    "#####..T#####",
-    "#####.#.#####",
-    "###...#######",
-    "###.#########",
-    "#S..#########",
-    "##.##########",
-    "##.##########",
-    "##.##########",
+    "#######...E##",
+    "#######.#####",
+    "####..T.#####",
+    "#.##.########",
+    "#....########",
+    "#.###########",
+    "#S###########",
     "#############"
   ],
   "heroDir": "N",
-  "turnLimit": 26,
-  "stars": {
-    "escape": true,
-    "treasure": null,
-    "code": {
-      "maxLines": 6
-    }
-  },
+  "turnLimit": 28,
+  "stars": {"escape": true, "treasure": null, "code": {"maxLines": 6}},
   "startCode": "public void run() {\n    \n}",
   "visible": "run",
-  "api": [
-    "hero.step",
-    "hero.turn",
-    "hero.turnLeft",
-    "hero.turnRight",
-    "hero.rest",
-    "Direction",
-    "for"
-  ],
+  "api": ["hero.step", "hero.turn", "hero.turnLeft", "hero.turnRight", "hero.rest", "Direction", "for"],
   "hints": {
-    "skeleton": "for (int i = 0; i < ▮; i++) {\n    hero.turn(▮);\n    hero.step(▮);\n    hero.turn(▮);\n    hero.step(▮);\n}"
+    "skeleton": "for (int i = 0; i < ▮; i++) {\n    hero.step(▮);\n    hero.turnRight();\n    hero.step(▮);\n    hero.turnLeft();\n}"
   },
-  "naiveExpect": { "earns": ["escape", "treasure"], "misses": ["code"], "missedWorlds": [], "missedKeys": [] }
+  "naiveExpect": {"earns": ["escape", "treasure"], "misses": ["code"], "missedWorlds": [], "missedKeys": []}
 }
