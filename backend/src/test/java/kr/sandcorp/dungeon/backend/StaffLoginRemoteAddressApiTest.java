@@ -50,6 +50,10 @@ abstract class StaffLoginRemoteAddressSupport extends ApiTestBase {
         return result.getResponse().getCookie(DEVICE);
     }
 
+    long revokedRows(String user) {
+        return jdbc.sql("SELECT COUNT(*) FROM staff_device_revoked WHERE user_id = (SELECT id FROM app_user WHERE username = :u)").param("u", user).query(Long.class).single();
+    }
+
     void windowsPass(String user) {
         jdbc.sql("UPDATE staff_login_window SET next_login_at = 0 WHERE user_id = (SELECT id FROM app_user WHERE username = :u)").param("u", user).update();
     }
@@ -88,7 +92,6 @@ class StaffLoginRemoteAddressApiTest extends StaffLoginRemoteAddressSupport {
             try (var ignored = hammer(staff, STUDENT_PC, null)) {
                 for (int i = 0; i < 8; i++) {
                     assertEquals(200, tryLogin(staff, PASSWORD, null, INSTRUCTOR_PC).getResponse().getStatus(), staff + ": 쿠키 없는 강사 PC 의 " + (i + 1) + "번째 로그인");
-                    Thread.sleep(100);
                 }
                 assertEquals(429, tryLogin(staff, PASSWORD, null, STUDENT_PC).getResponse().getStatus(), "두드리는 그 PC 는 여전히 자기 칸에서 막힌다");
             }
@@ -116,10 +119,14 @@ class StaffLoginRemoteAddressApiTest extends StaffLoginRemoteAddressSupport {
     @Test
     void aDeviceCookieIsRevokedOnceMoreThanFiveWrongPasswordsWereSentFromIt() throws Exception {
         Cookie device = browserOf("inst-a1", INSTRUCTOR_PC);
-        for (int i = 0; i < 5; i++) assertEquals(401, tryLogin("inst-a1", "wrong-pass-1", device, INSTRUCTOR_PC).getResponse().getStatus());
-        windowsPass("inst-a1");
+        for (int i = 0; i < 5; i++) {
+            assertEquals(401, tryLogin("inst-a1", "wrong-pass-1", device, INSTRUCTOR_PC).getResponse().getStatus());
+            windowsPass("inst-a1");
+        }
+        assertEquals(0, revokedRows("inst-a1"), "다섯 번째까지는 철회 행이 없다");
         var sixth = tryLogin("inst-a1", "wrong-pass-1", device, INSTRUCTOR_PC).getResponse();
         assertEquals(401, sixth.getStatus());
+        assertEquals(1, revokedRows("inst-a1"), "여섯 번째에 철회 행이 생긴다");
         windowsPass("inst-a1");
         // 쿠키는 이제 처음 보는 기기와 같다: 같은 주소의 쿠키 없는 스크립트가 막힌 상태이면 그 쿠키도 막힌다.
         try (var ignored = hammer("inst-a1", INSTRUCTOR_PC, null)) {
@@ -147,9 +154,13 @@ class StaffLoginRemoteAddressApiTest extends StaffLoginRemoteAddressSupport {
     @Test
     void fiveWrongPasswordsFromAKnownDeviceDoNotRevokeItYet() throws Exception {
         Cookie device = browserOf("inst-a1", INSTRUCTOR_PC);
-        for (int i = 0; i < 5; i++) tryLogin("inst-a1", "wrong-pass-1", device, INSTRUCTOR_PC);
-        windowsPass("inst-a1");
-        try (var ignored = hammer("inst-a1", STUDENT_PC, null)) {
+        for (int i = 0; i < 5; i++) {
+            tryLogin("inst-a1", "wrong-pass-1", device, INSTRUCTOR_PC);
+            windowsPass("inst-a1");
+        }
+        assertEquals(0, revokedRows("inst-a1"), "다섯 번째까지는 철회 행이 없다");
+        // 쿠키가 철회됐다면 이 주소의 처음 보는 기기 칸을 쓰게 되고, 그 칸을 두드리는 중이면 429 가 된다 — 철회 안 됐으면 200.
+        try (var ignored = hammer("inst-a1", INSTRUCTOR_PC, null)) {
             assertEquals(200, tryLogin("inst-a1", PASSWORD, device, INSTRUCTOR_PC).getResponse().getStatus());
         }
     }

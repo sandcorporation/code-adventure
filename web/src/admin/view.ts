@@ -84,7 +84,7 @@ export class AdminView {
 
   /** 비밀번호 다시 정하기: 가려진 입력칸이 든 앱 안 대화창. Esc 로 닫고, Tab 은 창 안에서만 돈다. */
   private passwordDialog(a: Account): HTMLElement {
-    const input = h("input", { type: "password", name: "newPassword", autocomplete: "new-password", required: true, minlength: "8" }) as HTMLInputElement;
+    const input = h("input", { type: "password", name: "newPassword", autocomplete: "new-password" }) as HTMLInputElement;
     const error = h("p", { class: "adm-error", role: "alert", hidden: true });
     const cancel = h("button", { type: "button", class: "adm-btn", onclick: () => this.closePassword() }, "취소");
     const submit = h("button", { type: "submit", class: "adm-btn primary" }, "다시 정하기");
@@ -92,6 +92,7 @@ export class AdminView {
       "form",
       {
         class: "adm-card adm-dialog-card",
+        novalidate: true,
         onsubmit: async (e) => {
           e.preventDefault();
           if (input.value.length < 8) {

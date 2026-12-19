@@ -37,8 +37,8 @@ docker compose up -d
      ```
      떠 있는 채로 `docker compose cp dungeon:/data/dungeon.db …` 하면 안 된다 — 옛 묶음 `INSTALL.md` 의 백업 줄이 그 방법인데, 최근 쓰기가 `dungeon.db-wal` 에 있어 복사본이 계정·진도가 빠진 빈 껍데기가 된다(v0.1.4 서버로 시험하면 4KB 짜리 빈 DB 가 나왔고, 멈춘 뒤 복사본에는 계정이 모두 있었다). `dungeon.db-wal` 이 있다고 나오면 서버가 정상 종료되지 않은 것이니 그 파일도 같이 꺼내 두고 서버를 한 번 더 `docker compose up -d` → `stop` 해 합친 뒤 다시 복사한다. 이 파일은 새 폴더에서 `./restore.sh dungeon-backup-old.db` 로 되살릴 수 있다.
   2. **옛 스택을 먼저 내린다**: 옛 폴더에서 `docker compose down`. **`-v` 를 붙이지 않는다**(붙이면 데이터가 지워진다). 옛 스택이 떠 있으면 새 스택이 같은 포트(`DUNGEON_PORT`, 기본 8080)를 못 잡아 `port is already allocated` 로 뜨지 못한다 — 그 오류가 보이면 옛 스택이 아직 떠 있는 것이니 `docker ps` 로 찾아 내린다.
-  3. 새 묶음을 새 폴더에 풀고 옛 폴더의 `.env` 를 복사한다.
-  4. 새 폴더에서 `docker compose up -d`. 진도와 계정(관리자 포함)이 그대로 보인다.
+  3. 새 묶음을 새 폴더에 풀고 옛 폴더의 `.env` 를 복사한다. **옛 묶음이 v0.1.4 이하였으면 여기서 멈추고** 아래 「v0.1.4 이하로 만든 서버를 올릴 때」의 `DUNGEON_VOLUME` 한 줄을 `.env` 에 더한다 — 그 줄 없이 4번으로 가면 비어 있는 새 볼륨이 떠서 빈 학원을 만난다(관리자만 있고 학생·진도가 없다).
+  4. 새 폴더에서 `docker compose up -d`. 진도와 계정(관리자 포함)이 그대로 보인다(v0.1.4 이하 볼륨이면 3번의 한 줄을 더한 뒤에).
 - **이미지 이름만 바꿔서**: `.env` 에 `DUNGEON_IMAGE=ghcr.io/sandcorporation/dungeon:<버전>` 을 두고 `docker compose pull && docker compose up -d`.
 
 `docker compose pull` 만 하면 묶음에 박힌 판을 다시 받을 뿐 새 판으로 오르지 않는다. 포트는 `DUNGEON_PORT`.

@@ -190,7 +190,7 @@ test("설치본: 학생 1단계부터 힌트까지, 강사 반 진도와 호출�
     await t.goto("/");
     await signIn(t, TEACHER, "teacher");
     await expect(t).toHaveURL(/#\/class$/);
-    await expect(t.locator("[data-role=admin-link]")).toHaveAttribute("href", "/admin");
+    await expect(t.locator("[data-role=admin-link]"), "강사에겐 빈 관리 화면으로 가는 링크를 두지 않는다").toHaveCount(0);
     await expect(t.locator(".eyebrow")).toContainText(`${ROOM} · 학생 1명`);
     const row = t.locator("[data-student]", { hasText: "이학생" });
     await expect(row.locator("[data-role=call-pill]")).toBeVisible({ timeout: 15_000 });
