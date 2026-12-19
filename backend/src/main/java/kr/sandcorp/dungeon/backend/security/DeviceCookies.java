@@ -22,15 +22,13 @@ import org.springframework.stereotype.Component;
 
 /**
  * 강사·관리자 로그인 제한의 「기기 쿠키」(OWASP device cookie). 그 계정으로 로그인에 성공한 브라우저가 서명 쿠키를 받고,
- * 제한 창은 계정 × 기기로 건다. 쿠키 = {@code <기기 번호>.<서명>}, 서명은 HMAC-SHA256(키, 계정 번호 · 기기 번호 · 비밀번호 해시) —
+ * 제한 창은 계정 × 기기로 건다(쿠키가 없거나 맞지 않거나 철회된 시도는 원격 주소별 「처음 보는 기기」 칸, {@link ClientAddress}). 쿠키 = {@code <기기 번호>.<서명>}, 서명은 HMAC-SHA256(키, 계정 번호 · 기기 번호 · 비밀번호 해시) —
  * 비밀번호를 바꾸면 해시가 달라져 그 계정의 쿠키가 모두 저절로 무효가 된다. 다른 계정의 쿠키·지어낸 쿠키는 「처음 보는 기기」와 같다.
  * 서명 키는 처음 뜰 때 {@code <data-dir>/device-cookie.key} 로 만들어 데이터 볼륨에 둔다(저장소·이미지에 없다, 설치본마다 다르다).
  */
 @Component
 public class DeviceCookies {
     public static final String NAME = "device";
-    /** 쿠키가 없거나 맞지 않는 시도가 함께 쓰는 칸. */
-    public static final String NEW_DEVICE = "";
     private static final String PATH = "/api/auth/login";
 
     private final SecretKeySpec key;
@@ -95,6 +93,11 @@ public class DeviceCookies {
                 .path(PATH)
                 .maxAge(maxAge)
                 .build();
+    }
+
+    /** 철회한 쿠키를 브라우저에서 지우는 머리글. */
+    public ResponseCookie clear() {
+        return ResponseCookie.from(NAME, "").httpOnly(true).secure(secure).sameSite("Strict").path(PATH).maxAge(0).build();
     }
 
     private String newId() {

@@ -16,7 +16,10 @@ const DOCKER = `#!/usr/bin/env bash
 echo "$1 $2" >> "$STUB_LOG"
 case "$2" in
   stop) exit 0 ;;
-  up) exit 0 ;;
+  up)
+    # STUB_UP_FAIL=1: 되살린 뒤 처음 거는 up 한 번만 실패한다(새 DB 로 서버가 안 뜨는 경우). 이어지는 up(되돌린 뒤)은 성공한다.
+    if [ -n "\${STUB_UP_FAIL:-}" ] && [ ! -e "$STUB_DATA/../up-failed" ]; then touch "$STUB_DATA/../up-failed"; exit 1; fi
+    exit 0 ;;
   run)
     shift 2
     entry=
@@ -28,7 +31,9 @@ case "$2" in
       esac
     done
     if [ "$entry" = sh ]; then
-      exec sh -c "$(printf '%s' "$2" | sed "s#/data#$STUB_DATA#g")"
+      script="$2"
+      shift 2
+      exec sh -c "$(printf '%s' "$script" | sed "s#/data#$STUB_DATA#g")" "$@"
     fi
     args=()
     for a in "$@"; do args+=("\${a/#\\/data/$STUB_DATA}"); done
@@ -44,6 +49,11 @@ if [ "\${STUB_JAVA:-}" = broken ]; then echo partial > "$out"; exit 1; fi
 cat "$STUB_DATA/dungeon.db" "$STUB_DATA/dungeon.db-wal" > "$out" 2>/dev/null || cat "$STUB_DATA/dungeon.db" > "$out"
 `;
 
+const DATE = `#!/usr/bin/env bash
+# STUB_DATE_FIXED 가 있으면 늘 같은 시각을 돌려준다(같은 초에 두 번 되살리는 경우)
+if [ -n "\${STUB_DATE_FIXED:-}" ]; then echo 20261219-101010; else exec /bin/date "$@"; fi
+`;
+
 const MV = `#!/usr/bin/env bash
 # STUB_MV_FAIL=1: 백업을 dungeon.db 로 넣는 마지막 이동만 실패한다
 if [ -n "\${STUB_MV_FAIL:-}" ] && [ "\${@: -2:1}" = "$STUB_DATA/restore.incoming" ]; then exit 1; fi
@@ -56,7 +66,7 @@ function setup(files) {
   const data = join(root, "data");
   const deploy = join(root, "deploy");
   for (const d of [bin, data, deploy]) mkdirSync(d);
-  for (const [name, body] of [["docker", DOCKER], ["java", JAVA], ["mv", MV]]) {
+  for (const [name, body] of [["docker", DOCKER], ["java", JAVA], ["mv", MV], ["date", DATE]]) {
     writeFileSync(join(bin, name), body);
     chmodSync(join(bin, name), 0o755);
   }
@@ -152,6 +162,51 @@ test("SQLite 파일이 아니면 서버를 멈추기 전에 거절한다", () =>
     assert.notEqual(r.status, 0);
     assert.deepEqual(t.calls(), []);
     assert.equal(t.read("dungeon.db"), "OLD");
+  } finally {
+    rmSync(t.root, { recursive: true, force: true });
+  }
+});
+
+test("마지막 up 이 실패하면 원본 셋을 제자리로 돌리고 다시 띄운다(새 DB 와 임시 파일은 남지 않는다)", () => {
+  for (const broken of [false, true]) {
+    const t = setup({ "dungeon.db": "OLD", "dungeon.db-wal": "+WAL", "dungeon.db-shm": "shm" });
+    try {
+      const r = t.run({ STUB_UP_FAIL: "1", ...(broken ? { STUB_JAVA: "broken" } : {}) });
+      assert.notEqual(r.status, 0, "실패는 실패로 끝난다");
+      assert.equal(t.read("dungeon.db"), broken ? "OLD" : "OLD+WAL", `원래 데이터가 제자리여야 한다(broken=${broken}): ${t.names().join()}`);
+      if (broken) {
+        assert.equal(t.read("dungeon.db-wal"), "+WAL");
+        assert.equal(t.read("dungeon.db-shm"), "shm");
+      }
+      assert.deepEqual(stamped(t.names()), [], "되돌렸으면 옆 사본이 남지 않는다");
+      assert.ok(!existsSync(join(t.root, "data", "restore.incoming")));
+      const calls = t.calls();
+      assert.equal(calls.filter((c) => c === "compose up").length, 2, `다시 띄운다: ${calls.join(" | ")}`);
+    } finally {
+      rmSync(t.root, { recursive: true, force: true });
+    }
+  }
+});
+
+test("마지막 up 이 실패해도 새 서버(원래 DB 없음)면 되살린 DB 를 치우고 다시 띄운다", () => {
+  const t = setup({});
+  try {
+    const r = t.run({ STUB_UP_FAIL: "1" });
+    assert.notEqual(r.status, 0);
+    assert.ok(!existsSync(join(t.root, "data", "dungeon.db")), t.names().join());
+  } finally {
+    rmSync(t.root, { recursive: true, force: true });
+  }
+});
+
+test("같은 초에 두 번 되살려도 돌아갈 사본 이름이 겹치지 않는다", () => {
+  const t = setup({ "dungeon.db": "OLD" });
+  try {
+    assert.equal(t.run({ STUB_DATE_FIXED: "1" }).status, 0);
+    assert.equal(t.run({ STUB_DATE_FIXED: "1" }).status, 0);
+    const copies = stamped(t.names());
+    assert.equal(copies.length, 2, t.names().join());
+    assert.equal(t.read(copies[0]), "OLD", "첫 원본이 남는다");
   } finally {
     rmSync(t.root, { recursive: true, force: true });
   }
