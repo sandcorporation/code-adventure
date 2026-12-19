@@ -98,8 +98,11 @@ export class ResultView {
     this.root.append(card);
   }
 
+  /** 초점을 창 안으로: 으뜸 동작 단추(Enter 가 누르는 것)에, 없으면 첫 단추에, 단추가 없으면 창에. 이미 창 안에 있으면 그대로 둔다. */
   focus(): void {
-    this.root.focus({ preventScroll: true });
+    if (this.root.contains(document.activeElement)) return;
+    const target = this.root.querySelector<HTMLElement>("button.primary:not([disabled])") ?? this.root.querySelector<HTMLElement>("button:not([disabled])") ?? this.root;
+    target.focus({ preventScroll: true });
   }
 
   /** Tab · Shift+Tab 은 창 안(단추들)에서만 돈다. 창 자체(초점 -1)에서 시작하면 첫/끝 단추로 간다. */
@@ -126,8 +129,8 @@ export class ResultView {
       return true;
     }
     if (e.ctrlKey || e.altKey || e.metaKey) return false;
-    // 놓친 판 이름에 초점이 있으면 Enter·Space 는 그 이름이 받는다(브라우저가 누른 것으로 친다)
-    if ((e.key === "Enter" || e.key === " ") && document.activeElement instanceof HTMLElement && document.activeElement.classList.contains("world") && this.root.contains(document.activeElement)) return false;
+    // 단추(놓친 판 이름 포함)에 초점이 있으면 Enter·Space 는 그 단추가 받는다(브라우저가 누른 것으로 친다). 꾹 누름은 삼킨다
+    if ((e.key === "Enter" || e.key === " ") && document.activeElement instanceof HTMLButtonElement && this.root.contains(document.activeElement)) return e.repeat;
     const key = e.key.length === 1 ? e.key.toLowerCase() : e.key;
     const hit = this.actions.find((a) => a.keys.includes(key));
     if (!hit) return false;

@@ -45,6 +45,8 @@ export class LevelScreen implements Screen {
   readonly editor: Editor;
   private readonly view = el("div", "view");
   private readonly status = el("span", "status");
+  /** 낭독기용 알림 영역: 힌트가 잠긴 까닭처럼 눌렀는데 아무 일도 안 일어난 때 그 까닭을 말한다(눈에는 안 보인다) */
+  private readonly notice = el("div", "sr-only");
   private readonly turnChip = el("div", "chip turnchip");
   private readonly noteChip = el("div", "chip notechip");
   /** 세 번째 힌트(선생님 부르기)를 열기 전 확인이 떠 있나. */
@@ -111,6 +113,10 @@ export class LevelScreen implements Screen {
     side.append(this.taskBlock(), this.fileBar(), this.editor.root, this.diag, this.apisBlock(), this.runBar());
     this.diag.setAttribute("role", "alert");
     this.diag.hidden = true;
+    this.notice.setAttribute("role", "status");
+    this.notice.setAttribute("aria-live", "polite");
+    this.notice.setAttribute("aria-atomic", "true");
+    this.notice.dataset.role = "level-notice";
     this.root.append(this.view, side);
     this.syncHintKey();
 
@@ -196,7 +202,7 @@ export class LevelScreen implements Screen {
       this.editor.resetToStart();
       this.editor.focus();
     };
-    bar.append(el("span", "", `${cls}.java`), this.status, this.resetButton);
+    bar.append(el("span", "", `${cls}.java`), this.status, this.notice, this.resetButton);
     return bar;
   }
 
@@ -309,6 +315,12 @@ export class LevelScreen implements Screen {
     this.status.textContent = text;
   }
 
+  /** 상태 줄에 쓰면서 낭독기에도 말한다. 같은 글을 또 눌러도 새로 쓰여 다시 읽힌다. */
+  private tell(text: string): void {
+    this.setStatus(text);
+    this.notice.replaceChildren(el("div", "", text));
+  }
+
   /** 재생·한 턴·멈춤 중이면 그 상태 글(이어 보는 법 포함)을, 아니면 비운다. 저장 실패 안내는 뒤에 붙는다. */
   private syncStatus(): void {
     if (this.phase === "playing" || this.phase === "stepping") {
@@ -352,7 +364,7 @@ export class LevelScreen implements Screen {
     } catch (err) {
       if (this.disposed) return;
       const raw = err instanceof Error ? err.message : String(err);
-      this.showDiag([{ text: `실행하지 못했어요: ${runErrorSentence(raw)}`, raw }]);
+      this.showDiag([{ text: `실행하지 못했어요: ${runErrorSentence(raw, (err as { status?: number } | null)?.status)}`, raw }]);
       this.setStatus("");
       this.backToEditing();
     }
@@ -556,7 +568,7 @@ export class LevelScreen implements Screen {
     const world = name ? this.worldScene(name) : null;
     if (!name || !base || !run || !world) return;
     const src = this.editor.source();
-    const lines = worldNotes(run, (line) => toEditorLine(line, src, this.editor.shownRange()), world, src);
+    const lines = worldNotes(run, (line) => toEditorLine(line, src, this.editor.shownRange()), world, src, base.turns);
     const others = (base.missedWorlds ?? []).filter((w) => w !== name && worldRunOf(base, w));
     const rows: ResultModel["rows"] = [...lines.map((text) => ({ kind: "miss" as const, text }))];
     if (others.length) rows.push({ kind: "note", text: "다른 놓친 판", worlds: others });
@@ -735,7 +747,7 @@ export class LevelScreen implements Screen {
       e.preventDefault();
       const hs = hintState(this.ctx.progress(), this.level.id);
       if (hs.available) this.openHint();
-      else this.setStatus(hintLockedText(hs.fails, hintAfterFails(this.level.id)));
+      else this.tell(hintLockedText(hs.fails, hintAfterFails(this.level.id)));
       return;
     }
     if (e.key === "Escape" && !e.ctrlKey && !e.altKey && !e.metaKey) {

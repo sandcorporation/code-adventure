@@ -31,17 +31,34 @@ function treasureCell(map: string[] | undefined): { x: number; y: number } | nul
 }
 
 /**
+ * 같은 코드가 기본 판에서는 지나갔는데 이 판에서는 다른 줄을 먼저 실행했다면, 처음 갈라진 줄이 고칠 곳이다
+ * (판의 값에 따라 조건이 달리 풀리는 곳). 갈라진 곳이 없거나(같은 줄을 같은 순서로 걸었다) 줄이 안 보이면 null.
+ */
+function splitNote(turns: { line: number }[], base: { line: number }[], where: (full: number) => string): string | null {
+  const n = Math.min(turns.length, base.length);
+  for (let i = 0; i < n; i++) {
+    if (turns[i].line === base[i].line) continue;
+    const at = where(turns[i].line);
+    if (!at) return null;
+    const was = where(base[i].line);
+    return `${at}에서 이 판의 걸음이 처음 기본 판과 달라졌어요${was ? ` · 기본 판에서는 같은 순서에 ${was}을 실행했어요` : ""} · 그 사이에 조건이 판마다 다르게 풀려요 · ${at}이 실행되는 조건과 그 줄이 하는 일을 보세요`;
+  }
+  return null;
+}
+
+/**
  * 놓친 판의 기록에서 학생에게 말할 줄들: 그 판에서 코드가 어디서 틀렸는지(어느 줄인지)와 까닭.
  * 판 전체가 막힌 것이 아니라 같은 코드가 이 판에서만 달리 끝난 것이다. 정답 명령은 말하지 않는다.
  * `toLine`: 전체 소스 줄 → 편집기 줄. `world`: 이 판의 단계 모양({@link worldLevel}).
  */
-export function worldNotes(run: WorldRun, toLine: (fullLine: number) => number, world: LevelJson, source: string): string[] {
+export function worldNotes(run: WorldRun, toLine: (fullLine: number) => number, world: LevelJson, source: string, baseTurns?: Pick<WorldRun["turns"][number], "line">[]): string[] {
   const where = (full: number): string => {
     const n = toLine(full);
     return n > 0 ? `${n}번째 줄` : "";
   };
+  const split = baseTurns ? splitNote(run.turns, baseTurns, where) : null;
   if (run.end.reason !== "escaped") {
-    return failNotes({ ...run.end, turnList: run.turns }, toLine, world, source);
+    return [...(split ? [split] : []), ...failNotes({ ...run.end, turnList: run.turns }, toLine, world, source)];
   }
   // 탈출은 했는데 보물을 밟지 못했다: 보물 칸에 가장 가까이 갔을 때의 줄을 짚는다
   const t = treasureCell(world.map);
@@ -63,13 +80,13 @@ export function worldNotes(run: WorldRun, toLine: (fullLine: number) => number, 
  * 결과 카드에 판 이름과 함께 실을 한 줄: 놓친 판마다 그 판에서 코드가 어디서 틀렸는지(첫 실마리 문장).
  * 이름 칩을 눌러 재생해야만 알 수 있던 것을, 칩 옆에서 바로 읽게 한다. 기록이 없는 판은 뺀다.
  */
-export function missedWorldClues(trace: Pick<Trace, "missedWorlds" | "worldRuns">, level: LevelJson, toLine: (fullLine: number) => number, source: string): { name: string; text: string }[] {
+export function missedWorldClues(trace: Pick<Trace, "missedWorlds" | "worldRuns" | "turns">, level: LevelJson, toLine: (fullLine: number) => number, source: string): { name: string; text: string }[] {
   const out: { name: string; text: string }[] = [];
   for (const name of trace.missedWorlds ?? []) {
     const run = worldRunOf(trace, name);
     const world = worldLevel(level, name);
     if (!run || !world) continue;
-    const text = worldNotes(run, toLine, world, source)[0];
+    const text = worldNotes(run, toLine, world, source, trace.turns)[0];
     if (text) out.push({ name, text });
   }
   return out;

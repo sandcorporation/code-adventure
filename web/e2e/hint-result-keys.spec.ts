@@ -133,3 +133,46 @@ test("결과 창 Esc 는 힌트 창처럼 창만 닫고 단계에 머문다 — 
   await expect(page.locator("[data-screen=result]")).toBeVisible({ timeout: 0 });
   await expect(page).toHaveURL(/#\/level\/level-001/);
 });
+
+// #167
+test("힌트 잠김에서 Alt+H: 잠긴 까닭이 알림 영역(role=status)으로 읽힌다", async ({ page }) => {
+  mkdirSync(SHOTS, { recursive: true });
+  await open(page, "level-001");
+  await page.keyboard.press("Alt+h");
+  const live = page.getByRole("status").filter({ hasText: "힌트는 3번 더 틀리면 열려요" });
+  await expect(live).toHaveCount(1);
+  await expect(page.locator("[data-screen=hint]")).toHaveCount(0);
+  await page.screenshot({ path: `${process.env.SHOTS_DIR ?? "/tmp/ca-rv8a-shots"}/hint-locked-alt-h.png` });
+  // 같은 키를 또 누르면 같은 글이 다시 읽힌다(알림 영역의 내용이 새로 쓰인다)
+  await live.evaluate((n) => {
+    (window as unknown as { __liveWrites: number }).__liveWrites = 0;
+    new MutationObserver(() => void (window as unknown as { __liveWrites: number }).__liveWrites++).observe(n, { childList: true, characterData: true, subtree: true });
+  });
+  await page.keyboard.press("Alt+h");
+  await expect.poll(() => page.evaluate(() => (window as unknown as { __liveWrites: number }).__liveWrites)).toBeGreaterThan(0);
+});
+
+test("결과 창이 열리면 초점이 창 안 으뜸 동작 단추로 간다", async ({ page }) => {
+  mkdirSync(SHOTS, { recursive: true });
+  await open(page, "level-001");
+  await runWrong(page);
+  const where = await page.evaluate(() => {
+    const a = document.activeElement as HTMLElement | null;
+    return { tag: a?.tagName ?? null, inDialog: !!a?.closest("[data-screen=result]"), primary: a?.classList.contains("primary") ?? false };
+  });
+  await page.screenshot({ path: `${process.env.SHOTS_DIR ?? "/tmp/ca-rv8a-shots"}/result-focus.png` });
+  expect(where).toEqual({ tag: "BUTTON", inDialog: true, primary: true });
+  // 초점이 있는 단추를 Enter 로 누르면 그 단추의 동작이 돈다(다시 → 코드 칸으로 돌아간다)
+  await page.keyboard.press("Enter");
+  await expect(area(page)).toBeFocused();
+});
+
+test("결과 창에서 Tab 으로 다른 단추에 가서 Enter 를 누르면 그 단추의 동작이 돈다", async ({ page }) => {
+  await open(page, "level-001");
+  await runWrong(page);
+  await page.keyboard.press("Shift+Tab");
+  const label = await page.evaluate(() => document.activeElement?.textContent ?? "");
+  expect(label).toContain("닫기");
+  await page.keyboard.press("Enter");
+  await expect(page.locator("[data-screen=result]")).toHaveCount(0);
+});

@@ -11,6 +11,9 @@ export class ClassScreen implements Screen {
   readonly root = el("section", "screen classview");
   private readonly box = el("div", "tbox");
   private readonly head = el("div", "classhead");
+  private readonly eyebrow = el("div", "eyebrow");
+  /** 행마다 그릴 때의 모양(고른 표시·탭 자리를 붙이기 전). 같으면 그 행을 그대로 둔다 */
+  private readonly shapes = new WeakMap<HTMLElement, string>();
   private readonly kpis = el("div", "kpis");
   private readonly body = el("tbody");
   private readonly error = el("div", "form-error");
@@ -55,6 +58,7 @@ export class ClassScreen implements Screen {
     const thead = el("thead");
     thead.append(heads);
     table.append(thead, this.body);
+    this.head.append(this.eyebrow, el("h1", "", "오늘 수업"), this.picker);
     this.box.append(this.head, this.kpis, this.error, this.live, table, this.empty, this.footer());
     this.root.append(this.box);
     ctx.setCrumb("반 진도");
@@ -116,9 +120,7 @@ export class ClassScreen implements Screen {
     const sum = summarize(data.students);
 
     this.ctx.setCrumb(data.classroom.name);
-    const eyebrow = el("div", "eyebrow", `${data.classroom.name} · 학생 ${data.students.length}명`);
-    const title = el("h1", "", "오늘 수업");
-    this.head.replaceChildren(eyebrow, title, this.picker);
+    this.eyebrow.textContent = `${data.classroom.name} · 학생 ${data.students.length}명`;
 
     this.kpis.replaceChildren(
       this.kpi(String(sum.calls), "선생님 호출", sum.calls > 0, "calls"),
@@ -127,7 +129,8 @@ export class ClassScreen implements Screen {
       this.kpi(sum.fullStarPercent === null ? "—" : `${sum.fullStarPercent}%`, "★3 단계 비율", false, "full"),
     );
 
-    this.body.replaceChildren(...data.students.map((s, i) => this.row(s, i)));
+    this.reconcileRows(data.students);
+    this.syncSelection();
     this.empty.textContent = data.students.length === 0 ? "이 반에 학생이 없어요" : "";
     if (this.loaded) this.announce(before, data.students);
     this.loaded = true;
@@ -135,11 +138,45 @@ export class ClassScreen implements Screen {
   }
 
   /** 행을 다시 그리기 전에 초점이 어느 학생의 행·단추에 있었는가. */
-  private focusedInBody(): { id: number; button: boolean } | null {
+  private focusedInBody(): { id: number; button: boolean; at: HTMLElement } | null {
     const a = document.activeElement;
     if (!(a instanceof HTMLElement) || !this.body.contains(a)) return null;
     const id = Number(a.closest<HTMLElement>("tr")?.dataset.student);
-    return Number.isFinite(id) ? { id, button: a.matches("button") } : null;
+    return Number.isFinite(id) ? { id, button: a.matches("button"), at: a } : null;
+  }
+
+  /**
+   * 행을 바뀐 것만 고친다. 같은 학생의 행이 그대로면 그 요소를 두고(초점도 낭독도 되풀이되지 않는다),
+   * 달라졌으면 새 행으로 바꾸고, 없어진 학생의 행은 지운다. 순서가 바뀐 행만 옮긴다.
+   */
+  private reconcileRows(students: ClassStudent[]): void {
+    const old = new Map<number, HTMLElement>();
+    for (const tr of Array.from(this.body.rows)) old.set(Number(tr.dataset.student), tr);
+    const next = students.map((s) => {
+      const fresh = this.row(s);
+      const shape = fresh.outerHTML;
+      const prev = old.get(s.id);
+      if (prev && this.shapes.get(prev) === shape) return prev;
+      this.shapes.set(fresh, shape);
+      return fresh;
+    });
+    next.forEach((tr, i) => {
+      if (this.body.children[i] !== tr) this.body.insertBefore(tr, this.body.children[i] ?? null);
+    });
+    while (this.body.children.length > next.length) this.body.lastElementChild?.remove();
+  }
+
+  /** 고른 행 표시(aria-selected)와 탭 자리(고른 행, 없으면 첫 행)를 맞춘다. 값이 같으면 건드리지 않는다. */
+  private syncSelection(): void {
+    Array.from(this.body.rows).forEach((tr, i) => {
+      const mine = tr.dataset.student === String(this.selected);
+      if (mine !== (tr.getAttribute("aria-selected") === "true")) {
+        if (mine) tr.setAttribute("aria-selected", "true");
+        else tr.removeAttribute("aria-selected");
+      }
+      const tab = mine || (this.selected === null && i === 0) ? 0 : -1;
+      if (tr.tabIndex !== tab) tr.tabIndex = tab;
+    });
   }
 
   /** 다시 그린 행에 초점을 되돌린다(행이 새로 만들어져도, 호출이 끝나 위치가 바뀌어도 그 학생을 따라간다). */
@@ -150,7 +187,9 @@ export class ClassScreen implements Screen {
     const tr = this.body.querySelector<HTMLElement>(`tr[data-student="${id}"]`);
     if (!tr) return;
     const button = before?.button && before.id === id ? tr.querySelector<HTMLElement>("button") : null;
-    (button ?? tr).focus({ preventScroll: true });
+    const target = button ?? tr;
+    // 초점이 이미 거기 있으면 다시 걸지 않는다(걸면 낭독기가 같은 행을 또 읽는다)
+    if (document.activeElement !== target) target.focus({ preventScroll: true });
   }
 
   /** 새 호출·끝난 호출을 알림 영역에 쓴다(낭독기가 읽는다). */
@@ -172,14 +211,12 @@ export class ClassScreen implements Screen {
     return k;
   }
 
-  private row(s: ClassStudent, index: number): HTMLElement {
+  private row(s: ClassStudent): HTMLElement {
     const status = statusOf(s);
     const tr = el("tr", s.call ? "raise" : "");
     tr.dataset.student = String(s.id);
     tr.dataset.status = status.kind;
-    // 탭으로는 고른 행(없으면 첫 행) 하나만 들어간다
-    tr.tabIndex = s.id === this.selected || (this.selected === null && index === 0) ? 0 : -1;
-    if (s.id === this.selected) tr.setAttribute("aria-selected", "true");
+    // 탭 자리·고른 표시는 syncSelection 이 붙인다(행을 비교할 때 섞이지 않게)
     tr.onclick = () => this.select(s.id);
 
     const bar = el("div", "bar");
@@ -221,14 +258,10 @@ export class ClassScreen implements Screen {
 
   private select(id: number): void {
     this.selected = id;
-    for (const tr of Array.from(this.body.rows)) {
-      const mine = tr.dataset.student === String(id);
-      if (mine) tr.setAttribute("aria-selected", "true");
-      else tr.removeAttribute("aria-selected");
-      tr.tabIndex = mine ? 0 : -1;
-      // 고른 행으로 초점을 옮긴다: 낭독기가 그 행(선택됨)을 읽는다
-      if (mine) tr.focus({ preventScroll: false });
-    }
+    this.syncSelection();
+    // 고른 행으로 초점을 옮긴다: 낭독기가 그 행(선택됨)을 읽는다
+    const tr = this.body.querySelector<HTMLElement>(`tr[data-student="${id}"]`);
+    if (tr && document.activeElement !== tr) tr.focus({ preventScroll: false });
   }
 
   /** 호출을 끝내고(손을 내리고) 바로 다시 읽는다. */
