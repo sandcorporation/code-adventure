@@ -63,6 +63,7 @@ test("학생 문맥에서 강사를 부르면 강사 문맥에 손든 표시가 
   await signIn(t, "call-teacher");
   await expect(t).toHaveURL(/#\/class$/);
   await expect(t.locator(".eyebrow")).toContainText("호출반 · 학생 1명");
+  await expect(t.locator("[data-role=admin-link]"), "강사에겐 이름·역할 카드뿐인 관리 화면으로 가는 링크를 두지 않는다").toHaveCount(0);
   const mineRow = t.locator("[data-student]", { hasText: "손든학생" });
   await expect(mineRow).toBeVisible();
   await expect(t.getByText("남의반학생")).toHaveCount(0);

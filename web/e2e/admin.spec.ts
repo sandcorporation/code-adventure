@@ -123,8 +123,12 @@ test("비밀번호 다시 정하기는 가려진 입력칸의 대화창이고 �
   await page.keyboard.press("Escape");
   await expect(dlg).toHaveCount(0);
   await expect(opener).toBeFocused();
-  // 다시 열어 정한다
+  // 다시 열어 정한다: 짧으면 브라우저 기본 영어 말풍선이 아니라 앱의 한국어 안내가 뜬다
   await page.keyboard.press("Enter");
+  await dlg.locator("input[type=password]").fill("12345");
+  await page.keyboard.press("Enter");
+  await expect(dlg.getByRole("alert")).toHaveText("비밀번호는 8자 이상이어야 한다");
+  expect(await dlg.locator("input[type=password]").evaluate((i: HTMLInputElement) => i.validationMessage), "브라우저 검사가 끼어들지 않는다").toBe("");
   await dlg.locator("input[type=password]").fill("new-pass-99");
   await page.keyboard.press("Enter");
   await expect(page.getByTestId("notice")).toContainText("비밀번호를 다시 정했다");
