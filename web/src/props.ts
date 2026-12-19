@@ -22,12 +22,16 @@ export interface PropSpec {
 export const PROP_TRIANGLE_BUDGET = 3200;
 /** 소품이 서는 높이: 벽(반 높이) 위에 선다. */
 export const PROP_BASE = WALL_HEIGHT;
+/** 장식 막힘 칸의 글자. 엔진에서는 `#` 과 같이 막고, 화면은 그 칸에 장소의 장식 소품을 선다. */
+export const DECOR_CELL = "P";
+/** 걸을 수 없는 칸의 글자: 벽과 장식 막힘 칸. */
+const isBlock = (ch: string | undefined): boolean => ch === "#" || ch === DECOR_CELL;
 const MIN_PROPS = 9;
 const MAX_PROPS = 18;
 
 const isOpen = (map: readonly string[], x: number, y: number): boolean => {
   const ch = map[y]?.[x];
-  return ch !== undefined && ch !== "#";
+  return ch !== undefined && !isBlock(ch);
 };
 
 /** 단계 id 에서 나오는 씨앗(같은 단계는 늘 같은 배치). */
@@ -85,7 +89,7 @@ export function mayStand(map: readonly string[], x: number, y: number, height: n
 export function placeProps(map: readonly string[], levelId: string, props: readonly PropSpec[]): PropPlacement[] {
   if (props.length === 0) return [];
   const rand = rng(seedOf(levelId));
-  const walkable = map.reduce((n, row) => n + [...row].filter((c) => c !== "#").length, 0);
+  const walkable = map.reduce((n, row) => n + [...row].filter((c) => !isBlock(c)).length, 0);
   const walls = map.reduce((n, row) => n + [...row].filter((c) => c === "#").length, 0);
   const want = Math.max(MIN_PROPS, Math.min(MAX_PROPS, Math.round(Math.max(walkable / 1.2, walls / 12))));
   const { near, far } = propCells(map);
@@ -120,5 +124,30 @@ export function placeProps(map: readonly string[], levelId: string, props: reado
       out.push({ id: pick.id, x, y, yaw: rand() * Math.PI * 2, scale: 0.9 + rand() * 0.25, dx: (rand() - 0.5) * 0.2, dz: (rand() - 0.5) * 0.2 });
     }
   }
+  return out;
+}
+
+/** 장식 한 개: 칸 (x, y) 에 서고 돌림만 다르다(바닥 위, 어긋남·배율 없음). */
+export interface DecorPlacement {
+  id: AssetId;
+  x: number;
+  y: number;
+  yaw: number;
+}
+
+/**
+ * 장식 막힘 칸(`P`) 마다 장소의 장식 소품 하나. 같은 단계는 늘 같은 배치다. 소품 높이는 벽을 넘지 않는 모형만 쓰므로
+ * 길 위의 주인공·상자·출구를 가리지 않는다(시험이 장소 표의 모든 장식 모형 높이를 본다).
+ */
+export function placeDecor(map: readonly string[], levelId: string, decor: readonly AssetId[]): DecorPlacement[] {
+  if (decor.length === 0) return [];
+  const rand = rng(seedOf(`${levelId}/decor`));
+  const out: DecorPlacement[] = [];
+  map.forEach((row, y) =>
+    [...row].forEach((ch, x) => {
+      if (ch !== DECOR_CELL) return;
+      out.push({ id: decor[Math.floor(rand() * decor.length)], x, y, yaw: Math.floor(rand() * 4) * (Math.PI / 2) + (rand() - 0.5) * 0.3 });
+    }),
+  );
   return out;
 }

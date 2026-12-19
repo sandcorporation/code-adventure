@@ -96,3 +96,20 @@ export function makeBoard(cols, rows, turns, seed = 7) {
 
   return { level, trace, map };
 }
+
+/**
+ * 장식 막힘 칸 `P` 를 n 개 심은 지도(엔진에는 벽이라 길·Trace 는 그대로). 길 한 칸과만 맞닿은 안쪽 벽 칸을 고르게 건너뛰며 고른다.
+ * @param {string[]} map @param {number} n
+ */
+export function withDecor(map, n) {
+  const open = (x, y) => map[y]?.[x] !== undefined && map[y][x] !== "#" && map[y][x] !== "P";
+  const cand = [];
+  for (let y = 1; y < map.length - 1; y++) for (let x = 1; x < map[0].length - 1; x++) {
+    if (map[y][x] !== "#") continue;
+    if ([[1, 0], [-1, 0], [0, 1], [0, -1]].filter(([dx, dy]) => open(x + dx, y + dy)).length === 1) cand.push([x, y]);
+  }
+  const rows = map.map((r) => r.split(""));
+  const step = Math.max(1, Math.floor(cand.length / Math.max(1, n)));
+  for (let i = 0, k = 0; i < cand.length && k < n; i += step, k++) rows[cand[i][1]][cand[i][0]] = "P";
+  return rows.map((r) => r.join(""));
+}

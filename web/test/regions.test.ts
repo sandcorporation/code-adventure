@@ -43,7 +43,7 @@ const manifest = JSON.parse(readFileSync(new URL("web/public/assets/manifest.jso
 
 test("장소가 부르는 모형(바닥·벽·소품)은 모두 assets.yaml 과 manifest 에 있다", () => {
   for (const r of Object.values(regions)) {
-    for (const [slot, id] of [...Object.entries(r.models), ...r.props.map((p) => ["props", p] as const)]) {
+    for (const [slot, id] of [...Object.entries(r.models), ...r.props.map((p) => ["props", p] as const), ...r.decor.map((p) => ["decor", p] as const)]) {
       assert.ok(yamlIds.has(id), `${r.id}.${slot}: assets.yaml 에 ${id} 가 없다`);
       assert.ok(manifest.assets[id], `${r.id}.${slot}: manifest.json 에 ${id} 가 없다`);
     }

@@ -383,7 +383,7 @@ public final class VariantLab {
     }
 
     private static String norm(String line) {
-        return line.replaceAll("[SET]", ".");
+        return line.replaceAll("[SETP]", "."); // P(장식 막힘 칸)도 표지다 — 이 줄은 늘리거나 지우지 않는다
     }
 
     private static String lineAt(List<String> map, int axis, int k) {
@@ -395,7 +395,7 @@ public final class VariantLab {
 
     /** 이 줄에서 이웃한 칸이 둘 다 바닥이면(줄 방향으로 길이 이어짐) 늘리면 길이 넓어진다. axis 0 = 열(세로로 이어짐), 1 = 행(가로로 이어짐). */
     private static boolean runsAlong(String line) {
-        for (int i = 0; i + 1 < line.length(); i++) if (line.charAt(i) != '#' && line.charAt(i + 1) != '#') return true;
+        for (int i = 0; i + 1 < line.length(); i++) if (line.charAt(i) != '#' && line.charAt(i) != 'P' && line.charAt(i + 1) != '#' && line.charAt(i + 1) != 'P') return true;
         return false;
     }
 
@@ -404,6 +404,7 @@ public final class VariantLab {
         List<String> map = rows(base);
         String line = lineAt(map, axis, k);
         if (line.chars().allMatch(c -> c == '#')) return null;
+        if (line.indexOf('P') >= 0) return null; // 장식 칸이 있는 줄은 복제하지 않는다
         if (runsAlong(line)) return null;
         List<String> out = insertLines(map, axis, k, n);
         Map<String, Object> over = new LinkedHashMap<>();

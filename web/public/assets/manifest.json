@@ -376,6 +376,114 @@
       "triangles": 96,
       "actions": [],
       "generator": "kaykit"
+    },
+    "decor-desk": {
+      "file": "models/decor-desk.glb",
+      "kind": "prop",
+      "size": [
+        0.5,
+        0.5,
+        0.5
+      ],
+      "triangles": 192,
+      "actions": [],
+      "generator": "kaykit"
+    },
+    "decor-barrel": {
+      "file": "models/decor-barrel.glb",
+      "kind": "prop",
+      "size": [
+        0.492,
+        0.5,
+        0.492
+      ],
+      "triangles": 207,
+      "actions": [],
+      "generator": "kaykit"
+    },
+    "decor-pillar": {
+      "file": "models/decor-pillar.glb",
+      "kind": "prop",
+      "size": [
+        0.25,
+        0.5,
+        0.25
+      ],
+      "triangles": 44,
+      "actions": [],
+      "generator": "kaykit"
+    },
+    "cave-decor-keg": {
+      "file": "models/cave-decor-keg.glb",
+      "kind": "prop",
+      "size": [
+        0.488,
+        0.5,
+        0.439
+      ],
+      "triangles": 807,
+      "actions": [],
+      "generator": "kaykit"
+    },
+    "cave-decor-crates": {
+      "file": "models/cave-decor-crates.glb",
+      "kind": "prop",
+      "size": [
+        0.549,
+        0.5,
+        0.525
+      ],
+      "triangles": 2173,
+      "actions": [],
+      "generator": "kaykit"
+    },
+    "cave-decor-rock": {
+      "file": "models/cave-decor-rock.glb",
+      "kind": "prop",
+      "size": [
+        0.47,
+        0.5,
+        0.557
+      ],
+      "triangles": 84,
+      "actions": [],
+      "generator": "kaykit"
+    },
+    "forest-decor-sapling": {
+      "file": "models/forest-decor-sapling.glb",
+      "kind": "prop",
+      "size": [
+        0.391,
+        0.5,
+        0.382
+      ],
+      "triangles": 530,
+      "actions": [],
+      "generator": "kaykit"
+    },
+    "forest-decor-bench": {
+      "file": "models/forest-decor-bench.glb",
+      "kind": "prop",
+      "size": [
+        0.356,
+        0.237,
+        0.95
+      ],
+      "triangles": 172,
+      "actions": [],
+      "generator": "kaykit"
+    },
+    "forest-decor-fence": {
+      "file": "models/forest-decor-fence.glb",
+      "kind": "prop",
+      "size": [
+        0.114,
+        0.5,
+        0.114
+      ],
+      "triangles": 94,
+      "actions": [],
+      "generator": "kaykit"
     }
   }
 }

@@ -17,7 +17,6 @@
       "floor": "floor",
       "wall": "wall"
     },
-    "props": [],
     "palette": {},
     "light": {
       "ambient": {
@@ -34,7 +33,13 @@
         ]
       }
     },
-    "fog": null
+    "fog": null,
+    "props": [],
+    "decor": [
+      "decor-desk",
+      "decor-barrel",
+      "decor-pillar"
+    ]
   },
   "regions": {
     "dungeon": {
@@ -111,7 +116,12 @@
           ]
         }
       },
-      "fog": null
+      "fog": null,
+      "decor": [
+        "cave-decor-keg",
+        "cave-decor-crates",
+        "cave-decor-rock"
+      ]
     },
     "forest-crossroads": {
       "name": "갈림길 숲",
@@ -148,7 +158,12 @@
           ]
         }
       },
-      "fog": null
+      "fog": null,
+      "decor": [
+        "forest-decor-sapling",
+        "forest-decor-bench",
+        "forest-decor-fence"
+      ]
     }
   }
 }

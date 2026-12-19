@@ -3,7 +3,7 @@ import { assetInfo, createModel, type Action, type AssetId, type Model, type Rol
 import { fitDistance, placeCamera } from "./camera-fit";
 import { glideStep, prefersReducedMotion, sameState, type CamState } from "./camera-glide";
 import { placeAt, type Player } from "./player";
-import { placeProps, PROP_BASE, type PropSpec } from "./props";
+import { DECOR_CELL, placeDecor, placeProps, PROP_BASE, type PropSpec } from "./props";
 import { FLOOR_TRIANGLES, isSoftwareRenderer, pixelRatioFor, WALL_TRIANGLES } from "./render-budget";
 import { regionOf, regionPalette, type Region } from "./regions";
 import { onThemeChange, palette, type Palette } from "./theme";
@@ -54,6 +54,8 @@ export class Stage {
   private readonly walls: Model[] = [];
   private wallBatch: TileBatch | null = null;
   private readonly propModels: { model: Model; x: number; y: number }[] = [];
+  /** 장식 막힘 칸(`P`) 위의 소품. */
+  private readonly decorModels: { model: Model; x: number; y: number }[] = [];
   private readonly hero: Mover;
   private readonly monsters: Mover[] = [];
   private readonly fixtures: Fixture[] = [];
@@ -216,11 +218,20 @@ export class Stage {
       this.models.push(model);
       this.scene.add(model.object);
     }
+    // 장식 막힘 칸(`P`): 엔진에는 벽인 칸에 장소의 낮은 소품을 바닥 위에 세운다(칸 밑 바닥은 길 바닥과 같다).
+    for (const d of placeDecor(this.level.map, this.level.id, this.region.decor)) {
+      const model = createModel(d.id, "prop");
+      model.object.position.set(d.x, 0, d.y);
+      model.object.rotation.y = d.yaw;
+      this.decorModels.push({ model, x: d.x, y: d.y });
+      this.models.push(model);
+      this.scene.add(model.object);
+    }
   }
 
   private open(x: number, y: number): boolean {
     const ch = this.level.map[y]?.[x];
-    return ch !== undefined && ch !== "#";
+    return ch !== undefined && ch !== "#" && ch !== DECOR_CELL;
   }
 
   private addDoor(id: string, x: number, y: number): void {
@@ -387,6 +398,14 @@ export class Stage {
   /** 시험이 읽는 소품 한 줄씩(칸·모형·높이). */
   props(): { id: AssetId; x: number; y: number; height: number }[] {
     return this.propModels.map(({ model, x, y }) => {
+      model.object.updateMatrixWorld(true);
+      return { id: model.id, x, y, height: new THREE.Box3().setFromObject(model.object).getSize(new THREE.Vector3()).y };
+    });
+  }
+
+  /** 시험이 읽는 장식 막힘 칸 소품 한 줄씩(칸·모형·높이). */
+  decor(): { id: AssetId; x: number; y: number; height: number }[] {
+    return this.decorModels.map(({ model, x, y }) => {
       model.object.updateMatrixWorld(true);
       return { id: model.id, x, y, height: new THREE.Box3().setFromObject(model.object).getSize(new THREE.Vector3()).y };
     });

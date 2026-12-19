@@ -9,7 +9,8 @@ public final class Level {
     public final String title;
     public final int width;
     public final int height;
-    private final boolean[][] wall; // [y][x]
+    private final boolean[][] wall; // [y][x] 벽 `#` 과 장식 막힘 칸 `P` 둘 다 true — 엔진에는 둘이 같다
+    private final boolean[][] decor; // [y][x] 장식 막힘 칸 `P`(책상·통·기둥). 화면이 소품을 놓는 자리일 뿐 규칙은 벽과 같다
     public final Pos start;
     public final Dir startDir;
     public final Pos exit;
@@ -52,7 +53,7 @@ public final class Level {
     /** 이름이 붙은 공방 문의 칸. 열리기 전에는 벽처럼 막는다. */
     public record Gate(String name, Pos pos) {}
 
-    private Level(String id, String title, boolean[][] wall, Pos start, Dir startDir, Pos exit, int turnLimit,
+    private Level(String id, String title, boolean[][] wall, boolean[][] decor, Pos start, Dir startDir, Pos exit, int turnLimit,
             World world, Pos treasure, long timeLimitMs, int maxLines, List<String> usesConcepts, int sight,
             List<String> api, List<Level> variants, String variantName, Integer shout, Ask ask, List<Pos> keys,
             List<Integer> keyOrder, List<Gate> gates, String spell, Map<String, String> spellBook) {
@@ -61,6 +62,7 @@ public final class Level {
         this.height = wall.length;
         this.width = wall[0].length;
         this.wall = wall;
+        this.decor = decor;
         this.start = start;
         this.startDir = startDir;
         this.exit = exit;
@@ -93,6 +95,12 @@ public final class Level {
         return wall[p.y()][p.x()];
     }
 
+    /** 장식 막힘 칸(`P`)인가. 걷기·감지에서는 {@link #isWall} 이 이미 벽으로 보니 규칙은 이 값을 읽지 않는다 — 화면이 소품을 놓는 데만 쓴다. */
+    public boolean isDecor(Pos p) {
+        if (p.x() < 0 || p.y() < 0 || p.y() >= height || p.x() >= width) return false;
+        return decor[p.y()][p.x()];
+    }
+
     /** 변형 칸이 기본 판 위에 덮어쓸 수 있는 칸. 그 밖의 칸(별 조건·api·시작 코드 …)은 단계 하나에 하나뿐이다. */
     private static final List<String> VARIANT_KEYS = List.of("map", "heroDir", "turnLimit", "monsters", "doors", "traps", "shout", "ask",
             "keys", "keyOrder", "gates", "spell", "spellBook");
@@ -112,6 +120,7 @@ public final class Level {
         if (!(rawMap instanceof List<?> rows) || rows.isEmpty()) throw new IllegalArgumentException(id + ": map 이 없다");
         int w = ((String) rows.get(0)).length();
         boolean[][] wall = new boolean[rows.size()][w];
+        boolean[][] decor = new boolean[rows.size()][w];
         Pos start = null;
         Pos exit = null;
         Pos treasure = null;
@@ -122,6 +131,10 @@ public final class Level {
                 char c = row.charAt(x);
                 switch (c) {
                     case '#' -> wall[y][x] = true;
+                    case 'P' -> {
+                        wall[y][x] = true;
+                        decor[y][x] = true;
+                    }
                     case '.' -> { }
                     case 'S' -> start = unique(id, start, new Pos(x, y), "S");
                     case 'T' -> treasure = unique(id, treasure, new Pos(x, y), "T");
@@ -184,7 +197,7 @@ public final class Level {
             }
             variants = java.util.Collections.unmodifiableList(built);
         }
-        return new Level(id, title, wall, start, dir, exit, limit, world, treasure, timeMs, maxLines, uses, sight, api, variants, null, shout, ask,
+        return new Level(id, title, wall, decor, start, dir, exit, limit, world, treasure, timeMs, maxLines, uses, sight, api, variants, null, shout, ask,
                 keys, keyOrder, gates, spell, spellBook);
     }
 
@@ -261,7 +274,7 @@ public final class Level {
     }
 
     private Level named(String name) {
-        return new Level(id, title, wall, start, startDir, exit, turnLimit, world, treasure, timeLimitMs, maxLines, usesConcepts, sight,
+        return new Level(id, title, wall, decor, start, startDir, exit, turnLimit, world, treasure, timeLimitMs, maxLines, usesConcepts, sight,
                 api, List.of(), name, shout, ask, keys, keyOrder, gates, spell, spellBook);
     }
 

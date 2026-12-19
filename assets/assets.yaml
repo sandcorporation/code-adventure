@@ -242,3 +242,49 @@ assets:
     description: 3층 갈림길 팻말 기둥
     size: { fit: height, value: 0.9 }
     generator: { type: kaykit, pack: kaykit-halloween-bits, file: Assets/gltf/post.gltf }
+  # ── 장식 막힘 칸(`P`) 소품. 엔진에는 벽인 칸 위에 서는 낮은 소품: 높이는 모두 벽(0.5) 이하라 뒤의 주인공·상자·출구를 가리지 않는다 ──
+  - id: decor-desk
+    kind: prop
+    description: 장식 막힘 칸. 낮은 책상(1층·기본 장소)
+    size: { fit: height, value: 0.5 }
+    generator: { type: kaykit, pack: kaykit-dungeon, file: Assets/gltf/table_small.gltf }
+  - id: decor-barrel
+    kind: prop
+    description: 장식 막힘 칸. 통(1층·기본 장소)
+    size: { fit: height, value: 0.5 }
+    generator: { type: kaykit, pack: kaykit-dungeon, file: Assets/gltf/barrel_small.gltf }
+  - id: decor-pillar
+    kind: prop
+    description: 장식 막힘 칸. 부러진 기둥(1층·기본 장소)
+    size: { fit: height, value: 0.5 }
+    generator: { type: kaykit, pack: kaykit-dungeon, file: Assets/gltf/column.gltf }
+  - id: cave-decor-keg
+    kind: prop
+    description: 2층 장식 막힘 칸. 술통
+    size: { fit: height, value: 0.5 }
+    generator: { type: kaykit, pack: kaykit-dungeon, file: Assets/gltf/keg.gltf }
+  - id: cave-decor-crates
+    kind: prop
+    description: 2층 장식 막힘 칸. 쌓인 상자
+    size: { fit: height, value: 0.5 }
+    generator: { type: kaykit, pack: kaykit-dungeon, file: Assets/gltf/box_stacked.gltf }
+  - id: cave-decor-rock
+    kind: prop
+    description: 2층 장식 막힘 칸. 솟은 바위
+    size: { fit: height, value: 0.5 }
+    generator: { type: kaykit, pack: kaykit-forest, file: Assets/gltf/Rock_3_A_Color1.gltf }
+  - id: forest-decor-sapling
+    kind: prop
+    description: 3층 장식 막힘 칸. 어린 나무
+    size: { fit: height, value: 0.5 }
+    generator: { type: kaykit, pack: kaykit-forest, file: Assets/gltf/Tree_1_A_Color1.gltf }
+  - id: forest-decor-bench
+    kind: prop
+    description: 3층 장식 막힘 칸. 나무 의자
+    size: { fit: footprint, value: 0.95 }
+    generator: { type: kaykit, pack: kaykit-halloween-bits, file: Assets/gltf/bench.gltf }
+  - id: forest-decor-fence
+    kind: prop
+    description: 3층 장식 막힘 칸. 울타리 기둥
+    size: { fit: height, value: 0.5 }
+    generator: { type: kaykit, pack: kaykit-halloween-bits, file: Assets/gltf/fence_pillar.gltf }
