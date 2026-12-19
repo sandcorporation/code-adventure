@@ -352,7 +352,7 @@ export class LevelScreen implements Screen {
     } catch (err) {
       if (this.disposed) return;
       const raw = err instanceof Error ? err.message : String(err);
-      this.showDiag([{ text: `실행하지 못했어요: ${runErrorSentence(raw)}`, raw }]);
+      this.showDiag([{ text: `실행하지 못했어요: ${runErrorSentence(raw, (err as { status?: number } | null)?.status)}`, raw }]);
       this.setStatus("");
       this.backToEditing();
     }
@@ -556,7 +556,7 @@ export class LevelScreen implements Screen {
     const world = name ? this.worldScene(name) : null;
     if (!name || !base || !run || !world) return;
     const src = this.editor.source();
-    const lines = worldNotes(run, (line) => toEditorLine(line, src, this.editor.shownRange()), world, src);
+    const lines = worldNotes(run, (line) => toEditorLine(line, src, this.editor.shownRange()), world, src, base.turns);
     const others = (base.missedWorlds ?? []).filter((w) => w !== name && worldRunOf(base, w));
     const rows: ResultModel["rows"] = [...lines.map((text) => ({ kind: "miss" as const, text }))];
     if (others.length) rows.push({ kind: "note", text: "다른 놓친 판", worlds: others });
