@@ -10,9 +10,9 @@ import {
   levelNumber,
   type LevelJson,
 } from "./levels.ts";
-import { starsOf } from "./progress.ts";
-import { chapterMaxStars, chapterStars, isOpen } from "./unlock.ts";
-import { lockReason } from "./rules.ts";
+import { starsOf, type Progress } from "./progress.ts";
+import { chapterMaxStars, chapterStars } from "./unlock.ts";
+import { exemptFromLocks, isOpenFor, lockReason } from "./rules.ts";
 import type { AppContext, Screen } from "./screen.ts";
 
 const COLS = 10;
@@ -50,12 +50,17 @@ export class MapScreen implements Screen {
     document.addEventListener("keydown", this.onKey);
   }
 
+  /** 이 칸이 열려 있는가: 강사·관리자 계정은 잠금 예외라 있는 칸은 모두 열린다. */
+  private opens(p: Progress, n: number): boolean {
+    return isOpenFor(this.ctx.catalog, p, n, this.ctx.account()?.role);
+  }
+
   /** 이어서 풀 단계가 있는 챕터. */
   private defaultChapter(): number {
     const p = this.ctx.progress();
     for (const n of this.ctx.catalog.numbers) {
       const l = this.ctx.catalog.byNo(n)!;
-      if (isOpen(this.ctx.catalog, p, n) && !starsOf(p, l.id).escape) return chapterOf(n) ?? 1;
+      if (this.opens(p, n) && !starsOf(p, l.id).escape) return chapterOf(n) ?? 1;
     }
     return 1;
   }
@@ -65,7 +70,7 @@ export class MapScreen implements Screen {
     const slots = this.ctx.catalog.chapter(this.chapter);
     let idx = 0;
     slots.forEach((l, i) => {
-      if (l && isOpen(this.ctx.catalog, p, (this.chapter - 1) * LEVELS_PER_CHAPTER + i + 1) && !starsOf(p, l.id).escape && idx === 0) idx = i;
+      if (l && this.opens(p, (this.chapter - 1) * LEVELS_PER_CHAPTER + i + 1) && !starsOf(p, l.id).escape && idx === 0) idx = i;
     });
     return idx;
   }
@@ -82,7 +87,7 @@ export class MapScreen implements Screen {
       ...CHAPTERS.map((ch, i) => {
         const c = i + 1;
         const first = catalog.chapter(c).findIndex(Boolean);
-        const locked = first < 0 || !isOpen(catalog, p, (c - 1) * LEVELS_PER_CHAPTER + first + 1);
+        const locked = first < 0 || !this.opens(p, (c - 1) * LEVELS_PER_CHAPTER + first + 1);
         const b = el("button", `tab${c === this.chapter ? " on" : ""}${locked ? " lock" : ""}`, `${c} ${ch.name}`);
         if (locked) {
           const why = first < 0 ? "준비 중" : (lockReason(catalog, p, (c - 1) * LEVELS_PER_CHAPTER + first + 1) ?? "");
@@ -106,7 +111,7 @@ export class MapScreen implements Screen {
     left.append(el("span", "dim", ` · ${meta.concept}`));
     const right = el("span", "", `★ ${got} / ${chapterMaxStars()}`);
     right.dataset.role = "chapter-stars";
-    if (!bossOpen) right.append(el("span", "dim", ` · ${LEVELS_PER_CHAPTER}번은 ★ ${bossGateStars()}에서 열림`));
+    if (!bossOpen && !exemptFromLocks(this.ctx.account()?.role)) right.append(el("span", "dim", ` · ${LEVELS_PER_CHAPTER}번은 ★ ${bossGateStars()}에서 열림`));
     this.info.replaceChildren(left, right);
 
     const slots = catalog.chapter(this.chapter);
@@ -130,12 +135,12 @@ export class MapScreen implements Screen {
   /** 칸의 상태 글: 열려 있으면 별 상태, 잠겼으면 이유. */
   private cellState(level: LevelJson, n: number): string {
     const p = this.ctx.progress();
-    return isOpen(this.ctx.catalog, p, n) ? starsLabel(starsOf(p, level.id)) : `잠김 · ${lockReason(this.ctx.catalog, p, n) ?? ""}`;
+    return this.opens(p, n) ? starsLabel(starsOf(p, level.id)) : `잠김 · ${lockReason(this.ctx.catalog, p, n) ?? ""}`;
   }
 
   private cell(level: LevelJson | null, n: number, i: number): HTMLElement {
     const p = this.ctx.progress();
-    const open = level !== null && isOpen(this.ctx.catalog, p, n);
+    const open = level !== null && this.opens(p, n);
     const stars = level ? starsOf(p, level.id) : null;
     const b = el("button", `cell${i === this.cursor ? " cur" : ""}${open ? "" : " lock"}${isBossNumber(n) ? " boss" : ""}`);
     b.type = "button";
@@ -169,7 +174,7 @@ export class MapScreen implements Screen {
   private openCell(): void {
     const level = this.ctx.catalog.chapter(this.chapter)[this.cursor];
     const n = (this.chapter - 1) * LEVELS_PER_CHAPTER + this.cursor + 1;
-    if (level && isOpen(this.ctx.catalog, this.ctx.progress(), n)) this.ctx.go({ name: "level", id: level.id });
+    if (level && this.opens(this.ctx.progress(), n)) this.ctx.go({ name: "level", id: level.id });
   }
 
   private moveTo(i: number): void {

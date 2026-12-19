@@ -84,11 +84,24 @@ export function isHiddenOpen(catalog: Catalog, p: Progress, id: string): boolean
   return c !== null && catalog.get(id) !== undefined && chapterComplete(catalog, p, c);
 }
 
+/** 강사·관리자 계정은 잠금 예외다(역할이 없거나 학생이면 아니다). 서버의 `UnlockRules.exempt` 와 같은 판정. */
+export function exemptFromLocks(role?: string | null): boolean {
+  return role === "INSTRUCTOR" || role === "ACADEMY_ADMIN";
+}
+
 /**
- * 단계 id 를 지금 열 수 있는가(서버가 제출을 받아 주는가도 같은 판정이다 — 같은 표 `levels/unlock-cases.json` 을 양쪽 시험이 돈다).
- * 숨은 던전은 열쇠(챕터 완주), 챕터 1–10 의 단계는 지도의 「잠김」과 같은 `isOpen`(보스방은 별 관문, 나머지는 앞 단계 탈출)이다. 그 밖(시험용 번호)은 막지 않는다.
+ * 단계 번호 n 의 지도 칸이 열려 있는가: 학생은 `isOpen`, 강사·관리자는 단계가 있으면 늘 열려 있다. 별·진도·열림 소식은 역할과 상관없이 진도 그대로다.
  */
-export function canEnter(catalog: Catalog, p: Progress, id: string): boolean {
+export function isOpenFor(catalog: Catalog, p: Progress, n: number, role?: string | null): boolean {
+  return exemptFromLocks(role) ? catalog.byNo(n) !== undefined : isOpen(catalog, p, n);
+}
+
+/**
+ * 단계 id 를 지금 열 수 있는가(서버가 제출·힌트를 받아 주는가도 같은 판정이다 — 같은 표 `levels/unlock-cases.json` 을 양쪽 시험이 돈다).
+ * 강사·관리자는 모두 연다. 학생은 숨은 던전은 열쇠(챕터 완주), 챕터 1–10 의 단계는 지도의 「잠김」과 같은 `isOpen`(보스방은 별 관문, 나머지는 앞 단계 탈출)이다. 그 밖(시험용 번호)은 막지 않는다.
+ */
+export function canEnter(catalog: Catalog, p: Progress, id: string, role?: string | null): boolean {
+  if (exemptFromLocks(role)) return true;
   const n = levelNumber(id);
   if (n === null) return true;
   if (hiddenChapterOf(n) !== null) return isHiddenOpen(catalog, p, id);

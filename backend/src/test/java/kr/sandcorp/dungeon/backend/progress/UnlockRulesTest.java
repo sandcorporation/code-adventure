@@ -11,6 +11,7 @@ import java.util.Map;
 import java.util.TreeSet;
 import java.util.stream.Stream;
 import kr.sandcorp.dungeon.Json;
+import kr.sandcorp.dungeon.backend.account.Role;
 import kr.sandcorp.dungeon.backend.progress.ProgressRepository.Stars;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
@@ -20,7 +21,7 @@ import org.junit.jupiter.params.provider.MethodSource;
  * 표의 진도·단계 목록에서 열린 단계·숨은 던전·배지·제출이 거절되는 단계가 화면 쪽 시험과 같아야 한다.
  */
 class UnlockRulesTest {
-    record Case(String name, List<String> ids, Map<String, Stars> progress, List<Integer> open, List<String> hidden, List<Integer> badges, List<String> locked, List<String> probe) {
+    record Case(String name, Role role, List<String> ids, Map<String, Stars> progress, List<Integer> open, List<String> hidden, List<Integer> badges, List<String> locked, List<String> probe) {
         @Override
         public String toString() {
             return name;
@@ -44,7 +45,7 @@ class UnlockRulesTest {
                     progress.put(id(n), new Stars(kinds.contains("escape"), kinds.contains("treasure"), kinds.contains("code")));
                 }
             }
-            out.add(new Case((String) c.get("name"), ids, progress, expand((List<Object>) c.get("open")),
+            out.add(new Case((String) c.get("name"), Role.valueOf((String) c.getOrDefault("role", "STUDENT")), ids, progress, expand((List<Object>) c.get("open")),
                     strings((List<Object>) c.get("hidden")), expand0((List<Object>) c.get("badges")), strings((List<Object>) c.get("locked")), probe));
         }
         return out.stream();
@@ -65,7 +66,7 @@ class UnlockRulesTest {
 
         TreeSet<String> probed = new TreeSet<>(c.ids());
         probed.addAll(c.probe());
-        List<String> locked = probed.stream().filter(id -> !rules.canSubmit(c.progress(), id)).toList();
+        List<String> locked = probed.stream().filter(id -> !rules.canSubmit(c.progress(), id, c.role())).toList();
         assertEquals(new TreeSet<>(c.locked()).stream().toList(), locked, "제출이 거절되는 단계");
     }
 

@@ -14,7 +14,7 @@
   5. 지도 곡선·문법: `./gradlew :engine:test` 가 `MapGrammarTest`·`DifficultyCurveTest` 로 본다. 곡선 위반 수가 달라지면 `./gradlew :engine:levelBaseline` 으로 `docs/level-map-baseline.md` 를 다시 쓴다.
   6. 시작 코드는 일부러 덜 된 초안이어야 한다 — 그대로 돌려 ★★★ 이면 `StartCodeStarsTest` 가 실패한다.
   7. 학생 API·시작 코드·변형을 바꿨으면 `cd web && npm run test:runner`.
-- 화면에서 보기: `cd web && npm ci && npm run prepare:runner` 로 실행기를 만든 뒤(처음 한 번, 엔진·단계를 고치면 다시) `npm run dev` 를 띄우고 `http://localhost:5173/#/level/level-121` 을 연다. 옛 주소 `/?level=level-121` 도 읽는다. 보스방(스무 번째)·숨은 던전은 진행 규칙(챕터 별·완주)을 채워야 열려서 주소만으로는 지도로 돌아간다.
+- 화면에서 보기: `cd web && npm ci && npm run prepare:runner` 로 실행기를 만든 뒤(처음 한 번, 엔진·단계를 고치면 다시) `npm run dev` 를 띄우고 `http://localhost:5173/#/level/level-121` 을 연다. 옛 주소 `/?level=level-121` 도 읽는다. 학생(손님 포함)은 앞 단계를 풀지 않은 단계·보스방(스무 번째)·숨은 던전을 주소로 못 열어 지도로 돌아가므로, 새로 짠 단계는 **강사·관리자 계정으로 로그인해 여는 것**이 가장 빠르다(백엔드와 함께 띄운 설치본·개발 스택에서 잠금 예외). 로그인 없이 개발 서버만 쓸 때는 앞 단계(보스방·숨은 던전은 별·완주)를 진도에 채워 두거나, 잠금과 무관한 시험용 번호(`/?level=<id>` 의 `web/e2e/fixtures/` 단계)로 본다.
 - 고친 뒤: `./gradlew :engine:test --tests 'kr.sandcorp.dungeon.LevelsTest'`(아래 「변형을 만들 때」의 확인 명령 참고). 시작 코드·모범 답안·API 목록·변형을 바꿨으면 `cd web && npm run test:runner` 도 돈다.
 
 | 파일 | 내용 |
@@ -255,7 +255,7 @@ public class Solution extends Adventure {
 
 ### 힌트 단계 `hints`
 
-`{ "line": …, "skeleton": … }` 둘 다 선택이고 모르는 칸은 없다. 학생이 3번 실패하면 열리는 힌트가 이 순서로 보인다: ① 줄 짚기 — 막힌 줄과 `line` ② 답안 뼈대 — `skeleton`(▮ 가 빈칸) ③ 강사 호출. 읽는 곳은 `web/src/app/hints.ts`.
+`{ "line": …, "skeleton": … }` 둘 다 선택이고 모르는 칸은 없다. 학생이 3번(보스방은 2번) 실패하면 열리는 힌트가 이 순서로 보인다: ① 줄 짚기 — 막힌 줄과 `line` ② 답안 뼈대 — `skeleton`(▮ 가 빈칸) ③ 강사 호출. 읽는 곳은 `web/src/app/hints.ts`.
 
 ### 시작 코드 겹침·별
 
@@ -271,6 +271,8 @@ public class Solution extends Adventure {
 
 `web/src/app/rules.ts`(순수 함수, 진도 → 열림 상태)가 정본이다. 서버(`UnlockRules`)가 같은 열림 규칙으로 잠긴 단계 제출을 거절하며(`docs/progress.md`), 둘은 같은 표 `levels/unlock-cases.json` 을 시험으로 돈다 — 규칙을 바꾸면 표부터 고친다.
 
+- 일반 단계(챕터 1–10): 바로 앞 단계를 탈출 별로 풀면 열린다.
 - 보스방(챕터 20번째): 챕터 별이 60%(36개)에 닿으면 열린다.
+- 강사·관리자 계정은 잠금 예외: 위 잠김을 모두 건너뛰고 화면·서버 모두 연다(`canEnter`·`isOpenFor` 의 `role`, `UnlockRules.canSubmit` 의 역할 인자). 학생 진도·별은 그대로.
 - 숨은 던전: 챕터 20단계를 모두 3별로 끝내면 `level-(900+챕터)`(챕터 1 = `level-901`)가 열리고, 같은 조건으로 챕터 완주 배지를 받는다. 챕터 목록 화면에는 두지 않고 결과 화면(열림 알림, `D` 키)에서만 들어간다.
-- 힌트: 같은 단계에서 3번 실패하면 열리고, 단계마다 줄 짚기 → 답안 뼈대 → 강사 호출 순으로 연다. 별은 깎이지 않는다. 강사 호출은 `dungeon:teacher-call` 사건만 낸다. AI 힌트 제공자(`HintProvider`)는 자리만 있고 기본은 꺼져 있다.
+- 힌트: 같은 단계에서 3번 실패하면(보스방은 길이 길어 2번, `BOSS_HINT_AFTER_FAILS`) 열리고, 단계마다 줄 짚기 → 답안 뼈대 → 강사 호출 순으로 연다. 별은 깎이지 않는다. 강사 호출은 `dungeon:teacher-call` 사건만 낸다. AI 힌트 제공자(`HintProvider`)는 자리만 있고 기본은 꺼져 있다.

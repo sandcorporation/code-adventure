@@ -77,14 +77,14 @@ class ProgressController {
 
     /**
      * 코드를 낸다. 서버가 같은 규칙 엔진으로 다시 돌려 별을 판정하고, 받은 별(늘기만 한다)·제출 횟수·마지막 코드를 저장한다.
-     * 잠긴 단계(앞 단계를 풀기 전의 일반 단계, 챕터 별 관문 전의 보스방, 챕터를 3별로 끝내기 전의 숨은 던전)는 403 — 열림 규칙은 화면과 같다({@link UnlockRules}).
+     * 잠긴 단계(앞 단계를 풀기 전의 일반 단계, 챕터 별 관문 전의 보스방, 챕터를 3별로 끝내기 전의 숨은 던전)는 학생에게 403(강사·관리자는 예외) — 열림 규칙은 화면과 같다({@link UnlockRules}).
      * 컴파일 오류·쓸 수 없는 클래스는 422, 재판정이 끝나지 않으면 별 없이 `timeout`(제출 횟수는 센다).
      * 한 계정은 한 건만(제출·서버 실행이 같은 잠금 — {@link JudgeGate}): 겹치면 429.
      */
     @PostMapping("/levels/{levelId}/submissions")
     SubmitResponse submit(@AuthenticationPrincipal AccountPrincipal me, @PathVariable String levelId, @RequestBody @Valid SubmitRequest body) {
         String json = levels.json(levelId).orElseThrow(() -> ApiException.notFound("단계"));
-        if (!unlock.canSubmit(progress.starsFor(me.id()), levelId)) throw ApiException.forbidden("아직 잠긴 단계다");
+        requireUnlocked(me, levelId);
         if (body.code().length() > maxCodeChars) throw new ApiException(HttpStatus.CONTENT_TOO_LARGE, "코드가 너무 길다(" + maxCodeChars + "자까지)");
         Verdict v;
         try (var permit = gate.enter(me.id())) {
@@ -114,16 +114,22 @@ class ProgressController {
                 progress.find(me.id(), levelId).orElseThrow());
     }
 
-    /** 단계의 힌트 단계를 처음 연 때를 적는다(같은 단계를 다시 열어도 그대로). 힌트를 써도 별은 깎이지 않는다. */
+    /** 단계의 힌트 단계를 처음 연 때를 적는다(같은 단계를 다시 열어도 그대로). 힌트를 써도 별은 깎이지 않는다. 잠긴 단계는 제출과 같이 403(학생). */
     @PostMapping("/levels/{levelId}/hints")
     LevelProgress hint(@AuthenticationPrincipal AccountPrincipal me, @PathVariable String levelId, @RequestBody @Valid HintRequest body) {
         if (levels.json(levelId).isEmpty()) throw ApiException.notFound("단계");
         if (!HINT_STAGES.contains(body.stage())) throw ApiException.badRequest("알 수 없는 힌트 단계다: " + body.stage());
+        requireUnlocked(me, levelId);
         progress.recordHint(me.id(), levelId, body.stage());
         LevelProgress now = progress.find(me.id(), levelId).orElseThrow();
         // 강사 호출 단계를 열면 그 반 강사 화면에 손든 표시가 뜬다
         if ("teacher".equals(body.stage())) teacherCalls.open(me.id(), levelId, now.fails());
         return now;
+    }
+
+    /** 제출과 힌트가 같은 잠김 판정을 지난다(강사·관리자는 예외). 잠긴 단계 주소로 힌트만 보내 진도 줄·강사 호출을 만드는 길을 막는다. */
+    private void requireUnlocked(AccountPrincipal me, String levelId) {
+        if (!unlock.canSubmit(progress.starsFor(me.id()), levelId, me.role())) throw ApiException.forbidden("아직 잠긴 단계다");
     }
 
     /** 화면이 받았다고 한 별(earned)을 서버가 인정하지 않았다. */

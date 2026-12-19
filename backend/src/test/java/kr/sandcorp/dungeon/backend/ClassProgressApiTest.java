@@ -130,6 +130,7 @@ class ClassProgressApiTest extends ApiTestBase {
     void callingAgainWhileOpenKeepsOneCallAndTheOriginalTime() throws Exception {
         MockHttpSession student = login("stud-a1");
         call(student, "level-001");
+        progress.recordSubmission(studentA1, "level-001", true, false, false, "x", "escaped"); // 2번 단계는 앞 단계를 풀어야 열린다(잠긴 단계엔 힌트도 못 보낸다)
         String first = jdbc.sql("SELECT called_at FROM teacher_call").query(String.class).single();
         call(student, "level-002");
         call(student, "level-002");

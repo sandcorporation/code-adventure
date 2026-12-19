@@ -114,18 +114,44 @@ class ProgressGateApiTest extends ApiTestBase {
         submit(me, "level-081").andExpect(status().isOk());
     }
 
-    /** 강사·관리자도 풀이는 자기 진도로 같은 규칙을 지난다(예외 없음, 다른 계정의 진도는 세지 않는다). */
+    /** 강사·관리자 계정은 잠금 예외다(자기 진도·별은 그대로 쌓인다). 학생은 같은 단계가 막힌다. */
     @Test
-    void staffAccountsFollowTheSameRuleWithTheirOwnProgress() throws Exception {
+    void staffAccountsAreExemptFromLocksButTheirProgressIsTheirOwn() throws Exception {
+        submit(login("stud-a1"), "level-003").andExpect(status().isForbidden());
         for (String staff : new String[] {"inst-a1", "admin-a"}) {
             MockHttpSession me = login(staff);
-            submit(me, "level-003").andExpect(status().isForbidden());
-            submit(me, "level-001").andExpect(status().isOk());
+            submit(me, "level-003").andExpect(status().isOk()).andExpect(jsonPath("$.progress.levelId").value("level-003"));
+            submit(me, "level-020").andExpect(status().isOk());
+            submit(me, "level-901").andExpect(status().isOk());
         }
-        seedStars(studentA1, 1, 2, true, true, true);
-        submit(login("inst-a1"), "level-003").andExpect(status().isForbidden());
-        seedStars(instructorA1, 2, 2, true, false, false);
-        submit(login("inst-a1"), "level-003").andExpect(status().isOk());
+        // 학생 쪽 진도·별은 강사가 풀어도 그대로다
+        mvc.perform(get("/api/progress").session(login("stud-a1"))).andExpect(jsonPath("$", hasSize(0)));
+    }
+
+    /** 힌트 기록도 제출과 같은 잠김 판정이다: 학생이 잠긴 단계 주소로 보내면 진도 줄도 강사 호출도 생기지 않는다. */
+    @Test
+    void hintsOnALockedLevelAreRefusedForStudentsAndLeaveNoTrace() throws Exception {
+        MockHttpSession me = login("stud-a1");
+        for (String stage : new String[] {"line", "skeleton", "teacher"}) {
+            mvc.perform(post("/api/progress/levels/level-005/hints").session(me).with(xsrf()).contentType("application/json").content("{\"stage\":\"" + stage + "\"}"))
+                    .andExpect(status().isForbidden()).andExpect(jsonPath("$.message").value(containsString("잠긴")));
+        }
+        mvc.perform(post("/api/progress/levels/level-901/hints").session(me).with(xsrf()).contentType("application/json").content("{\"stage\":\"teacher\"}"))
+                .andExpect(status().isForbidden());
+        mvc.perform(get("/api/progress").session(me)).andExpect(jsonPath("$", hasSize(0)));
+        Integer calls = jdbc.sql("SELECT COUNT(*) FROM teacher_call WHERE user_id = :u").param("u", studentA1).query(Integer.class).single();
+        org.junit.jupiter.api.Assertions.assertEquals(0, calls, "강사 호출이 생기면 안 된다");
+        // 앞 단계를 풀면 열린다
+        seedStars(studentA1, 4, 4, true, false, false);
+        mvc.perform(post("/api/progress/levels/level-005/hints").session(me).with(xsrf()).contentType("application/json").content("{\"stage\":\"line\"}"))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    void staffAccountsMayRecordHintsOnLockedLevels() throws Exception {
+        MockHttpSession me = login("inst-a1");
+        mvc.perform(post("/api/progress/levels/level-005/hints").session(me).with(xsrf()).contentType("application/json").content("{\"stage\":\"line\"}"))
+                .andExpect(status().isOk());
     }
 
     @Test
