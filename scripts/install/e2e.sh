@@ -127,3 +127,48 @@ broken="$(comm -13 <(sort <<<"$copies") <(restore_copies | sort))"
 leftover="$("${compose[@]}" exec -T dungeon sh -c 'ls /data | grep "^restore.incoming" || true' | tr -d '\r')"
 [[ -z "$leftover" ]] || { echo "볼륨에 임시 파일이 남았다: $leftover" >&2; exit 1; }
 echo "깨진 DB 에서 되살리기 확인: 원본은 $broken 로 옮겨졌고 임시 파일은 없다"
+
+# 옛 판(스키마 V7, session_version 칸 없음)의 백업을 되살려도 된다: 위 백업에서 V8 이 더한 칸·이주 기록을 걷어 내 옛 판 백업을 흉내 내고(#171)
+# 되살린 뒤 서버가 뜨며 V8 을 더하고, 백업 시점 진도가 돌아오고, 관리자·학생이 로그인된다.
+python3 -I - "$work/backup.db" "$work/old-v7.db" <<'PY'
+import shutil, sqlite3, sys
+shutil.copyfile(sys.argv[1], sys.argv[2])
+db = sqlite3.connect(sys.argv[2])
+db.execute("ALTER TABLE app_user DROP COLUMN session_version")
+db.execute("DELETE FROM flyway_schema_history WHERE version = '8'")
+db.commit()
+cols = [r[1] for r in db.execute("PRAGMA table_info(app_user)")]
+assert "session_version" not in cols, cols
+db.close()
+PY
+"${compose[@]}" stop dungeon
+"$newdir/restore.sh" "$work/old-v7.db"
+restore_step verify
+migrated="$("${compose[@]}" exec -T dungeon cat /data/dungeon.db > "$work/after-old.db" && python3 -I - "$work/after-old.db" <<'PY'
+import sqlite3, sys
+db = sqlite3.connect("file:%s?mode=ro" % sys.argv[1], uri=True)
+print(db.execute("SELECT MAX(CAST(version AS INTEGER)) FROM flyway_schema_history").fetchone()[0], db.execute("SELECT COUNT(*) FROM app_user WHERE session_version <> 0").fetchone()[0])
+PY
+)"
+[[ "$migrated" == "8 0" ]] || { echo "옛 판 백업을 되살린 뒤 이주가 V8 까지 가고 모든 계정의 session_version 이 0 이어야 한다(최신 이주 · 0 아닌 계정 수): $migrated" >&2; exit 1; }
+echo "옛 판(V7) 백업 되살리기 확인: V8 이주가 붙었고 로그인·진도가 그대로다"
+
+# 진짜 옛 판 이미지로 만든 DB(스키마가 V8 보다 앞선다)도 되살려지고 관리자 로그인이 된다. OLD_IMAGE 를 주면 돈다(예: ghcr.io/sandcorporation/dungeon:0.1.4).
+if [[ -n "${OLD_IMAGE:-}" ]]; then
+  old_data="$work/old-data"
+  mkdir "$old_data" && chmod 777 "$old_data"
+  old_id="$(docker run -d -e DUNGEON_ADMIN_USERNAME=owner -e "DUNGEON_ADMIN_PASSWORD=$password" -e DUNGEON_ADMIN_DISPLAY_NAME=owner -e DUNGEON_ACADEMY_NAME=old -v "$old_data:/data" "$OLD_IMAGE")"
+  for _ in $(seq 1 90); do docker logs "$old_id" 2>&1 | grep -q "Started BackendApplication" && break; sleep 2; done
+  docker logs "$old_id" 2>&1 | grep -q "Started BackendApplication" || { docker logs "$old_id" >&2; docker rm -f "$old_id" >/dev/null; echo "옛 이미지가 뜨지 않았다: $OLD_IMAGE" >&2; exit 1; }
+  docker stop "$old_id" >/dev/null
+  docker run --rm -v "$old_data:/data" --entrypoint cat "$OLD_IMAGE" /data/dungeon.db > "$work/old-real.db"
+  docker rm "$old_id" >/dev/null
+  "$newdir/restore.sh" "$work/old-real.db"
+  jar="$work/old.cookies"
+  curl -fsS -c "$jar" -b "$jar" "http://127.0.0.1:$port/api/me" -o /dev/null || true
+  token="$(awk '$6=="XSRF-TOKEN"{print $7}' "$jar")"
+  login_body="$(curl -fsS -c "$jar" -b "$jar" -H "X-XSRF-TOKEN: $token" -H 'Content-Type: application/json' -d "{\"username\":\"owner\",\"password\":\"$password\"}" "http://127.0.0.1:$port/api/auth/login")"
+  [[ "$login_body" == *'"role":"ACADEMY_ADMIN"'* ]] || { echo "옛 판($OLD_IMAGE) DB 를 되살린 뒤 관리자 로그인이 안 된다: $login_body" >&2; exit 1; }
+  curl -fsS -b "$jar" "http://127.0.0.1:$port/api/me" -o /dev/null || { echo "로그인한 세션이 /api/me 를 못 쓴다" >&2; exit 1; }
+  echo "옛 판($OLD_IMAGE) DB 되살리기 확인: 관리자 로그인과 세션이 된다"
+fi

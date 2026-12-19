@@ -2,7 +2,7 @@
 
 세션 로그인이다. 로그인하면 `JSESSIONID` 쿠키(HttpOnly, SameSite=Lax)가 오고, 화면과 API 가 같은 출처에서 뜬다. 서버는 아무 요청에나 `XSRF-TOKEN` 쿠키를 내려 주고, 바꾸는 요청(POST·PUT·PATCH·DELETE, 로그인 포함)은 그 값을 `X-XSRF-TOKEN` 머리글로 되돌려 보내야 한다. 없으면 403.
 
-로그인하지 않았으면 `/api/**` 는 401(`/api/auth/login` 제외). 세션 안의 계정이 삭제·비활성·역할 변경됐으면 다음 요청에서 세션이 끊긴다.
+로그인하지 않았으면 `/api/**` 는 401(`/api/auth/login` 제외). 세션 안의 계정이 삭제·비활성·역할 변경됐으면 다음 요청에서 세션이 끊긴다. 비밀번호를 다시 정하거나 계정을 끄면 그 계정에 이미 로그인한 세션이 모두 끊기고(다음 요청이 401), 계정을 다시 켜도 옛 세션은 되살아나지 않는다 — 다시 로그인해야 한다. 자기 비밀번호를 다시 정한 그 세션만 이어진다. 이름 바꾸기·「이 계정 제한 풀기」는 세션을 건드리지 않는다.
 
 ## 로그인 시도 제한
 
@@ -34,7 +34,7 @@
 | `GET /api/accounts[?role=]` · `GET /api/accounts/{id}` | 관리자 | 학원의 계정(`locked`: 로그인 시도 제한으로 잠김) |
 | `POST /api/accounts` `{username, password, displayName, role, classroomIds?}` | 관리자 | 계정 만들기(아이디 중복 409, 비밀번호 8자 미만 400) |
 | `PATCH /api/accounts/{id}` `{displayName?, active?}` | 관리자 | 이름 바꾸기·계정 끄기(자기 자신은 못 끈다) |
-| `PUT /api/accounts/{id}/password` `{password}` | 관리자 | 비밀번호 다시 정하기(잠금도 풀린다) |
+| `PUT /api/accounts/{id}/password` `{password}` | 관리자 | 비밀번호 다시 정하기(잠금도 풀린다, 그 계정의 다른 세션과 기기 쿠키가 모두 끊긴다) |
 | `POST /api/accounts/{id}/unlock` | 관리자 | 로그인 시도 제한(학생 잠금·강사·관리자의 기기별 간격 전부) 풀기(204) |
 
 오류는 `{"message": "…"}` 로 온다.
@@ -66,7 +66,7 @@
 | 표 | 칸 |
 |---|---|
 | `academy` | `id`, `name`, `created_at` |
-| `app_user` | `id`, `academy_id`, `username`(전체에서 유일), `password_hash`, `display_name`, `role`, `active`, `created_at`, `failed_logins`·`locked_until`(epoch 밀리초, V2), (V6 에서 `next_login_at` 칸을 `staff_login_window` 로 옮겼다) |
+| `app_user` | `id`, `academy_id`, `username`(전체에서 유일), `password_hash`, `display_name`, `role`, `active`, `created_at`, `failed_logins`·`locked_until`(epoch 밀리초, V2), `session_version`(V8: 비밀번호를 다시 정하거나 계정을 끄면 1 올라간다. 세션은 로그인 때의 번호를 들고 있고 요청마다 비교한다. 기존 계정은 0), (V6 에서 `next_login_at` 칸을 `staff_login_window` 로 옮겼다) |
 | `staff_login_window` | `user_id`·`device_id`(쿠키의 기기 번호, 쿠키 없는 시도는 빈 문자열), `failed_logins`, `next_login_at`(그 칸의 다음 시도 허용 시각, epoch 밀리초) — 기본 키 (`user_id`, `device_id`) |
 | `classroom` | `id`, `academy_id`, `name`(학원 안에서 유일), `created_at` |
 | `classroom_member` | `classroom_id`, `user_id` — 반의 학생·강사 |

@@ -87,7 +87,7 @@ public class ClassroomRepository {
     }
 
     public List<AccountRow> members(long classroomId) {
-        return jdbc.sql("SELECT u.id, u.academy_id, u.username, u.password_hash, u.display_name, u.role, u.active"
+        return jdbc.sql("SELECT u.id, u.academy_id, u.username, u.password_hash, u.display_name, u.role, u.active, u.session_version"
                         + " FROM app_user u JOIN classroom_member m ON m.user_id = u.id"
                         + " WHERE m.classroom_id = :c ORDER BY u.id")
                 .param("c", classroomId)
@@ -98,7 +98,8 @@ public class ClassroomRepository {
                         rs.getString("password_hash"),
                         rs.getString("display_name"),
                         Role.valueOf(rs.getString("role")),
-                        rs.getInt("active") == 1))
+                        rs.getInt("active") == 1,
+                        rs.getLong("session_version")))
                 .list();
     }
 }
