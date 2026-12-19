@@ -1,6 +1,9 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./support/compile-cache";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
+
+// 컴파일러 자체를 시험하니 컴파일 캐시를 쓰지 않는다.
+test.use({ compileCache: false });
 
 const level = { id: "level-001", json: readFileSync(fileURLToPath(new URL("../../levels/level-001.json", import.meta.url)), "utf8") };
 

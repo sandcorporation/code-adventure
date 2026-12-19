@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./support/compile-cache";
 import { readFileSync } from "node:fs";
 
 const theme = JSON.parse(readFileSync(new URL("../../theme.json", import.meta.url), "utf8")) as { themes: Record<string, Record<string, string>> };

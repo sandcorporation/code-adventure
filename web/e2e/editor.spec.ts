@@ -1,4 +1,5 @@
-import { expect, test, type Page } from "@playwright/test";
+import { type Page } from "@playwright/test";
+import { expect, test } from "./support/compile-cache";
 
 // 마우스 없이 키 입력만으로 시험한다.
 const area = (page: Page) => page.locator(".editor-area");

@@ -1,4 +1,5 @@
-import { expect, test, type Page } from "@playwright/test";
+import { type Page } from "@playwright/test";
+import { expect, test } from "./support/compile-cache";
 import { mkdirSync } from "node:fs";
 
 // 8층 열쇠·7층 잠긴 출구와 답하기·10층 공방 문이 3D 판에 그려진다(#111).

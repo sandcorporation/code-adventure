@@ -1,4 +1,5 @@
-import { expect, test, type Page } from "@playwright/test";
+import { type Page } from "@playwright/test";
+import { expect, test } from "./support/compile-cache";
 
 // 첫 화면은 공용 모형만 기다린다. 장소 모형은 뒤에서 받고, 층 화면은 자기 장소의 것이 올 때까지 기다린다(#113).
 const COMMON = new Set(["hero", "monster-skeleton", "monster-bat", "doorway", "spikes", "chest", "key", "exit-stairs"]);

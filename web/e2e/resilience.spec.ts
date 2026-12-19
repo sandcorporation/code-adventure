@@ -1,4 +1,6 @@
-import { expect, test, type Page } from "@playwright/test";
+import { type Page } from "@playwright/test";
+import { expect, test } from "./support/compile-cache";
+import { fastReplay } from "./support/fast-replay";
 
 // 멈춤과 코드 잃음(#127): 에셋 목록을 못 받아도 기다리는 화면에 갇히지 않고, 창이 좁아졌다 넓어져도 코드와 채점 결과가 남는다.
 const area = (page: Page) => page.locator(".editor-area");
@@ -31,6 +33,7 @@ test("창을 900px 밑으로 줄였다 넓혀도 쓰던 코드가 남는다", as
 test("채점이 끝난 결과도 줄였다 넓히면 그대로 있다", async ({ page }) => {
   await page.goto("/#/level/level-001");
   await expect(area(page)).toBeFocused();
+  await fastReplay(page);
   await page.keyboard.press("Control+Enter");
   await expect(card(page)).toBeVisible({ timeout: 45_000 });
   const stars = await card(page).locator("[data-role=this-run] .bigstars").getAttribute("data-stars");

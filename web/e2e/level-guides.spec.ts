@@ -1,4 +1,6 @@
-import { expect, test, type Page } from "@playwright/test";
+import { type Page } from "@playwright/test";
+import { expect, test } from "./support/compile-cache";
+import { fastReplay } from "./support/fast-replay";
 
 // 단계 화면 안내(#126): 처음 방향 · 새 칸 안내 · 힌트 이름 · 명령 목록과 별 목표의 구조 · 결과 카드의 이번/최고.
 const KEY = "dungeon.progress";
@@ -51,6 +53,7 @@ test("결과 카드는 이번 결과와 최고 기록을 갈라 보인다", asyn
   await page.addInitScript(([k, v]) => localStorage.setItem(k as string, JSON.stringify({ levels: v })), [KEY, { "level-001": best }] as const);
   await page.goto("/#/level/level-001");
   await expect(area(page)).toBeFocused();
+  await fastReplay(page);
   // 시작 코드(걸음 하나)를 그대로 실행하면 출구에 닿지 못해 이번 결과는 별 0개다.
   await page.keyboard.press("Control+Enter");
   const card = page.locator("[data-screen=result]");

@@ -1,4 +1,5 @@
-import { expect, test, type Page } from "@playwright/test";
+import { type Page } from "@playwright/test";
+import { expect, test } from "./support/compile-cache";
 import { mkdirSync } from "node:fs";
 
 // 줄바꿈된 긴 줄에서 Home·End·Shift+Home·Shift+End 는 화면 줄이 아니라 줄 번호가 붙은 줄(논리 줄)의 처음·끝으로 간다(#144).
@@ -71,7 +72,7 @@ test("컴파일 오류: 메서드 밖 명령·같은 메서드 두 번은 한국
   await area(page).fill(`${full}\nwhile (hero.canStep()) {\n    hero.step();\n}\n`);
   await page.keyboard.press("Control+Enter");
   const diag = page.locator("[data-role=diagnostics], .diag").first();
-  await expect(diag).toContainText("명령은 메서드 { } 안에 써야 해요");
+  await expect(diag).toContainText("명령은 메서드 { } 안에 써야 해요", { timeout: 45_000 });
   await expect(diag).toContainText(/\d+번째 줄: /);
   await expect(diag).not.toContainText("statements not expected");
   await page.screenshot({ path: `${SHOTS}/compile-error-ko.png` });
