@@ -64,7 +64,7 @@
       ]
     }
   },
-  "startCode": "public void run() {\n    int total = 0;   // 첫 길의 칸 수 (a + b)\n    while (hero.canStep()) {\n        hero.step();\n        total++;\n    }\n    hero.turn(Direction.RIGHT);\n    int a = 0;       // 둘째 길의 칸 수\n    while (hero.canStep()) {\n        hero.step();\n        a++;\n    }\n    hero.turn(Direction.RIGHT);\n    hero.step(total - a);   // 셋째 길 b = total - a\n    hero.turn(Direction.LEFT);\n    hero.step(a);           // 넷째 길은 둘째 길과 같아요\n}\n",
+  "startCode": "public void run() {\n    int total = 0;   // 첫 길의 칸 수 (a + b)\n    while (hero.canStep()) {\n        hero.step();\n        total++;\n    }\n    hero.turn(Direction.RIGHT);\n    int a = 0;       // 둘째 길의 칸 수\n    while (hero.canStep()) {\n        hero.step();\n        a++;\n    }\n    hero.turn(Direction.RIGHT);\n    hero.step(total - a);   // 셋째 길 b = total - a\n    // 넷째 길은 둘째 길과 같아요\n}\n",
   "visible": "run",
   "api": [
     "hero.step",

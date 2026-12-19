@@ -50,7 +50,7 @@
   "heroDir": "E",
   "turnLimit": 27,
   "stars": {"escape": true, "treasure": null, "code": {"maxLines": 11}},
-  "startCode": "public void run() {\n    for (int i = 0; i < 20; i++) {\n        if (hero.isBlocked()) {\n            hero.turnRight();\n            if (hero.isBlocked()) {\n                hero.turnRight();\n                hero.turnRight();\n            }\n        } else {\n            hero.step();\n        }\n    }\n}",
+  "startCode": "public void run() {\n    for (int i = 0; i < 12; i++) {\n        if (hero.isBlocked()) {\n            hero.turnRight();\n            if (hero.isBlocked()) {\n                hero.turnRight();\n                hero.turnRight();\n            }\n        } else {\n            hero.step();\n        }\n    }\n}",
   "visible": "run",
   "api": ["hero.step", "hero.turn", "hero.turnLeft", "hero.turnRight", "hero.rest", "Direction", "for", "if", "hero.isBlocked", "else", "hero.canStep"],
   "hints": {

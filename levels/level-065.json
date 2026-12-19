@@ -50,7 +50,7 @@
   "heroDir": "N",
   "turnLimit": 29,
   "stars": {"escape": true, "treasure": null, "code": {"uses": ["while"]}},
-  "startCode": "public void run() {\n    while (hero.isBlocked()) {\n        hero.turnLeft();\n    }\n    while (hero.canStep()) {\n        hero.step();\n    }\n    hero.turnRight();\n    while (hero.canStep()) {\n        hero.step();\n    }\n    hero.turnLeft();\n    while (hero.canStep()) {\n        hero.step();\n    }\n}",
+  "startCode": "public void run() {\n    while (hero.isBlocked()) {\n        hero.turnLeft();\n    }\n    while (hero.canStep()) {\n        hero.step();\n    }\n    hero.turnRight();\n    while (hero.canStep()) {\n        hero.step();\n    }\n    hero.turnRight();\n    while (hero.canStep()) {\n        hero.step();\n    }\n}",
   "visible": "run",
   "api": ["hero.step", "hero.turn", "hero.turnLeft", "hero.turnRight", "hero.rest", "Direction", "for", "if", "else", "hero.isBlocked", "hero.canStep", "hero.isTrapAhead", "hero.isEnemyAhead", "while"],
   "newApi": [],

@@ -277,7 +277,7 @@
       "maxLines": 1
     }
   },
-  "startCode": "@Override\npublic void onBlocked() {\n    hero.turnRight();\n}\n\n@Override\npublic void run() {\n    hero.step(70);\n}",
+  "startCode": "@Override\npublic void onBlocked() {\n    hero.turnRight();\n}\n\n@Override\npublic void run() {\n    hero.step(7);\n}",
   "visible": "class",
   "api": [
     "hero.step",

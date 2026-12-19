@@ -53,7 +53,7 @@
   "turnLimit": 37,
   "traps": [{"x": 6, "y": 2, "on": 1, "off": 3, "phase": 2}, {"x": 17, "y": 6, "on": 1, "off": 3, "phase": 2}],
   "stars": {"escape": true, "treasure": null, "code": {"uses": ["while"]}},
-  "startCode": "public void run() {\n    while (hero.canStep()) {\n        if (hero.isTrapAhead()) {\n            hero.turnLeft();\n        } else {\n            hero.step();\n        }\n    }\n    hero.turnRight();\n    while (hero.canStep()) {\n        if (hero.isTrapAhead()) {\n            hero.rest();\n        } else {\n            hero.step();\n        }\n    }\n    hero.turnLeft();\n    while (hero.canStep()) {\n        if (hero.isTrapAhead()) {\n            hero.rest();\n        } else {\n            hero.step();\n        }\n    }\n}",
+  "startCode": "public void run() {\n    while (hero.canStep()) {\n        if (hero.isTrapAhead()) {\n            hero.turnLeft();\n        } else {\n            hero.step();\n        }\n    }\n    hero.turnRight();\n    while (hero.canStep()) {\n        if (hero.isTrapAhead()) {\n            hero.rest();\n        } else {\n            hero.step();\n        }\n    }\n    hero.turnLeft();\n    while (hero.canStep()) {\n        if (hero.isTrapAhead()) {\n            hero.step();\n        } else {\n            hero.step();\n        }\n    }\n}",
   "visible": "run",
   "api": ["hero.step", "hero.turn", "hero.turnLeft", "hero.turnRight", "hero.rest", "Direction", "for", "if", "else", "hero.isBlocked", "hero.canStep", "hero.isTrapAhead", "hero.isEnemyAhead", "while", "do", "break"],
   "newApi": [],

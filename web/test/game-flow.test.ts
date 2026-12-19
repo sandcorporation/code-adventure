@@ -137,6 +137,17 @@ test("결과: 탈출하고 코드 별을 놓치면 빈 칸 하나와 이유", ()
   assert.equal(r.rows[2].text, "출구에 닿은 뒤 4줄 이하로 줄이면 ★ 하나 더");
 });
 
+test("세계 변형: 결과의 놓친 판 문구는 엔진의 판정 문구(출구까지)를 따른다", () => {
+  const base = { ...lv(1), map: ["#####", "#S.T#", "####E"], stars: { escape: true, treasure: null, code: null } } as LevelJson;
+  const r = buildResult(base, {
+    stars: { escape: "earned", treasure: "missed", code: "pending" },
+    missed: { treasure: "다른 판(곁길이 얕은 판)에서는 보물을 못 줍거나 출구에 못 닿았다 — 모든 판에서 보물을 줍고 출구에 닿으면 ⭐ 하나 더" },
+    missedWorlds: ["곁길이 얕은 판"],
+    end: { reason: "escaped", turns: 4, message: null },
+  });
+  assert.equal(r.rows.find((x) => x.kind === "miss")?.text, "모든 판에서 보물을 줍고 출구에 닿으면 ★ 하나 더 · 놓친 판");
+});
+
 test("세계 변형: 목표 줄에 「모든 판」, 결과에 놓친 판 이름", () => {
   const base = { ...lv(1), map: ["#####", "#S.T#", "####E"], stars: { escape: true, treasure: null, code: null } } as LevelJson;
   assert.equal(goalLines(base).find((g) => g.star === "treasure")?.text, "보물 얻기");

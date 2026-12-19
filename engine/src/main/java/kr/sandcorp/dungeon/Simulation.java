@@ -453,13 +453,17 @@ public final class Simulation {
         for (int i = keysTaken; i < level.keys.size(); i++) trace.missedKeys.add(level.keyOrder.get(i));
         if (level.treasure != null) {
             trace.missedWorlds.addAll(missedWorlds);
+            // 판을 깬 것으로 치는 조건(worldCleared)과 같은 말로 쓴다: 보물, 열쇠가 있으면 열쇠까지, 물음·외침·문이 있으면 출구까지.
+            boolean exitNeeded = level.ask != null || level.shout != null || !level.world.doors.isEmpty();
             String what = level.keys.isEmpty() ? "보물을 못 주웠다" : "보물을 못 줍거나 열쇠를 순서대로 다 못 주웠다";
-            if (level.ask != null || level.shout != null || !level.world.doors.isEmpty()) {
+            String goal = level.keys.isEmpty() ? "보물을 주우면" : "보물을 줍고 열쇠를 순서대로 다 주우면";
+            if (exitNeeded) {
                 what = what.replace("못 주웠다", "못 줍거나 출구에 못 닿았다");
+                goal = goal.replace("주우면", "줍고 출구에 닿으면");
             }
             setStar(Trace.Star.TREASURE, escaped && gotTreasure && missedWorlds.isEmpty(),
                     missedWorlds.isEmpty() ? "보물을 밟고 출구에 닿으면 ⭐ 하나 더"
-                            : "다른 판(" + String.join("·", missedWorlds) + ")에서는 " + what + " — 모든 판에서 보물을 주우면 ⭐ 하나 더");
+                            : "다른 판(" + String.join("·", missedWorlds) + ")에서는 " + what + " — 모든 판에서 " + goal + " ⭐ 하나 더");
         }
         if (level.hasCodeStar() && source != null) judgeCode(source, escaped);
         return trace;

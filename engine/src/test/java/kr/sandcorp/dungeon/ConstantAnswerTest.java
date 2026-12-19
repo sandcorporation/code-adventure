@@ -71,12 +71,15 @@ class ConstantAnswerTest {
         List<String> expected = base.variants.stream()
                 .filter(v -> v.ask.answer() != base.ask.answer())
                 .map(v -> v.variantName).toList();
+        // 모든 판의 답이 같으면 상수로 답해도 3별이다 — 빈 기대를 그냥 넘기지 않고 단계를 고치게 한다.
+        assertFalse(expected.isEmpty(), id + ": 변형 판의 답이 모두 기본 판(" + base.ask.answer() + ")과 같아 상수로 답해도 3별이다");
         Trace t = runSource(base, constant);
         assertEquals(expected, t.missedWorlds, id + ": 상수로 답했는데 놓친 판이 다르다 " + t.toJson());
-        if (!expected.isEmpty()) {
-            assertEquals(Trace.StarState.MISSED, t.star(Trace.Star.TREASURE), id + ": 상수 답이 보물 별을 받았다");
-            assertTrue(t.earnedStars() <= 2, id + ": 상수 답이 " + t.earnedStars() + "별");
-        }
+        assertEquals(Trace.StarState.MISSED, t.star(Trace.Star.TREASURE), id + ": 상수 답이 보물 별을 받았다");
+        assertTrue(t.earnedStars() <= 2, id + ": 상수 답이 " + t.earnedStars() + "별");
+        // 결과 문구도 지금 판정(보물을 줍고 출구에 닿아야 그 판을 깬다)과 맞는다
+        String reason = t.starReasons[Trace.Star.TREASURE.ordinal()];
+        assertTrue(reason.contains("출구에 닿") && reason.endsWith("모든 판에서 보물을 줍고 출구에 닿으면 ⭐ 하나 더"), id + ": 결과 문구가 판정과 다르다: " + reason);
     }
 
     @ParameterizedTest(name = "{0} 외친 수를 기본 판 값으로 못 박으면 값이 다른 판을 놓친다")

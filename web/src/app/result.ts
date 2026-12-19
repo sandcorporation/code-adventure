@@ -72,7 +72,9 @@ export function buildResult(level: LevelJson, trace: TraceSummary, failNotes: st
       const s = trace.stars[k];
       if (s === "earned") rows.push({ kind: "ok", star: k, text: goal[k] });
       else if (s === "missed" && k === "treasure" && trace.missedWorlds?.length) {
-        rows.push({ kind: "miss", star: k, text: "모든 판에서 보물을 주우면 ★ 하나 더 · 놓친 판", worlds: trace.missedWorlds });
+        // 판을 깬 조건(보물·열쇠·출구)은 엔진 문구 「… — 모든 판에서 <조건> ⭐ 하나 더」의 뒤쪽을 그대로 쓴다
+        const goalText = /—\s*(모든 판에서 .+)$/.exec(plainStar(trace.missed?.treasure ?? ""))?.[1] ?? "모든 판에서 보물을 주우면 ★ 하나 더";
+        rows.push({ kind: "miss", star: k, text: `${goalText} · 놓친 판`, worlds: trace.missedWorlds });
       } else if (s === "missed") rows.push({ kind: "miss", star: k, text: reasonOf(k, `${goal[k]} 를 채우면 ★ 하나 더`) });
     }
   }
