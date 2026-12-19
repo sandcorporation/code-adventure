@@ -3,33 +3,24 @@
   "id": "level-011",
   "title": "넓은 방",
   "map": [
-    "########",
-    "#S.....#",
-    "#......#",
-    "#..T...#",
-    "#.....E#",
-    "########"
+    "#############",
+    "#############",
+    "#####...T.###",
+    "#####.....###",
+    "#S........###",
+    "#####.....###",
+    "#####......E#",
+    "#############",
+    "#############"
   ],
   "heroDir": "E",
-  "turnLimit": 11,
-  "stars": {
-    "escape": true,
-    "treasure": null,
-    "code": {
-      "maxLines": 6
-    }
-  },
+  "turnLimit": 23,
+  "stars": {"escape": true, "treasure": null, "code": {"maxLines": 9}},
   "startCode": "public void run() {\n    \n}",
   "visible": "run",
-  "api": [
-    "hero.step",
-    "hero.turn",
-    "hero.turnLeft",
-    "hero.turnRight",
-    "Direction"
-  ],
+  "api": ["hero.step", "hero.turn", "hero.turnLeft", "hero.turnRight", "Direction"],
   "hints": {
-    "skeleton": "hero.step(▮);\nhero.turn(▮);\nhero.step(▮);\nhero.step();\nhero.turn(▮);\nhero.step(▮);"
+    "skeleton": "hero.step(▮);\nhero.turn(▮);\nhero.step(▮);\nhero.turn(▮);\nhero.step(▮);\nhero.turn(▮);\nhero.step(▮);\nhero.turn(▮);\nhero.step(▮);"
   },
-  "naiveExpect": { "earns": ["escape", "treasure"], "misses": ["code"], "missedWorlds": [], "missedKeys": [] }
+  "naiveExpect": {"earns": ["escape", "treasure"], "misses": ["code"], "missedWorlds": [], "missedKeys": []}
 }

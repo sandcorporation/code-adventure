@@ -3,51 +3,29 @@
   "id": "level-014",
   "title": "문 두 개",
   "map": [
-    "########",
-    "#S..##E#",
-    "###.##.#",
-    "###.##.#",
-    "###.##.#",
-    "###T...#",
-    "########"
+    "#############",
+    "#S.....######",
+    "###.##.######",
+    "######.######",
+    "######..T...#",
+    "#########.#.#",
+    "###########.#",
+    "###########E#",
+    "#############"
   ],
   "heroDir": "E",
-  "turnLimit": 22,
-  "doors": [
-    {
-      "x": 3,
-      "y": 3,
-      "open": 2,
-      "closed": 2,
-      "phase": 6
-    },
-    {
-      "x": 6,
-      "y": 3,
-      "open": 4,
-      "closed": 2,
-      "phase": 2
-    }
-  ],
-  "stars": {
-    "escape": true,
-    "treasure": null,
-    "code": {
-      "maxLines": 7
-    }
-  },
+  "turnLimit": 26,
+  "stars": {"escape": true, "treasure": null, "code": {"maxLines": 7}},
   "startCode": "public void run() {\n    \n}",
   "visible": "run",
-  "api": [
-    "hero.step",
-    "hero.turn",
-    "hero.turnLeft",
-    "hero.turnRight",
-    "Direction"
-  ],
+  "api": ["hero.step", "hero.turn", "hero.turnLeft", "hero.turnRight", "Direction"],
   "hints": {
     "line": "앞이 막혀 있으면 모험가는 그 자리에서 기다리고, 그 걸음도 n칸에 셉니다.",
     "skeleton": "hero.step(▮);\nhero.turn(▮);\nhero.step(▮);\nhero.turn(▮);\nhero.step(▮);\nhero.turn(▮);\nhero.step(▮);"
   },
-  "naiveExpect": { "earns": ["escape", "treasure"], "misses": ["code"], "missedWorlds": [], "missedKeys": [] }
+  "doors": [
+    {"x": 6, "y": 3, "open": 3, "closed": 2, "phase": 1},
+    {"x": 11, "y": 5, "open": 4, "closed": 2, "phase": 4}
+  ],
+  "naiveExpect": {"earns": ["escape", "treasure"], "misses": ["code"], "missedWorlds": [], "missedKeys": []}
 }

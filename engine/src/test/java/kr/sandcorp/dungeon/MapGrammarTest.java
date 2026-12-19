@@ -102,7 +102,8 @@ class MapGrammarTest {
     }
 
     /**
-     * 지금 1–200단계를 문법에 대 본다. 실패로 올리지 않는다 — 단계 지도를 새로 그리는 뒤 티켓이 0 으로 만든 다음 이 줄을 assertEquals(0, …) 로 바꾼다.
+     * 지금 1–200단계를 문법에 대 본다. {@link LevelMeasures#ENFORCED_FLOORS} 층까지는 1–19 번 자리가 범위 밖이면 실패하고, 나머지 층은 경고로만 찍는다.
+     * 층 지도를 새로 그린 티켓이 그 상수를 하나 올린다.
      * 기준선: docs/level-map-baseline.md (./gradlew :engine:levelBaseline 으로 다시 쓴다).
      */
     @Test
@@ -126,5 +127,7 @@ class MapGrammarTest {
         Files.createDirectories(out.getParent());
         Files.writeString(out, report);
         assertEquals(grammar.outside(), grammar.lines().size());
+        List<String> enforced = LevelMeasures.enforcedGrammarViolations(LEVELS);
+        assertEquals(List.of(), enforced, "1–" + LevelMeasures.ENFORCED_FLOORS + "층 지도가 문법 밖이다");
     }
 }

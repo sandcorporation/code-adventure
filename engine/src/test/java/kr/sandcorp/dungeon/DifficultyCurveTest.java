@@ -93,7 +93,7 @@ class DifficultyCurveTest {
     }
 
     /**
-     * 지금 1–200단계의 곡선 어긋남을 경고로 찍는다. 실패로 올리지 않는다 — 뒤 티켓이 0 으로 만든 다음 이 줄을 assertEquals(0, …) 로 바꾼다.
+     * 지금 1–200단계의 곡선 어긋남을 찍는다. {@link LevelMeasures#ENFORCED_FLOORS} 층까지의 어긋남은 실패로 올리고, 나머지 층은 경고로만 둔다.
      * 기준선 표: docs/level-map-baseline.md (./gradlew :engine:levelBaseline 으로 다시 쓴다).
      */
     @Test
@@ -106,5 +106,6 @@ class DifficultyCurveTest {
         Path out = Path.of("build", "difficulty-curve-violations.txt");
         Files.createDirectories(out.getParent());
         Files.writeString(out, report);
+        assertEquals(List.of(), LevelMeasures.enforcedCurveViolations(rows), "1–" + LevelMeasures.ENFORCED_FLOORS + "층 난이도 곡선이 어긋난다");
     }
 }

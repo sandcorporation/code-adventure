@@ -3,51 +3,25 @@
   "id": "level-016",
   "title": "함정 두 개",
   "map": [
-    "##########",
-    "#S...#####",
-    "####.#####",
-    "####.#####",
-    "####.#####",
-    "####T...E#",
-    "##########"
+    "###############",
+    "#S......#######",
+    "###.###.#######",
+    "#######.#######",
+    "#######.#######",
+    "#######.....T.#",
+    "#########.###.#",
+    "#############E#",
+    "###############"
   ],
   "heroDir": "E",
-  "turnLimit": 20,
-  "traps": [
-    {
-      "x": 4,
-      "y": 3,
-      "on": 3,
-      "off": 3,
-      "phase": 2
-    },
-    {
-      "x": 6,
-      "y": 5,
-      "on": 3,
-      "off": 2,
-      "phase": 4
-    }
-  ],
-  "stars": {
-    "escape": true,
-    "treasure": null,
-    "code": {
-      "maxLines": 9
-    }
-  },
+  "turnLimit": 29,
+  "stars": {"escape": true, "treasure": null, "code": {"maxLines": 11}},
   "startCode": "public void run() {\n    \n}",
   "visible": "run",
-  "api": [
-    "hero.step",
-    "hero.turn",
-    "hero.turnLeft",
-    "hero.turnRight",
-    "hero.rest",
-    "Direction"
-  ],
+  "api": ["hero.step", "hero.turn", "hero.turnLeft", "hero.turnRight", "Direction", "hero.rest"],
   "hints": {
-    "skeleton": "hero.step(▮);\nhero.rest(▮);\nhero.turn(▮);\nhero.step(▮);\nhero.turn(▮);\nhero.turn(▮);\nhero.turn(▮);\nhero.step(▮);"
+    "skeleton": "hero.step(▮);\nhero.turn(▮);\nhero.step();\nhero.rest(▮);\nhero.step(▮);\nhero.turn(▮);\nhero.step(▮);\nhero.rest(▮);\nhero.step(▮);\nhero.turn(▮);\nhero.step(▮);"
   },
-  "naiveExpect": { "earns": ["escape", "treasure"], "misses": ["code"], "missedWorlds": [], "missedKeys": [] }
+  "traps": [{"x": 7, "y": 3, "on": 3, "off": 3, "phase": 3}, {"x": 10, "y": 5, "on": 3, "off": 3, "phase": 1}],
+  "naiveExpect": {"earns": ["escape", "treasure"], "misses": ["code"], "missedWorlds": [], "missedKeys": []}
 }

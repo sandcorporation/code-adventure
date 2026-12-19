@@ -3,41 +3,24 @@
   "id": "level-015",
   "title": "켜졌다 꺼지는 함정",
   "map": [
-    "############",
-    "#S.T......E#",
-    "############"
+    "###############",
+    "#S........#####",
+    "###.#####.#####",
+    "#########.#####",
+    "#########.#####",
+    "#########..T.E#",
+    "###############"
   ],
   "heroDir": "E",
-  "turnLimit": 16,
-  "traps": [
-    {
-      "x": 5,
-      "y": 1,
-      "on": 3,
-      "off": 3,
-      "phase": 2
-    }
-  ],
-  "stars": {
-    "escape": true,
-    "treasure": null,
-    "code": {
-      "maxLines": 6
-    }
-  },
-  "startCode": "public void run() {\n    hero.step(3);\n    hero.rest(2);\n    hero.step(6);\n}",
+  "turnLimit": 24,
+  "stars": {"escape": true, "treasure": null, "code": {"maxLines": 7}},
+  "startCode": "public void run() {\n    hero.step(8);\n    hero.turn(Direction.RIGHT);\n    hero.step();\n    hero.step(3);\n    hero.turn(Direction.LEFT);\n    hero.step(4);\n}",
   "visible": "run",
-  "api": [
-    "hero.step",
-    "hero.turn",
-    "hero.turnLeft",
-    "hero.turnRight",
-    "hero.rest",
-    "Direction"
-  ],
+  "api": ["hero.step", "hero.turn", "hero.turnLeft", "hero.turnRight", "Direction", "hero.rest"],
   "newApi": ["hero.rest"],
   "hints": {
-    "skeleton": "hero.step(▮);\nhero.rest(▮);\nhero.rest(▮);\nhero.step(▮);"
+    "skeleton": "hero.step(▮);\nhero.turn(▮);\nhero.step();\nhero.rest(▮);\nhero.step(▮);\nhero.turn(▮);\nhero.step(▮);"
   },
-  "naiveExpect": { "earns": ["escape", "treasure"], "misses": ["code"], "missedWorlds": [], "missedKeys": [] }
+  "traps": [{"x": 9, "y": 3, "on": 3, "off": 3, "phase": 1}],
+  "naiveExpect": {"earns": ["escape", "treasure"], "misses": ["code"], "missedWorlds": [], "missedKeys": []}
 }

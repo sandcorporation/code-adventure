@@ -3,83 +3,29 @@
   "id": "level-019",
   "title": "세 가지 함정",
   "map": [
-    "###########",
-    "#S...######",
-    "####.######",
-    "####.######",
-    "####.#T#.##",
-    "####.#.#.##",
-    "####.....E#",
-    "########.##",
-    "########.##",
-    "###########"
+    "#################",
+    "#S.......########",
+    "####.###.########",
+    "####.###.########",
+    "########.########",
+    "########.....T..#",
+    "###########.###.#",
+    "##############..#",
+    "###############.#",
+    "###############E#",
+    "#################"
   ],
   "heroDir": "E",
-  "turnLimit": 32,
-  "monsters": [
-    {
-      "path": [
-        [
-          8,
-          4
-        ],
-        [
-          8,
-          5
-        ],
-        [
-          8,
-          6
-        ],
-        [
-          8,
-          7
-        ],
-        [
-          8,
-          8
-        ]
-      ],
-      "mode": "pingpong"
-    }
-  ],
-  "doors": [
-    {
-      "x": 4,
-      "y": 2,
-      "open": 4,
-      "closed": 2,
-      "phase": 0
-    }
-  ],
-  "traps": [
-    {
-      "x": 4,
-      "y": 4,
-      "on": 3,
-      "off": 2,
-      "phase": 3
-    }
-  ],
-  "stars": {
-    "escape": true,
-    "treasure": null,
-    "code": {
-      "maxLines": 18
-    }
-  },
+  "turnLimit": 34,
+  "stars": {"escape": true, "treasure": null, "code": {"maxLines": 11}},
   "startCode": "public void run() {\n    \n}",
   "visible": "run",
-  "api": [
-    "hero.step",
-    "hero.turn",
-    "hero.turnLeft",
-    "hero.turnRight",
-    "hero.rest",
-    "Direction"
-  ],
+  "api": ["hero.step", "hero.turn", "hero.turnLeft", "hero.turnRight", "Direction", "hero.rest"],
   "hints": {
-    "skeleton": "hero.step(▮);\nhero.rest(▮);\nhero.rest(▮);\nhero.turn(▮);\nhero.step(▮);\nhero.turn(▮);\nhero.step(▮);\nhero.turn(▮);\nhero.step(▮);\nhero.turn(▮);\nhero.turn(▮);\nhero.step(▮);\nhero.turn(▮);\nhero.turn(▮);\nhero.turn(▮);\nhero.step(▮);"
+    "skeleton": "hero.step(▮);\nhero.turn(▮);\nhero.step();\nhero.rest();\nhero.step(▮);\nhero.turn(▮);\nhero.step(▮);\nhero.rest(▮);\nhero.step(▮);\nhero.turn(▮);\nhero.step(▮);"
   },
-  "naiveExpect": { "earns": ["escape", "treasure"], "misses": ["code"], "missedWorlds": [], "missedKeys": [] }
+  "doors": [{"x": 8, "y": 3, "open": 4, "closed": 2, "phase": 0}],
+  "traps": [{"x": 12, "y": 5, "on": 3, "off": 2, "phase": 0}],
+  "monsters": [{"path": [[4, 1], [4, 2], [4, 3]], "mode": "pingpong"}],
+  "naiveExpect": {"earns": ["escape", "treasure"], "misses": ["code"], "missedWorlds": [], "missedKeys": []}
 }

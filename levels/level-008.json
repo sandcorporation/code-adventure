@@ -3,33 +3,20 @@
   "id": "level-008",
   "title": "거꾸로 시작",
   "map": [
-    "######",
-    "#...S#",
-    "#.####",
-    "#.####",
-    "#T..E#",
-    "######"
+    "###########",
+    "####.....S#",
+    "####.######",
+    "####.######",
+    "####.######",
+    "####T....E#",
+    "###########"
   ],
   "heroDir": "W",
-  "turnLimit": 13,
-  "stars": {
-    "escape": true,
-    "treasure": null,
-    "code": {
-      "maxLines": 5
-    }
-  },
+  "turnLimit": 19,
+  "stars": {"escape": true, "treasure": null, "code": {"maxLines": 5}},
   "startCode": "public void run() {\n    \n}",
   "visible": "run",
-  "api": [
-    "hero.step",
-    "hero.turn",
-    "hero.turnLeft",
-    "hero.turnRight",
-    "Direction"
-  ],
-  "hints": {
-    "skeleton": "hero.step(▮);\nhero.turn(▮);\nhero.step(▮);\nhero.turn(▮);\nhero.step(▮);"
-  },
-  "naiveExpect": { "earns": ["escape", "treasure"], "misses": ["code"], "missedWorlds": [], "missedKeys": [] }
+  "api": ["hero.step", "hero.turn", "hero.turnLeft", "hero.turnRight", "Direction"],
+  "hints": {"skeleton": "hero.step(▮);\nhero.turn(▮);\nhero.step(▮);\nhero.turn(▮);\nhero.step(▮);"},
+  "naiveExpect": {"earns": ["escape", "treasure"], "misses": ["code"], "missedWorlds": [], "missedKeys": []}
 }

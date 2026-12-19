@@ -3,44 +3,26 @@
   "id": "level-013",
   "title": "문 앞에서",
   "map": [
-    "#########",
-    "#S...####",
-    "####.####",
-    "####.####",
-    "####.####",
-    "####T..E#",
-    "#########"
+    "###########",
+    "#S.....####",
+    "####.#.####",
+    "######.####",
+    "###....####",
+    "###.#######",
+    "###T#######",
+    "###.....E##",
+    "###########"
   ],
   "heroDir": "E",
-  "turnLimit": 15,
-  "doors": [
-    {
-      "x": 4,
-      "y": 3,
-      "open": 2,
-      "closed": 3,
-      "phase": 4
-    }
-  ],
-  "stars": {
-    "escape": true,
-    "treasure": null,
-    "code": {
-      "maxLines": 5
-    }
-  },
-  "startCode": "public void run() {\n    hero.step(0);\n    hero.turn(Direction.RIGHT);\n    hero.step(0);\n    hero.turn(Direction.LEFT);\n    hero.step(0);\n}",
+  "turnLimit": 28,
+  "stars": {"escape": true, "treasure": null, "code": {"maxLines": 9}},
+  "startCode": "public void run() {\n    hero.step(0);\n    hero.turn(Direction.RIGHT);\n    hero.step(0);\n    hero.turn(Direction.RIGHT);\n    hero.step(0);\n    hero.turn(Direction.LEFT);\n    hero.step(0);\n    hero.turn(Direction.LEFT);\n    hero.step(0);\n}",
   "visible": "run",
-  "api": [
-    "hero.step",
-    "hero.turn",
-    "hero.turnLeft",
-    "hero.turnRight",
-    "Direction"
-  ],
+  "api": ["hero.step", "hero.turn", "hero.turnLeft", "hero.turnRight", "Direction"],
   "hints": {
     "line": "앞이 막혀 있으면 모험가는 그 자리에서 기다리고, 그 걸음도 n칸에 셉니다.",
-    "skeleton": "hero.step(▮);\nhero.turn(▮);\nhero.step(▮);\nhero.turn(▮);\nhero.step(▮);"
+    "skeleton": "hero.step(▮);\nhero.turn(▮);\nhero.step(▮);\nhero.turn(▮);\nhero.step(▮);\nhero.turn(▮);\nhero.step(▮);\nhero.turn(▮);\nhero.step(▮);"
   },
-  "naiveExpect": { "earns": ["escape", "treasure"], "misses": ["code"], "missedWorlds": [], "missedKeys": [] }
+  "doors": [{"x": 6, "y": 2, "open": 3, "closed": 2, "phase": 2}],
+  "naiveExpect": {"earns": ["escape", "treasure"], "misses": ["code"], "missedWorlds": [], "missedKeys": []}
 }

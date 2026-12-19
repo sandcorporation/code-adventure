@@ -3,81 +3,28 @@
   "id": "level-018",
   "title": "몬스터 두 마리",
   "map": [
-    "############",
-    "#S...#######",
-    "####.#######",
-    "##.....#####",
-    "####.#######",
-    "####.#.#####",
-    "####T.....E#",
-    "######.#####",
-    "############"
+    "###############",
+    "#S......#######",
+    "####.##.#######",
+    "####.##.#######",
+    "####.##.#######",
+    "#######....T..#",
+    "#########.###.#",
+    "#############E#",
+    "###############"
   ],
   "heroDir": "E",
-  "turnLimit": 21,
-  "monsters": [
-    {
-      "path": [
-        [
-          6,
-          3
-        ],
-        [
-          5,
-          3
-        ],
-        [
-          4,
-          3
-        ],
-        [
-          3,
-          3
-        ],
-        [
-          2,
-          3
-        ]
-      ],
-      "mode": "pingpong"
-    },
-    {
-      "path": [
-        [
-          6,
-          5
-        ],
-        [
-          6,
-          6
-        ],
-        [
-          6,
-          7
-        ]
-      ],
-      "mode": "pingpong"
-    }
-  ],
-  "stars": {
-    "escape": true,
-    "treasure": null,
-    "code": {
-      "maxLines": 7
-    }
-  },
+  "turnLimit": 26,
+  "stars": {"escape": true, "treasure": null, "code": {"maxLines": 11}},
   "startCode": "public void run() {\n    \n}",
   "visible": "run",
-  "api": [
-    "hero.step",
-    "hero.turn",
-    "hero.turnLeft",
-    "hero.turnRight",
-    "hero.rest",
-    "Direction"
-  ],
+  "api": ["hero.step", "hero.turn", "hero.turnLeft", "hero.turnRight", "Direction", "hero.rest"],
   "hints": {
-    "skeleton": "hero.step(▮);\nhero.rest(▮);\nhero.turn(▮);\nhero.step(▮);\nhero.turn(▮);\nhero.step(▮);"
+    "skeleton": "hero.step(▮);\nhero.rest();\nhero.step(▮);\nhero.turn(▮);\nhero.step(▮);\nhero.turn(▮);\nhero.step();\nhero.rest();\nhero.step(▮);\nhero.turn(▮);\nhero.step(▮);"
   },
-  "naiveExpect": { "earns": ["escape", "treasure"], "misses": ["code"], "missedWorlds": [], "missedKeys": [] }
+  "monsters": [
+    {"path": [[4, 4], [4, 3], [4, 2], [4, 1]], "mode": "pingpong"},
+    {"path": [[9, 6], [9, 5]], "mode": "pingpong"}
+  ],
+  "naiveExpect": {"earns": ["escape", "treasure"], "misses": ["code"], "missedWorlds": [], "missedKeys": []}
 }

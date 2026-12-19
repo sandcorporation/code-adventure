@@ -3,36 +3,22 @@
   "id": "level-010",
   "title": "나선 계단",
   "map": [
-    "#########",
-    "#S......#",
-    "#######.#",
-    "###..E#.#",
-    "###.###.#",
-    "###.###.#",
-    "###.###.#",
-    "###T....#",
-    "#########"
+    "###########",
+    "#S........#",
+    "#########.#",
+    "###T..E##.#",
+    "###.#####.#",
+    "###.......#",
+    "###########"
   ],
   "heroDir": "E",
-  "turnLimit": 28,
-  "stars": {
-    "escape": true,
-    "treasure": null,
-    "code": {
-      "maxLines": 9
-    }
-  },
+  "turnLimit": 30,
+  "stars": {"escape": true, "treasure": null, "code": {"maxLines": 9}},
   "startCode": "public void run() {\n    \n}",
   "visible": "run",
-  "api": [
-    "hero.step",
-    "hero.turn",
-    "hero.turnLeft",
-    "hero.turnRight",
-    "Direction"
-  ],
+  "api": ["hero.step", "hero.turn", "hero.turnLeft", "hero.turnRight", "Direction"],
   "hints": {
     "skeleton": "hero.step(▮);\nhero.turn(▮);\nhero.step(▮);\nhero.turn(▮);\nhero.step(▮);\nhero.turn(▮);\nhero.step(▮);\nhero.turn(▮);\nhero.step(▮);"
   },
-  "naiveExpect": { "earns": ["escape", "treasure"], "misses": ["code"], "missedWorlds": [], "missedKeys": [] }
+  "naiveExpect": {"earns": ["escape", "treasure"], "misses": ["code"], "missedWorlds": [], "missedKeys": []}
 }
