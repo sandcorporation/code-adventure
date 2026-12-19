@@ -33,11 +33,11 @@ export async function fetchSource() {
   return buf;
 }
 
-// 묶음 안 문서·설정 조각. 묶음에는 저장소의 docs/ 가 없으므로 저장소 안 문서를 가리키는 말은 묶음 안 이름(INSTALL.md)으로 바꾼다.
+// 묶음 안 문서·설정 조각. 묶음에는 저장소의 docs/ 가 없으므로 저장소 안 문서를 가리키는 말은 묶음 안 이름(INSTALL.md)으로 바꾸고, 묶음에 대응 문서가 없는 것(진행 기록)은 말째 뺀다 — 저장소 주소를 넣지 않는다.
 export function stageTexts(out, version, image) {
   mkdirSync(join(out, "source"), { recursive: true });
   const tag = version.replace(/^v/, "");
-  const inBundle = (t) => t.replaceAll("docs/install.md", "INSTALL.md").replaceAll("docs/progress.md", "https://github.com/sandcorporation/code-adventure/blob/main/docs/progress.md");
+  const inBundle = (t) => t.replaceAll("docs/install.md", "INSTALL.md").replaceAll("(docs/progress.md)", "");
   writeFileSync(join(out, "compose.yaml"), inBundle(read("deploy/compose.yaml").replaceAll("ghcr.io/sandcorporation/dungeon:latest", `${image}:${tag}`)));
   writeFileSync(join(out, "env.example"), inBundle(read("deploy/env.example")));
   // 백업(실행 중에도 일관된 한 파일)·되살리기 한 줄 명령. 설명은 INSTALL.md.
