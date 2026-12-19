@@ -248,7 +248,9 @@ export class LevelScreen implements Screen {
   /** 재생·한 턴·멈춤 중이면 그 상태 글(이어 보는 법 포함)을, 아니면 비운다. 저장 실패 안내는 뒤에 붙는다. */
   private syncStatus(): void {
     if (this.phase === "playing" || this.phase === "stepping") {
-      this.setStatus([statusText(this.phase, this.player.state().playing), this.saveError].filter(Boolean).join(" · "));
+      const s = this.player.state();
+      // 끝에 닿아 멈췄으면 Space 는 처음부터 다시 보여 준다(Player.play) — 글이 그대로 말한다
+      this.setStatus([statusText(this.phase, s.playing, s.finished && !s.playing), this.saveError].filter(Boolean).join(" · "));
     }
   }
 
@@ -512,7 +514,8 @@ export class LevelScreen implements Screen {
         this.closeHint();
       } else if (isHintNextKey(e)) {
         e.preventDefault();
-        void this.revealNext();
+        // 확인이 떠 있으면 H 로 건너뛰지 않는다(Enter 로 부르거나 Esc 로 그만둔다)
+        if (!this.confirmingTeacher) void this.revealNext();
       }
       return;
     }

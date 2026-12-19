@@ -65,7 +65,9 @@ export class StartScreen implements Screen {
   }
 
   focus(): void {
-    (this.root.querySelector(".primary") as HTMLElement | null)?.focus();
+    // 로그인할 수 있고 아직 안 했으면 처음 초점은 위 막대의 「로그인」이다 — 로그인하려는 Enter 가 1-1 을 시작하지 않게(#128).
+    const login = document.querySelector<HTMLElement>("[data-role=login]");
+    (login ?? (this.root.querySelector(".primary") as HTMLElement | null))?.focus();
   }
 
   dispose(): void {

@@ -7,6 +7,8 @@ const resultCard = (page: Page) => page.locator("[data-screen=result]");
 async function solveLevel1(page: Page, code: "three-stars" | "two-stars") {
   await page.goto("/");
   await expect(page.locator("[data-role=next-level]")).toContainText("1-1 첫 걸음");
+  // 홈의 첫 초점은 위 막대의 「로그인」이다(#128) — 시작하기로 옮겨 Enter
+  await page.locator(".startbox .primary").focus();
   await page.keyboard.press("Enter");
   await expect(area(page)).toBeFocused();
   // 시작 코드는 `hero.step(1);` — 지울 글자 셋(`;` `)` `1`)을 지우고 3칸으로 고친다.
