@@ -58,6 +58,18 @@ abstract class StaffLoginRemoteAddressSupport extends ApiTestBase {
         jdbc.sql("UPDATE staff_login_window SET next_login_at = 0 WHERE user_id = (SELECT id FROM app_user WHERE username = :u)").param("u", user).update();
     }
 
+    /**
+     * 주소 칸(처음 보는 기기)의 다음 시도 허용 시각을 한 분 뒤로 박는다. 칸의 창은 시각으로 닫히므로(250ms 에서 두 배씩), 두드림이 창을 다시 걸기 전의
+     * 틈(느린 러너에서 몇십 ms)에 온 올바른 비밀번호는 정상으로 200 이 된다 — 「그 PC 는 막혀 있다」를 보는 시험이 그 틈에 기대지 않게 한다.
+     */
+    void holdAddressWindows(String user) {
+        jdbc.sql("UPDATE staff_login_window SET next_login_at = :until WHERE device_id LIKE 'ip:%' AND next_login_at IS NOT NULL"
+                        + " AND user_id = (SELECT id FROM app_user WHERE username = :u)")
+                .param("until", System.currentTimeMillis() + 60_000)
+                .param("u", user)
+                .update();
+    }
+
     /** 학생 PC 의 스크립트: 강사 아이디로 50ms 마다 틀린 비밀번호를 보낸다. 제한에 닿을 때까지 기다렸다가 돌려준다. */
     AutoCloseable hammer(String user, String remoteAddr, String forwardedFor) throws Exception {
         var stop = new AtomicBoolean();
@@ -78,6 +90,7 @@ abstract class StaffLoginRemoteAddressSupport extends ApiTestBase {
         long deadline = System.currentTimeMillis() + 10_000;
         while (rejected.get() < 3 && System.currentTimeMillis() < deadline) Thread.sleep(20);
         assertTrue(rejected.get() >= 3, "스크립트가 제한에 닿아 있어야 시험이 된다");
+        holdAddressWindows(user);
         return () -> {
             stop.set(true);
             thread.join(5_000);

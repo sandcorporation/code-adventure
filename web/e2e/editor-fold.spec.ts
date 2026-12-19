@@ -114,7 +114,7 @@ test("편집기를 여닫을 때 카메라가 여러 프레임에 걸쳐 옮겨�
 test("움직임 줄이기 설정이면 카메라가 바로 옮겨진다(중간 자세 없이 처음 자세에서 끝 자세로)", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await open(page);
-  // 프레임마다 카메라 거리·보는 방향을 적는다
+  // 시작 자세를 지금 한 번 적고, 이후 프레임마다 카메라 거리·보는 방향을 적는다(시작 자세가 어느 프레임에 찍히느냐에 기대지 않는다)
   await page.evaluate(() => {
     window.__cam = [];
     const f = () => {
@@ -122,12 +122,16 @@ test("움직임 줄이기 설정이면 카메라가 바로 옮겨진다(중간 �
       window.__cam.push([c.dist, c.mix]);
       requestAnimationFrame(f);
     };
-    requestAnimationFrame(f);
+    f();
   });
   await startSlowPlayback(page);
   await expect(game(page)).toHaveAttribute("data-folded", "true");
-  await camSettled(page);
-  await page.waitForTimeout(100);
+  // 끝 자세(위에서 보기)에 닿은 프레임까지를 사건으로 기다린다
+  await page.waitForFunction(() => {
+    const c = window.dungeon.stage.cameraInfo();
+    return c.mix === 1 && c.dist === c.target.dist;
+  });
+  await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))); // 끝 자세 뒤 프레임까지 적힌다
   const track = await page.evaluate(() => window.__cam);
   const poses = new Set(track.map(([d, m]) => `${d.toFixed(4)}/${m.toFixed(4)}`));
   expect(poses.size, `처음 자세와 끝 자세뿐이어야 한다: ${[...poses].join(" ")}`).toBe(2);

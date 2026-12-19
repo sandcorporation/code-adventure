@@ -81,6 +81,8 @@ export class Stage {
   private camTarget: CamState = { dist: 20, mix: 0 };
   private overview = false;
   private glideOnResize = false;
+  /** 움직임 줄이기에서 setOverview 뒤 다음 프레임이 새 크기로 카메라를 바로 놓아야 한다(ResizeObserver 는 그 프레임 뒤에 온다). */
+  private snapNextFrame = false;
   /** 소프트웨어 GL(GPU 없이 CPU 가 그림)인가: 접은 판의 픽셀 수를 줄여야 한다. */
   private readonly software = SOFTWARE_GL;
 
@@ -339,6 +341,8 @@ export class Stage {
     this.overview = on;
     this.glideOnResize = true;
     this.camTarget = { ...this.camTarget, mix: on ? 1 : 0 };
+    // 움직임 줄이기: 크기 변화 알림을 기다리면 그 전 프레임이 옛 거리로 중간 자세(mix 0~1 사이)를 그린다.
+    this.snapNextFrame = prefersReducedMotion();
   }
 
   /** 칸 중심이 판 영역(캔버스) 안 어디에 그려지는지, 영역 크기에 대한 비율(0~1). 영역 밖이면 그래도 값을 준다. */
@@ -378,6 +382,10 @@ export class Stage {
     const now = performance.now();
     const dt = Math.min(0.1, (now - this.lastTime) / 1000);
     this.lastTime = now;
+    if (this.snapNextFrame) {
+      this.snapNextFrame = false;
+      this.resize(); // 지금 레이아웃 크기로 목표를 다시 잡고, 움직임 줄이기라 cam 도 바로 붙인다
+    }
     if (!sameState(this.cam, this.camTarget)) {
       this.cam = glideStep(this.cam, this.camTarget, dt);
       this.applyCamera();
