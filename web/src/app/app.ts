@@ -16,6 +16,8 @@ import type { AppContext, Screen } from "./screen.ts";
 import { canEnter } from "./rules.ts";
 import { LoginScreen } from "./login-screen.ts";
 import { StartScreen } from "./start-screen.ts";
+import { DesktopNotice } from "./desktop-notice.ts";
+import { currentNeedsDesktop, TOUCH_ONLY_QUERY } from "./viewport.ts";
 
 /** 로그인할 수 있는 서버. 없으면(시험·정적 배포) 로그인 없이 이 브라우저에만 진도를 둔다. */
 export interface AuthPort {
@@ -52,6 +54,8 @@ export class App implements AppContext {
   private current: Progress = emptyProgress();
   private screen: Screen | null = null;
   private route: Route | null = null;
+  /** 지금 안내 화면을 보이는 중인가(좁은 창·터치 전용 기기) */
+  private notice = false;
   private readonly crumb = el("span", "crumb");
   private readonly host = el("main", "screens");
 
@@ -181,6 +185,12 @@ export class App implements AppContext {
   async start(): Promise<void> {
     await this.boot();
     window.addEventListener("hashchange", () => this.show(parseRoute(location.hash, location.search)));
+    // 창 폭·입력 장치가 바뀌면 안내 ↔ 게임을 다시 고른다
+    const recheck = () => {
+      if (this.route && currentNeedsDesktop() !== this.notice) this.show(this.route, true);
+    };
+    window.addEventListener("resize", recheck);
+    window.matchMedia(TOUCH_ONLY_QUERY).addEventListener("change", recheck);
     this.show(parseRoute(location.hash, location.search));
   }
 
@@ -210,11 +220,17 @@ export class App implements AppContext {
     (this.root.querySelector("#themeSel") as HTMLSelectElement).value = key;
   }
 
-  private show(route: Route): void {
-    if (this.route && this.screen && sameRoute(route, this.route) && route.name !== "map") return;
+  private show(route: Route, force = false): void {
+    const needsDesktop = currentNeedsDesktop();
+    if (!force && this.route && this.screen && sameRoute(route, this.route) && route.name !== "map" && needsDesktop === this.notice) return;
     this.route = route;
     this.screen?.dispose();
     this.screen = null;
+    this.notice = needsDesktop;
+    if (needsDesktop) {
+      this.mount(new DesktopNotice(this));
+      return;
+    }
     const level = route.name === "level" ? this.catalog.get(route.id) : undefined;
     // 숨은 던전은 챕터를 3별로 끝낸 뒤에만 들어간다(주소를 쳐서 들어오는 길도 막는다)
     if (route.name === "level" && !canEnter(this.catalog, this.current, route.id)) {
