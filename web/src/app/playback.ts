@@ -74,7 +74,9 @@ function forward(s: PlayState): PlayEffect[] {
 }
 
 /** 위치·재생 여부에 맞는 상태 글. 멈춘 채·한 턴씩에는 이어 보는 법을 함께 적는다. */
-export function statusText(phase: PlayPhase, flying: boolean): string {
+export function statusText(phase: PlayPhase, flying: boolean, atEnd = false): string {
   if (phase === "playing" && flying) return "재생 중 · Space 멈춤 · Enter 건너뛰기";
+  // 끝에 닿았으면 Space 는 0턴부터 다시 보여 준다(Player.play)
+  if (atEnd) return "멈춤 · Space 처음부터 다시 보기 · F10 결과 · F9 되감기";
   return "멈춤 · Space 이어 보기 · F10 한 턴 · F9 되감기";
 }

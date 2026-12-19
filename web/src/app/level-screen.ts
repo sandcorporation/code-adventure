@@ -5,7 +5,8 @@
 //  - 진행 규칙(#15): 열림·힌트 판정은 rules.ts, 이 화면은 힌트 화면(hint)과 결과 화면의 열림 소식·숨은 던전 들어가기만 붙인다.
 //  - 진도 저장(#17): ctx.record 한 곳. 이 화면은 저장소가 무엇인지 모른다.
 import { turnNote } from "./turn-note.ts";
-import { Editor, RUN_EVENT, type RunDetail } from "../editor.ts";
+import { Editor, LEAVE_EVENT, RUN_EVENT, type RunDetail } from "../editor.ts";
+import { HINT_KEY_LABEL, isHintNextKey, isHintOpenKey } from "./keys.ts";
 import { readApiTable } from "../api-table.ts";
 import { Player } from "../player.ts";
 import { Stage } from "../stage.ts";
@@ -56,7 +57,10 @@ export class LevelScreen implements Screen {
   private phase: Phase = "idle";
   private result: ResultView | null = null;
   private hint: HintView | null = null;
-  private readonly hintKey = keyHint(["Alt", "H"], "힌트");
+  private readonly hintButton = el("button", "btn");
+  private readonly mapButton = el("button", "btn", "단계 지도");
+  /** 「Esc …」 안내: 코드 칸 안에서는 칸에서 나가기, 밖에서는 단계 지도 */
+  private readonly escHint = el("span", "esc-hint");
   /** 마지막 실행: 실행 전 진도 · 학생 파일 글 · 막힌 줄 */
   private before: Progress;
   private lastSource = "";
@@ -77,7 +81,7 @@ export class LevelScreen implements Screen {
     this.player.setSpeed(PLAYBACK_SPEED);
     this.editor = new Editor(level, ctx.progress().levels[level.id]?.lastCode);
     this.before = ctx.progress();
-    this.hintKey.hidden = true;
+    this.hintButton.hidden = true;
 
     // 3D 장면
     if (hasMap) this.stage = new Stage(this.view, toLevelData(level), this.player);
@@ -89,6 +93,7 @@ export class LevelScreen implements Screen {
     this.diag.setAttribute("role", "alert");
     this.diag.hidden = true;
     this.root.append(this.view, side);
+    this.syncHintKey();
 
     const n = levelNumber(level.id);
     const c = n === null ? null : chapterOf(n);
@@ -189,8 +194,20 @@ export class LevelScreen implements Screen {
 
   private runBar(): HTMLElement {
     const bar = el("div", "runbar");
-    bar.append(keyHint(["Tab"], "자동완성"), keyHint(["F10"], "한 턴"), keyHint(["F9"], "되감기"), keyHint(["Esc"], "단계 지도"), this.hintKey);
+    bar.append(keyHint(["Tab"], "자동완성"), keyHint(["F10"], "한 턴"), keyHint(["F9"], "되감기"), this.escHint);
     bar.append(el("div", "grow"));
+    this.hintButton.type = "button";
+    this.hintButton.dataset.role = "open-hint";
+    this.hintButton.append("힌트 ", el("kbd", "", HINT_KEY_LABEL));
+    this.hintButton.onclick = () => this.openHint();
+    this.mapButton.type = "button";
+    this.mapButton.dataset.role = "to-map";
+    this.mapButton.onclick = () => this.leaveToMap();
+    bar.append(this.hintButton, this.mapButton);
+    this.syncEscHint(false);
+    // 코드 칸에서 Esc 로 나오면 칸 밖 첫 버튼으로 간다. 키보드만으로도 힌트·단계 지도·실행에 닿는다.
+    this.editor.root.addEventListener(LEAVE_EVENT, () => this.focusBar());
+    this.root.addEventListener("focusin", (e) => this.syncEscHint(this.editor.root.contains(e.target as Node)));
     this.runButton.type = "button";
     this.runButton.append("실행 ", el("kbd", "", "Ctrl"), "+", el("kbd", "", "Enter"));
     this.runButton.onclick = () => void this.run(this.editor.source());
@@ -200,6 +217,21 @@ export class LevelScreen implements Screen {
 
   focus(): void {
     this.editor.focus();
+  }
+
+  private syncEscHint(inCode: boolean): void {
+    this.escHint.replaceChildren(el("kbd", "", "Esc"), ` ${inCode ? "코드 칸에서 나가기" : "단계 지도"}`);
+    this.escHint.dataset.in = inCode ? "code" : "bar";
+  }
+
+  /** 코드 칸 밖의 첫 버튼(힌트가 열렸으면 힌트, 아니면 단계 지도)으로 초점을 옮긴다. */
+  private focusBar(): void {
+    (this.hintButton.hidden ? this.mapButton : this.hintButton).focus();
+  }
+
+  private leaveToMap(): void {
+    const n = levelNumber(this.level.id);
+    this.ctx.go({ name: "map", chapter: n === null ? undefined : (chapterOf(n) ?? undefined) });
   }
 
   // ── 실행 ──────────────────────────────────────────────
@@ -382,7 +414,7 @@ export class LevelScreen implements Screen {
     for (const c of news.badges) notes.push(`${CHAPTERS[c - 1].name} 완주 배지를 받았어요${c === chapter && dungeon ? " · 숨은 던전이 열렸어요" : ""}`);
     if (dungeon) actions.push({ keys: ["d"], kbd: "D", label: "숨은 던전", run: () => this.ctx.go({ name: "level", id: dungeon.id }) });
     if (!model.escaped && hintState(progress, this.level.id).available) {
-      actions.push({ keys: ["h"], kbd: "H", label: "힌트", run: () => { retry(); this.openHint(); } });
+      actions.push({ keys: ["h"], kbd: HINT_KEY_LABEL, label: "힌트", run: () => { retry(); this.openHint(); } });
     }
     if (next) {
       actions.push({ keys: ["r"], kbd: "R", label: "다시", run: retry });
@@ -473,7 +505,7 @@ export class LevelScreen implements Screen {
       } else if (e.key === "Escape" || e.key === "Enter") {
         e.preventDefault();
         this.closeHint();
-      } else if (!e.ctrlKey && !e.altKey && !e.metaKey && e.key.toLowerCase() === "h") {
+      } else if (isHintNextKey(e)) {
         e.preventDefault();
         void this.revealNext();
       }
@@ -486,22 +518,21 @@ export class LevelScreen implements Screen {
       else void this.run(this.editor.source(), true);
       return;
     }
-    if (e.code === "KeyH" && e.altKey && !e.ctrlKey && !e.metaKey && this.phase === "idle") {
+    if (isHintOpenKey(e) && this.phase === "idle") {
       e.preventDefault();
       this.openHint();
       return;
     }
     if (e.key === "Escape" && !e.ctrlKey && !e.altKey && !e.metaKey) {
       e.preventDefault();
-      const n = levelNumber(this.level.id);
-      this.ctx.go({ name: "map", chapter: n === null ? undefined : (chapterOf(n) ?? undefined) });
+      this.leaveToMap();
     }
   }
 
   // ── 힌트 ──────────────────────────────────────────────
 
   private syncHintKey(): void {
-    this.hintKey.hidden = !hintState(this.ctx.progress(), this.level.id).available;
+    this.hintButton.hidden = !hintState(this.ctx.progress(), this.level.id).available;
   }
 
   /** 힌트 화면을 연다. 처음 열 때는 1단계(줄 짚기)가 열린다. */
