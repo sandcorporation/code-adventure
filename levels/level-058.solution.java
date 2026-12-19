@@ -3,16 +3,14 @@ import kr.sandcorp.dungeon.*;
 public class Solution extends Adventure {
     @Override
     public void run() {
-        for (int i = 0; i < 90; i++) {
-            if (hero.isTrapAhead()) {
-                hero.rest(2);
-            } else if (hero.isEnemyAhead()) {
-                hero.rest(2);
+        for (int i = 0; i < 25; i++) {
+            if (hero.isEnemyAhead()) {
+                hero.rest();
             } else if (hero.isBlocked()) {
-                hero.turnRight();
+                hero.turnLeft();
                 if (hero.isBlocked()) {
-                    hero.turnLeft();
-                    hero.turnLeft();
+                    hero.turnRight();
+                    hero.turnRight();
                 }
             } else {
                 hero.step();

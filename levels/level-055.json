@@ -3,75 +3,62 @@
   "id": "level-055",
   "title": "가시 길 몬스터 길",
   "map": [
-    "#########",
-    "#S.....##",
-    "######.##",
-    "######.##",
-    "####....#",
-    "######.##",
-    "##E..T.##",
-    "#########"
+    "###################",
+    "#S.......##########",
+    "########.##########",
+    "######...##########",
+    "########.##########",
+    "########.....T..E##",
+    "##########.#.######",
+    "##########.#.######",
+    "###################"
   ],
   "variants": [
     {
-      "name": "가로로 늘린 판 (10×8)",
+      "name": "복도가 줄어든 판",
       "map": [
-        "##########",
-        "#S......##",
-        "#######.##",
-        "#######.##",
-        "####.....#",
-        "#######.##",
-        "##E...T.##",
-        "##########"
+        "#################",
+        "#S......#########",
+        "#######.#########",
+        "#####...#########",
+        "#######.###.#####",
+        "#######.....T.E##",
+        "#########.#.#####",
+        "#########.#######",
+        "#################"
       ],
-      "monsters": [{"id":"m1","path":[[4,4],[5,4],[6,4],[7,4],[8,4]],"mode":"pingpong"}],
-      "traps": [{"id":"t1","x":4,"y":1,"on":1,"off":2,"phase":0},{"id":"t2","x":3,"y":6,"on":1,"off":3,"phase":1}]
+      "monsters": [{"path": [[11, 4], [11, 5], [11, 6]], "mode": "pingpong"}],
+      "traps": [{"x": 4, "y": 1, "on": 1, "off": 3, "phase": 3}],
+      "turnLimit": 29
     },
     {
-      "name": "몬스터가 반대쪽에서 시작하는 판",
+      "name": "첫 복도가 긴 판",
       "map": [
-        "#########",
-        "#S.....##",
-        "######.##",
-        "######.##",
-        "####....#",
-        "######.##",
-        "##E..T.##",
-        "#########"
+        "###################",
+        "#S........#########",
+        "#########.#########",
+        "#######...###.#####",
+        "#########.###.#####",
+        "#########.T......E#",
+        "###########.#.#####",
+        "###########.#######",
+        "###################"
       ],
-      "monsters": [{"id":"m1","path":[[7,4],[6,4],[5,4],[4,4]],"mode":"pingpong"}]
-    },
-    {
-      "name": "세로로 줄인 판 (9×7)",
-      "map": [
-        "#########",
-        "#S.....##",
-        "######.##",
-        "####....#",
-        "######.##",
-        "##E..T.##",
-        "#########"
-      ],
-      "monsters": [{"id":"m1","path":[[4,3],[5,3],[6,3],[7,3]],"mode":"pingpong"}],
-      "traps": [{"id":"t1","x":4,"y":1,"on":1,"off":2,"phase":0},{"id":"t2","x":3,"y":5,"on":1,"off":3,"phase":1}]
+      "monsters": [{"path": [[13, 6], [13, 5], [13, 4], [13, 3]], "mode": "pingpong"}],
+      "traps": [{"x": 4, "y": 1, "on": 1, "off": 3, "phase": 0}],
+      "turnLimit": 33
     }
   ],
   "heroDir": "E",
-  "turnLimit": 30,
-  "monsters": [
-    {"id": "m1", "path": [[4, 4], [5, 4], [6, 4], [7, 4]], "mode": "pingpong"}
-  ],
-  "traps": [
-    {"id": "t1", "x": 4, "y": 1, "on": 1, "off": 2, "phase": 0},
-    {"id": "t2", "x": 3, "y": 6, "on": 1, "off": 3, "phase": 1}
-  ],
-  "stars": { "escape": true, "treasure": null, "code": {"uses": ["if"]} },
+  "turnLimit": 32,
+  "monsters": [{"path": [[12, 5], [12, 6], [12, 7]], "mode": "pingpong"}],
+  "traps": [{"x": 4, "y": 1, "on": 1, "off": 2, "phase": 2}],
+  "stars": {"escape": true, "treasure": null, "code": {"uses": ["if", "else"]}},
   "startCode": "public void run() {\n    \n}",
   "visible": "run",
   "api": ["hero.step", "hero.turn", "hero.turnLeft", "hero.turnRight", "hero.rest", "Direction", "for", "if", "hero.isBlocked", "else", "hero.canStep", "hero.isTrapAhead", "hero.isEnemyAhead"],
   "hints": {
-    "skeleton": "for (int i = 0; i < ▮; i++) {\n    if (▮) {\n        hero.rest(▮);\n    } else if (▮) {\n        hero.rest(▮);\n    } else if (▮) {\n        hero.turnRight();\n    } else {\n        hero.step();\n    }\n}"
+    "skeleton": "for (int i = 0; i < ▮; i++) {\n    if (▮) {\n        hero.rest();\n    } else if (▮) {\n        hero.rest();\n    } else if (▮) {\n        hero.turnLeft();\n        if (▮) {\n            hero.turnRight();\n            hero.turnRight();\n        }\n    } else {\n        hero.step();\n    }\n}"
   },
-  "naiveExpect": { "earns": ["escape"], "misses": ["treasure", "code"], "missedWorlds": ["가로로 늘린 판 (10×8)", "몬스터가 반대쪽에서 시작하는 판", "세로로 줄인 판 (9×7)"], "missedKeys": [] }
+  "naiveExpect": {"earns": ["escape"], "misses": ["treasure", "code"], "missedWorlds": ["복도가 줄어든 판", "첫 복도가 긴 판"], "missedKeys": []}
 }

@@ -3,79 +3,59 @@
   "id": "level-053",
   "title": "순찰 복도",
   "map": [
-    "########",
-    "####.###",
-    "###S...#",
-    "##.#.#.#",
-    "##.#.#.#",
-    "#E..T..#",
-    "##.#####",
-    "########"
+    "#################",
+    "####.############",
+    "#S......#########",
+    "####.##.#########",
+    "####.##.#########",
+    "#######.#########",
+    "#######....T..E##",
+    "##########.######",
+    "#################"
   ],
   "variants": [
     {
-      "name": "세로로 늘린 판 (8×10)",
+      "name": "복도가 늘어난 판",
       "map": [
-        "########",
-        "####.###",
-        "###S...#",
-        "##.#.#.#",
-        "##.#.#.#",
-        "##.#.#.#",
-        "##.#.#.#",
-        "#E..T..#",
-        "##.#####",
-        "########"
+        "###################",
+        "#####.#############",
+        "#S........#########",
+        "#####.###.#########",
+        "#####.###.#########",
+        "#########....T..E##",
+        "##############.####",
+        "###################",
+        "###################"
       ],
-      "monsters": [{"id":"m1","path":[[4,1],[4,2],[4,3],[4,4],[4,5],[4,6]],"mode":"pingpong"},{"id":"m2","path":[[2,5],[2,6],[2,7],[2,8]],"mode":"pingpong"}]
+      "monsters": [{"path": [[5, 4], [5, 3], [5, 2], [5, 1]], "mode": "pingpong"}, {"path": [[14, 6], [14, 5]], "mode": "pingpong"}],
+      "turnLimit": 33
     },
     {
-      "name": "세로로 많이 늘린 판 (8×13)",
+      "name": "복도가 바뀐 판",
       "map": [
-        "########",
-        "####.###",
-        "###S...#",
-        "##.#.#.#",
-        "##.#.#.#",
-        "##.#.#.#",
-        "##.#.#.#",
-        "##.#.#.#",
-        "##.#.#.#",
-        "##.#.#.#",
-        "#E..T..#",
-        "##.#####",
-        "########"
+        "#################",
+        "#####.###########",
+        "#S.......########",
+        "#####.##.########",
+        "#####.##.########",
+        "########....T..E#",
+        "#############.###",
+        "#############.###",
+        "#################"
       ],
-      "monsters": [{"id":"m1","path":[[4,1],[4,2],[4,3],[4,4],[4,5],[4,6],[4,7],[4,8],[4,9]],"mode":"pingpong"},{"id":"m2","path":[[2,8],[2,9],[2,10],[2,11]],"mode":"pingpong"}]
-    },
-    {
-      "name": "세로로 늘린 판 (8×9)",
-      "map": [
-        "########",
-        "####.###",
-        "###S...#",
-        "##.#.#.#",
-        "##.#.#.#",
-        "##.#.#.#",
-        "#E..T..#",
-        "##.#####",
-        "########"
-      ],
-      "monsters": [{"id":"m1","path":[[4,1],[4,2],[4,3],[4,4],[4,5]],"mode":"pingpong"},{"id":"m2","path":[[2,4],[2,5],[2,6],[2,7]],"mode":"pingpong"}]
+      "monsters": [{"path": [[5, 4], [5, 3], [5, 2], [5, 1]], "mode": "pingpong"}, {"path": [[13, 7], [13, 6], [13, 5]], "mode": "pingpong"}],
+      "turnLimit": 30
     }
   ],
   "heroDir": "E",
-  "turnLimit": 32,
-  "monsters": [
-    {"id": "m1", "path": [[4, 1], [4, 2], [4, 3], [4, 4]], "mode": "pingpong"},
-    {"id": "m2", "path": [[2, 3], [2, 4], [2, 5], [2, 6]], "mode": "pingpong"}
-  ],
-  "stars": { "escape": true, "treasure": null, "code": {"uses": ["if"]} },
-  "startCode": "public void run() {\n    for (int i = 0; i < 40; i++) {\n        if (hero.isEnemyAhead()) {\n            // 몬스터가 막고 있다면?\n        } else if (hero.isBlocked()) {\n            hero.turnRight();\n        } else {\n            hero.step();\n        }\n    }\n}",
+  "turnLimit": 30,
+  "monsters": [{"path": [[4, 4], [4, 3], [4, 2], [4, 1]], "mode": "pingpong"}, {"path": [[10, 7], [10, 6]], "mode": "pingpong"}],
+  "stars": {"escape": true, "treasure": null, "code": {"uses": ["if", "else"]}},
+  "startCode": "public void run() {\n    for (int i = 0; i < 22; i++) {\n        if (hero.isEnemyAhead()) {\n            hero.turnLeft();\n        } else if (hero.isBlocked()) {\n            hero.turnLeft();\n            if (hero.isBlocked()) {\n                hero.turnRight();\n                hero.turnRight();\n            }\n        } else {\n            hero.step();\n        }\n    }\n}",
   "visible": "run",
   "api": ["hero.step", "hero.turn", "hero.turnLeft", "hero.turnRight", "hero.rest", "Direction", "for", "if", "hero.isBlocked", "else", "hero.canStep", "hero.isTrapAhead", "hero.isEnemyAhead"],
   "hints": {
-    "skeleton": "for (int i = 0; i < ▮; i++) {\n    if (▮) {\n        hero.rest(▮);\n    } else if (▮) {\n        hero.turnRight();\n    } else {\n        hero.step();\n    }\n}"
+    "skeleton": "for (int i = 0; i < ▮; i++) {\n    if (▮) {\n        hero.rest();\n    } else if (▮) {\n        hero.turnLeft();\n        if (▮) {\n            hero.turnRight();\n            hero.turnRight();\n        }\n    } else {\n        hero.step();\n    }\n}"
   },
-  "naiveExpect": { "earns": ["escape"], "misses": ["treasure", "code"], "missedWorlds": ["세로로 늘린 판 (8×10)", "세로로 많이 늘린 판 (8×13)", "세로로 늘린 판 (8×9)"], "missedKeys": [] }
+  "naiveExpect": {"earns": ["escape"], "misses": ["treasure", "code"], "missedWorlds": ["복도가 늘어난 판", "복도가 바뀐 판"], "missedKeys": []}
 }

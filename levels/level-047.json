@@ -3,51 +3,66 @@
   "id": "level-047",
   "title": "깜빡이는 가시",
   "map": [
-    "##########",
-    "#S....T.E#",
-    "##########"
+    "#############",
+    "###.###.#####",
+    "###.###.#####",
+    "#S.........##",
+    "##########.##",
+    "##########T##",
+    "##########..#",
+    "##########.##",
+    "##########E##",
+    "#############",
+    "#############"
   ],
   "variants": [
     {
-      "name": "가로로 늘린 판 (11×3)",
+      "name": "첫 복도가 짧은 판",
       "map": [
-        "###########",
-        "#S.....T.E#",
-        "###########"
+        "#############",
+        "####.###.####",
+        "####.###.####",
+        "##S.......###",
+        "#########.###",
+        "#########.###",
+        "#########..##",
+        "#########T###",
+        "#########E###",
+        "#############",
+        "#############"
       ],
-      "traps": [{"id":"t1","x":5,"y":1,"on":1,"off":2,"phase":0}]
+      "traps": [{"x": 6, "y": 3, "on": 1, "off": 3, "phase": 3}],
+      "turnLimit": 21
     },
     {
-      "name": "함정 시각이 다른 판",
+      "name": "복도가 줄어든 판",
       "map": [
-        "##########",
-        "#S....T.E#",
-        "##########"
+        "#############",
+        "####.###.####",
+        "####.###.####",
+        "##S.......###",
+        "#########.###",
+        "#########T###",
+        "#########..##",
+        "#########.###",
+        "#########.###",
+        "#########E###",
+        "#############"
       ],
-      "traps": [{"id":"t1","x":4,"y":1,"on":1,"off":2,"phase":1}]
-    },
-    {
-      "name": "가로로 줄인 판 (9×3)",
-      "map": [
-        "#########",
-        "#S...T.E#",
-        "#########"
-      ],
-      "traps": [{"id":"t1","x":3,"y":1,"on":1,"off":2,"phase":0}]
+      "traps": [{"x": 6, "y": 3, "on": 1, "off": 2, "phase": 1}],
+      "turnLimit": 22
     }
   ],
   "heroDir": "E",
-  "turnLimit": 18,
-  "traps": [
-    {"id": "t1", "x": 4, "y": 1, "on": 1, "off": 2, "phase": 0}
-  ],
-  "stars": { "escape": true, "treasure": null, "code": {"uses": ["if"]} },
-  "startCode": "public void run() {\n    for (int i = 0; i < 20; i++) {\n        if (hero.isTrapAhead()) {\n            hero.turnLeft();\n        } else {\n            hero.step();\n        }\n    }\n}",
+  "turnLimit": 24,
+  "traps": [{"x": 5, "y": 3, "on": 1, "off": 2, "phase": 2}],
+  "stars": {"escape": true, "treasure": null, "code": {"uses": ["if", "else"]}},
+  "startCode": "public void run() {\n    for (int i = 0; i < 16; i++) {\n        if (hero.isTrapAhead()) {\n            hero.turnLeft();\n        } else if (hero.isBlocked()) {\n            hero.turnRight();\n        } else {\n            hero.step();\n        }\n    }\n}",
   "visible": "run",
   "api": ["hero.step", "hero.turn", "hero.turnLeft", "hero.turnRight", "hero.rest", "Direction", "for", "if", "hero.isBlocked", "else", "hero.canStep", "hero.isTrapAhead"],
   "newApi": ["hero.isTrapAhead"],
   "hints": {
-    "skeleton": "for (int i = 0; i < ▮; i++) {\n    if (▮) {\n        hero.rest(▮);\n    } else {\n        hero.step();\n    }\n}"
+    "skeleton": "for (int i = 0; i < ▮; i++) {\n    if (▮) {\n        hero.rest();\n    } else if (▮) {\n        hero.turnRight();\n    } else {\n        hero.step();\n    }\n}"
   },
-  "naiveExpect": { "earns": ["escape"], "misses": ["treasure", "code"], "missedWorlds": ["가로로 늘린 판 (11×3)", "함정 시각이 다른 판", "가로로 줄인 판 (9×3)"], "missedKeys": [] }
+  "naiveExpect": {"earns": ["escape"], "misses": ["treasure", "code"], "missedWorlds": ["첫 복도가 짧은 판", "복도가 줄어든 판"], "missedKeys": []}
 }

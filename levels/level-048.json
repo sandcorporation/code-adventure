@@ -3,66 +3,59 @@
   "id": "level-048",
   "title": "가시 두 개",
   "map": [
-    "#######",
-    "#S....#",
-    "#####.#",
-    "#####.#",
-    "#####T#",
-    "#####E#",
-    "#######"
+    "#################",
+    "#################",
+    "#S.......########",
+    "########.########",
+    "#######..########",
+    "########.#.######",
+    "########...T..E##",
+    "#################",
+    "#################"
   ],
   "variants": [
     {
-      "name": "가로로 늘린 판 (9×7)",
+      "name": "복도가 줄어든 판",
       "map": [
-        "#########",
-        "#S......#",
-        "#######.#",
-        "#######.#",
-        "#######T#",
-        "#######E#",
-        "#########"
+        "#################",
+        "#################",
+        "#S......#########",
+        "#######.#########",
+        "######..#.#######",
+        "#######...T...E##",
+        "#################",
+        "#################",
+        "#################"
       ],
-      "traps": [{"id":"t1","x":3,"y":1,"on":1,"off":2,"phase":1},{"id":"t2","x":7,"y":3,"on":1,"off":3,"phase":0}]
+      "traps": [{"x": 4, "y": 2, "on": 1, "off": 3, "phase": 1}, {"x": 12, "y": 5, "on": 1, "off": 2, "phase": 1}],
+      "turnLimit": 29
     },
     {
-      "name": "함정 시각이 다른 판",
+      "name": "복도가 늘어난 판",
       "map": [
-        "#######",
-        "#S....#",
-        "#####.#",
-        "#####.#",
-        "#####T#",
-        "#####E#",
-        "#######"
+        "###################",
+        "###################",
+        "#S........#########",
+        "#########.#########",
+        "########..#.#######",
+        "#########...T...E##",
+        "###################",
+        "###################",
+        "###################"
       ],
-      "traps": [{"id":"t1","x":3,"y":1,"on":1,"off":2,"phase":1},{"id":"t2","x":5,"y":3,"on":1,"off":3,"phase":3}]
-    },
-    {
-      "name": "세로로 줄인 판 (7×6)",
-      "map": [
-        "#######",
-        "#S....#",
-        "#####.#",
-        "#####T#",
-        "#####E#",
-        "#######"
-      ],
-      "traps": [{"id":"t1","x":3,"y":1,"on":1,"off":2,"phase":1},{"id":"t2","x":5,"y":2,"on":1,"off":3,"phase":0}]
+      "traps": [{"x": 4, "y": 2, "on": 1, "off": 2, "phase": 1}, {"x": 14, "y": 5, "on": 1, "off": 2, "phase": 2}],
+      "turnLimit": 30
     }
   ],
   "heroDir": "E",
-  "turnLimit": 20,
-  "traps": [
-    {"id": "t1", "x": 3, "y": 1, "on": 1, "off": 2, "phase": 1},
-    {"id": "t2", "x": 5, "y": 3, "on": 1, "off": 3, "phase": 0}
-  ],
-  "stars": { "escape": true, "treasure": null, "code": {"uses": ["if"]} },
-  "startCode": "public void run() {\n    for (int i = 0; i < 30; i++) {\n        if (hero.isTrapAhead()) {\n            // 가시가 켜져 있다면?\n        } else if (hero.isBlocked()) {\n            hero.turnRight();\n        } else {\n            hero.step();\n        }\n    }\n}",
+  "turnLimit": 29,
+  "traps": [{"x": 4, "y": 2, "on": 2, "off": 3, "phase": 0}, {"x": 13, "y": 6, "on": 1, "off": 2, "phase": 2}],
+  "stars": {"escape": true, "treasure": null, "code": {"uses": ["if", "else"]}},
+  "startCode": "public void run() {\n    for (int i = 0; i < 20; i++) {\n        if (hero.isTrapAhead()) {\n            hero.turnLeft();\n        } else if (hero.isBlocked()) {\n            hero.turnLeft();\n            if (hero.isBlocked()) {\n                hero.turnRight();\n                hero.turnRight();\n            }\n        } else {\n            hero.step();\n        }\n    }\n}",
   "visible": "run",
   "api": ["hero.step", "hero.turn", "hero.turnLeft", "hero.turnRight", "hero.rest", "Direction", "for", "if", "hero.isBlocked", "else", "hero.canStep", "hero.isTrapAhead"],
   "hints": {
-    "skeleton": "for (int i = 0; i < ▮; i++) {\n    if (▮) {\n        hero.rest(▮);\n    } else if (▮) {\n        hero.turnRight();\n    } else {\n        hero.step();\n    }\n}"
+    "skeleton": "for (int i = 0; i < ▮; i++) {\n    if (▮) {\n        hero.rest();\n    } else if (▮) {\n        hero.turnLeft();\n        if (▮) {\n            hero.turnRight();\n            hero.turnRight();\n        }\n    } else {\n        hero.step();\n    }\n}"
   },
-  "naiveExpect": { "earns": ["escape"], "misses": ["treasure", "code"], "missedWorlds": ["가로로 늘린 판 (9×7)", "함정 시각이 다른 판", "세로로 줄인 판 (7×6)"], "missedKeys": [] }
+  "naiveExpect": {"earns": ["escape"], "misses": ["treasure", "code"], "missedWorlds": ["복도가 줄어든 판", "복도가 늘어난 판"], "missedKeys": []}
 }

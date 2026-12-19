@@ -3,56 +3,57 @@
   "id": "level-042",
   "title": "뱀 길",
   "map": [
-    "##########",
-    "#S.......#",
-    "########.#",
-    "#E..T....#",
-    "##########"
+    "#############",
+    "######.######",
+    "####S....####",
+    "########.####",
+    "########.####",
+    "####E..T.####",
+    "######.######",
+    "######.######",
+    "#############"
   ],
   "variants": [
     {
-      "name": "세로로 늘린 판 (10×6)",
+      "name": "첫 복도가 긴 판",
       "map": [
-        "##########",
-        "#S.......#",
-        "########.#",
-        "########.#",
-        "#E..T....#",
-        "##########"
-      ]
+        "#############",
+        "#####.#######",
+        "###S......###",
+        "#########.###",
+        "#########.###",
+        "#####E..T.###",
+        "#######.#####",
+        "#######.#####",
+        "#############"
+      ],
+      "turnLimit": 23
     },
     {
-      "name": "가로로 늘린 판 (11×5)",
+      "name": "복도가 줄어든 판",
       "map": [
-        "###########",
-        "#S........#",
-        "#########.#",
-        "#E..T.....#",
-        "###########"
-      ]
-    },
-    {
-      "name": "세로로 늘린 판 (10×7)",
-      "map": [
-        "##########",
-        "#S.......#",
-        "########.#",
-        "########.#",
-        "########.#",
-        "#E..T....#",
-        "##########"
-      ]
+        "#############",
+        "#####.#######",
+        "###S.....####",
+        "########.####",
+        "#####E.T.####",
+        "######.######",
+        "######.######",
+        "#############",
+        "#############"
+      ],
+      "turnLimit": 20
     }
   ],
   "heroDir": "E",
-  "turnLimit": 30,
-  "stars": { "escape": true, "treasure": null, "code": {"uses": ["if", "else"]} },
-  "startCode": "public void run() {\n    for (int i = 0; i < 20; i++) {\n        if (hero.isBlocked()) {\n            hero.turnRight();\n        } else {\n            // 막히지 않았다면?\n        }\n    }\n}",
+  "turnLimit": 21,
+  "stars": {"escape": true, "treasure": null, "code": {"uses": ["if", "else"]}},
+  "startCode": "public void run() {\n    for (int i = 0; i < 15; i++) {\n        if (hero.isBlocked()) {\n            hero.turnLeft();\n        } else {\n            hero.step();\n        }\n    }\n}",
   "visible": "run",
   "api": ["hero.step", "hero.turn", "hero.turnLeft", "hero.turnRight", "hero.rest", "Direction", "for", "if", "hero.isBlocked", "else"],
   "newApi": ["else"],
   "hints": {
     "skeleton": "for (int i = 0; i < ▮; i++) {\n    if (▮) {\n        hero.turnRight();\n    } else {\n        hero.step();\n    }\n}"
   },
-  "naiveExpect": { "earns": ["escape"], "misses": ["treasure", "code"], "missedWorlds": ["세로로 늘린 판 (10×6)", "가로로 늘린 판 (11×5)", "세로로 늘린 판 (10×7)"], "missedKeys": [] }
+  "naiveExpect": {"earns": ["escape"], "misses": ["treasure", "code"], "missedWorlds": ["첫 복도가 긴 판", "복도가 줄어든 판"], "missedKeys": []}
 }

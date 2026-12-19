@@ -5,11 +5,15 @@ public class Solution extends Adventure {
     public void run() {
         hero.step(4);
         hero.turnRight();
-        for (int i = 0; i < 30; i++) {
+        hero.step(3);
+        hero.turnLeft();
+        hero.step(4);
+        hero.turnRight();
+        for (int i = 0; i < 9; i++) {
             if (hero.isBlocked()) {
-                hero.rest(2);
+                hero.rest();
             } else if (hero.isTrapAhead()) {
-                hero.rest(2);
+                hero.rest();
             } else {
                 hero.step();
             }

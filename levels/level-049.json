@@ -3,64 +3,67 @@
   "id": "level-049",
   "title": "가시 돌아가기",
   "map": [
-    "#######",
-    "#S....#",
-    "#####.#",
-    "#E###.#",
-    "#...T.#",
-    "#######"
+    "###############",
+    "#S......#######",
+    "#######.#.#####",
+    "#######.#.#####",
+    "#######.T....##",
+    "############.##",
+    "###########..##",
+    "############.##",
+    "############E##",
+    "###############",
+    "###############"
   ],
   "variants": [
     {
-      "name": "가로로 늘린 판 (9×6)",
+      "name": "복도가 늘어난 판",
       "map": [
-        "#########",
-        "#S......#",
-        "#######.#",
-        "#E#####.#",
-        "#.....T.#",
-        "#########"
+        "###############",
+        "#S......#######",
+        "#######.#######",
+        "#######.#.#####",
+        "#######.#.#####",
+        "#######.T....##",
+        "############.##",
+        "###########..##",
+        "############.##",
+        "############.##",
+        "############E##",
+        "###############",
+        "###############"
       ],
-      "traps": [{"id":"t1","x":3,"y":1,"on":1,"off":2,"phase":1},{"id":"t2","x":7,"y":3,"on":1,"off":3,"phase":2},{"id":"t3","x":2,"y":4,"on":1,"off":2,"phase":0}]
+      "traps": [{"x": 3, "y": 1, "on": 1, "off": 2, "phase": 2}, {"x": 11, "y": 5, "on": 1, "off": 2, "phase": 0}],
+      "turnLimit": 39
     },
     {
-      "name": "함정 시각이 다른 판",
+      "name": "복도가 바뀐 판",
       "map": [
-        "#######",
-        "#S....#",
-        "#####.#",
-        "#E###.#",
-        "#...T.#",
-        "#######"
+        "#############",
+        "#S.....######",
+        "######.######",
+        "######.#.####",
+        "######.#.####",
+        "######......#",
+        "###########T#",
+        "##########..#",
+        "###########.#",
+        "###########E#",
+        "#############"
       ],
-      "traps": [{"id":"t1","x":3,"y":1,"on":1,"off":2,"phase":1},{"id":"t2","x":5,"y":3,"on":1,"off":3,"phase":3},{"id":"t3","x":2,"y":4,"on":1,"off":2,"phase":0}]
-    },
-    {
-      "name": "가로로 많이 늘린 판 (12×6)",
-      "map": [
-        "############",
-        "#S.........#",
-        "##########.#",
-        "#E########.#",
-        "#........T.#",
-        "############"
-      ],
-      "traps": [{"id":"t1","x":3,"y":1,"on":1,"off":2,"phase":1},{"id":"t2","x":10,"y":3,"on":1,"off":3,"phase":2},{"id":"t3","x":2,"y":4,"on":1,"off":2,"phase":0}]
+      "traps": [{"x": 4, "y": 1, "on": 1, "off": 2, "phase": 1}, {"x": 10, "y": 5, "on": 2, "off": 2, "phase": 1}],
+      "turnLimit": 35
     }
   ],
   "heroDir": "E",
-  "turnLimit": 29,
-  "traps": [
-    {"id": "t1", "x": 3, "y": 1, "on": 1, "off": 2, "phase": 1},
-    {"id": "t2", "x": 5, "y": 3, "on": 1, "off": 3, "phase": 2},
-    {"id": "t3", "x": 2, "y": 4, "on": 1, "off": 2, "phase": 0}
-  ],
-  "stars": { "escape": true, "treasure": null, "code": {"uses": ["if"]} },
+  "turnLimit": 35,
+  "traps": [{"x": 3, "y": 1, "on": 1, "off": 2, "phase": 2}, {"x": 11, "y": 4, "on": 2, "off": 2, "phase": 1}],
+  "stars": {"escape": true, "treasure": null, "code": {"uses": ["if", "else"]}},
   "startCode": "public void run() {\n    \n}",
   "visible": "run",
   "api": ["hero.step", "hero.turn", "hero.turnLeft", "hero.turnRight", "hero.rest", "Direction", "for", "if", "hero.isBlocked", "else", "hero.canStep", "hero.isTrapAhead"],
   "hints": {
-    "skeleton": "for (int i = 0; i < ▮; i++) {\n    if (▮) {\n        hero.rest(▮);\n    } else if (▮) {\n        hero.turnRight();\n    } else {\n        hero.step();\n    }\n}"
+    "skeleton": "for (int i = 0; i < ▮; i++) {\n    if (▮) {\n        hero.rest();\n    } else if (▮) {\n        hero.turnLeft();\n        if (▮) {\n            hero.turnRight();\n            hero.turnRight();\n        }\n    } else {\n        hero.step();\n    }\n}"
   },
-  "naiveExpect": { "earns": ["escape"], "misses": ["treasure", "code"], "missedWorlds": ["가로로 늘린 판 (9×6)", "함정 시각이 다른 판", "가로로 많이 늘린 판 (12×6)"], "missedKeys": [] }
+  "naiveExpect": {"earns": ["escape"], "misses": ["treasure", "code"], "missedWorlds": ["복도가 늘어난 판", "복도가 바뀐 판"], "missedKeys": []}
 }

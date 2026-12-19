@@ -3,53 +3,57 @@
   "id": "level-044",
   "title": "왼쪽으로 꺾는 길",
   "map": [
-    "##########",
-    "#E.......#",
-    "########T#",
-    "#S.......#",
-    "##########"
+    "#############",
+    "###E...T.####",
+    "######.#.####",
+    "########.####",
+    "####S....####",
+    "######.######",
+    "######.######",
+    "#############",
+    "#############"
   ],
   "variants": [
     {
-      "name": "가로로 늘린 판 (12×5)",
+      "name": "복도가 늘어난 판",
       "map": [
-        "############",
-        "#E.........#",
-        "##########T#",
-        "#S.........#",
-        "############"
-      ]
+        "#############",
+        "###E....T.###",
+        "#######.#.###",
+        "#########.###",
+        "###S......###",
+        "#####.#######",
+        "#####.#######",
+        "#############",
+        "#############"
+      ],
+      "turnLimit": 25
     },
     {
-      "name": "가로로 많이 늘린 판 (15×5)",
+      "name": "복도가 늘어난 판 2",
       "map": [
-        "###############",
-        "#E............#",
-        "#############T#",
-        "#S............#",
-        "###############"
-      ]
-    },
-    {
-      "name": "가로로 늘린 판 (11×5)",
-      "map": [
-        "###########",
-        "#E........#",
-        "#########T#",
-        "#S........#",
-        "###########"
-      ]
+        "#############",
+        "###E....T.###",
+        "#######.#.###",
+        "#########.###",
+        "####S.....###",
+        "######.######",
+        "######.######",
+        "#############",
+        "#############"
+      ],
+      "turnLimit": 24
     }
   ],
   "heroDir": "E",
-  "turnLimit": 30,
-  "stars": { "escape": true, "treasure": null, "code": {"uses": ["if", "else"]} },
-  "startCode": "public void run() {\n    for (int i = 0; i < 30; i++) {\n        if (hero.canStep()) {\n            hero.turnLeft();\n        } else {\n            hero.step();\n        }\n    }\n}",
+  "turnLimit": 22,
+  "stars": {"escape": true, "treasure": null, "code": {"uses": ["if", "else"]}},
+  "startCode": "public void run() {\n    for (int i = 0; i < 17; i++) {\n        if (hero.canStep()) {\n            hero.step();\n        } else {\n            hero.turnRight();\n        }\n    }\n}",
   "visible": "run",
   "api": ["hero.step", "hero.turn", "hero.turnLeft", "hero.turnRight", "hero.rest", "Direction", "for", "if", "hero.isBlocked", "else", "hero.canStep"],
   "newApi": ["hero.canStep"],
   "hints": {
     "skeleton": "for (int i = 0; i < ▮; i++) {\n    if (▮) {\n        hero.step();\n    } else {\n        hero.turnLeft();\n    }\n}"
   },
-  "naiveExpect": { "earns": ["escape"], "misses": ["treasure", "code"], "missedWorlds": ["가로로 늘린 판 (12×5)", "가로로 많이 늘린 판 (15×5)", "가로로 늘린 판 (11×5)"], "missedKeys": [] }
+  "naiveExpect": {"earns": ["escape"], "misses": ["treasure", "code"], "missedWorlds": ["복도가 늘어난 판", "복도가 늘어난 판 2"], "missedKeys": []}
 }
