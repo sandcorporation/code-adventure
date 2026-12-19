@@ -1,10 +1,10 @@
 import { type Page } from "@playwright/test";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { expect, test } from "./support/compile-cache";
+import { SHOTS } from "./support/shots";
 
 // 비밀번호를 다시 정하면 그 계정의 다른 세션이 끊긴다(#171). 끊긴 관리자 화면은 로그인 화면으로 돌아가 이유를 알려 주고,
 // 비밀번호를 다시 정한 쪽 화면은 이어진다. 낭독기가 읽는 모습은 접근성 스냅샷으로 본다(SHOTS_DIR 에 남긴다).
-const SHOTS = process.env.SHOTS_DIR ?? "/tmp/ca-rv10d-shots";
 
 test.use({ openLevels: false });
 
