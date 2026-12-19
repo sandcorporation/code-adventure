@@ -94,3 +94,26 @@ export function missedWorldClues(trace: Pick<Trace, "missedWorlds" | "worldRuns"
   }
   return out;
 }
+
+/**
+ * 같은 설명을 가진 놓친 판은 한 줄로 묶는다(판 이름만 다르고 문장이 똑같은 것을 판 수만큼 되풀이해 읽히지 않으려고).
+ * 이름이 「기본 이름」·「기본 이름 2」·「기본 이름 3」 꼴이면 「기본 이름 1·2·3」, 아니면 「이름·이름」. 처음 나온 순서를 지킨다.
+ */
+export function groupWorldClues(clues: { name: string; text: string }[]): { name: string; text: string }[] {
+  const groups: { names: string[]; text: string }[] = [];
+  for (const c of clues) {
+    const g = groups.find((x) => x.text === c.text);
+    if (g) g.names.push(c.name);
+    else groups.push({ names: [c.name], text: c.text });
+  }
+  return groups.map((g) => ({ name: worldNamesLabel(g.names), text: g.text }));
+}
+
+function worldNamesLabel(names: string[]): string {
+  if (names.length === 1) return names[0];
+  const parts = names.map((n) => /^(.*?)(?: (\d+))?$/.exec(n) as RegExpExecArray);
+  const base = parts[0][1];
+  const nums = parts.map((m, i) => (m[2] ? Number(m[2]) : i === 0 ? 1 : NaN));
+  if (parts.every((m) => m[1] === base) && nums.every((n) => Number.isFinite(n)) && new Set(nums).size === nums.length) return `${base} ${nums.join("·")}`;
+  return names.join("·");
+}

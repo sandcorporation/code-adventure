@@ -1,5 +1,6 @@
 // 실행 결과 → 결과 화면에 보일 것. Trace 만 읽는다(순수 함수).
 import { exceptionSentence } from "./fail-note.ts";
+import { groupWorldClues } from "./world-notes.ts";
 import { STAR_KINDS, type CodeRule, type LevelJson, type StarKind } from "./levels.ts";
 
 type StarState = "earned" | "missed" | "pending";
@@ -78,7 +79,7 @@ export function buildResult(level: LevelJson, trace: TraceSummary, failNotes: st
         // 판을 깬 조건(보물·열쇠·출구)은 엔진 문구 「… — 모든 판에서 <조건> ⭐ 하나 더」의 뒤쪽을 그대로 쓴다
         const goalText = /—\s*(모든 판에서 .+)$/.exec(plainStar(trace.missed?.treasure ?? ""))?.[1] ?? "모든 판에서 보물을 주우면 ★ 하나 더";
         rows.push({ kind: "miss", star: k, text: `${goalText} · 놓친 판`, worlds: trace.missedWorlds });
-        for (const c of worldClues) rows.push({ kind: "note", text: `${c.name} · ${c.text}` });
+        for (const c of groupWorldClues(worldClues)) rows.push({ kind: "note", text: `${c.name} · ${c.text}` });
       } else if (s === "missed") rows.push({ kind: "miss", star: k, text: reasonOf(k, `${goal[k]} 를 채우면 ★ 하나 더`) });
     }
   }

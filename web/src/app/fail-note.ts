@@ -324,6 +324,64 @@ function onlyHeroCalls(lines: string[]): boolean {
   return true;
 }
 
+function unrunSentence(at: string, kw: string): string {
+  return `${at} ${kw} 안쪽이 한 번도 실행되지 않았어요 · ${kw === "for" ? "반복이 한 번도 돌지 않았어요 · 반복 횟수와 조건을 보세요" : kw === "while" ? "조건이 처음부터 거짓은 아닌지 보세요" : "조건이 한 번도 참이 안 됐어요 · 조건을 보세요"}`;
+}
+
+interface OneLineBlock {
+  kw: string;
+  /** 안쪽(`{` `}` 사이)의 글 */
+  body: string;
+  /** 그 `while (...) { ... }` 를 뺀 같은 줄의 나머지 */
+  rest: string;
+}
+
+/** 한 줄 안에서 `while (조건) { 안쪽 }`(for·if 도)이 닫히는 곳까지 쓴 줄이면 그 모양. 한 줄에 그런 덩어리가 하나가 아니거나 괄호가 안 맞으면 null. */
+function oneLineBlock(line: string): OneLineBlock | null {
+  const heads = [...line.matchAll(/\b(while|for|if)\s*\(/g)];
+  if (heads.length !== 1) return null;
+  const head = heads[0];
+  const start = head.index as number;
+  let i = start + head[0].length;
+  for (let depth = 1; depth > 0; i++) {
+    if (i >= line.length) return null;
+    if (line[i] === "(") depth++;
+    else if (line[i] === ")") depth--;
+  }
+  const open = /^\s*\{/.exec(line.slice(i));
+  if (!open) return null;
+  const bodyStart = i + open[0].length;
+  let j = bodyStart;
+  for (let depth = 1; depth > 0; j++) {
+    if (j >= line.length) return null;
+    if (line[j] === "{") depth++;
+    else if (line[j] === "}") depth--;
+  }
+  const body = line.slice(bodyStart, j - 1);
+  if (/[{}]/.test(body)) return null;
+  const rest = (line.slice(0, start) + " " + line.slice(j)).replace(/^\s*(?:(?:public|private|protected|static)\s+)*[\w<>\[\]]+\s+\w+\s*\([^)]*\)\s*\{/, " ");
+  return { kw: head[1], body, rest };
+}
+
+/** 한 줄에 쓴 덩어리가 한 번도 안 돌았다고 기록만으로 확실히 말할 수 있는가. `ran`: 그 줄에서 나온 걸음의 이름들(기록 순서). */
+function oneLineUnrun(b: OneLineBlock, ran: string[]): boolean {
+  if (!HERO_ACTION.test(b.body) || !onlyHeroCalls([b.body])) return false;
+  if (/\b(if|for|while|else|do|switch|try|catch)\b/.test(b.rest) || !onlyHeroCalls([b.rest])) return false;
+  const outside: string[] = [];
+  for (const m of b.rest.matchAll(/\bhero\.(\w+)\s*\(([^)]*)\)/g)) {
+    const known = (m[1] === "step" || m[1] === "rest") && m[2].trim() === "" ? m[1] : m[1] === "turnLeft" || m[1] === "turnRight" ? m[1] : "";
+    if (!known) return false; // 칸 수가 있는 걷기·쉬기·turn(...)·그 밖의 명령은 한 줄에서 몇 걸음인지 모른다
+    outside.push(known);
+  }
+  if (outside.length === 0) return ran.length === 0;
+  if (ran.length === 0 || ran.length % outside.length !== 0) return false;
+  if (!ran.every((a, k) => a === outside[k % outside.length])) return false;
+  if (ran.length === outside.length) return true; // 이 줄을 한 번 지났고 바깥 걸음만큼만 걸었다
+  // 여러 번 지난 줄: 안쪽 걸음이 바깥 걸음과 이름이 다를 때만 안쪽이 안 돌았다고 가릴 수 있다
+  const inner = [...b.body.matchAll(/\bhero\.(\w+)\s*\(/g)].map((m) => m[1]);
+  return inner.every((n) => !outside.includes(n) && !(n.startsWith("turn") && outside.some((o) => o.startsWith("turn"))) && n !== "cast");
+}
+
 /**
  * 코드가 끝까지 돌았는데도 모험가가 못 간 까닭이 코드 모양에 있을 때의 실마리.
  * - `while`·`for`·`if` 안쪽이 한 번도 안 돌았다(조건이 처음부터 거짓·반복이 0번)
@@ -338,7 +396,15 @@ function unrunNotes(source: string, turns: FailSource["turnList"], where: (full:
   for (let i = 0; i < code.length; i++) {
     if (dead.some(([a, b]) => i >= a && i <= b)) continue;
     const m = /^\s*(while|for|if)\s*\(.*\)\s*\{\s*$/.exec(code[i]);
-    if (!m) continue;
+    if (!m) {
+      const one = oneLineBlock(code[i]);
+      const at = one && oneLineUnrun(one, turns.filter((t) => t.line === i + 1).map((t) => t.action ?? "")) ? where(i + 1) : "";
+      if (one && at) {
+        dead.push([i, i]);
+        out.push(unrunSentence(at, one.kw));
+      }
+      continue;
+    }
     const end = closeOf(code, i);
     if (end < 0) continue;
     const body = code.slice(i + 1, end);
@@ -349,7 +415,7 @@ function unrunNotes(source: string, turns: FailSource["turnList"], where: (full:
     const at = where(i + 1);
     if (!at) continue;
     dead.push([i, end]);
-    out.push(`${at} ${m[1]} 안쪽이 한 번도 실행되지 않았어요 · ${m[1] === "for" ? "반복이 한 번도 돌지 않았어요 · 반복 횟수와 조건을 보세요" : m[1] === "while" ? "조건이 처음부터 거짓은 아닌지 보세요" : "조건이 한 번도 참이 안 됐어요 · 조건을 보세요"}`);
+    out.push(unrunSentence(at, m[1]));
   }
   // 칸 수가 0 이라 한 칸도 못 걸은 줄: run() 안, 어떤 `{ }` 에도 안 든 줄만(그 줄이 실행된 것이 분명한 줄)
   const run = code.findIndex((l) => /\bvoid\s+run\s*\(\s*\)\s*\{/.test(l));
