@@ -1,6 +1,6 @@
 // 강사 화면: 한 반의 진도·별·힌트·지금 단계와 손든 학생. 서버에 몇 초마다 다시 묻는다(새로고침 없이 갱신).
 import type { ClassProgress, ClassStudent, Classroom } from "../admin/api.ts";
-import { chapterPercent, currentLabel, gaugeLabel, hintLabel, statusOf, summarize, type ClassPort } from "./class-progress.ts";
+import { CLASS_HEADS, callLevelLabel, chapterPercent, currentLabel, gaugeLabel, hintLabel, statusOf, summarize, type ClassPort } from "./class-progress.ts";
 import { el, isTyping, keyHint } from "./dom.ts";
 import type { AppContext, Screen } from "./screen.ts";
 
@@ -54,7 +54,7 @@ export class ClassScreen implements Screen {
     table.setAttribute("role", "grid");
     table.setAttribute("aria-label", "반 학생 진도");
     const heads = el("tr");
-    for (const h of ["학생", "지금 문제", "챕터 별", "실패", "힌트", "상태"]) heads.append(el("th", "", h));
+    for (const h of CLASS_HEADS) heads.append(el("th", "", h));
     const thead = el("thead");
     thead.append(heads);
     table.append(thead, this.body);
@@ -198,7 +198,7 @@ export class ClassScreen implements Screen {
     const lines: string[] = [];
     for (const s of now) {
       const prev = was.get(s.id);
-      if (s.call && !prev?.call) lines.push(`${s.displayName} 학생이 선생님을 불렀어요 · ${currentLabel(s, this.ctx.catalog)}`);
+      if (s.call && !prev?.call) lines.push(`${s.displayName} 학생이 선생님을 불렀어요 · ${callLevelLabel(s)?.text ?? currentLabel(s, this.ctx.catalog)}`);
       else if (!s.call && prev?.call) lines.push(`${s.displayName} 호출을 끝냈어요 · ${statusOf(s).text}`);
     }
     if (lines.length) this.live.replaceChildren(el("div", "", lines.join(". ")));
@@ -244,7 +244,13 @@ export class ClassScreen implements Screen {
         e.stopPropagation();
         void this.endCall(s.id);
       };
-      state.append(pill, end);
+      const where = callLevelLabel(s);
+      if (where) {
+        const at = el("span", where.moved ? "dim moved" : "dim", ` ${where.text}`);
+        at.dataset.role = "call-level";
+        if (where.moved) at.dataset.moved = "true";
+        state.append(pill, at, end);
+      } else state.append(pill, end);
     } else {
       state.textContent = status.text;
     }
