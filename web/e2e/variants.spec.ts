@@ -2,7 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 
-// 세계 변형(#71): 41단계는 판 둘(짧은 복도·긴 복도)이 더 있다. 화면은 기본 판을 보이고, 결과에 놓친 판이 보인다.
+// 세계 변형(#71): 41단계는 판 둘(복도가 늘어난 판·첫 복도가 긴 판)이 더 있다. 화면은 기본 판을 보이고, 결과에 놓친 판이 보인다.
 // SHOTS_DIR 를 주면 시작·결과 화면을 그 폴더에 사진으로 남긴다.
 const SHOTS = process.env.SHOTS_DIR;
 const area = (page: Page) => page.locator(".editor-area");
@@ -33,10 +33,10 @@ test("목표에 「모든 판」이 보이고 화면은 기본 판이다", async
 
 test("걸음 수를 세어 쓴 풀이는 기본 판에서 탈출해도 보물 별을 놓치고 놓친 판이 결과에 보인다", async ({ page }) => {
   test.setTimeout(90_000);
-  await runCode(page, "hero.step(6);\nhero.turnRight();\nhero.step(2);");
+  await runCode(page, "hero.step(5);\nhero.turnRight();\nhero.step(5);");
   const miss = resultCard(page).locator('.row.miss[data-star="treasure"]');
   await expect(miss).toBeVisible();
-  await expect(miss.locator(".world")).toHaveText(["짧은 복도", "긴 복도"]);
+  await expect(miss.locator(".world")).toHaveText(["복도가 늘어난 판", "첫 복도가 긴 판"]);
   await expect(resultCard(page).locator('.row.ok[data-star="escape"]')).toBeVisible();
   await expect(resultCard(page).locator(".bigstars")).toHaveAttribute("data-stars", "1");
   await shot(page, "2-result-missed-worlds");
