@@ -79,4 +79,16 @@ docker run -e DUNGEON_DATA_DIR=/data -v dungeon-data:/data \
 
 ## 비밀번호를 잊었을 때
 
-학원 관리자는 다른 계정의 비밀번호를 API 로 다시 정할 수 있다. 마지막 관리자를 잃었다면 데이터 폴더의 `dungeon.db` 에서 `app_user` 의 `ACADEMY_ADMIN` 행을 지우고 위 1단계를 다시 한다.
+학원 관리자는 다른 계정의 비밀번호를 `/admin` 에서 다시 정할 수 있다(잠금도 풀린다). 강사·관리자 계정은 틀린 비밀번호를 여러 번 보내도 잠기지 않고 응답만 점점 늦어진다(`docs/accounts.md`). 학생 계정은 5번 틀리면 10분 잠기고 관리자가 `/admin` 에서 푼다.
+
+### 관리자 비밀번호를 서버에서 다시 정하기
+
+관리자 비밀번호를 잃었거나 관리자 로그인이 안 될 때, 서버를 만질 수 있는 사람이 한다. `.env` 에 아래 세 줄을 두고 컨테이너를 다시 만든다(`docker compose up -d` — 환경이 바뀌면 컨테이너가 새로 만들어진다):
+
+```sh
+DUNGEON_ADMIN_RESET=true
+DUNGEON_ADMIN_USERNAME=<다시 정할 관리자 아이디>
+DUNGEON_ADMIN_PASSWORD=<새 비밀번호, 8자 이상>
+```
+
+그 관리자의 비밀번호가 새 값으로 바뀌고 로그인 잠금·틀린 횟수가 지워진다. 그 아이디가 학원 관리자가 아니면 아무것도 바꾸지 않고 서버가 뜨지 않는다(`docker compose logs`). 로그인되는 것을 본 뒤 세 줄을 `.env` 에서 지우고 `docker compose up -d` 로 다시 만든다 — 남겨 두면 다시 띄울 때마다 비밀번호가 그 값으로 돌아간다.
