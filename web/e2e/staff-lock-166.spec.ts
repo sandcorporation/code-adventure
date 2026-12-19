@@ -1,10 +1,10 @@
 import { type Page } from "@playwright/test";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { expect, test } from "./support/compile-cache";
+import { SHOTS } from "./support/shots";
 
 // 강사·관리자 계정은 잠금 예외(#166): 앞 단계를 풀지 않은 단계·보스방·숨은 던전을 주소로도 지도 칸으로도 연다. 학생은 그대로 막힌다.
 // 낭독기가 읽는 지도 칸은 접근성 스냅샷으로 본다(SHOTS_DIR 에 남긴다).
-const SHOTS = process.env.SHOTS_DIR ?? "/tmp/ca-rv8d-shots";
 
 test.use({ openLevels: false });
 

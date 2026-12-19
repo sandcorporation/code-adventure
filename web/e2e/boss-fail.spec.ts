@@ -2,13 +2,13 @@ import { type Page } from "@playwright/test";
 import { expect, test } from "./support/compile-cache";
 import { mkdirSync } from "node:fs";
 import { fastReplay } from "./support/fast-replay";
+import { SHOTS } from "./support/shots";
 
 // 보스방 실패(#138): 문·함정·몬스터로 끝난 판은 그 일이 난 줄과 몇 턴 일찍/늦게였는지 실마리를 주고,
 // 결과 카드는 모험가가 서 있는 칸을 덮지 않는다. 실제 틀린 코드를 돌린다(1-20 · 5-20).
 // 문장 갈래(rest 값별·문 위에서 쉬기·닫힌 문 걷기·방향 못 돌림·턴 한도·6-20·8-1 열쇠 순서)는 실제 엔진 기록으로 단위 시험이 본다:
 // boss-fail-notes.test.ts · door-notes.test.ts · clue-notes.test.ts · fail-note.test.ts. 여기엔 화면을 지나는 흐름만 둔다.
 const KEY = "dungeon.progress";
-const SHOTS = process.env.SHOTS_DIR ?? "/tmp/rv3w-shots";
 const star3 = { escape: true, treasure: true, code: true };
 const area = (page: Page) => page.locator(".editor-area");
 

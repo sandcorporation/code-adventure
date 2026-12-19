@@ -1,9 +1,9 @@
 import { type Browser, type Page } from "@playwright/test";
 import { expect, test } from "./support/compile-cache";
 import { mkdirSync } from "node:fs";
+import { SHOTS } from "./support/shots";
 
 // 강사 화면의 낭독(#161): 고른 행·새 호출·끝낸 호출이 접근성 스냅샷(낭독기가 읽는 트리)에 나온다.
-const SHOTS = process.env.SHOTS_DIR ?? "/tmp/ca-rv7d-shots";
 const FAIL_CODE = "import kr.sandcorp.dungeon.Adventure;\n\npublic class Fail extends Adventure {\n    @Override\n    public void run() {\n        hero.step();\n    }\n}\n";
 
 const SOLVE_CODE = "import kr.sandcorp.dungeon.*;\n\npublic class Solution extends Adventure {\n    @Override\n    public void run() {\n        hero.step(3);\n        hero.turn(Direction.RIGHT);\n        hero.step(2);\n    }\n}\n";

@@ -2,9 +2,9 @@ import { type Page } from "@playwright/test";
 import { expect, test } from "./support/compile-cache";
 import { mkdirSync } from "node:fs";
 import { fastReplay } from "./support/fast-replay";
+import { SHOTS } from "./support/shots";
 
 // 리뷰 9바퀴(#169): 잠긴 줄 때문에 버려진 입력의 알림이 함께 뜬 결과 창에서도 초점이 창 안 으뜸 단추로 간다.
-const SHOTS = process.env.SHOTS_DIR ?? "/tmp/ca-rv9w-shots";
 const area = (page: Page) => page.locator(".editor-area");
 const result = (page: Page) => page.locator("[data-screen=result]");
 
