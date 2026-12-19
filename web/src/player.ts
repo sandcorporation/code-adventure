@@ -18,6 +18,9 @@ export function placeAt(o: Placeable, x: number, y: number, angle: number): void
   o.rotation.y = (-angle * Math.PI) / 180;
 }
 
+/** 한 번의 tick 이 흘리는 시간 상한(초). 다른 탭에 갔다 오면 rAF 간격이 수십 초라 한 번에 끝으로 튄다. */
+export const MAX_TICK = 0.25;
+
 export interface PlayerState {
   /** 지금 보이는 턴 (0 = 시작 전, trace.turns.length = 끝). 소수면 두 턴 사이. */
   position: number;
@@ -105,7 +108,7 @@ export class Player {
   tick(dt: number): void {
     if (!this.isPlaying) return;
     // 첫 프레임의 rAF 시각은 장면을 만든 시각보다 앞설 수 있다: 시간은 거꾸로 흐르지 않는다
-    dt = Math.max(0, dt);
+    dt = Math.min(MAX_TICK, Math.max(0, dt));
     const limit = this.stopAt ?? this.total;
     this.pos = Math.min(limit, this.pos + dt * this.speedValue);
     if (this.pos >= limit) this.isPlaying = false;

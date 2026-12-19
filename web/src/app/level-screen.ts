@@ -22,6 +22,7 @@ import { HintView } from "./hint-view.ts";
 import { chapterComplete, hiddenChapterOf, hiddenLevelId, HINT_STEPS, hintState, unlockNews } from "./rules.ts";
 import type { Progress } from "./progress.ts";
 import { editorFolded, type Phase } from "./fold.ts";
+import { statusText, transition, type PlayEffect, type PlayEvent } from "./playback.ts";
 import { nextAfter } from "./unlock.ts";
 import type { AppContext, Screen } from "./screen.ts";
 
@@ -54,6 +55,8 @@ export class LevelScreen implements Screen {
   /** 마지막 실행: 실행 전 진도 · 학생 파일 글 · 막힌 줄 */
   private before: Progress;
   private lastSource = "";
+  /** 진도를 저장하지 못했다는 안내(재생 상태 글 뒤에 붙는다) */
+  private saveError = "";
   private pointed: PointedLine | null = null;
   private aiText: string | null = null;
   private raf = 0;
@@ -127,9 +130,10 @@ export class LevelScreen implements Screen {
     this.seek.value = "0";
     this.seek.setAttribute("aria-label", "턴");
     this.seek.oninput = () => {
-      // 끌어서 고르면 연속 재생은 멈춘다(편집기가 펴져 그 턴의 줄이 보인다)
-      if (this.phase === "playing") this.player.pause();
-      this.player.goTo(Number(this.seek.value));
+      // 끌어서 고르면 연속 재생은 멈춘다(편집기가 펴져 그 턴의 줄이 보인다). 멈추면 슬라이더가 지금 턴으로 되돌려지니 값은 먼저 읽는다.
+      const turn = Number(this.seek.value);
+      if (this.phase === "playing" || this.phase === "stepping") this.dispatch({ type: "seek", turn });
+      else this.player.goTo(turn);
     };
     this.scrub.append(this.seek);
     this.scrub.hidden = true;
@@ -194,6 +198,13 @@ export class LevelScreen implements Screen {
     this.status.textContent = text;
   }
 
+  /** 재생·한 턴·멈춤 중이면 그 상태 글(이어 보는 법 포함)을, 아니면 비운다. 저장 실패 안내는 뒤에 붙는다. */
+  private syncStatus(): void {
+    if (this.phase === "playing" || this.phase === "stepping") {
+      this.setStatus([statusText(this.phase, this.player.state().playing), this.saveError].filter(Boolean).join(" · "));
+    }
+  }
+
   private showDiag(lines: { text: string; raw?: string }[]): void {
     this.diag.replaceChildren(
       ...lines.map((l) => {
@@ -240,6 +251,7 @@ export class LevelScreen implements Screen {
     this.pointed = pointLine(trace.turns, this.lastSource, shown.start);
     this.aiText = null;
     let saveError = "";
+    this.saveError = "";
     try {
       await this.ctx.record({ levelId: this.level.id, stars, code: this.lastSource });
     } catch (err) {
@@ -249,18 +261,18 @@ export class LevelScreen implements Screen {
     if (this.disposed) return;
     this.syncHintKey();
     this.runButton.disabled = false;
+    this.saveError = saveError;
     if (step) this.startStepping(trace as unknown as ViewTrace);
     else this.startPlayback(trace as unknown as ViewTrace);
-    if (saveError) this.setStatus(saveError);
   }
 
-  /** 한 턴씩 보기: 처음(0턴)에 서서 F10 을 기다린다. 실행기를 다시 부르지 않는다. */
+  /** 한 턴씩 보기: 처음(0턴)에 서서 첫 턴을 간다. 실행기를 다시 부르지 않는다. */
   private startStepping(trace: ViewTrace): void {
     this.installPlayer(trace);
     this.phase = "stepping";
     this.editor.blur();
-    this.setStatus("한 턴씩 · F10 앞으로 · F9 되감기");
-    this.stepForward();
+    this.syncStatus();
+    this.dispatch({ type: "forward" });
   }
 
   private installPlayer(trace: ViewTrace): void {
@@ -274,29 +286,40 @@ export class LevelScreen implements Screen {
     this.syncTurn();
   }
 
-  /** F10: 다음 턴으로. 가는 도중이면 그 턴에 닿은 것으로 치고 한 턴 더. 끝까지 왔으면 결과 화면. */
-  private stepForward(): void {
+  /** 재생 전이: 입력 하나를 전이표(playback.ts)로 풀어 Player 에 적용한다. */
+  private dispatch(e: PlayEvent): void {
+    if (this.phase !== "playing" && this.phase !== "stepping") return;
     const s = this.player.state();
-    const base = s.playing ? Math.ceil(s.position) : Math.floor(s.position);
-    this.player.goTo(base);
-    if (base >= this.player.total) {
-      this.showResult(this.player.trace as unknown as Trace);
-      return;
+    const t = transition({ phase: this.phase, flying: s.playing, position: s.position, total: s.total }, e);
+    this.phase = t.phase;
+    for (const effect of t.effects) {
+      if (this.apply(effect) === "stop") break;
     }
-    this.player.stepOnce();
+    this.syncStatus();
   }
 
-  /** F9: 앞 턴으로. 0턴이 끝. */
-  private stepBackward(): void {
-    this.player.stepBack();
+  private apply(effect: PlayEffect): "stop" | void {
+    switch (effect.do) {
+      case "pause": this.player.pause(); break;
+      case "play": this.player.play(); break;
+      case "goTo": this.player.goTo(effect.turn); break;
+      case "stepOnce": this.player.stepOnce(); break;
+      case "stepBack": this.player.stepBack(); break;
+      case "result": this.showResult(this.player.trace as unknown as Trace); return "stop";
+      case "cancel":
+        this.cancelPlayback();
+        this.backToEditing();
+        this.setStatus("");
+        return "stop";
+    }
   }
 
   private startPlayback(trace: ViewTrace): void {
     this.installPlayer(trace);
     this.phase = this.replay ? "idle" : "playing";
     this.editor.blur();
-    this.setStatus(this.replay ? "" : "재생 중");
     this.player.play();
+    this.syncStatus();
     this.syncTurn();
   }
 
@@ -317,6 +340,7 @@ export class LevelScreen implements Screen {
 
   private backToEditing(): void {
     this.phase = "idle";
+    this.saveError = "";
     this.result?.root.remove();
     this.result = null;
     this.runButton.disabled = false;
@@ -389,6 +413,7 @@ export class LevelScreen implements Screen {
     this.root.dataset.playing = String(s.playing);
     this.syncMark(s.turn);
     this.syncFold(s.playing);
+    this.syncStatus();
   }
 
   /** 편집기는 연속 재생 중에만 접는다. 한 턴·되감기·일시정지·재생 끝·오류·결과에서는 펴서 지금 실행 줄을 보인다. */
@@ -415,45 +440,11 @@ export class LevelScreen implements Screen {
       if (this.result?.handleKey(e)) e.preventDefault();
       return;
     }
-    if (this.phase === "playing") {
-      if (e.key === "Enter") {
-        // 재생을 건너뛰고 바로 결과로
+    if (this.phase === "playing" || this.phase === "stepping") {
+      const event = playEventOf(e);
+      if (event) {
         e.preventDefault();
-        this.player.pause();
-        this.player.goTo(this.player.total);
-      } else if (e.key === " ") {
-        // 일시정지 ↔ 이어 재생
-        e.preventDefault();
-        if (this.player.state().playing) this.player.pause();
-        else this.player.play();
-      } else if (e.key === "F10" || e.key === "F9") {
-        // 재생 중 한 턴·되감기: 멈추고 한 턴씩 보기로 넘어간다
-        e.preventDefault();
-        this.player.pause();
-        this.phase = "stepping";
-        this.setStatus("한 턴씩 · F10 앞으로 · F9 되감기");
-        if (e.key === "F10") this.stepForward();
-        else this.stepBackward();
-      } else if (e.key === "Escape") {
-        e.preventDefault();
-        this.cancelPlayback();
-        this.backToEditing();
-        this.setStatus("");
-      }
-      return;
-    }
-    if (this.phase === "stepping") {
-      if (e.key === "F10") {
-        e.preventDefault();
-        this.stepForward();
-      } else if (e.key === "F9") {
-        e.preventDefault();
-        this.stepBackward();
-      } else if (e.key === "Escape") {
-        e.preventDefault();
-        this.cancelPlayback();
-        this.backToEditing();
-        this.setStatus("");
+        this.dispatch(event);
       }
       return;
     }
@@ -551,6 +542,19 @@ export class LevelScreen implements Screen {
     cancelAnimationFrame(this.raf);
     document.removeEventListener("keydown", this.onKeyBound);
     this.stage?.dispose();
+  }
+}
+
+/** 재생·멈춤·한 턴 단계에서 이 키가 일으키는 입력. */
+function playEventOf(e: KeyboardEvent): PlayEvent | null {
+  if (e.ctrlKey || e.altKey || e.metaKey) return null;
+  switch (e.key) {
+    case " ": return { type: "toggle" };
+    case "Enter": return { type: "skip" };
+    case "F10": return { type: "forward" };
+    case "F9": return { type: "back" };
+    case "Escape": return { type: "cancel" };
+    default: return null;
   }
 }
 

@@ -110,13 +110,26 @@ test("편집기를 여닫을 때 카메라가 여러 프레임에 걸쳐 옮겨�
   expect(Math.max(...moved)).toBeLessThan(total * 0.6); // 한 프레임에 대부분이 뛰지 않음
 });
 
-test("움직임 줄이기 설정이면 카메라가 바로 옮겨진다", async ({ page }) => {
+test("움직임 줄이기 설정이면 카메라가 바로 옮겨진다(중간 자세 없이 처음 자세에서 끝 자세로)", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await open(page);
+  // 프레임마다 카메라 거리·보는 방향을 적는다
+  await page.evaluate(() => {
+    window.__cam = [];
+    const f = () => {
+      const c = window.dungeon.stage.cameraInfo();
+      window.__cam.push([c.dist, c.mix]);
+      requestAnimationFrame(f);
+    };
+    requestAnimationFrame(f);
+  });
   await startSlowPlayback(page);
   await expect(game(page)).toHaveAttribute("data-folded", "true");
-  await expect.poll(() => page.evaluate(() => {
-    const c = window.dungeon.stage.cameraInfo();
-    return c.dist === c.target.dist && c.mix === 1;
-  })).toBe(true);
+  await camSettled(page);
+  await page.waitForTimeout(100);
+  const track = await page.evaluate(() => window.__cam);
+  const poses = new Set(track.map(([d, m]) => `${d.toFixed(4)}/${m.toFixed(4)}`));
+  expect(poses.size, `처음 자세와 끝 자세뿐이어야 한다: ${[...poses].join(" ")}`).toBe(2);
+  const last = track[track.length - 1];
+  expect(last[1]).toBe(1);
 });
