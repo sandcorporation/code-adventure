@@ -76,5 +76,5 @@
   "hints": {
     "skeleton": "hero.step(▮);\nhero.turnRight();\nhero.step(▮);\nhero.turnLeft();\nhero.step(▮);\nhero.turnRight();\nfor (int i = 0; i < ▮; i++) {\n    if (▮) {\n        hero.rest();\n    } else if (▮) {\n        hero.rest();\n    } else {\n        hero.step();\n    }\n}"
   },
-  "naiveExpect": {"earns": ["escape"], "misses": ["treasure", "code"], "missedWorlds": ["넷째 복도가 긴 판 2"], "missedKeys": []}
+  "naiveExpect": {"earns": ["escape"], "misses": ["treasure", "code"], "missedWorlds": ["넷째 복도가 긴 판", "넷째 복도가 긴 판 2"], "missedKeys": []}
 }
