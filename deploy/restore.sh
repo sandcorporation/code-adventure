@@ -8,20 +8,52 @@ cd "$(dirname "$0")"
 file="${1:?사용: ./restore.sh <백업 파일>}"
 [ -r "$file" ] || { echo "읽을 수 없는 파일이다: $file" >&2; exit 1; }
 [ "$(head -c 15 "$file")" = "SQLite format 3" ] || { echo "SQLite 파일이 아니다: $file" >&2; exit 1; }
+# 중간에 실패하면 서버를 다시 띄우고 볼륨에 남은 임시 파일(restore.incoming — 백업의 개인정보 사본)을 지운다. 데이터는 아래 컨테이너 쪽에서 원래대로 돌려 둔다.
+done_ok=0
+trap '[ "$done_ok" = 1 ] || {
+  echo "되살리지 못했다. 서버를 다시 띄우고 임시 파일을 지운다." >&2
+  docker compose run --rm -T --no-deps --entrypoint rm dungeon -f /data/restore.incoming >/dev/null 2>&1 || true
+  docker compose up -d >/dev/null 2>&1 || true
+}' EXIT
 docker compose stop dungeon
 # 백업 파일은 호스트 사용자의 600 이라 컨테이너가 직접 못 읽는다 — 표준 입력으로 넘겨 앱 사용자 소유로 쓴다.
 docker compose run --rm -T --no-deps --entrypoint sh dungeon -c '
-  set -e
+  set -eu
+  aside=
+  undo() {
+    rc=$?
+    if [ "$rc" != 0 ]; then
+      rm -f /data/restore.incoming
+      # 지금 데이터를 옆으로 옮긴 뒤에 멈췄으면 제자리로 돌려 놓는다.
+      if [ -n "$aside" ] && [ ! -e /data/dungeon.db ] && [ -e "$aside" ]; then
+        mv "$aside" /data/dungeon.db
+        for ext in wal shm; do [ ! -e "$aside-$ext" ] || mv "$aside-$ext" "/data/dungeon.db-$ext"; done
+      fi
+    fi
+    exit "$rc"
+  }
+  trap undo EXIT
   cat > /data/restore.incoming
   if [ -f /data/dungeon.db ]; then
     # 돌아갈 사본: 체크포인트 없이 멈춘 서버의 최근 진도는 dungeon.db-wal 에 있다 — backup.sh 와 같은 방식(VACUUM INTO)으로 그것까지 담아 뜬다.
-    # 이름에 시각을 넣어 두 번 되살려도 첫 원본이 사라지지 않는다. 사본을 못 뜨면 여기서 멈춘다(아직 아무것도 바꾸지 않았다).
+    # 이름에 시각을 넣어 두 번 되살려도 첫 원본이 사라지지 않는다.
     stamp=$(date +%Y%m%d-%H%M%S)
-    java -jar /app/app.jar backup "/data/dungeon.db.before-restore-$stamp"
-    rm -f /data/dungeon.db /data/dungeon.db-wal /data/dungeon.db-shm
-    echo "지금 데이터를 남겼다: dungeon.db.before-restore-$stamp (볼륨 안)"
+    target="/data/dungeon.db.before-restore-$stamp"
+    if java -jar /app/app.jar backup "$target"; then
+      aside=$target
+      rm -f /data/dungeon.db /data/dungeon.db-wal /data/dungeon.db-shm
+      echo "지금 데이터를 남겼다: dungeon.db.before-restore-$stamp (볼륨 안)"
+    else
+      # 지금 DB 가 깨져 있어 사본을 못 뜬다 — 되살리기가 가장 필요한 때다. 못 뜬 사본은 지우고 원본 셋(dungeon.db · -wal · -shm)을 그대로 옆으로 옮긴 뒤 계속한다.
+      rm -f "$target"
+      mv /data/dungeon.db "$target"
+      aside=$target
+      for ext in wal shm; do [ ! -e "/data/dungeon.db-$ext" ] || mv "/data/dungeon.db-$ext" "$target-$ext"; done
+      echo "지금 DB 를 읽을 수 없어 그대로 옆으로 옮겼다: dungeon.db.before-restore-$stamp (+ -wal · -shm, 볼륨 안)" >&2
+    fi
   fi
   mv /data/restore.incoming /data/dungeon.db
 ' < "$file"
 docker compose up -d --wait --wait-timeout 180
+done_ok=1
 echo "되살렸다: $file"

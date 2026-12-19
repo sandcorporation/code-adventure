@@ -5,6 +5,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 //   before        학생이 1단계를 3별로 낸다(방금 쓴 진도 — 아직 WAL 에만 있다)
 //   after-backup  백업 뒤에 더 쓴다(힌트 열기·한 번 더 제출) — 되살리면 사라져야 한다
 //   verify        되살린 뒤: 진도가 백업 시점과 같고, 관리자·학생 로그인이 된다(파일 소유자가 앱이어서 쓰기도 된다)
+//   wal-write     kill 직전에 한 번 더 제출한다 — 체크포인트(down·stop)를 거치지 않아 이 진도는 dungeon.db-wal 에만 있다
 //   upgraded      다른 이름의 폴더에 푼 새 묶음으로 갱신한 뒤: 진도(verify 가 늘린 것까지)와 관리자·학생 로그인이 남아 있다
 const STEP = process.env.INSTALL_STEP ?? "";
 const STATE = process.env.RESTORE_STATE ?? "";
@@ -81,6 +82,11 @@ test(`설치본 백업·되살리기: ${STEP}`, async ({ browser, baseURL }) => 
     expect(p, "갱신 전의 진도가 남아 있어야 한다(새 빈 볼륨이면 없다)").toBeTruthy();
     expect(p.stars).toEqual({ escape: true, treasure: true, code: true });
     expect(p.attempts).toBe(2);
+  } else if (STEP === "wal-write") {
+    const { username } = JSON.parse(readFileSync(STATE, "utf8"));
+    const student = await loginAs(browser, baseURL, username, PASSWORD);
+    const code = readFileSync(`../levels/${LEVEL}.solution.java`, "utf8");
+    expect((await api(student, "POST", `/api/progress/levels/${LEVEL}/submissions`, { code })).progress.attempts).toBe(3);
   } else {
     throw new Error(`알 수 없는 INSTALL_STEP: ${STEP}`);
   }

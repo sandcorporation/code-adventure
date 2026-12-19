@@ -36,6 +36,8 @@ dir="$work/install/dungeon-install-v$version"
 node "$root/scripts/install/check-bundle.mjs" "$dir"
 # compose.yaml 이 TLS 프록시 신뢰·게시 주소를 설정대로 넘기는지(docker compose config, 컨테이너는 띄우지 않는다)
 node --test "$root/scripts/install/compose.test.mjs"
+# restore.sh 의 갈래(깨진 DB·중간 실패)를 가짜 docker 로 본다. 진짜 볼륨으로는 아래에서 한 번 더 돈다.
+node --test "$root/scripts/install/restore.test.mjs"
 cp "$dir/env.example" "$dir/.env"
 # 학원 서버가 아닌 개발 PC 에서 도는 시험이라 진짜 설치(프로젝트 dungeon · 볼륨 dungeon-data)와 겹치지 않게 이름만 시험용으로 바꾼다.
 printf 'DUNGEON_PROJECT=%s\nDUNGEON_VOLUME=%s-data\n' "$project" "$project" >> "$dir/.env"
@@ -75,26 +77,54 @@ compose=(docker compose --project-directory "$newdir" -f "$newdir/compose.yaml")
 restore_step upgraded
 
 # 되살리기가 돌아갈 사본을 온전히 남긴다: 서버가 체크포인트 없이 죽었을 때(kill) 마지막 진도는 dungeon.db-wal 에만 있다.
-# 그 상태에서 되살려도 볼륨 안 dungeon.db.before-restore-<시각> 에 그 진도가 있어야 하고, 두 번 되살려도 첫 사본이 남는다.
+# 직전 갱신 단계는 `down` 으로 정상 종료해 체크포인트가 끝난 뒤라, 그냥 kill 하면 WAL 에 아무것도 없어 WAL 을 버리는 옛 restore.sh 도 통과한다.
+# 그래서 kill 직전에 한 번 더 제출해(wal-write, 제출 3회째) WAL 에만 있는 진도를 만든다. 되살려도 볼륨 안 dungeon.db.before-restore-<시각> 에 그 진도가 있어야 하고,
+# 두 번 되살려도 첫 사본이 남는다.
 state_user="$(python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1]))["username"])' "$RESTORE_STATE")"
 restore_again() {
   "${compose[@]}" kill dungeon
   "$newdir/restore.sh" "$work/backup.db"
   restore_step verify
 }
-restore_again
-sleep 1
-restore_again
-copies="$("${compose[@]}" exec -T dungeon sh -c 'ls /data | grep "^dungeon.db.before-restore-" | grep -v -e -wal$ -e -shm; true' | tr -d '\r')"
-[[ "$(wc -l <<<"$copies")" -eq 2 ]] || { echo "돌아갈 사본이 두 개여야 한다(이름이 겹치면 첫 원본이 사라진다): $copies" >&2; exit 1; }
-first="$(head -n1 <<<"$copies")"
-"${compose[@]}" exec -T dungeon cat "/data/$first" > "$work/before-restore.db"
-attempts="$(python3 -I - "$work/before-restore.db" "$state_user" <<'PY'
+restore_copies() {
+  "${compose[@]}" exec -T dungeon sh -c 'ls /data | grep "^dungeon.db.before-restore-" | grep -v -e -wal$ -e -shm; true' | tr -d '\r'
+}
+copy_attempts() {
+  "${compose[@]}" exec -T dungeon cat "/data/$1" > "$work/$1"
+  python3 -I - "$work/$1" "$state_user" <<'PY'
 import sqlite3, sys
 db = sqlite3.connect("file:%s?mode=ro" % sys.argv[1], uri=True)
 row = db.execute("SELECT p.attempts FROM level_progress p JOIN app_user u ON u.id = p.user_id WHERE u.username = ? AND p.level_id = 'level-001'", (sys.argv[2],)).fetchone()
 print(row[0] if row else "없음")
 PY
-)"
-[[ "$attempts" == "2" ]] || { echo "돌아갈 사본($first)에 WAL 에만 있던 마지막 진도가 없다(제출 횟수 $attempts, 기대 2)" >&2; exit 1; }
+}
+restore_step wal-write
+restore_again
+sleep 1
+restore_again
+copies="$(restore_copies)"
+[[ "$(wc -l <<<"$copies")" -eq 2 ]] || { echo "돌아갈 사본이 두 개여야 한다(이름이 겹치면 첫 원본이 사라진다): $copies" >&2; exit 1; }
+first="$(head -n1 <<<"$copies")"
+attempts="$(copy_attempts "$first")"
+[[ "$attempts" == "3" ]] || { echo "돌아갈 사본($first)에 WAL 에만 있던 마지막 진도가 없다(제출 횟수 $attempts, 기대 3)" >&2; exit 1; }
 echo "돌아갈 사본 확인: $first 에 마지막 진도가 있고 사본은 $(wc -l <<<"$copies")개"
+
+# 지금 DB 가 깨져 있어도 되살린다: 서버를 멈추고 dungeon.db 를 머리 100바이트만 남기고 무작위 바이트로 채우고(dungeon.db-wal 도 쓰레기로) 되살린다.
+# 사본(VACUUM INTO)을 못 뜨므로 원본 셋이 그대로 옆으로 옮겨지고, 서버가 다시 뜨고, 백업 시점 진도가 돌아오고, 임시 파일(restore.incoming)이 남지 않아야 한다.
+"${compose[@]}" stop dungeon
+"${compose[@]}" run --rm -T --no-deps --entrypoint sh dungeon -c '
+  set -e
+  size=$(wc -c < /data/dungeon.db)
+  { head -c 100 /data/dungeon.db; head -c $((size - 100)) /dev/urandom; } > /data/dungeon.db.corrupt
+  mv /data/dungeon.db.corrupt /data/dungeon.db
+  head -c 4096 /dev/urandom > /data/dungeon.db-wal
+'
+"$newdir/restore.sh" "$work/backup.db"
+restore_step verify
+broken="$(comm -13 <(sort <<<"$copies") <(restore_copies | sort))"
+[[ "$(wc -l <<<"$broken")" -eq 1 && -n "$broken" ]] || { echo "깨진 DB 가 옆으로 옮겨져 사본이 하나 늘어야 한다: $broken" >&2; exit 1; }
+# (머리가 깨진 -wal 은 SQLite 가 열다가 스스로 지우므로 -wal 이 같이 옮겨지는지는 restore.test.mjs 가 본다)
+"${compose[@]}" exec -T dungeon test -s "/data/$broken" || { echo "옮겨진 깨진 DB 가 비었다: $broken" >&2; exit 1; }
+leftover="$("${compose[@]}" exec -T dungeon sh -c 'ls /data | grep "^restore.incoming" || true' | tr -d '\r')"
+[[ -z "$leftover" ]] || { echo "볼륨에 임시 파일이 남았다: $leftover" >&2; exit 1; }
+echo "깨진 DB 에서 되살리기 확인: 원본은 $broken 로 옮겨졌고 임시 파일은 없다"
