@@ -7,7 +7,7 @@
       "open": [[1, 1]],
       "hidden": [],
       "badges": [],
-      "locked": ["level-020", "level-901", "level-902"]
+      "locked": ["level-002", "level-003", "level-004", "level-005", "level-006", "level-007", "level-008", "level-009", "level-010", "level-011", "level-012", "level-013", "level-014", "level-015", "level-016", "level-017", "level-018", "level-019", "level-020", "level-901", "level-902"]
     },
     {
       "name": "1–11단계를 3별로 끝내면 33별, 보스방은 아직(관문 36별)",
@@ -15,7 +15,7 @@
       "open": [[1, 12]],
       "hidden": [],
       "badges": [],
-      "locked": ["level-020", "level-901", "level-902"]
+      "locked": ["level-013", "level-014", "level-015", "level-016", "level-017", "level-018", "level-019", "level-020", "level-901", "level-902"]
     },
     {
       "name": "35별은 보스방이 닫혀 있다",
@@ -26,7 +26,7 @@
       "open": [[1, 13]],
       "hidden": [],
       "badges": [],
-      "locked": ["level-020", "level-901", "level-902"]
+      "locked": ["level-014", "level-015", "level-016", "level-017", "level-018", "level-019", "level-020", "level-901", "level-902"]
     },
     {
       "name": "36별에서 보스방이 열린다(앞 단계를 다 풀지 않아도)",
@@ -37,7 +37,7 @@
       "open": [[1, 13], [20, 20]],
       "hidden": [],
       "badges": [],
-      "locked": ["level-901", "level-902"]
+      "locked": ["level-014", "level-015", "level-016", "level-017", "level-018", "level-019", "level-901", "level-902"]
     },
     {
       "name": "탈출 별만 19개 — 챕터 별이 모자라 보스방이 닫혀 있다",
@@ -53,7 +53,7 @@
       "open": [[1, 1]],
       "hidden": [],
       "badges": [],
-      "locked": ["level-020", "level-901", "level-902"]
+      "locked": ["level-002", "level-003", "level-004", "level-005", "level-006", "level-007", "level-008", "level-009", "level-010", "level-011", "level-012", "level-013", "level-014", "level-015", "level-016", "level-017", "level-018", "level-019", "level-020", "level-901", "level-902"]
     },
     {
       "name": "1–19단계를 3별로 끝내면 보스방은 열리지만 숨은 던전은 20단계 뒤",
@@ -89,7 +89,7 @@
       "open": [[1, 5], [7, 7]],
       "hidden": [],
       "badges": [],
-      "locked": ["level-901"]
+      "locked": ["level-008", "level-009", "level-010", "level-011", "level-012", "level-013", "level-014", "level-015", "level-016", "level-017", "level-018", "level-019", "level-901"]
     },
     {
       "name": "단계가 하나 빠진 챕터는 나머지를 3별로 채워도 숨은 던전이 닫혀 있다",
@@ -107,7 +107,7 @@
       "open": [[1, 19], [21, 21]],
       "hidden": [],
       "badges": [],
-      "locked": ["level-020", "level-901", "level-902"]
+      "locked": ["level-020", "level-022", "level-901", "level-902"]
     },
     {
       "name": "챕터 2 의 보스방(40)은 챕터 2 별만 센다",
@@ -116,7 +116,7 @@
       "open": [[1, 33]],
       "hidden": ["level-901"],
       "badges": [1],
-      "locked": ["level-040", "level-902"]
+      "locked": ["level-034", "level-035", "level-036", "level-037", "level-038", "level-039", "level-040", "level-902"]
     }
   ]
 }

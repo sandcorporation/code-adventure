@@ -42,9 +42,10 @@ test("채점이 끝난 결과도 줄였다 넓히면 그대로 있다", async ({
   await page.setViewportSize({ width: 1280, height: 800 });
   await expect(card(page)).toBeVisible();
   await expect(card(page).locator("[data-role=this-run] .bigstars")).toHaveAttribute("data-stars", stars ?? "");
-  // 돌아온 뒤에도 키가 듣는다: Esc 는 단계 지도로
+  // 돌아온 뒤에도 키가 듣는다: Esc 는 결과 창을 닫고 단계에 머문다(#161)
   await page.keyboard.press("Escape");
-  await expect(page.locator("[data-level=level-001]")).toBeVisible();
+  await expect(card(page)).toHaveCount(0);
+  await expect(area(page)).toBeFocused();
 });
 
 test("좁은 창에서 다른 곳으로 가면 접어 둔 단계 화면은 버려진다", async ({ page }) => {

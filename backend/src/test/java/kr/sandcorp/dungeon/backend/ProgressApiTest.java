@@ -2,6 +2,7 @@ package kr.sandcorp.dungeon.backend;
 
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.contains;
+import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.hasSize;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -17,11 +18,15 @@ import org.springframework.test.web.servlet.ResultActions;
 
 /** 진도·별·힌트 기록과 서버 별 재판정. 모범 답안·순진한 풀이는 저장소 levels/ 의 것을 쓴다. */
 class ProgressApiTest extends ApiTestBase {
-    private static final String LEVEL = "level-003";
+    private static final String LEVEL = "level-001";
     private static final String ALL_EARNED = "{\"escape\":\"earned\",\"treasure\":\"earned\",\"code\":\"earned\"}";
 
     private static String levelFile(String suffix) throws Exception {
-        return Files.readString(Path.of(System.getProperty("levels.dir"), LEVEL + suffix));
+        return levelFile(LEVEL, suffix);
+    }
+
+    private static String levelFile(String level, String suffix) throws Exception {
+        return Files.readString(Path.of(System.getProperty("levels.dir"), level + suffix));
     }
 
     private static String quote(String s) {
@@ -52,7 +57,12 @@ class ProgressApiTest extends ApiTestBase {
     @Test
     void claimingThreeStarsWithTheNaiveSolutionIsCorrectedByTheServer() throws Exception {
         MockHttpSession me = login("stud-a1");
-        submit(me, LEVEL, levelFile(".naive.java"), ALL_EARNED)
+        // 코드 줄 수 별은 3단계부터 시험한다: 3단계는 2단계를 풀어야 열린다
+        jdbc.sql("""
+                        INSERT INTO level_progress (user_id, level_id, star_escape, star_treasure, star_code, attempts, updated_at)
+                        VALUES (:u, 'level-002', 1, 0, 0, 1, '2026-01-01T00:00:00Z')
+                        """).param("u", studentA1).update();
+        submit(me, "level-003", levelFile("level-003", ".naive.java"), ALL_EARNED)
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.corrected").value(true))
                 .andExpect(jsonPath("$.stars.escape").value("earned"))
@@ -62,9 +72,8 @@ class ProgressApiTest extends ApiTestBase {
                 .andExpect(jsonPath("$.progress.stars.escape").value(true));
         // 저장된 것도 서버 판정이다
         mvc.perform(get("/api/progress").session(me))
-                .andExpect(jsonPath("$", hasSize(1)))
-                .andExpect(jsonPath("$[0].levelId").value(LEVEL))
-                .andExpect(jsonPath("$[0].stars.code").value(false));
+                .andExpect(jsonPath("$", hasSize(2)))
+                .andExpect(jsonPath("$[?(@.levelId == 'level-003')].stars.code").value(contains(false)));
     }
 
     @Test

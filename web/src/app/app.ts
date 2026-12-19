@@ -8,7 +8,7 @@ import { offHintProvider, type HintProvider } from "./hints.ts";
 import type { ClassPort } from "./class-progress.ts";
 import { ClassScreen } from "./class-screen.ts";
 import { LevelScreen } from "./level-screen.ts";
-import type { Catalog, LevelJson } from "./levels.ts";
+import { chapterOf, levelNumber, type Catalog, type LevelJson } from "./levels.ts";
 import type { Trace as ViewTrace } from "../trace.ts";
 import { MapScreen } from "./map-screen.ts";
 import { emptyProgress, type Progress, type ProgressStore } from "./progress.ts";
@@ -260,9 +260,10 @@ export class App implements AppContext {
       return;
     }
     const level = route.name === "level" ? this.catalog.get(route.id) : undefined;
-    // 숨은 던전은 챕터를 3별로 끝낸 뒤에만 들어간다(주소를 쳐서 들어오는 길도 막는다)
+    // 잠긴 단계(앞 단계를 풀기 전·보스방 별 관문·숨은 던전 열쇠)는 주소를 쳐서 들어오는 길도 막고, 그 단계가 든 층의 지도로 돌려보낸다
     if (route.name === "level" && !canEnter(this.catalog, this.current, route.id)) {
-      this.go({ name: "map" });
+      const n = levelNumber(route.id);
+      this.go({ name: "map", chapter: n === null ? undefined : (chapterOf(n) ?? undefined) });
       return;
     }
     let screen: Screen;

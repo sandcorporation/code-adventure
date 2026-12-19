@@ -594,7 +594,8 @@ export class LevelScreen implements Screen {
     };
     const chapter = n === null ? null : (chapterOf(n) ?? hiddenChapterOf(n));
     const toMap = () => this.ctx.go({ name: "map", chapter: chapter ?? undefined });
-    const actions: ResultAction[] = [{ keys: ["Escape"], kbd: "Esc", label: "단계 지도", run: toMap }];
+    // Esc 는 힌트 창처럼 창만 닫고 이 단계에 머문다(장면은 끝난 그대로 둔다). 지도로는 단추·Enter, 또는 코드 칸에서 Esc 두 번
+    const actions: ResultAction[] = [{ keys: ["Escape"], kbd: "Esc", label: "닫기", run: () => this.backToEditing() }];
     const notes: string[] = [];
     // 열림 소식: 이번 실행으로 새로 열린 보스방·완주 배지·숨은 던전
     const news = unlockNews(this.ctx.catalog, this.before, progress);

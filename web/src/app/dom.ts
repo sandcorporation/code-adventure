@@ -21,6 +21,11 @@ export function keyHint(keys: string[], label: string): HTMLElement {
 /** 별 ★ 셋: 받은 별은 별색, 놓친 자리는 빈 자리(옅은 선 색). */
 const STAR_NAME = { escape: "탈출", treasure: "보물", code: "코드" } as const;
 
+/** 별 종류 이름: `탈출·코드`. 받은 것이 없으면 빈 글. */
+export function starNames(stars: Record<"escape" | "treasure" | "code", boolean>): string {
+  return (["escape", "treasure", "code"] as const).filter((k) => stars[k]).map((k) => STAR_NAME[k]).join("·");
+}
+
 /** 별 상태 글(낭독용): 「별 2/3 · 탈출·코드」, 없으면 「별 0/3」. */
 export function starsLabel(stars: Record<"escape" | "treasure" | "code", boolean>): string {
   const got = (["escape", "treasure", "code"] as const).filter((k) => stars[k]);
@@ -37,6 +42,8 @@ export function starRow(stars: Record<"escape" | "treasure" | "code", boolean>, 
   for (const k of kinds) {
     const s = el("span", stars[k] ? "on" : "off", "★");
     s.dataset.star = k;
+    // 글자 ★ 은 받은 것과 놓친 것이 같아 낭독 트리에서 뺀다 — 이름(aria-label)이 받은 별을 말한다
+    s.setAttribute("aria-hidden", "true");
     wrap.append(s);
   }
   return wrap;

@@ -1,6 +1,6 @@
 // 결과 화면: 별 셋, 빠진 이유 한 줄, 다음 동작(키). 단계 화면 위에 덮인다.
 // 동작(ResultAction)은 목록이다 — 숨은 던전 열림 알림·들어가기(#15)는 notes 와 actions 에 줄을 더해 붙인다.
-import { el, kbd, starRow } from "./dom.ts";
+import { el, kbd, starNames, starRow } from "./dom.ts";
 import { isHintNextKey } from "./keys.ts";
 import type { ResultModel } from "./result.ts";
 
@@ -44,7 +44,8 @@ export class ResultView {
     card.append(el("h3", "", opts.title));
     if (!opts.world) {
       const big = starRow(opts.model.stars, "bigstars");
-      big.setAttribute("aria-label", `이번 결과 별 ${opts.model.earned}개`);
+      // 깬 것과 0점이 같은 「★★★」 글로 읽히지 않게: 개수와 받은 별 이름을 말한다
+      big.setAttribute("aria-label", opts.model.earned > 0 ? `이번 결과 별 ${opts.model.earned}개 · ${starNames(opts.model.stars)}` : "이번 결과 별 0개");
       const now = el("div", "this-run");
       now.dataset.role = "this-run";
       now.append(el("span", "tag", "이번"), big);

@@ -13,8 +13,9 @@ import kr.sandcorp.dungeon.backend.progress.ProgressRepository.Stars;
  *
  * <ul>
  *   <li>숨은 던전(`level-901`–`level-910`)은 그 챕터 20단계를 모두 3별로 끝내야 한다.
- *   <li>챕터의 20번째(보스방)는 그 챕터에서 모은 별이 관문(60% = 36개)에 닿아야 한다.
- *   <li>그 밖의 단계(앞 단계를 풀어야 열리는 일반 단계·시험용)는 막지 않는다.
+ *   <li>챕터 1–10 의 단계(1–200)는 지도가 「잠김」으로 보이는 것과 같은 {@link #isOpen} 이다: 보스방(챕터의 20번째)은 그 챕터에서 모은 별이
+ *       관문(60% = 36개)에 닿아야 하고, 나머지는 바로 앞 단계를 탈출 별로 풀어야 한다.
+ *   <li>그 밖의 번호(시험용 단계 등)는 막지 않는다.
  * </ul>
  */
 final class UnlockRules {
@@ -42,7 +43,7 @@ final class UnlockRules {
         Integer n = number(levelId);
         if (n == null) return true;
         if (hiddenChapter(n) != null) return knownIds.contains(levelId) && chapterComplete(progress, hiddenChapter(n));
-        if (chapter(n) != null && n % LEVELS_PER_CHAPTER == 0) return bossOpen(progress, n);
+        if (chapter(n) != null) return isOpen(progress, n);
         return true;
     }
 

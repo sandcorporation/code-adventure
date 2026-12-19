@@ -86,13 +86,13 @@ export function isHiddenOpen(catalog: Catalog, p: Progress, id: string): boolean
 
 /**
  * 단계 id 를 지금 열 수 있는가(서버가 제출을 받아 주는가도 같은 판정이다 — 같은 표 `levels/unlock-cases.json` 을 양쪽 시험이 돈다).
- * 숨은 던전은 열쇠(챕터 완주), 보스방은 챕터 별 관문이 필요하다. 그 밖(앞 단계를 풀어야 열리는 일반 단계·시험용)은 막지 않는다.
+ * 숨은 던전은 열쇠(챕터 완주), 챕터 1–10 의 단계는 지도의 「잠김」과 같은 `isOpen`(보스방은 별 관문, 나머지는 앞 단계 탈출)이다. 그 밖(시험용 번호)은 막지 않는다.
  */
 export function canEnter(catalog: Catalog, p: Progress, id: string): boolean {
   const n = levelNumber(id);
   if (n === null) return true;
   if (hiddenChapterOf(n) !== null) return isHiddenOpen(catalog, p, id);
-  if (chapterOf(n) !== null && isBossNumber(n)) return isOpen(catalog, p, n);
+  if (chapterOf(n) !== null) return isOpen(catalog, p, n);
   return true;
 }
 

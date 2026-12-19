@@ -31,6 +31,8 @@ test("키보드만으로 1단계를 풀고 결과 화면에서 Enter 로 2단계
   await solveLevel1(page, "three-stars");
   await expect(resultCard(page)).toBeVisible({ timeout: 45_000 });
   await expect(resultCard(page).locator(".bigstars")).toHaveAttribute("data-stars", "3");
+  // 낭독기가 읽는 별 수(#161): 3개는 어떤 별인지까지, 글자 ★ 은 읽히지 않는다
+  await expect(resultCard(page)).toMatchAriaSnapshot(`- img "이번 결과 별 3개 · 탈출·보물·코드"`);
   await page.keyboard.press("Enter");
   await expect(page.locator("[data-role=level-title]")).toContainText("1-2");
   await expect(area(page)).toBeFocused();
@@ -40,7 +42,10 @@ test("놓친 별은 단계 지도에서 빈 칸으로 남는다", async ({ page 
   await solveLevel1(page, "two-stars");
   await expect(resultCard(page)).toBeVisible({ timeout: 45_000 });
   await expect(resultCard(page).locator(".bigstars")).toHaveAttribute("data-stars", "2");
+  // 결과 창 Esc 는 창만 닫는다(#161): 지도로는 화면 위의 「단계 지도」 단추로 간다
   await page.keyboard.press("Escape");
+  await expect(resultCard(page)).toHaveCount(0);
+  await page.getByRole("button", { name: "단계 지도" }).click();
   const cell = page.locator('[data-level="level-001"]');
   await expect(cell.locator(".stars")).toHaveAttribute("data-stars", "2");
   await expect(cell.locator(".stars .off")).toHaveCount(1);
@@ -95,4 +100,8 @@ test("시작 코드 그대로 실행하면 결과에 벽에 막힌 횟수와 줄
   await page.keyboard.press("Control+Enter");
   await expect(resultCard(page)).toBeVisible({ timeout: 45_000 });
   await expect(resultCard(page)).toContainText(/벽에 \d+번 막혔어요 · 마지막으로 막힌 곳은 \d+번째 줄/);
+  // 별 0개는 3개와 다르게 읽힌다(#161): 이름 어디에도 별 종류가 없고 글자 ★ 도 읽히지 않는다
+  await expect(resultCard(page).locator(".bigstars")).toHaveAttribute("data-stars", "0");
+  await expect(resultCard(page)).toMatchAriaSnapshot(`- img "이번 결과 별 0개"`);
+  await expect(resultCard(page).getByRole("img", { name: /별 3개/ })).toHaveCount(0);
 });

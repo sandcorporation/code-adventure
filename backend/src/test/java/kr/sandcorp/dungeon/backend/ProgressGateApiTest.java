@@ -14,7 +14,7 @@ import org.springframework.mock.web.MockHttpSession;
 import org.springframework.test.web.servlet.ResultActions;
 
 /**
- * 잠긴 단계(챕터 별 관문 전의 보스방, 챕터를 3별로 끝내기 전의 숨은 던전) 제출은 서버가 거절한다.
+ * 잠긴 단계(앞 단계를 풀기 전의 일반 단계, 챕터 별 관문 전의 보스방, 챕터를 3별로 끝내기 전의 숨은 던전) 제출은 서버가 거절한다.
  * 열림 판정이 화면과 같은 것은 UnlockRulesTest 가 같은 표로 본다. 여기서는 API 에서 실제로 막히고 풀리는지 본다.
  */
 class ProgressGateApiTest extends ApiTestBase {
@@ -90,10 +90,47 @@ class ProgressGateApiTest extends ApiTestBase {
         submit(me, "level-020").andExpect(status().isForbidden());
     }
 
+    /** 지도가 「잠김」으로 보이는 일반 단계(3, 5-1, 10-1)는 주소로 열어 낸 제출도 거절하고 아무것도 기록하지 않는다(#161). */
     @Test
-    void ordinaryLevelsAndUnknownLevelsAreNotAffected() throws Exception {
+    void lockedOrdinaryLevelsAreRefusedAndNothingIsRecorded() throws Exception {
         MockHttpSession me = login("stud-a1");
-        submit(me, "level-003").andExpect(status().isOk());
+        for (String id : new String[] {"level-003", "level-081", "level-181"}) {
+            submit(me, id).andExpect(status().isForbidden()).andExpect(jsonPath("$.message").value(containsString("잠긴")));
+        }
+        // 앞 단계에서 보물·코드 별만 받아도(탈출 별 없이) 다음 단계는 열리지 않는다
+        seedStars(studentA1, 2, 2, false, true, true);
+        submit(me, "level-003").andExpect(status().isForbidden());
+        mvc.perform(get("/api/progress").session(me)).andExpect(jsonPath("$", hasSize(1)));
+    }
+
+    @Test
+    void anOrdinaryLevelOpensWhenTheOneBeforeItIsEscaped() throws Exception {
+        MockHttpSession me = login("stud-a1");
+        submit(me, "level-001").andExpect(status().isOk());
+        seedStars(studentA1, 2, 2, true, false, false);
+        submit(me, "level-003").andExpect(status().isOk()).andExpect(jsonPath("$.progress.levelId").value("level-003"));
+        // 5층 첫 단계(81)는 앞 층 보스방(80)을 풀어야 열린다
+        seedStars(studentA1, 80, 80, true, false, false);
+        submit(me, "level-081").andExpect(status().isOk());
+    }
+
+    /** 강사·관리자도 풀이는 자기 진도로 같은 규칙을 지난다(예외 없음, 다른 계정의 진도는 세지 않는다). */
+    @Test
+    void staffAccountsFollowTheSameRuleWithTheirOwnProgress() throws Exception {
+        for (String staff : new String[] {"inst-a1", "admin-a"}) {
+            MockHttpSession me = login(staff);
+            submit(me, "level-003").andExpect(status().isForbidden());
+            submit(me, "level-001").andExpect(status().isOk());
+        }
+        seedStars(studentA1, 1, 2, true, true, true);
+        submit(login("inst-a1"), "level-003").andExpect(status().isForbidden());
+        seedStars(instructorA1, 2, 2, true, false, false);
+        submit(login("inst-a1"), "level-003").andExpect(status().isOk());
+    }
+
+    @Test
+    void unknownLevelsAreNotFound() throws Exception {
+        MockHttpSession me = login("stud-a1");
         mvc.perform(post("/api/progress/levels/level-9999/submissions").session(me).with(xsrf()).contentType("application/json").content("{\"code\":\"x\"}"))
                 .andExpect(status().isNotFound());
     }
