@@ -23,7 +23,10 @@ export function pixelRatioFor(dpr: number, width: number, height: number, folded
   return Math.min(ratio, Math.sqrt(FOLDED_SOFTWARE_PIXELS / Math.max(1, width * height)));
 }
 
-/** WebGL 이 CPU 로 그리는 소프트웨어 렌더러(SwiftShader·llvmpipe 등)의 이름인가. */
+/**
+ * WebGL 이 CPU 로(또는 CPU 와 다름없이 느린 가상 GPU 로) 그리는 렌더러의 이름인가: SwiftShader·llvmpipe·softpipe,
+ * Windows 기본 렌더 드라이버(Basic Render Driver·WARP), 가상머신 GPU(VMware SVGA3D·VirtualBox·Parallels·virgl), Mesa OffScreen.
+ */
 export function isSoftwareRenderer(name: string): boolean {
-  return /swiftshader|llvmpipe|softpipe|software/i.test(name);
+  return /swiftshader|llvmpipe|softpipe|software|basic render|\bwarp\b|svga3d|vmware|virtualbox|\bvbox|parallels|virgl|mesa offscreen/i.test(name);
 }

@@ -63,9 +63,9 @@ test("회전 보간: N(270)→E(0) 는 +90 쪽(오른쪽)으로 짧게 돈다", 
   p.goTo(0);
   assert.equal(p.frame().angle, 270);
   p.tick(0); // 위치는 소수 위치를 직접 못 주므로 재생으로 반 턴 보낸다
-  p.setSpeed(1);
+  p.setSpeed(2);
   p.play();
-  p.tick(0.5);
+  p.tick(0.25); // 한 번의 tick 은 0.25초까지만 흐른다(MAX_TICK)
   assert.equal(p.frame().angle, 315);
 });
 
@@ -74,9 +74,9 @@ test("회전 보간: 네 방향 모든 쌍에서 가운데 각이 짧은 쪽이�
     for (const b of DIRS) {
       if (a === b) continue;
       const p = playerOf([a, b]);
-      p.setSpeed(1);
+      p.setSpeed(2);
       p.play();
-      p.tick(0.5);
+      p.tick(0.25);
       let da = ANGLE[b] - ANGLE[a];
       da = ((da % 360) + 540) % 360 - 180; // −180..180
       if (Math.abs(da) === 180) continue; // 정반대는 어느 쪽이든 같은 거리

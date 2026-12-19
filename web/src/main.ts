@@ -33,7 +33,9 @@ if (app && location.pathname.replace(/\/$/, "") === "/admin") {
   void runner.warmUp?.().catch((e) => console.error("실행기 데우기 실패", e));
   if (import.meta.env.DEV) (window as unknown as { __runner?: unknown }).__runner = runner;
 
-  await loadAssets(undefined, regionAssetIds());
+  // 첫 화면은 공용 모형(주인공·몬스터·문·열쇠 …)만 기다린다. 장소 모형은 뒤에서 받고, 층 화면이 자기 장소의 것을 기다린다.
+  await loadAssets(undefined, []);
+  void loadAssets(undefined, regionAssetIds());
   const brand = { name: __BRAND_NAME__ };
   const catalog = loadCatalog();
   const store = new BrowserProgressStore();

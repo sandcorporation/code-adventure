@@ -83,30 +83,61 @@ export function assetInfo(id: AssetId): { height: number; triangles: number } | 
   return info.get(id);
 }
 
-/** manifest 의 모형을 모두 받는다. 못 받은 것은 createModel 때 코드 도형으로 대신한다. */
-export async function loadAssets(base = `${import.meta.env.BASE_URL}assets/`, ids: readonly AssetId[] = FIXED_ASSET_IDS): Promise<void> {
-  let manifest: Manifest;
-  try {
-    const res = await fetch(`${base}manifest.json`);
-    if (!res.ok) throw new Error(String(res.status));
-    manifest = (await res.json()) as Manifest;
-  } catch {
-    console.warn("에셋 목록(manifest.json)을 못 읽음 — 모두 코드 도형으로 그린다");
-    return;
-  }
-  const loader = new GLTFLoader();
-  await Promise.all(
-    [...new Set([...FIXED_ASSET_IDS, ...ids])].map(async (id) => {
-      const entry = manifest.assets[id];
-      if (!entry) return;
-      info.set(id, { height: entry.size?.[1] ?? 0, triangles: entry.triangles ?? 0 });
+/** 같은 주소의 manifest·모형은 한 번만 받는다: 앞 호출이 받는 중이면 그 약속을 같이 기다린다. */
+const manifests = new Map<string, Promise<Manifest | null>>();
+const loading = new Map<string, Promise<void>>();
+const settled = new Set<string>();
+const loader = new GLTFLoader();
+
+function fetchManifest(base: string): Promise<Manifest | null> {
+  let p = manifests.get(base);
+  if (!p) {
+    p = (async () => {
       try {
-        loaded.set(id, await loader.loadAsync(`${base}${entry.file}`));
+        const res = await fetch(`${base}manifest.json`);
+        if (!res.ok) throw new Error(String(res.status));
+        return (await res.json()) as Manifest;
       } catch {
-        /* 없음 — createModel 이 ID 를 남긴다 */
+        console.warn("에셋 목록(manifest.json)을 못 읽음 — 모두 코드 도형으로 그린다");
+        return null;
       }
+    })();
+    manifests.set(base, p);
+  }
+  return p;
+}
+
+/** 고정 모형과 `ids` 를 받는다. 못 받은 것은 createModel 때 코드 도형으로 대신한다. 이미 받았거나 받는 중인 것은 다시 받지 않는다. */
+export async function loadAssets(base = `${import.meta.env.BASE_URL}assets/`, ids: readonly AssetId[] = FIXED_ASSET_IDS): Promise<void> {
+  const manifest = await fetchManifest(base);
+  if (!manifest) return;
+  await Promise.all(
+    [...new Set([...FIXED_ASSET_IDS, ...ids])].map((id) => {
+      const key = `${base}${id}`;
+      let p = loading.get(key);
+      if (!p) {
+        p = (async () => {
+          try {
+            const entry = manifest.assets[id];
+            if (!entry) return;
+            info.set(id, { height: entry.size?.[1] ?? 0, triangles: entry.triangles ?? 0 });
+            loaded.set(id, await loader.loadAsync(`${base}${entry.file}`));
+          } catch {
+            /* 없음 — createModel 이 ID 를 남긴다 */
+          } finally {
+            settled.add(key);
+          }
+        })();
+        loading.set(key, p);
+      }
+      return p;
     }),
   );
+}
+
+/** `ids` 가 모두 받아졌거나(또는 받을 수 없다고 판명) 끝난 상태인가. 끝나지 않았으면 loadAssets 를 기다려야 한다. */
+export function assetsReady(ids: readonly AssetId[], base = `${import.meta.env.BASE_URL}assets/`): boolean {
+  return [...new Set([...FIXED_ASSET_IDS, ...ids])].every((id) => loaded.has(id) || settled.has(`${base}${id}`));
 }
 
 /** 기본 장소(`dungeon`)가 쓰는 처음의 바닥·벽: 자리를 말하지 않아도 이 자리로 부른다. */
