@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import type { ClassStudent } from "../src/admin/api.ts";
-import { chapterPercent, currentLabel, gaugeLabel, hintLabel, statusOf, summarize, waitLabel } from "../src/app/class-progress.ts";
+import { CLASS_HEADS, callLevelLabel, chapterPercent, currentLabel, gaugeLabel, hintLabel, statusOf, summarize, waitLabel } from "../src/app/class-progress.ts";
 import { Catalog } from "../src/app/levels.ts";
 import { parseRoute, routeHref } from "../src/app/router.ts";
 
@@ -90,4 +90,17 @@ test("강사 화면 주소", () => {
   assert.deepEqual(parseRoute("#/class/x"), { name: "class" });
   assert.equal(routeHref({ name: "class" }), "#/class");
   assert.equal(routeHref({ name: "class", id: 3 }), "#/class/3");
+});
+
+test("호출 칸: 부른 단계가 보이고, 지금 단계와 다르면 구별된다 (#173)", () => {
+  const call = { id: 1, levelId: "level-001", fails: 3, calledAt: "", waitingSeconds: 130 };
+  const same = student({ call, current: at("level-001", 3) });
+  assert.deepEqual(callLevelLabel(same), { text: "1-1 에서 부름", moved: false });
+  const moved = student({ call, current: at("level-003") });
+  assert.deepEqual(callLevelLabel(moved), { text: "1-1 에서 부름 · 지금 1-3", moved: true });
+  assert.equal(callLevelLabel(student({ current: at("level-001") })), null);
+});
+
+test("실패·힌트 열 머리글이 지금 단계 값임을 말한다 (#173)", () => {
+  assert.deepEqual(CLASS_HEADS, ["학생", "지금 문제", "챕터 별", "지금 단계 실패", "지금 단계 힌트", "상태"]);
 });

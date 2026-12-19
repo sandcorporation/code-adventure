@@ -56,6 +56,17 @@ export function currentLabel(s: ClassStudent, catalog: Catalog): string {
   return title ? `${levelLabel(s.current.levelId)} ${title}` : levelLabel(s.current.levelId);
 }
 
+/** 표 머리글. 실패·힌트는 지금 단계만의 값이라 머리글이 그렇게 말한다. */
+export const CLASS_HEADS = ["학생", "지금 문제", "챕터 별", "지금 단계 실패", "지금 단계 힌트", "상태"] as const;
+
+/** 호출 칸의 부른 단계: 「1-1 에서 부름」, 지금 단계와 다르면 「… · 지금 1-3」. 호출이 없으면 null. */
+export function callLevelLabel(s: ClassStudent): { text: string; moved: boolean } | null {
+  if (!s.call) return null;
+  const at = `${levelLabel(s.call.levelId)} 에서 부름`;
+  const moved = !!s.current && s.current.levelId !== s.call.levelId;
+  return { text: moved && s.current ? `${at} · 지금 ${levelLabel(s.current.levelId)}` : at, moved };
+}
+
 /** 챕터 별 막대의 채움(0–100). 챕터 밖 단계면 0. */
 export function chapterPercent(s: ClassStudent): number {
   return s.chapterStarsMax > 0 ? Math.round((s.chapterStars / s.chapterStarsMax) * 100) : 0;

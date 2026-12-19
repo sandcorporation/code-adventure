@@ -80,7 +80,7 @@ test("강사 화면: 바뀌지 않은 폴링은 고른 행을 그대로 두어 �
   await expect(table).toMatchAriaSnapshot(`
     - grid "반 학생 진도":
       - rowgroup:
-        - row "학생 지금 문제 챕터 별 실패 힌트 상태"
+        - row "학생 지금 문제 챕터 별 지금 단계 실패 지금 단계 힌트 상태"
       - rowgroup:
         - row /마바학생.*/ [selected]
         - row /사아학생.*/
