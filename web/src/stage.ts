@@ -1,8 +1,9 @@
 import * as THREE from "three";
 import { createModel, type Action, type AssetId, type Model } from "./assets";
-import { fitCamera } from "./camera-fit";
+import { fitDistance, placeCamera } from "./camera-fit";
+import { glideStep, prefersReducedMotion, sameState, type CamState } from "./camera-glide";
 import { placeAt, type Player } from "./player";
-import { FLOOR_TRIANGLES, MAX_PIXEL_RATIO, WALL_TRIANGLES } from "./render-budget";
+import { FLOOR_TRIANGLES, pixelRatioFor, WALL_TRIANGLES } from "./render-budget";
 import { regionOf, regionPalette, type Region } from "./regions";
 import { onThemeChange, palette, type Palette } from "./theme";
 import type { LevelData } from "./trace";
@@ -28,6 +29,13 @@ export interface EntityInfo {
   amount?: number;
 }
 
+/** WebGL 이 CPU 로 그리는 소프트웨어 렌더러(SwiftShader·llvmpipe 등)인가. */
+function isSoftwareGl(gl: WebGLRenderingContext | WebGL2RenderingContext): boolean {
+  const info = gl.getExtension("WEBGL_debug_renderer_info");
+  const name = info ? String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)) : "";
+  return /swiftshader|llvmpipe|softpipe|software/i.test(name);
+}
+
 /** 지도·모험가·몬스터·문·함정을 그리는 3D 장면. 칸 (x, y) 는 장면의 (x, z) 다. */
 export class Stage {
   private readonly renderer = new THREE.WebGLRenderer({ antialias: true });
@@ -48,13 +56,20 @@ export class Stage {
   private readonly region: Region;
   private readonly offTheme: () => void;
   private readonly resizer: ResizeObserver;
+  /** 카메라의 지금 자세와 가려는 자세. 편집기를 여닫을 때만 여러 프레임에 걸쳐 옮기고, 그 밖의 크기 변화(창 늘이기)는 바로 맞춘다. */
+  private cam: CamState = { dist: 20, mix: 0 };
+  private camTarget: CamState = { dist: 20, mix: 0 };
+  private overview = false;
+  private glideOnResize = false;
+  /** 소프트웨어 GL(GPU 없이 CPU 가 그림)인가: 접은 판의 픽셀 수를 줄여야 한다. */
+  private readonly software: boolean;
 
   constructor(private readonly host: HTMLElement, private readonly level: LevelData, private player: Player) {
     this.world = new World(player.trace);
     this.region = regionOf(level.id);
     // 그림자는 어디서도 쓰지 않는다(벽이 그림자를 드리우지 않는다).
     this.renderer.shadowMap.enabled = false;
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, MAX_PIXEL_RATIO));
+    this.software = isSoftwareGl(this.renderer.getContext());
     host.prepend(this.renderer.domElement);
     this.renderer.domElement.dataset.role = "stage";
 
@@ -194,20 +209,51 @@ export class Stage {
     this.models.forEach((m) => m.paint(p));
   }
 
+  /**
+   * 편집기를 접어 판이 화면 폭을 다 쓰는 동안 위에서 본다(true). 판 영역 크기가 바뀌므로 카메라는 다음 크기 변화에서
+   * 새 자리로 여러 프레임에 걸쳐 옮겨 간다(움직임 줄이기 설정이면 바로).
+   */
+  setOverview(on: boolean): void {
+    if (this.overview === on) return;
+    this.overview = on;
+    this.glideOnResize = true;
+    this.camTarget = { ...this.camTarget, mix: on ? 1 : 0 };
+  }
+
+  /** 시험이 읽는 카메라 자세. */
+  cameraInfo(): { dist: number; mix: number; target: CamState; overview: boolean; position: [number, number, number] } {
+    const p = this.camera.position;
+    return { dist: this.cam.dist, mix: this.cam.mix, target: { ...this.camTarget }, overview: this.overview, position: [p.x, p.y, p.z] };
+  }
+
+  private applyCamera(): void {
+    placeCamera(this.camera, this.level.map[0].length, this.level.map.length, this.cam.dist, this.cam.mix);
+  }
+
   private resize(): void {
     const w = Math.max(1, this.host.clientWidth);
     const h = Math.max(1, this.host.clientHeight);
+    const ratio = pixelRatioFor(window.devicePixelRatio, w, h, this.overview, this.software);
+    if (ratio !== this.renderer.getPixelRatio()) this.renderer.setPixelRatio(ratio);
     this.renderer.setSize(w, h);
     this.camera.aspect = w / h;
     this.camera.updateProjectionMatrix();
     // 판이 화면 비율에 맞게 통째로 보이게 카메라를 다시 물린다
-    fitCamera(this.camera, this.level.map[0].length, this.level.map.length);
+    const mix = this.overview ? 1 : 0;
+    this.camTarget = { dist: fitDistance(this.camera, this.level.map[0].length, this.level.map.length, mix), mix };
+    if (!this.glideOnResize || prefersReducedMotion()) this.cam = { ...this.camTarget };
+    this.glideOnResize = false;
+    this.applyCamera();
   }
 
   render(): void {
     const now = performance.now();
     const dt = Math.min(0.1, (now - this.lastTime) / 1000);
     this.lastTime = now;
+    if (!sameState(this.cam, this.camTarget)) {
+      this.cam = glideStep(this.cam, this.camTarget, dt);
+      this.applyCamera();
+    }
     const f = this.player.frame();
     const total = this.player.total;
     const b = Math.min(f.a + 1, total);

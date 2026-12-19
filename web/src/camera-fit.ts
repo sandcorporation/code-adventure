@@ -2,6 +2,8 @@ import * as THREE from "three";
 
 /** 판을 내려다보는 방향(판 가운데에서 카메라로): 위 0.9 · 뒤 0.85. */
 const VIEW = new THREE.Vector3(0, 0.9, 0.85).normalize();
+/** 편집기를 접고 판을 화면 폭 전부로 볼 때의 더 가파른 방향: 위 1.0 · 뒤 0.45. */
+const VIEW_TOP = new THREE.Vector3(0, 1.0, 0.45).normalize();
 /** 판 위로 솟는 것(출구 계단·캐릭터·벽)의 높이, 칸 단위. 이 높이까지 화면에 담는다. */
 const TOP = 1.1;
 /** 화면 가장자리에서 남기는 여백(−1..1 정규화 좌표). 위·아래는 칩과 되감기 줄이 있어 더 둔다. */
@@ -27,24 +29,39 @@ export function boardFits(camera: THREE.PerspectiveCamera, cols: number, rows: n
   });
 }
 
+/** 보는 방향: `mix` 0 은 기본(비스듬히), 1 은 위에서 보기. 사이는 섞는다. */
+export function viewAt(mix: number): THREE.Vector3 {
+  return VIEW.clone().lerp(VIEW_TOP, Math.max(0, Math.min(1, mix))).normalize();
+}
+
+/** 판 가운데에서 `dist` 만큼, `mix` 방향으로 물러나 판 가운데를 보게 카메라를 둔다. */
+export function placeCamera(camera: THREE.PerspectiveCamera, cols: number, rows: number, dist: number, mix = 0): void {
+  const center = new THREE.Vector3((cols - 1) / 2, 0, (rows - 1) / 2);
+  camera.position.copy(center).addScaledVector(viewAt(mix), dist);
+  camera.lookAt(center);
+}
+
+/**
+ * `mix` 방향에서 판 전체(벽 높이 포함)가 화면 비율에 맞게 들어오는 가장 가까운 거리(가장 짧은 거리 규칙 포함).
+ * `camera.aspect` 가 이미 화면 비율이어야 한다.
+ */
+export function fitDistance(camera: THREE.PerspectiveCamera, cols: number, rows: number, mix = 0): number {
+  let lo = 0.5;
+  let hi = 150;
+  for (let i = 0; i < 40; i++) {
+    const mid = (lo + hi) / 2;
+    placeCamera(camera, cols, rows, mid, mix);
+    if (boardFits(camera, cols, rows)) hi = mid;
+    else lo = mid;
+  }
+  return Math.max(MIN_DISTANCE, hi);
+}
+
 /**
  * 카메라를 판 가운데를 보는 같은 비스듬한 방향에 두고, 판 전체(벽 높이 포함)가 화면 비율에 맞게 들어오는
  * 가장 가까운 거리로 물린다. 가로로 넓은 판은 가로가, 세로로 긴 판은 세로가 거리를 정한다.
  * `camera.aspect` 가 이미 화면 비율이어야 한다(창 크기가 바뀔 때마다 다시 부른다).
  */
-export function fitCamera(camera: THREE.PerspectiveCamera, cols: number, rows: number): void {
-  const center = new THREE.Vector3((cols - 1) / 2, 0, (rows - 1) / 2);
-  const place = (d: number) => {
-    camera.position.copy(center).addScaledVector(VIEW, d);
-    camera.lookAt(center);
-  };
-  let lo = 0.5;
-  let hi = 150;
-  for (let i = 0; i < 40; i++) {
-    const mid = (lo + hi) / 2;
-    place(mid);
-    if (boardFits(camera, cols, rows)) hi = mid;
-    else lo = mid;
-  }
-  place(Math.max(MIN_DISTANCE, hi));
+export function fitCamera(camera: THREE.PerspectiveCamera, cols: number, rows: number, mix = 0): void {
+  placeCamera(camera, cols, rows, fitDistance(camera, cols, rows, mix), mix);
 }

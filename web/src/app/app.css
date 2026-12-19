@@ -67,6 +67,8 @@ select.btn { padding: 5px 8px; }
 .turnchip:empty { display: none; }
 .scrub { left: 14px; right: 14px; bottom: 14px; display: flex; gap: 8px; align-items: center; color: var(--dim); }
 .scrub input { flex: 1; accent-color: var(--acc); }
+.screen.game { overflow: hidden; }
+.screen.game[data-folded="true"] .side { margin-right: -520px; visibility: hidden; }
 .side { width: 520px; flex: none; display: flex; flex-direction: column; min-height: 0; background: var(--surface); border-left: 1px solid var(--line); }
 .task { padding: 16px 18px; border-bottom: 1px solid var(--line); }
 .task .eyebrow { margin-bottom: 4px; }

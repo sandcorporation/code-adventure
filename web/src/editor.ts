@@ -100,7 +100,19 @@ export class Editor {
   /** 지금 실행 중인 줄(편집기 기준 1부터)을 강조한다. null 이면 끈다. */
   highlightLine(line: number | null): void {
     this.markLine = line !== null && line >= 1 ? line : null;
+    this.revealMark();
     this.placeMark();
+  }
+
+  /** 강조 줄이 편집기 보이는 칸 밖이면 가운데쯤으로 끌어온다(접혔다 펴져도 지금 줄이 보이게). */
+  private revealMark(): void {
+    if (this.markLine === null) return;
+    const top = 10 + (this.markLine - 1) * 24;
+    const h = this.area.clientHeight;
+    if (h <= 0) return;
+    if (top < this.area.scrollTop || top + 24 > this.area.scrollTop + h) {
+      this.area.scrollTop = Math.max(0, top - (h - 24) / 2);
+    }
   }
 
   private placeMark(): void {

@@ -21,6 +21,7 @@ import { callTeacher, hintCards, pointLine, type PointedLine } from "./hints.ts"
 import { HintView } from "./hint-view.ts";
 import { chapterComplete, hiddenChapterOf, hiddenLevelId, HINT_STEPS, hintState, unlockNews } from "./rules.ts";
 import type { Progress } from "./progress.ts";
+import { editorFolded, type Phase } from "./fold.ts";
 import { nextAfter } from "./unlock.ts";
 import type { AppContext, Screen } from "./screen.ts";
 
@@ -28,7 +29,6 @@ import type { AppContext, Screen } from "./screen.ts";
 const PLAYBACK_SPEED = 4;
 
 /** idle 글 쓰는 중 · busy 컴파일·실행 중 · playing 재생 중 · stepping 한 턴씩(F10 앞으로, F9 되감기) · result 결과 화면 · hint 힌트 화면 */
-type Phase = "idle" | "busy" | "playing" | "stepping" | "result" | "hint";
 
 export interface ReplayOptions {
   /** 시험용: 실행 없이 이 Trace 를 바로 재생한다(진도·결과 화면 없음) */
@@ -57,6 +57,8 @@ export class LevelScreen implements Screen {
   private pointed: PointedLine | null = null;
   private aiText: string | null = null;
   private raf = 0;
+  /** 편집기를 접은 채인가: 연속 재생 중일 때만 true. */
+  private folded = false;
   private last = performance.now();
   private disposed = false;
   private readonly onKeyBound = (e: KeyboardEvent) => this.onKey(e);
@@ -124,7 +126,11 @@ export class LevelScreen implements Screen {
     this.seek.max = "0";
     this.seek.value = "0";
     this.seek.setAttribute("aria-label", "턴");
-    this.seek.oninput = () => this.player.goTo(Number(this.seek.value));
+    this.seek.oninput = () => {
+      // 끌어서 고르면 연속 재생은 멈춘다(편집기가 펴져 그 턴의 줄이 보인다)
+      if (this.phase === "playing") this.player.pause();
+      this.player.goTo(Number(this.seek.value));
+    };
     this.scrub.append(this.seek);
     this.scrub.hidden = true;
     return this.scrub;
@@ -382,6 +388,16 @@ export class LevelScreen implements Screen {
     this.root.dataset.finished = String(ran && s.finished);
     this.root.dataset.playing = String(s.playing);
     this.syncMark(s.turn);
+    this.syncFold(s.playing);
+  }
+
+  /** 편집기는 연속 재생 중에만 접는다. 한 턴·되감기·일시정지·재생 끝·오류·결과에서는 펴서 지금 실행 줄을 보인다. */
+  private syncFold(playing: boolean): void {
+    const folded = editorFolded(this.phase, playing, !!this.replay);
+    if (folded === this.folded) return;
+    this.folded = folded;
+    this.root.dataset.folded = String(folded);
+    this.stage?.setOverview(folded);
   }
 
   /** 지금 턴을 일으킨 소스 줄을 편집기에서 강조한다(보이는 범위 밖·모르는 줄·0턴은 끈다). */
@@ -400,11 +416,24 @@ export class LevelScreen implements Screen {
       return;
     }
     if (this.phase === "playing") {
-      if (e.key === "Enter" || e.key === " ") {
+      if (e.key === "Enter") {
         // 재생을 건너뛰고 바로 결과로
         e.preventDefault();
         this.player.pause();
         this.player.goTo(this.player.total);
+      } else if (e.key === " ") {
+        // 일시정지 ↔ 이어 재생
+        e.preventDefault();
+        if (this.player.state().playing) this.player.pause();
+        else this.player.play();
+      } else if (e.key === "F10" || e.key === "F9") {
+        // 재생 중 한 턴·되감기: 멈추고 한 턴씩 보기로 넘어간다
+        e.preventDefault();
+        this.player.pause();
+        this.phase = "stepping";
+        this.setStatus("한 턴씩 · F10 앞으로 · F9 되감기");
+        if (e.key === "F10") this.stepForward();
+        else this.stepBackward();
       } else if (e.key === "Escape") {
         e.preventDefault();
         this.cancelPlayback();
