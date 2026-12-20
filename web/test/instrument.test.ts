@@ -28,14 +28,21 @@ test("10층 cast 도 한 턴을 쓰는 행동이라 줄 번호를 넣고, 읽기
   );
 });
 
-test("유니코드 이스케이프: 코드·주석 안의 것과 글을 깨는 것은 줄을 돌려주고, 글 안의 보통 글자는 막지 않는다", () => {
+test("유니코드 이스케이프: 원문에 역슬래시 + u 가 한 번이라도 있으면 그 줄을 돌려준다(주석·글·문자 안, 17·16·15바퀴 꼴 모두)", () => {
+  // 15바퀴: 주석을 닫는 별
   assert.equal(unicodeEscapeLine("int a;\nhero.step(); /*\\u002a/ hero.turnLeft(); /**/\n"), 2);
   assert.equal(unicodeEscapeLine("wh\\u0069le (x) {}"), 1);
+  // 16바퀴: 풀려 나온 역슬래시
+  assert.equal(unicodeEscapeLine("x();\n/*\\u005c\\u002a/ hero.turnLeft(); /**/\n"), 2);
+  // 17바퀴: 한 줄 주석 안에서 줄바꿈을 만드는 꼴
+  assert.equal(unicodeEscapeLine("x();\ny();\n// \\u005c\\\\\\u000a while (true) {\n"), 3);
   assert.equal(unicodeEscapeLine("// 한 줄 주석 \\u000a hero.step();"), 1);
+  // 글·문자·글 덩어리 안도 거절한다
   assert.equal(unicodeEscapeLine('String s = "a\\u0022 + b";\n'), 1);
   assert.equal(unicodeEscapeLine("char c = '\\u005c';\n"), 1);
-  assert.equal(unicodeEscapeLine('x();\nString s = "\\\\u0041";\n'), null, "백슬래시가 짝수 개면 이스케이프가 아니다");
-  assert.equal(unicodeEscapeLine('String s = "caf\\u00e9";\nchar c = \'\\u0041\';\n'), null);
-  assert.equal(unicodeEscapeLine('String t = """\n  \\u0041\n""";\nhero.step();\n'), null);
+  assert.equal(unicodeEscapeLine('String s = "caf\\u00e9";\n'), 1);
+  assert.equal(unicodeEscapeLine('x();\nString s = "\\\\u0041";\n'), 2, "역슬래시가 짝수 개여도 거절한다 — 셈을 흉내 내지 않는다");
+  assert.equal(unicodeEscapeLine('String t = """\n  \\u0041\n""";\nhero.step();\n'), 2);
   assert.equal(unicodeEscapeLine("hero.step();\n"), null);
+  assert.equal(unicodeEscapeLine('String s = "한글 \\n 줄바꿈";\n'), null, "\\n 같은 보통 이스케이프는 막지 않는다");
 });

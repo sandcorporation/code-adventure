@@ -92,75 +92,14 @@ function countNl(s: string): number {
   return k;
 }
 
-// javac 는 글 어디서든 `\uXXXX` 를 먼저 글자로 푼다(JLS §3.3). 그래서 주석을 닫는 별·글 닫는 따옴표·줄바꿈을 이스케이프로 쓰면
-// 위의 줄 번호 넣기와 엔진의 개념 판정이 읽는 글과 javac 가 읽는 글이 갈린다(주석 안에 숨긴 진짜 hero 호출이 주석처럼 보인다).
-// 학생 코드에 그런 이스케이프가 있으면 그 줄을 돌려준다: 코드·주석 안의 것은 모두, 글·문자·글 덩어리 안의 것은 `" ' \ 줄바꿈` 을 만드는 것만.
-// 없으면 null. 글 안의 `\u00e9` 같은 보통 글자는 막지 않는다.
+// javac 는 글 어디서든 `\uXXXX` 를 먼저 글자로 푼다(JLS §3.3). 그 셈을 손으로 흉내 내다 javac 와 갈린 적이 세 번이라(#193·#196·#198)
+// 흉내를 그만두고, 원문에 역슬래시 + u 가 한 번이라도 있으면(글 안도 포함) 그 줄을 돌려준다. 없으면 null. 서버는 같은 규칙으로 422 를 낸다.
+export const UNICODE_ESCAPE_MESSAGE = "코드에 역슬래시와 u 를 붙여 쓴 곳이 있어요. 이 글자 모양은 쓸 수 없으니 지우고 다시 내 보세요.";
+
 export function unicodeEscapeLine(src: string): number | null {
-  const n = src.length;
+  const at = src.indexOf("\\u");
+  if (at < 0) return null;
   let line = 1;
-  let i = 0;
-  let mode: "code" | "line" | "block" | "string" | "char" | "text" = "code";
-  let backslashes = 0;
-  while (i < n) {
-    const c = src[i];
-    if (c === "\\" && backslashes % 2 === 0 && src[i + 1] === "u") {
-      let j = i + 1;
-      while (src[j] === "u") j++;
-      const hex = src.slice(j, j + 4);
-      if (/^[0-9a-fA-F]{4}$/.test(hex)) {
-        const v = parseInt(hex, 16);
-        const risky = mode === "code" || mode === "line" || mode === "block" || [0x22, 0x27, 0x5c, 0x0a, 0x0d].includes(v);
-        if (risky) return line;
-        backslashes = 0;
-        i = j + 4;
-        continue;
-      }
-    }
-    backslashes = c === "\\" ? backslashes + 1 : 0;
-    const next = src[i + 1];
-    if (c === "\n") {
-      line++;
-      if (mode === "line") mode = "code";
-    } else if (mode === "code") {
-      if (c === "/" && next === "/") mode = "line";
-      else if (c === "/" && next === "*") {
-        mode = "block";
-        i++;
-      } else if (c === '"') {
-        if (src.startsWith('"""', i)) {
-          mode = "text";
-          i += 2;
-        } else mode = "string";
-      } else if (c === "'") mode = "char";
-    } else if (mode === "block") {
-      if (c === "*" && next === "/") {
-        mode = "code";
-        i++;
-      }
-    } else if (mode === "string") {
-      if (c === "\\") {
-        if (next === "\n") line++;
-        i++;
-      }
-      else if (c === '"') mode = "code";
-    } else if (mode === "char") {
-      if (c === "\\") {
-        if (next === "\n") line++;
-        i++;
-      }
-      else if (c === "'") mode = "code";
-    } else if (mode === "text") {
-      if (c === "\\") {
-        if (next === "\n") line++;
-        i++;
-      }
-      else if (src.startsWith('"""', i)) {
-        mode = "code";
-        i += 2;
-      }
-    }
-    i++;
-  }
-  return null;
+  for (let i = 0; i < at; i++) if (src[i] === "\n") line++;
+  return line;
 }

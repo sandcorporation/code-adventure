@@ -488,8 +488,10 @@ public final class Simulation {
             default -> everyWorldEscaped ? "출구에 닿으면 ⭐ 하나 더"
                     : "다른 판(" + String.join("·", trace.missedEscapeWorlds) + ")에서는 출구에 못 닿았다 — 모든 판에서 출구에 닿으면 ⭐ 하나 더";
         });
+        // 역슬래시 + u 가 든 코드는 입구가 거절하지만 여기까지 왔다면 javac 와 같게 읽을 수 없으니 코드를 읽는 별은 주지 않는다(#198)
+        boolean unreadable = source != null && source.indexOf("\\u") >= 0;
         if (level.boss && escaped && everyWorldEscaped && source != null
-                && !ConceptUse.used(level.bossConcept, source, ranLines, JvmLines.hasStack() ? callLines : null, handlerTurns)) {
+                && (unreadable || !ConceptUse.used(level.bossConcept, source, ranLines, JvmLines.hasStack() ? callLines : null, handlerTurns))) {
             String name = ConceptUse.nameOf(level.bossConcept);
             setStar(Trace.Star.ESCAPE, false, "출구에는 닿았지만 이 층의 힘 「" + name + "」 을 쓰지 않았다 — 「" + name
                     + "」 을 써서 모든 판에서 출구에 닿으면 ⭐ 하나 더");
@@ -509,12 +511,12 @@ public final class Simulation {
                     missedWorlds.isEmpty() ? "보물을 밟고 출구에 닿으면 ⭐ 하나 더"
                             : "다른 판(" + String.join("·", missedWorlds) + ")에서는 " + what + " — 모든 판에서 " + goal + " ⭐ 하나 더");
         }
-        if (level.hasCodeStar() && source != null) judgeCode(source, escaped);
+        if (level.hasCodeStar() && source != null) judgeCode(unreadable ? null : source, escaped);
         return trace;
     }
 
     private void judgeCode(String source, boolean escaped) {
-        Concepts c = Concepts.analyze(source);
+        Concepts c = source == null ? null : Concepts.analyze(source);
         boolean linesOk = false;
         boolean usesOk = false;
         if (c != null) {

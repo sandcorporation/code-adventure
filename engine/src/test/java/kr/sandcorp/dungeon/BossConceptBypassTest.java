@@ -2,6 +2,7 @@ package kr.sandcorp.dungeon;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -167,39 +168,32 @@ class BossConceptBypassTest {
     // ───────── 판정기를 속이는 글 꼴 ─────────
 
     /**
-     * 4층: 유니코드 이스케이프로 판정기가 보는 글과 javac 가 보는 글을 다르게 만든다(#193 1).
-     * {@code /*\\u002a/} 는 풀리면 빈 주석 {@code /**&#47;} 라 곧바로 닫힌다 — 그 뒤의 {@code hero.turnLeft(); hero.turnRight();} 는 진짜 코드인데
-     * 낱말 나누기가 풀지 않으면 주석으로만 읽혀, 줄에 남은 {@code while} 몸의 {@code hero.step()} 만 걸음으로 보인다.
+     * 4층: 유니코드 이스케이프로 판정기가 보는 글과 javac 가 보는 글을 다르게 만드는 꼴(#193 1·#196 1·#198 1).
+     * 입구(서버 제출·브라우저 실행)가 역슬래시 + u 를 거절하지만, 거기가 뚫려 엔진까지 와도 탈출 별은 주지 않는다 — javac 셈을 흉내 내지 않는다.
+     * 꼴: 15바퀴(주석 닫는 별) · 16바퀴(풀려 나온 역슬래시) · 17바퀴(한 줄 주석 안의 줄바꿈).
      */
     @Test
-    void floor4_unicodeEscapedCommentCloseHidesRealSteps() throws Exception {
-        String s = solution("level-060").replace("i < 120", "i < 300");
-        String hide = "        while (hero.getTurn() < 0) { hero.step(); } /*\\u002a/ hero.turnLeft(); hero.turnRight(); /**/\n";
-        s = s.replace("        for (int i", hide + "        for (int i");
-        assertTrue(s.contains("\\u002a/"));
-        assertNoEscapeStar("level-080", s, "while");
+    void floor4_unicodeEscapeShapesNeverEarnTheEscapeStar() throws Exception {
+        String base = solution("level-060").replace("i < 120", "i < 300");
+        String[] hides = {
+            "        while (hero.getTurn() < 0) { hero.step(); } /*\\u002a/ hero.turnLeft(); hero.turnRight(); /**/\n",
+            "        while (hero.getTurn() < 0) { hero.step(); } /*\\u005c\\u002a/ hero.turnLeft(); hero.turnRight(); /**/\n",
+            "        // \\u005c\\\\\\u000a while (true) { hero.step(); }\n",
+        };
+        for (String hide : hides) {
+            String s = base.replace("        for (int i", hide + "        for (int i");
+            assertTrue(s.contains("\\u00"), hide);
+            assertNoEscapeStar("level-080", s, "while");
+        }
     }
 
-    /**
-     * 4층: 이스케이프가 풀려 나온 {@code \\} 는 바로 뒤 이스케이프의 시작에 세지 않는다(JLS §3.3, #196 1).
-     * {@code /*\\u005c\\u002a/} 는 풀리면 {@code /*\\*&#47;} 로 곧바로 닫히는 주석이다.
-     */
+    /** 이스케이프로 쓴 글자는 읽지 않는다: 모범 답의 while 을 이스케이프로 바꿔 쓰면 탈출 별이 없다(입구가 거절하니 거기까지 올 일은 없다). */
     @Test
-    void floor4_unescapedBackslashDoesNotBlockTheNextEscape() throws Exception {
-        String s = solution("level-060").replace("i < 120", "i < 300");
-        String hide = "        while (hero.getTurn() < 0) { hero.step(); } /*\\u005c\\u002a/ hero.turnLeft(); hero.turnRight(); /**/\n";
-        s = s.replace("        for (int i", hide + "        for (int i");
-        assertTrue(s.contains("\\u005c\\u002a/"));
-        assertNoEscapeStar("level-080", s, "while");
-    }
-
-    /** 이스케이프로 쓴 글자도 javac 와 같이 읽는다: {@code wh\\u0069le} 은 while 이다(풀이가 진짜 while 을 쓴 것). */
-    @Test
-    void escapedKeywordCountsAsTheKeyword() throws Exception {
+    void escapedKeywordIsNotRead() throws Exception {
         String s = solution("level-080").replace("while (", "wh\\u0069le (");
         assertTrue(s.contains("wh\\u0069le"));
         Trace t = run("level-080", s);
-        assertEquals(Trace.StarState.EARNED, t.star(Trace.Star.ESCAPE), String.valueOf(t.starReason(Trace.Star.ESCAPE)));
+        assertNotEquals(Trace.StarState.EARNED, t.star(Trace.Star.ESCAPE));
     }
 
     // ───────── 모범 답과 같은 층의 쓰임은 그대로 받는다 ─────────

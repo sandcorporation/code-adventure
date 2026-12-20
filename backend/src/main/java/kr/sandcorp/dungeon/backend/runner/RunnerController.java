@@ -9,6 +9,7 @@ import kr.sandcorp.dungeon.Json;
 import kr.sandcorp.dungeon.backend.progress.JudgeGate;
 import kr.sandcorp.dungeon.backend.progress.JudgeRunner;
 import kr.sandcorp.dungeon.backend.progress.LevelCatalog;
+import kr.sandcorp.dungeon.backend.progress.StudentCode;
 import kr.sandcorp.dungeon.backend.security.AccountPrincipal;
 import kr.sandcorp.dungeon.backend.web.ApiException;
 import org.springframework.beans.factory.annotation.Value;
@@ -71,6 +72,7 @@ class RunnerController {
     ResponseEntity<String> run(@AuthenticationPrincipal AccountPrincipal me, @RequestBody @Valid RunRequest body) {
         String json = levels.json(body.levelId()).orElseThrow(() -> ApiException.notFound("단계"));
         if (body.code().length() > maxCodeChars) throw new ApiException(HttpStatus.CONTENT_TOO_LARGE, "코드가 너무 길다(" + maxCodeChars + "자까지)");
+        StudentCode.requireNoUnicodeEscape(body.code());
         try (var permit = gate.enter(me.id())) {
             long limit = timeLimitMs(json);
             JudgeRunner.Raw raw = judge.runRaw(json, limit, body.code());
