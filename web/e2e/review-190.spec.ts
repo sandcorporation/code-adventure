@@ -1,4 +1,6 @@
 import { type Page } from "@playwright/test";
+import { CLASS_SETTINGS_POLL_MS } from "../src/app/class-settings-poll";
+import { asOwner, newContextAs } from "./support/api";
 import { expect, test } from "./support/compile-cache";
 
 // 14회차 화면 고칠 것(#190): 전체 선택·…
@@ -42,4 +44,36 @@ test("4: 소리 단추 이름은 「소리」로 고정이고 상태는 aria-pre
   await expect(b).toHaveAttribute("aria-pressed", "false");
   await expect(b.locator(".toggle-state")).toHaveText("끔");
   await expect(b.locator(".toggle-state")).toBeVisible();
+});
+
+test("1: 수업 중 반 소리를 끄면 열려 있는 학생 화면이 새로고침 없이 곧 꺼지고, 켜면 돌아온다", async ({ browser, baseURL }) => {
+  test.setTimeout(60_000);
+  const roomId = await asOwner(browser, baseURL, async (api) => {
+    const room = await api.call<{ id: number }>("POST", "/api/classrooms", { name: "열린화면반" });
+    await api.call("POST", "/api/accounts", { username: "live190", password: "password1", displayName: "열린학생", role: "STUDENT", classroomIds: [room.id] });
+    return room.id;
+  });
+  const setClassSound = (sound: boolean) => asOwner(browser, baseURL, (api) => api.call("PATCH", `/api/classrooms/${roomId}/settings`, { sound }));
+
+  const ctx = await newContextAs(browser, baseURL, "live190");
+  const page = await ctx.newPage();
+  await page.clock.install();
+  await page.goto("/");
+  const toggle = page.locator("[data-role=sound-toggle]");
+  const note = page.locator("[data-role=sound-class-off]");
+  await expect(toggle).toBeVisible();
+  await expect(note).toHaveText("");
+
+  // 선생님이 끈다 — 이 화면은 새로고침하지 않는다. 주기가 한 번 지나면 꺼진다
+  await setClassSound(false);
+  await page.clock.runFor(CLASS_SETTINGS_POLL_MS + 500);
+  await expect(toggle).toBeHidden();
+  await expect(note).toHaveText(/선생님이 껐어요/);
+  await expect(note).toHaveAttribute("role", "status");
+
+  await setClassSound(true);
+  await page.clock.runFor(CLASS_SETTINGS_POLL_MS + 500);
+  await expect(toggle).toBeVisible();
+  await expect(note).toHaveText("");
+  await ctx.close();
 });

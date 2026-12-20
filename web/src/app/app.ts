@@ -4,6 +4,7 @@ import { isSessionEnd, sessionEndText } from "../admin/session-end.ts";
 import { applyTheme, currentTheme, nextTheme, themeKeys, themeName } from "../theme.ts";
 import type { Runner } from "../runner/types.ts";
 import { showsAdminLink } from "./admin-link.ts";
+import { CLASS_SETTINGS_POLL_MS } from "./class-settings-poll.ts";
 import { el, isTyping, paintToggle } from "./dom.ts";
 import { offHintProvider, type HintProvider } from "./hints.ts";
 import type { ClassPort } from "./class-progress.ts";
@@ -108,6 +109,8 @@ export class App implements AppContext {
     this.sound = deps.sound ?? new SoundService(new WebAudioBackend());
   }
 
+  private settingsTimer = 0;
+
   account = (): Account | null => this.me;
 
   canLogin = (): boolean => !!this.auth;
@@ -119,6 +122,7 @@ export class App implements AppContext {
     if (!this.auth) return;
     this.me = await this.auth.login(username, password);
     await this.syncClassSettings();
+    this.watchClassSettings();
     await this.useStore(this.auth.store());
     await this.resumeAfterEnd();
   };
@@ -203,6 +207,7 @@ export class App implements AppContext {
     if (!this.auth) return;
     await this.auth.logout();
     this.me = null;
+    this.watchClassSettings();
     this.sound.setClassOn(true);
     await this.useStore(this.guest);
   };
@@ -247,6 +252,7 @@ export class App implements AppContext {
       if (this.me) {
         try {
           await this.syncClassSettings();
+          this.watchClassSettings();
           await this.useStore(this.auth.store());
           return;
         } catch {
@@ -259,10 +265,26 @@ export class App implements AppContext {
     await this.loadLook();
   }
 
-  /** 반 설정이 소리를 허락하는가(학생 자신의 끄기와는 따로 곱해진다). 로그아웃·읽기 실패는 기본(켬). */
-  private async syncClassSettings(): Promise<void> {
-    const s = this.me && this.auth?.settings ? await this.auth.settings().catch(() => null) : null;
-    this.sound.setClassOn(s?.sound ?? true);
+  /** 반 설정이 소리를 허락하는가(학생 자신의 끄기와는 따로 곱해진다). 로그아웃은 기본(켬). 읽기 실패는 `keep` 이면 지금 값 그대로, 아니면 기본(켬). */
+  private async syncClassSettings(keep = false): Promise<void> {
+    const me = this.me;
+    const s = me && this.auth?.settings ? await this.auth.settings().catch(() => null) : null;
+    if (this.me !== me) return; // 읽는 동안 로그아웃·다른 계정 로그인
+    if (s) this.sound.setClassOn(s.sound);
+    else if (!keep) this.sound.setClassOn(true);
+  }
+
+  /**
+   * 학생 화면은 열려 있는 동안 반 설정을 다시 읽는다(수업 중 선생님이 소리를 끄면 새로고침 없이 곧 꺼진다, #190).
+   * 짧은 주기로 읽고, 다른 탭에 있다 돌아오면 바로 읽는다. 읽기가 실패하면 지금 값을 그대로 둔다.
+   */
+  private watchClassSettings(): void {
+    window.clearInterval(this.settingsTimer);
+    this.settingsTimer = 0;
+    if (this.me?.role !== "STUDENT" || !this.auth?.settings) return;
+    this.settingsTimer = window.setInterval(() => {
+      if (!document.hidden) void this.syncClassSettings(true);
+    }, CLASS_SETTINGS_POLL_MS);
   }
 
   private renderWho(): void {
@@ -343,6 +365,9 @@ export class App implements AppContext {
     this.root.replaceChildren(this.topBar(), this.endBar, this.host);
     this.renderWho();
     unlockOnKey(document, this.sound);
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden && this.me?.role === "STUDENT") void this.syncClassSettings(true);
+    });
     document.addEventListener("keydown", (e) => {
       // T 는 테마. 글을 치는 중에는 Alt+T 만.
       if (e.key.toLowerCase() !== "t" || e.ctrlKey || e.metaKey || e.repeat) return;
@@ -386,21 +411,27 @@ export class App implements AppContext {
     return top;
   }
 
-  /** 위 막대의 소리 켜고 끄기(학생 설정). 반이 소리를 꺼 두었으면 누를 것이 없으니 보이지 않는다. */
+  /** 위 막대의 소리 켜고 끄기(학생 설정). 반이 소리를 꺼 두었으면 누를 것이 없어 단추는 사라지고, 그 자리에 「선생님이 껐어요」가 선다. */
   private soundToggle(): HTMLElement {
+    const wrap = el("span", "sound-wrap");
     const b = el("button", "btn");
     b.type = "button";
     b.dataset.role = "sound-toggle";
+    const note = el("span", "sound-note");
+    note.dataset.role = "sound-class-off";
+    note.setAttribute("role", "status");
     const sync = () => {
       const on = this.sound.studentOn();
       b.hidden = !this.sound.classOn();
+      note.textContent = this.sound.classOn() ? "" : this.me?.role === "STUDENT" ? "소리: 선생님이 껐어요" : "소리: 반 설정으로 꺼짐";
       paintToggle(b, "소리", on);
       b.title = on ? "효과음 끄기" : "효과음 켜기";
     };
     b.onclick = () => this.sound.setStudentOn(!this.sound.studentOn());
     this.sound.onChange(sync);
     sync();
-    return b;
+    wrap.append(b, note);
+    return wrap;
   }
 
   private setTheme(key: string): void {

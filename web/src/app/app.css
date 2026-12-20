@@ -251,3 +251,6 @@ select.btn { padding: 5px 8px; }
 /* 켜고 끄는 단추: 이름은 그대로, 상태는 작은 표시(켬/끔) */
 .toggle-state { display: inline-block; margin-left: 6px; padding: 0 6px; border: 1px solid var(--line); border-radius: 6px; font-size: 12px; line-height: 18px; color: var(--dim); }
 [data-state=on] > .toggle-state { background: var(--acc-soft); border-color: var(--acc); color: var(--ink); font-weight: 600; }
+.sound-wrap { display: inline-flex; align-items: center; gap: 8px; }
+.sound-note { font-size: 12px; color: var(--dim); white-space: nowrap; }
+.sound-note:empty { display: none; }
