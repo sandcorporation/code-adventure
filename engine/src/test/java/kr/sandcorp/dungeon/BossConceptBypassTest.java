@@ -180,6 +180,19 @@ class BossConceptBypassTest {
         assertNoEscapeStar("level-080", s, "while");
     }
 
+    /**
+     * 4층: 이스케이프가 풀려 나온 {@code \\} 는 바로 뒤 이스케이프의 시작에 세지 않는다(JLS §3.3, #196 1).
+     * {@code /*\\u005c\\u002a/} 는 풀리면 {@code /*\\*&#47;} 로 곧바로 닫히는 주석이다.
+     */
+    @Test
+    void floor4_unescapedBackslashDoesNotBlockTheNextEscape() throws Exception {
+        String s = solution("level-060").replace("i < 120", "i < 300");
+        String hide = "        while (hero.getTurn() < 0) { hero.step(); } /*\\u005c\\u002a/ hero.turnLeft(); hero.turnRight(); /**/\n";
+        s = s.replace("        for (int i", hide + "        for (int i");
+        assertTrue(s.contains("\\u005c\\u002a/"));
+        assertNoEscapeStar("level-080", s, "while");
+    }
+
     /** 이스케이프로 쓴 글자도 javac 와 같이 읽는다: {@code wh\\u0069le} 은 while 이다(풀이가 진짜 while 을 쓴 것). */
     @Test
     void escapedKeywordCountsAsTheKeyword() throws Exception {

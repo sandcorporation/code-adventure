@@ -211,7 +211,7 @@ public final class LexConcepts {
                     char u = (char) v;
                     if (u == '\n' || u == '\r') fake[b.length()] = true;
                     b.append(u);
-                    backslashes = u == '\\' ? backslashes + 1 : 0;
+                    backslashes = 0; // 풀려 나온 \ 는 다음 이스케이프의 시작에 세지 않는다(JLS §3.3)
                     i = j + 4;
                     continue;
                 }
