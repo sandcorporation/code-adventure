@@ -703,20 +703,67 @@ export function isFirstFloor(levelId: string): boolean {
   return Number.isFinite(n) && n >= 1 && n <= 19;
 }
 
-const EASY_WORDS: [RegExp, string][] = [
-  [/걸으려던 칸 수가 알맞은지 보세요/, "몇 칸 걸을지 다시 세어 보세요"],
-  [/걸은 칸 수/g, "걸은 칸"],
-  [/그 방향 앞은 벽이에요 · 길이 이어진 쪽을 보고 있는지 보세요/, "앞이 벽이에요 · 길이 있는 쪽을 보고 있는지 보세요"],
-  [/모험가를 움직이는 명령을 부르는 줄이 있는지 보세요/, "모험가를 걷게 하는 줄이 있는지 보세요"],
-  [/호출/g, "부르기"],
-  [/칸 수/g, "몇 칸"],
-  [/방향/g, "보는 쪽"],
+/** 1층 실마리 한 줄의 글자 수 한도(카드 한 줄이 스무 자 안팎이라 두 줄 안쪽). */
+export const EASY_MAX_CHARS = 40;
+
+/** 1층에서 못 푼 까닭 한 줄을 쉬운 말로: 아는 모양은 문장째 바꾸고(낱말만 바꾸면 조사가 깨진다), 모르는 긴 줄은 앞과 끝 덩이만 남긴다. */
+const EASY_SENTENCES: [RegExp, string][] = [
+  // 벽에 막힌 까닭
+  [/^막히기 전에 마지막으로 걸어간 곳은 (.+?) · 길은 그 줄이 걷던 방향으로 벽까지 (\d+)칸 더 이어져 있어요 · .*$/, "$1에서 $2칸 더 걸을 수 있었어요 · 몇 칸 걸을지 다시 세어 보세요"],
+  [/^막히기 전에 마지막으로 걸어간 곳은 .+? · 거기까지 걸은 칸 수는 맞아요 · .*몸을 돌린 줄\((.+?)\)의 방향을 보세요$/, "$1에서 돌아선 쪽이 길과 맞는지 보세요"],
+  [/^막히기 전에 마지막으로 걸어간 곳은 .+? · 거기까지 걸은 칸 수는 맞아요 · .*몸을 돌리는 줄이 없어요 · .*$/, "걷던 쪽 앞이 벽이에요 · 돌아서는 줄이 있는지 보세요"],
+  [/^막히기 전에 마지막으로 걸어간 곳은 (.+?) · 길은 그 방향으로 이 칸에서 끝나요 · .*$/, "$1에서 너무 많이 걸었어요 · 몇 칸 걸을지 다시 세어 보세요"],
+  [/^막히기 전에 마지막으로 걸어간 곳은 (.+?) · 거기서 몇 칸을 걸었는지, .*$/, "$1에서 몇 칸 걸었는지, 길 쪽을 보고 있는지 보세요"],
+  [/걸으려던 칸 수가 알맞은지 보세요$/, "몇 칸 걸을지 다시 세어 보세요"],
+  [/^그 방향 앞은 벽이에요 · 길이 이어진 쪽을 보고 있는지 보세요$/, "앞이 벽이에요 · 길이 있는 쪽을 보고 있는지 보세요"],
+  [/^헛걸음도 칸 수에 세어져요 · (.+?)이 실제로 걸은 칸은 (\d+)칸이에요.* · .*$/, "$1은 $2칸만 걸었어요 · 닫힌 문 앞에서 쉬어 갈지 정해 보세요"],
+  // 코드가 안 움직인 까닭
+  [/^코드에 hero\.step 같은 명령이 한 줄도 없어요 · .*$/, "걷게 하는 줄이 한 줄도 없어요 · 모험가를 걷게 해 보세요"],
+  [/^모험가가 한 번도 움직이지 않았어요 · .*$/, "모험가가 한 번도 안 움직였어요 · 걷는 줄이 실행됐는지 보세요"],
+  [/^(.+?) (while|for|if) 안쪽이 한 번도 실행되지 않았어요 · .*$/, "$1 $2 안쪽이 한 번도 안 돌았어요 · 괄호 안의 조건을 보세요"],
+  [/^(.+?)의 걷기는 한 칸도 걷지 못했어요 · .*$/, "$1은 한 칸도 못 걸었어요 · 걷는 칸 수를 보세요"],
+  [/^(.+?)의 쉬기는 한 턴도 쉬지 않았어요 · .*$/, "$1은 한 턴도 안 쉬었어요 · 쉬는 값을 보세요"],
+  // 턴을 넘긴 까닭
+  [/^턴 한도\((\d+)\) 안에 출구에 못 닿았어요(?: · .*)?$/, "정해진 턴($1) 안에 출구에 못 닿았어요"],
+  [/^끝에서 같은 걸음 \d+턴이 \d+번 되풀이됐어요 · 되풀이하는 줄은 (.+?)이에요 · 되풀이마다 같은 \d+곳에서 막혀요 · .*$/, "$1에서 같은 곳에 계속 막혀요 · 막힐 때 어떻게 움직일지 보세요"],
+  [/^끝에서 같은 걸음 \d+턴이 \d+번 되풀이됐어요 · 되풀이하는 줄은 (.+?)이에요 · .*조건을 보세요$/, "$1이 같은 길을 맴돌아요 · 그 줄의 조건을 보세요"],
+  [/^코드가 끝나지 않았어요 · .*$/, "코드가 끝나지 않았어요 · 끝나지 않는 반복이 있는지 보세요"],
+  [/^턴을 쓴 곳 · .*$/, ""],
+  // 예외
+  [/^(.+?) \([A-Za-z.]+\)(?: · .*)?$/, "$1"],
+  [/^예외가 난 곳은 (.+?) 근처예요 · (.*)$/, "$1 근처를 보세요 · $2"],
 ];
 
-/** 1층 실마리: 무슨 일이 났는지 한 줄 + 고칠 곳을 말하는 「…보세요」 한 줄, 두 줄까지만 남기고 어려운 말(호출·방향·칸 수)을 쉬운 말로 바꾼다. 다른 층은 그대로. */
+/** 문·함정·몬스터에 부딪힌 줄들(`2번째 줄 · 문이 닫히는 순간 …`)을 [무슨 일 · 어떻게 하면] 두 줄로. 그 모양이 아니면 null. */
+function easyCollision(notes: string[]): string[] | null {
+  const i = notes.findIndex((n) => /(문이 닫히는 순간|함정이 켜지는 순간|몬스터와 마주친 줄이에요|턴째에 (문이 닫혔어요|함정이 켜졌어요|몬스터와 마주쳤어요))/.test(n));
+  if (i < 0) return null;
+  const parts = notes[i].split(" · ");
+  const at = /^\d+번째 줄$/.test(parts[0]) ? parts.shift() : "";
+  const head = `${at ? `${at} · ` : ""}${parts.shift() ?? ""}`;
+  // 고치는 말: 끝 덩이(「… 쉬어 가면 이 문을 지나가요」). 쉬는 줄을 짚은 앞 덩이가 있으면 「N번째 줄 쉬기를 …」로 한 줄에 담는다
+  const fixAt = parts.map((p) => /(지나가요|비켜 가요|보세요)$/.test(p)).lastIndexOf(true);
+  const fix = fixAt >= 0 ? parts[fixAt] : "";
+  const restLine = /^쉬는 줄\((.+?)\)은 /.exec(parts[fixAt - 1] ?? "")?.[1];
+  const easyFix = fix ? (restLine ? `${restLine} 쉬기를 ${fix.replace(/ 이 (문|함정|몬스터)[을를] (지나가요|비켜 가요)$/, " $2")}` : fix.replace(/^이 칸에 닿기 전 (?:어딘가|다른 곳)에서 /, "닿기 전에 ")) : "";
+  const cycle = parts.find((p) => /(열리고|켜지고|돌아와요)/.test(p));
+  return [head, easyFix || cycle || "문·함정·몬스터가 움직이는 때를 보고 쉬어 가 보세요"];
+}
+
+/** 쉬운 말로 줄인 한 줄: 아는 모양이면 문장째 바꾸고, 아니면 40자 안에 앞 덩이와 끝 덩이만 남긴다. */
+function easySentence(note: string): string {
+  for (const [re, to] of EASY_SENTENCES) if (re.test(note)) return note.replace(re, to);
+  if (note.length <= EASY_MAX_CHARS) return note;
+  const parts = note.split(" · ");
+  return parts.length <= 2 ? note : `${parts[0]} · ${parts[parts.length - 1]}`;
+}
+
+/** 1층 실마리: 무슨 일이 났는지 한 줄 + 고칠 곳 한 줄, 두 줄까지만 남기고 쉬운 말로. 다른 층은 그대로. */
 export function easyNotes(notes: string[], levelId: string): string[] {
   if (!isFirstFloor(levelId) || notes.length === 0) return notes;
-  const advice = notes.find((n) => /보세요/.test(n)) ?? notes[notes.length - 1];
-  const kept = notes[0] === advice ? [advice] : [notes[0], advice];
-  return kept.map((n) => EASY_WORDS.reduce((t, [from, to]) => t.replace(from, to), n));
+  const hit = easyCollision(notes);
+  if (hit) return hit;
+  const easy = notes.map(easySentence).filter((n) => n !== "");
+  const advice = easy.find((n) => /보세요|해 보세요$/.test(n)) ?? easy[easy.length - 1];
+  return easy[0] === advice ? [advice] : [easy[0], advice];
 }
