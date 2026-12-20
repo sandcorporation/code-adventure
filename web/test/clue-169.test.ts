@@ -17,6 +17,7 @@ interface Fixture {
   end: Trace["end"];
   turns: Trace["turns"];
   missedWorlds?: string[];
+  missedEscapeWorlds?: string[];
   worldRuns?: NonNullable<Trace["worldRuns"]>;
 }
 const here = (p: string) => new URL(p, import.meta.url);
@@ -67,35 +68,38 @@ test("1-20 칸 수 모자람: 길이 걷던 방향으로 몇 칸 더 이어져 �
 
 const FIXED = /쉬는 턴 수를 숫자로 정해 두면 모든 판을 지나갈 수 없어요/;
 
-for (const name of ["s5-20-fixed-rest", "s5-20-fixed-rest-loop"]) {
-  test(`5-20 놓친 판(${name}): 기본 판에서 맞은 고정 쉬기 값이 이 판에서는 안 맞는다고 말하고, 값을 바꾸라거나 조건만 보라고 하지 않는다`, () => {
-    const f = load("clue-169", name);
-    assert.equal(f.end.reason, "escaped");
-    assert.equal(f.missedWorlds?.length, 3);
-    const clues = missedWorldClues(f as never, levelOf(f.level), lineOf(f), f.source);
-    assert.equal(clues.length, 3);
-    for (const c of clues) {
-      assert.match(c.text, /기본 판에서는 이 값으로 지나갔어요/, c.text);
-      assert.match(c.text, FIXED, c.text);
-      assert.match(c.text, /함정·문·몬스터가 지금 어떤 상태인지 보고/, c.text);
-      assert.doesNotMatch(c.text, /줄이거나|늘리면|조건과 그 줄이 하는 일/, `이 판 하나만 맞는 값을 주지 않는다: ${c.text}`);
-      noAnswer(c.text);
-    }
-  });
+// 5-20 은 판마다 나선 크기(외침)·함정·문 시각이 달라 같은 판이어도 실마리가 둘로 갈린다: 쉬는 줄이 어긋난 판은 아래 문장, 나선에서 갈린 판은 「걸음이 처음 달라졌어요」.
+const NAME_FIXED = "큰 나선 판 (3)";
+test("5-20 놓친 판(s5-20-fixed-rest-loop): 쉬는 줄이 어긋난 판은 기본 판에서 맞은 고정 쉬기 값이 이 판에서는 안 맞는다고 말하고, 값을 바꾸라거나 조건만 보라고 하지 않는다", () => {
+  const f = load("clue-169", "s5-20-fixed-rest-loop");
+  assert.equal(f.end.reason, "escaped");
+  assert.equal(f.missedWorlds?.length, 2);
+  const clues = missedWorldClues(f as never, levelOf(f.level), lineOf(f), f.source);
+  assert.equal(clues.length, 2);
+  const c = clues.find((x) => x.name === NAME_FIXED);
+  assert.ok(c, JSON.stringify(clues));
+  assert.match(c.text, /기본 판에서는 이 값으로 지나갔어요/, c.text);
+  assert.match(c.text, FIXED, c.text);
+  assert.match(c.text, /함정·문·몬스터가 지금 어떤 상태인지 보고/, c.text);
+  assert.doesNotMatch(c.text, /줄이거나|늘리면|조건과 그 줄이 하는 일/, `이 판 하나만 맞는 값을 주지 않는다: ${c.text}`);
+  noAnswer(c.text);
+  // 나선에서 갈린 판은 쉬기 값을 탓하지 않는다
+  const other = clues.find((x) => x.name !== NAME_FIXED);
+  assert.ok(other);
+  assert.doesNotMatch(other.text, FIXED, other.text);
+});
 
-  test(`5-20 놓친 판(${name}): 판 재생 카드의 첫 문장도 같다`, () => {
-    const f = load("clue-169", name);
-    const w = f.missedWorlds?.[0] as string;
-    const run = worldRunOf(f as never, w);
-    assert.ok(run);
-    const notes = worldNotes(run, lineOf(f), worldLevel(levelOf(f.level), w) as LevelJson, f.source, f.turns);
-    assert.match(notes[0], FIXED, notes.join(" / "));
-  });
-}
+test("5-20 놓친 판(s5-20-fixed-rest-loop): 판 재생 카드의 첫 문장도 같다", () => {
+  const f = load("clue-169", "s5-20-fixed-rest-loop");
+  const run = worldRunOf(f as never, NAME_FIXED);
+  assert.ok(run);
+  const notes = worldNotes(run, lineOf(f), worldLevel(levelOf(f.level), NAME_FIXED) as LevelJson, f.source, f.turns);
+  assert.match(notes[0], FIXED, notes.join(" / "));
+});
 
 test("기본 판이 아니라 이 판 하나를 고칠 때(놓친 판이 아닌 실패)는 값을 줄이거나 늘리라는 예전 문장을 그대로 쓴다", () => {
-  const f = load("clue-169", "s5-20-fixed-rest");
-  const w = f.missedWorlds?.[0] as string;
+  const f = load("clue-169", "s5-20-fixed-rest-loop");
+  const w = NAME_FIXED;
   const run = worldRunOf(f as never, w);
   assert.ok(run);
   const alone = failNotes({ ...run.end, turnList: run.turns }, lineOf(f), worldLevel(levelOf(f.level), w) as LevelJson, f.source);

@@ -183,10 +183,11 @@ public final class Level {
         boolean boss = false;
         if (m.containsKey("boss")) {
             if (!Boolean.TRUE.equals(m.get("boss"))) throw new IllegalArgumentException(id + ": boss 는 true 만 적는다(보스방이 아니면 칸을 두지 않는다)");
-            boss = withVariants;
+            if (!withVariants) throw new IllegalArgumentException(id + ": boss 는 단계 JSON 맨 위에만 적는다(변형 판은 보스 규칙을 이어받지 않는다)");
+            boss = true;
         }
         List<Level> variants = List.of();
-        if (boss && !(withVariants && m.get("variants") instanceof List<?> bv && !bv.isEmpty()))
+        if (boss && !(m.get("variants") instanceof List<?> bv && !bv.isEmpty()))
             throw new IllegalArgumentException(id + ": boss 단계에는 변형(variants)이 있어야 한다 — 변형 판이 없으면 기본 판만 외운 풀이도 이긴다");
         if (withVariants && m.get("variants") instanceof List<?> raw && !raw.isEmpty()) {
             if (treasure == null) throw new IllegalArgumentException(id + ": variants 가 있으면 기본 판 map 에 보물 T 가 있어야 한다");
@@ -198,6 +199,7 @@ public final class Level {
                 if (!names.add(name)) throw new IllegalArgumentException(id + ": 변형 이름 '" + name + "' 이 겹친다");
                 Map<String, Object> merged = new java.util.LinkedHashMap<>(m);
                 merged.remove("variants");
+                merged.remove("boss");
                 for (Map.Entry<?, ?> e : vm.entrySet()) {
                     String key = String.valueOf(e.getKey());
                     if (key.equals("name")) continue;

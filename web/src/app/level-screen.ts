@@ -617,7 +617,9 @@ export class LevelScreen implements Screen {
     const worldClues = trace.end.reason === "escaped" ? missedWorldClues(trace, this.level, (line) => toEditorLine(line, src, this.editor.shownRange()), src) : [];
     const model = buildResult(this.level, trace, failLines, worldClues);
     const n = levelNumber(this.level.id);
-    const next = model.escaped ? nextAfter(this.ctx.catalog, progress, this.level.id, n) : null;
+    // 깼는지는 출구 별로 본다: 보스방은 기본 판만 탈출하고 다른 판을 놓치면 escaped 이지만 별이 없고 다음 층은 잠겨 있다
+    const cleared = model.stars.escape;
+    const next = cleared ? nextAfter(this.ctx.catalog, progress, this.level.id, n) : null;
     const retry = () => {
       this.resetScene();
       this.backToEditing();
@@ -635,27 +637,27 @@ export class LevelScreen implements Screen {
     const dungeon = chapter !== null && hiddenChapterOf(n ?? 0) === null && chapterComplete(this.ctx.catalog, progress, chapter) ? this.ctx.catalog.get(hiddenLevelId(chapter)) : undefined;
     for (const c of news.badges) notes.push(`${CHAPTERS[c - 1].name} 완주 배지를 받았어요${c === chapter && dungeon ? " · 숨은 던전이 열렸어요" : ""}`);
     if (dungeon) actions.push({ keys: ["d"], kbd: "D", label: "숨은 던전", run: () => this.ctx.go({ name: "level", id: dungeon.id }) });
-    if (!model.escaped) {
+    if (!cleared) {
       const hs = hintState(progress, this.level.id);
       if (hs.available) actions.push({ keys: ["h"], kbd: HINT_KEY_LABEL, label: "힌트", run: () => { retry(); this.openHint(); } });
       else notes.push(hintLockedText(hs.fails, hintAfterFails(this.level.id)));
     }
     // 층의 보스방을 처음 깼으면 다음 단계로 가기 전에 층 사이 장면(10층은 본편 끝)을 본다
-    const scene = model.escaped && n !== null ? sceneAfterClear(n, !starsOf(this.before, this.level.id).escape) : null;
+    const scene = cleared && n !== null ? sceneAfterClear(n, !starsOf(this.before, this.level.id).escape) : null;
     if (scene !== null) {
       actions.push({ keys: ["r"], kbd: "R", label: "다시", run: retry });
       actions.push({ keys: ["Enter"], kbd: "Enter", label: "다음", primary: true, run: () => this.ctx.go({ name: "story", scene }) });
     } else if (next) {
       actions.push({ keys: ["r"], kbd: "R", label: "다시", run: retry });
       actions.push({ keys: ["Enter"], kbd: "Enter", label: "다음", primary: true, run: () => this.ctx.go({ name: "level", id: next.id }) });
-    } else if (model.escaped) {
+    } else if (cleared) {
       actions.push({ keys: ["r"], kbd: "R", label: "다시", run: retry });
       actions.push({ keys: ["Enter"], kbd: "Enter", label: "단계 지도", primary: true, run: toMap });
     } else {
       actions.push({ keys: ["r", "Enter"], kbd: "R", label: "다시", primary: true, run: retry });
     }
     this.phase = "result";
-    this.result = new ResultView({ title: `${levelLabel(this.level.id)} · ${this.level.title}`, model, best: starsOf(progress, this.level.id), notes, actions, onWorld: (w) => this.viewWorld(w), sound: this.ctx.sound, floorClear: model.escaped && news.badges.length > 0, instant: prefersReducedMotion() });
+    this.result = new ResultView({ title: `${levelLabel(this.level.id)} · ${this.level.title}`, model, best: starsOf(progress, this.level.id), notes, actions, onWorld: (w) => this.viewWorld(w), sound: this.ctx.sound, floorClear: cleared && news.badges.length > 0, instant: prefersReducedMotion() });
     this.view.append(this.result.root);
     this.result.start();
     if (!model.escaped) this.keepFailSpotVisible(trace);

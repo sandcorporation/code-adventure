@@ -82,11 +82,11 @@ public final class Trace {
     public final StarState[] stars = {StarState.PENDING, StarState.PENDING, StarState.PENDING};
     /** 놓친 별의 빠진 이유 한 줄. 놓치지 않은 별은 null. */
     public final String[] starReasons = new String[3];
-    /** 보물을 못 주운 세계 변형 판의 이름(없으면 빈 목록). 기본 판에서 보물 별 조건을 채웠을 때만 변형 판을 돌린다. */
+    /** 보물을 못 주운 세계 변형 판의 이름(없으면 빈 목록). 기본 판에서 보물 별 조건을 채웠을 때만 변형 판을 돌린다(보스방은 기본 판에서 출구에 닿았을 때 돌린다 — 아래 {@link #missedEscapeWorlds}). */
     public final List<String> missedWorlds = new ArrayList<>();
     /** 보스방({@link Level#boss})에서 출구에 닿지 못한 변형 판의 이름. 있으면 탈출 별은 놓친 것이다. 보스방이 아니거나 모든 판에서 탈출했으면 비어 있다. */
     public final List<String> missedEscapeWorlds = new ArrayList<>();
-    /** {@link #missedWorlds} 의 판마다 그 판에서 돌린 기록(같은 순서). 결과 화면이 놓친 판을 다시 보여 주려고 싣는다. 별·놓친 이유는 없다. */
+    /** {@link #missedWorlds}·{@link #missedEscapeWorlds} 에 든 판마다 그 판에서 돌린 기록(두 목록에 다 든 판은 한 번, 놓친 판 이름을 먼저 늘어놓은 순서가 아니라 변형 순서). 결과 화면이 놓친 판을 다시 보여 주려고 싣는다. 별·놓친 이유는 없다. */
     public final List<WorldRun> worldRuns = new ArrayList<>();
     /** 기본 판에서 못 주운 열쇠의 번호(주워야 하는 순서대로, 없으면 빈 목록). */
     public final List<Integer> missedKeys = new ArrayList<>();

@@ -16,6 +16,8 @@ export interface LevelJson {
   map?: string[];
   heroDir?: "N" | "E" | "S" | "W";
   turnLimit?: number;
+  /** 보스방(3–10층의 20번째): 출구 별은 기본 판과 모든 변형 판에서 출구에 닿아야 받는다 */
+  boss?: true;
   timeLimitMs?: number;
   stars?: { escape?: boolean | null; treasure?: boolean | null; code?: CodeRule | null };
   startCode: string;

@@ -43,7 +43,7 @@ export function codeGoal(rule: CodeRule | null | undefined): string | null {
 
 /** 단계 화면 위쪽에 보이는 별 조건들. */
 export function goalLines(level: LevelJson): { star: StarKind; text: string }[] {
-  const out: { star: StarKind; text: string }[] = [{ star: "escape", text: "출구 도착" }];
+  const out: { star: StarKind; text: string }[] = [{ star: "escape", text: level.boss ? "출구 도착 · 모든 판" : "출구 도착" }];
   if (level.stars?.treasure === true || level.map?.some((row) => row.includes("T"))) out.push({ star: "treasure", text: level.variants?.length ? "보물 얻기 · 모든 판" : "보물 얻기" });
   const code = codeGoal(level.stars?.code);
   if (code) out.push({ star: "code", text: code });
