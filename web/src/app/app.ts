@@ -16,6 +16,7 @@ import { emptyProgress, type Progress, type ProgressStore, type RunRecord } from
 import { parseRoute, routeHref, sameRoute, type Route } from "./router.ts";
 import type { AppContext, Screen } from "./screen.ts";
 import { canEnter, enterDeniedNote } from "./rules.ts";
+import { documentTitle } from "./titles.ts";
 import { LoginScreen } from "./login-screen.ts";
 import { StartScreen } from "./start-screen.ts";
 import { StoryScreen } from "./story-screen.ts";
@@ -428,6 +429,7 @@ export class App implements AppContext {
 
   private mount(screen: Screen): void {
     this.screen = screen;
+    if (this.route) document.title = documentTitle(this.route, this.brand, this.route.name === "level" ? this.catalog.get(this.route.id)?.title : undefined);
     this.host.replaceChildren(screen.root);
     screen.focus();
   }
