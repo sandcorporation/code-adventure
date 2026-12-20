@@ -358,7 +358,7 @@ export class Editor {
     this.gutter.replaceChildren(nums);
     this.syncRows();
     // 칸 이름이 어느 줄을 고칠 수 있는지 말한다(줄마다 이름을 붙일 수 없어서)
-    this.area.setAttribute("aria-label", `코드 — ${describeLines(lineKinds(v, this.editable))}`);
+    this.area.setAttribute("aria-label", `코드 — ${describeLines(lineKinds(v, this.editable))}${this.cellCount() > 1 ? " · Alt+위아래 화살표로 고칠 칸 사이를 옮겨요" : ""}`);
   }
 
   /** 알림을 잠깐 보인다(낭독기도 읽는다). 코드 칸 밖(Alt+H 처럼 칸이 하는 일이 아닌 안내)도 쓴다. */
@@ -471,6 +471,63 @@ export class Editor {
 
   // ── 키 ────────────────────────────────────────────────
 
+  /** 고칠 수 있는 칸(이어진 고칠 수 있는 구간)의 수. 둘 이상이면 Alt+↑↓ 로 칸 사이를 옮긴다. */
+  cellCount(): number {
+    return this.editable.filter((r) => r.end > r.start).length;
+  }
+
+  /**
+   * 칸 안에서 글을 쓰기 시작할 자리: 칸 안 마지막 주석 줄 바로 아래가 빈 줄이면 그 줄 끝(처음 코드가 비워 둔 자리), 아니면 그 주석 줄 끝, 주석이 없으면 칸 첫 줄 끝.
+   * 처음 커서(고칠 수 있는 첫 줄의 끝)와 같은 규칙의 확장이다.
+   */
+  private writeSpot(r: Range): number {
+    const v = this.area.value;
+    const end = Math.min(r.end, v.length);
+    const lines: { from: number; to: number }[] = [];
+    for (let from = v.lastIndexOf("\n", r.start - 1) + 1; from <= end; ) {
+      const nl = v.indexOf("\n", from);
+      const to = nl < 0 ? v.length : nl;
+      if (to >= r.start) lines.push({ from: Math.max(from, r.start), to: Math.min(to, end) });
+      if (nl < 0) break;
+      from = nl + 1;
+    }
+    let last = -1;
+    lines.forEach((l, i) => {
+      if (v.slice(l.from, l.to).trim().startsWith("//")) last = i;
+    });
+    if (last < 0) return lines[0]?.to ?? r.start;
+    const next = lines[last + 1];
+    return next && v.slice(next.from, next.to).trim() === "" ? next.to : lines[last].to;
+  }
+
+  /** Alt+↑ · Alt+↓: 이전·다음 고칠 수 있는 칸으로 커서를 옮긴다(잠긴 줄 때문에 마우스 없이는 못 닿던 칸, #201 3). 끝에서는 처음 칸으로 돈다. */
+  private cellKey(e: KeyboardEvent): boolean {
+    if ((e.key !== "ArrowUp" && e.key !== "ArrowDown") || !e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return false;
+    e.preventDefault();
+    this.closePopup();
+    const cells = this.editable.filter((r) => r.end > r.start);
+    if (cells.length < 2) {
+      this.say("고칠 수 있는 칸이 하나뿐이에요");
+      return true;
+    }
+    const caret = this.area.selectionEnd;
+    const now = cells.findIndex((r) => r.start <= caret && caret <= r.end);
+    const down = e.key === "ArrowDown";
+    let to: number;
+    if (now >= 0) to = (now + (down ? 1 : cells.length - 1)) % cells.length;
+    else if (down) to = Math.max(0, cells.findIndex((r) => r.start > caret));
+    else to = cells.reduce((at, r, i) => (r.end < caret ? i : at), cells.length - 1);
+    const spot = this.writeSpot(cells[to]);
+    this.area.setSelectionRange(spot, spot);
+    this.goal = null;
+    const line = (at: number) => this.area.value.slice(0, at).split("\n").length;
+    const first = line(cells[to].start);
+    const last = line(Math.max(cells[to].start, cells[to].end - 1));
+    this.say(`고칠 칸 ${to + 1}/${cells.length} · ${first === last ? `${first}줄` : `${first}–${last}줄`}`);
+    this.announceLine();
+    return true;
+  }
+
   /**
    * Home·End(맥은 ⌘←·⌘→)·Shift 를 더한 것은 줄 번호가 붙은 줄(논리 줄)의 처음·끝으로 간다.
    * 브라우저 기본은 줄바꿈된 긴 줄에서 화면 줄의 처음·끝이라 줄 번호와 어긋난다(#144).
@@ -567,7 +624,7 @@ export class Editor {
         return;
       }
     }
-    if (this.lineEdgeKey(e) || this.lineVerticalKey(e)) return;
+    if (this.cellKey(e) || this.lineEdgeKey(e) || this.lineVerticalKey(e)) return;
     if (e.key.toLowerCase() === "a" && (e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey) {
       // Ctrl/⌘+A: 고칠 수 있는 줄 전체(맥의 Ctrl+A 는 원래 줄 처음이라 아무것도 안 골라진다). 한 번 더 누르면 글 전체
       e.preventDefault();

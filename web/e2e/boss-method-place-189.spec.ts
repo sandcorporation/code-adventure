@@ -97,3 +97,27 @@ test("#197 1: 9-20 Ctrl+A 뒤 이벤트 메서드를 쳐도 공백이 그대로�
   expect(await area(page).inputValue()).toContain("int x = 1;");
   expect(await locked(), "잠긴 줄은 그대로 제 줄에 서 있다").toEqual(before);
 });
+
+// #201 3: 6-20 의 고칠 수 있는 칸은 둘(walk() 칸 · run() 칸). 마우스 없이 Alt+↑↓ 로 칸 사이를 옮겨 가며 둘 다에 쳐 넣는다.
+test("#201 3: 6-20 Alt+↑↓ 로 칸 사이를 옮겨 walk() 칸과 run() 칸에 키보드만으로 쓴다", async ({ page }) => {
+  await open(page, "level-120");
+  await expect(page.locator(".keys")).toContainText("고칠 칸 옮기기");
+  const at = () => page.evaluate(() => { const a = document.querySelector(".editor-area") as HTMLTextAreaElement; const v = a.value; return { line: v.slice(0, a.selectionStart).split("\n").length, text: v.split("\n")[v.slice(0, a.selectionStart).split("\n").length - 1] }; });
+  // run() 칸으로: 쓸 자리(주석 아래 빈 줄)에 선다
+  await page.keyboard.press("Alt+ArrowDown");
+  await expect(page.locator("[data-role=editor-notice]")).toContainText("2/2");
+  expect((await at()).line).toBeGreaterThanOrEqual(7);
+  await page.keyboard.type("walk();");
+  // 다시 위로: walk() 본문 칸(주석 줄 끝)
+  await page.keyboard.press("Alt+ArrowUp");
+  await expect(page.locator("[data-role=editor-notice]")).toContainText("1/2");
+  expect((await at()).text).toContain("// 메서드를 여기에 써요");
+  await page.keyboard.type("\nhero.step(2);");
+  const v = await area(page).inputValue();
+  expect(v).toMatch(/\/\/ 메서드를 여기에 써요[^\n]*\n\s*hero\.step\(2\);\n\s*\}/);
+  expect(v).toMatch(/public void run\(\) \{[\s\S]*\n\s*walk\(\);/);
+  // 한 칸뿐인 단계는 옮길 곳이 없다고 말한다
+  await open(page, "level-001");
+  await page.keyboard.press("Alt+ArrowDown");
+  await expect(page.locator("[data-role=editor-notice]")).toContainText("하나뿐");
+});

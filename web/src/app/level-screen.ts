@@ -327,7 +327,7 @@ export class LevelScreen implements Screen {
   private runBar(): HTMLElement {
     const bar = el("div", "runbar");
     const keys = el("div", "keys");
-    keys.append(keyHint(["Tab"], "자동완성"), keyHint(["F10"], "한 턴"), keyHint(["F9"], "되감기"), this.escHint);
+    keys.append(keyHint(["Tab"], "자동완성"), keyHint(["F10"], "한 턴"), keyHint(["F9"], "되감기"), ...(this.editor.cellCount() > 1 ? [keyHint(["Alt+↑↓"], "고칠 칸 옮기기")] : []), this.escHint);
     bar.append(keys);
     this.hintButton.type = "button";
     this.hintButton.dataset.role = "open-hint";
