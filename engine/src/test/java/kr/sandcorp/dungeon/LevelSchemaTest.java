@@ -66,6 +66,39 @@ class LevelSchemaTest {
         if (visible.equals("run")) assertTrue(code.startsWith("public void run()"), file + ": run 은 run() 메서드 하나만");
     }
 
+    /** 시작 코드의 들여쓰기: 줄마다 여는 중괄호 수(닫는 중괄호 줄은 하나 덜)만큼 네 칸씩, 탭 없이. switch 의 case 줄을 쓰는 코드는 case 몸통 들여쓰기가 자유라 건너뛴다. */
+    @ParameterizedTest(name = "{0} 시작 코드는 중괄호 깊이대로 네 칸씩 들여쓴다")
+    @MethodSource("levelFiles")
+    void startCodeIndentationFollowsBraceDepth(String file) throws Exception {
+        Map<?, ?> d = (Map<?, ?>) Json.parse(Files.readString(LEVELS.resolve(file)));
+        List<String> bad = startCodeIndentationProblems((String) d.get("startCode"));
+        assertTrue(bad.isEmpty(), file + ": 시작 코드 들여쓰기가 중괄호 깊이와 어긋난다 — " + bad);
+    }
+
+    static List<String> startCodeIndentationProblems(String code) {
+        List<String> bad = new ArrayList<>();
+        if (code.matches("(?s).*\\n\\s*(case |default:).*")) return bad;
+        int depth = 0;
+        String[] lines = code.split("\n", -1);
+        for (int i = 0; i < lines.length; i++) {
+            String l = lines[i];
+            String t = l.strip();
+            if (t.isEmpty()) continue;
+            if (l.indexOf('\t') >= 0) bad.add((i + 1) + "줄에 탭");
+            int want = 4 * (depth - (t.startsWith("}") ? 1 : 0));
+            int have = l.length() - l.stripLeading().length();
+            if (have != want) bad.add((i + 1) + "줄 " + have + "칸(기대 " + want + "칸)");
+            depth += l.chars().filter(c -> c == '{').count() - l.chars().filter(c -> c == '}').count();
+        }
+        return bad;
+    }
+
+    @Test
+    void startCodeIndentationCheckCatchesTheOldFourFiveShape() {
+        assertTrue(startCodeIndentationProblems("public void run() {\n    while (hero.canStep()) {\n    hero.step();\n    }\n}").size() == 1);
+        assertTrue(startCodeIndentationProblems("public void run() {\n    while (hero.canStep()) {\n        hero.step();\n    }\n}").isEmpty());
+    }
+
     @Test
     void unknownFieldFailsTheSchema() throws Exception {
         String text = Files.readString(LEVELS.resolve("level-001.json")).replaceFirst("\\{", "{\"hidden\": true,");

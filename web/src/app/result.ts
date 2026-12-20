@@ -11,6 +11,7 @@ export interface TraceSummary {
   stars: Record<string, StarState>;
   missed?: Record<string, string>;
   missedWorlds?: string[];
+  missedEscapeWorlds?: string[];
   end: { reason: string; turns: number; message: string | null };
 }
 
@@ -19,7 +20,7 @@ export interface ResultRow {
   kind: "ok" | "miss" | "note";
   star?: StarKind;
   text: string;
-  /** 보물을 놓친 판 이름들(보물 별을 놓친 줄에만) */
+  /** 놓친 판 이름들(보물 별 · 보스방 탈출 별을 판 때문에 놓친 줄에만) */
   worlds?: string[];
 }
 
@@ -73,14 +74,21 @@ export function buildResult(level: LevelJson, trace: TraceSummary, failNotes: st
     rows.push({ kind: "miss", star: "escape", text: reason });
   } else {
     const goal = { escape: `출구 도착 · ${trace.end.turns}턴`, treasure: "보물 얻기", code: codeGoal(level.stars?.code) ?? "코드 조건" };
+    const worldsOf: Partial<Record<StarKind, string[]>> = { escape: trace.missedEscapeWorlds, treasure: trace.missedWorlds };
+    const worldGoal: Partial<Record<StarKind, string>> = { escape: "모든 판에서 출구에 닿으면 ★ 하나 더", treasure: "모든 판에서 보물을 주우면 ★ 하나 더" };
+    const told = new Set<string>();
     for (const k of STAR_KINDS) {
       const s = trace.stars[k];
       if (s === "earned") rows.push({ kind: "ok", star: k, text: goal[k] });
-      else if (s === "missed" && k === "treasure" && trace.missedWorlds?.length) {
+      else if (s === "missed" && (k === "escape" || k === "treasure") && worldsOf[k]?.length) {
         // 판을 깬 조건(보물·열쇠·출구)은 엔진 문구 「… — 모든 판에서 <조건> ⭐ 하나 더」의 뒤쪽을 그대로 쓴다
-        const goalText = /—\s*(모든 판에서 .+)$/.exec(plainStar(trace.missed?.treasure ?? ""))?.[1] ?? "모든 판에서 보물을 주우면 ★ 하나 더";
-        rows.push({ kind: "miss", star: k, text: `${goalText} · 놓친 판`, worlds: trace.missedWorlds });
-        for (const c of groupWorldClues(worldClues)) rows.push({ kind: "note", text: `${c.name} · ${c.text}` });
+        const worlds = worldsOf[k] as string[];
+        const goalText = /—\s*(모든 판에서 .+)$/.exec(plainStar(trace.missed?.[k] ?? ""))?.[1] ?? worldGoal[k];
+        rows.push({ kind: "miss", star: k, text: `${goalText} · 놓친 판`, worlds });
+        // 판마다 실마리는 한 번: 탈출 줄은 출구에 못 닿은 판만, 보물 줄은 앞에서 말하지 않은 나머지를 싣는다
+        const clues = worldClues.filter((c) => (k === "treasure" || worlds.includes(c.name)) && !told.has(c.name));
+        for (const c of clues) told.add(c.name);
+        for (const c of groupWorldClues(clues)) rows.push({ kind: "note", text: `${c.name} · ${c.text}` });
       } else if (s === "missed") rows.push({ kind: "miss", star: k, text: reasonOf(k, `${goal[k]} 를 채우면 ★ 하나 더`) });
     }
   }

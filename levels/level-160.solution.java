@@ -1,57 +1,51 @@
 import kr.sandcorp.dungeon.*;
-import java.util.*;
 
 public class Solution extends Adventure {
+    void face(Compass c) {
+        while (hero.getFacing() != c) {
+            hero.turnRight();
+        }
+    }
+
+    void walk(int n) {
+        for (int i = 0; i < n; i++) {
+            while (hero.isTrapAhead()) {
+                hero.rest();
+            }
+            hero.step();
+        }
+    }
+
+    void goX(int x) {
+        if (x > hero.getX()) {
+            face(Compass.EAST);
+            walk(x - hero.getX());
+        } else if (x < hero.getX()) {
+            face(Compass.WEST);
+            walk(hero.getX() - x);
+        }
+    }
+
+    void goY(int y) {
+        if (y > hero.getY()) {
+            face(Compass.SOUTH);
+            walk(y - hero.getY());
+        } else if (y < hero.getY()) {
+            face(Compass.NORTH);
+            walk(hero.getY() - y);
+        }
+    }
+
     @Override
     public void run() {
-        List<Enemy> west = new ArrayList<>();
-        List<Enemy> east = new ArrayList<>();
-        for (Enemy e : hero.scanList()) {
-            if (e.getX() < hero.getX()) {
-                west.add(e);
-            } else {
-                east.add(e);
-            }
+        int[] xs = {3, 3, 7, 11, 13};
+        int[] ys = {1, 9, 2, 8, 1};
+        for (int k : hero.getKeyOrder()) {
+            goY(5);
+            goX(xs[k]);
+            goY(ys[k]);
         }
-        List<Enemy> side = east;
-        Direction toward = Direction.LEFT;
-        if (west.size() < east.size()) {
-            side = west;
-            toward = Direction.RIGHT;
-        }
-        int lane = 1;
-        while (hasSentry(side, lane)) {
-            lane++;
-        }
-        hero.step(lane - 1);
-        hero.turn(toward);
-        hero.step(6);
-        holdOn();
-        hero.step(3);
-    }
-
-    void holdOn() {
-        boolean danger = true;
-        while (danger) {
-            danger = false;
-            for (Enemy e : hero.scan()) {
-                if (e.getX() == hero.getX() + 1 && e.getY() == hero.getY() - 1) {
-                    danger = true;
-                }
-            }
-            if (danger) {
-                hero.turnLeft();
-                hero.turnRight();
-            }
-        }
-    }
-
-    boolean hasSentry(List<Enemy> es, int y) {
-        for (int i = 0; i < es.size(); i++) {
-            if (es.get(i).getY() == y) {
-                return true;
-            }
-        }
-        return false;
+        goY(5);
+        goX(15);
     }
 }

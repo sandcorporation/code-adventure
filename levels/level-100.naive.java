@@ -1,4 +1,5 @@
 import kr.sandcorp.dungeon.*;
+import java.util.*;
 
 public class Naive extends Adventure {
     @Override
@@ -32,5 +33,8 @@ public class Naive extends Adventure {
         hero.step();
         hero.step();
         hero.step();
+        hero.step();
+        hero.step();
     }
 }
+

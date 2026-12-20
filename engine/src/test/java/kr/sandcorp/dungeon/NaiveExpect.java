@@ -27,6 +27,8 @@ final class NaiveExpect {
         Set<String> misses = names(e.get("misses"), "misses", out);
         Set<String> worlds = names(e.get("missedWorlds"), "missedWorlds", out);
         List<Integer> keys = numbers(e.get("missedKeys"), "missedKeys", out);
+        // 보스방(boss)은 출구에 못 닿는 변형 판 이름을 적는다. 다른 단계는 칸을 두지 않는다(= 빈 목록).
+        Set<String> escapeWorlds = e.containsKey("missedEscapeWorlds") ? names(e.get("missedEscapeWorlds"), "missedEscapeWorlds", out) : new LinkedHashSet<>();
         if (!out.isEmpty()) return out;
         for (Trace.Star s : KINDS) {
             Trace.StarState got = t.star(s);
@@ -39,6 +41,9 @@ final class NaiveExpect {
         }
         if (!new LinkedHashSet<>(t.missedWorlds).equals(worlds)) {
             out.add("보물을 못 주운 판: 기대 " + worlds + " ≠ 실제 " + t.missedWorlds);
+        }
+        if (!new LinkedHashSet<>(t.missedEscapeWorlds).equals(escapeWorlds)) {
+            out.add("출구에 못 닿은 판: 기대 " + escapeWorlds + " ≠ 실제 " + t.missedEscapeWorlds);
         }
         if (!t.missedKeys.equals(keys)) {
             out.add("못 주운 열쇠: 기대 " + keys + " ≠ 실제 " + t.missedKeys);

@@ -135,6 +135,29 @@ class LevelsTest {
         assertTrue(!naive.missedWorlds.isEmpty(), id + ": 순진한 풀이는 기본 판에서 보물을 줍고 변형 판에서 놓쳐야 한다(놓친 판 이름이 비었다): " + naive.toJson());
     }
 
+    /** 보스방(층의 20번 자리): 챕터 3–10 에서만, 그리고 챕터 3–10 의 20번 자리는 모두 보스 규칙(`boss`)을 켠다. */
+    @ParameterizedTest(name = "{0} 보스 표시는 챕터 3–10 의 20번 자리에만")
+    @MethodSource("levelIds")
+    void bossFlagIsOnExactlyTheBossRoomsOfChapters3To10(String id) throws Exception {
+        boolean bossSlot = inVariantChapters(id) && number(id) % DifficultyCurve.LEVELS_PER_FLOOR == 0;
+        assertEquals(bossSlot, Level.parse(Files.readString(LEVELS.resolve(id + ".json"))).boss, id + ": boss 표시는 챕터 3–10 의 20번 자리에만 둔다");
+    }
+
+    static Stream<String> bossLevels() throws IOException {
+        return levelIds().filter(id -> inVariantChapters(id) && number(id) % DifficultyCurve.LEVELS_PER_FLOOR == 0);
+    }
+
+    @ParameterizedTest(name = "{0} 보스: 모범 답안은 모든 판에서 출구, 순진한 풀이는 어느 변형 판에서 출구를 놓친다")
+    @MethodSource("bossLevels")
+    void bossSolutionEscapesEveryWorldAndNaiveMissesEscapeInSome(String id) throws Exception {
+        Trace solution = run(id, "solution");
+        assertEquals(Trace.StarState.EARNED, solution.star(Trace.Star.ESCAPE), id + ": 모범 답안이 어느 판에서 출구에 못 닿는다: " + solution.toJson());
+        assertTrue(solution.missedEscapeWorlds.isEmpty(), id + ": 모범 답안이 출구를 놓친 판 " + solution.missedEscapeWorlds);
+        Trace naive = run(id, "naive");
+        assertEquals(Trace.StarState.MISSED, naive.star(Trace.Star.ESCAPE), id + ": 순진한 풀이가 모든 판에서 출구에 닿는다 — 보스 변형이 순진한 풀이를 못 깬다: " + naive.toJson());
+        assertTrue(!naive.missedEscapeWorlds.isEmpty(), id + ": 순진한 풀이는 출구를 놓친 변형 판 이름을 남겨야 한다: " + naive.toJson());
+    }
+
     /** 변형이 아직 없는 챕터 3–10 단계는 위 시험을 건너뛴다. 건너뛴 수를 출력과 engine/build/levels-without-variants.txt 에 남긴다(변형을 채우는 뒤 티켓이 0 으로 줄인다). */
     @Test
     void reportLevelsWithoutVariantsInChapters3To10() throws Exception {

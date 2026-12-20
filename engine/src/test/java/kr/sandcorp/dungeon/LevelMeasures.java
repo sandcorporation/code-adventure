@@ -34,20 +34,12 @@ final class LevelMeasures {
      */
     static final int ENFORCED_FLOORS = 10;
 
-    /**
-     * 보스방(20번 자리)을 아직 다시 그리지 않은 층. 이 층은 「보스 > 같은 층 1–19 최대」 줄만 실패에서 뺀다
-     * (지도를 다시 그려 1–19 가 올라간 만큼 옛 보스 점수가 못 따라간다). 층 안 1→19 오름·구간 평균·층 평균 쌍은 그대로 건다.
-     * 보스방을 다시 그리는 티켓이 이 목록에서 자기 층을 지운다.
-     */
-    static final java.util.Set<Integer> BOSS_NOT_REDRAWN_FLOORS = java.util.Set.of(5, 6, 7, 8, 9, 10);
-
     private LevelMeasures() {}
 
     /** 곡선 위반 줄 가운데 실패로 올린 층의 것(층 안 줄 「N층 …」, 층 평균 줄 「층 평균 N층 …」은 두 층 다 실패로 올린 쌍만). */
     static List<String> enforcedCurveViolations(List<Row> rows) {
         return violations(rows).stream().filter(s -> {
             for (int f = 1; f <= ENFORCED_FLOORS; f++) {
-                if (BOSS_NOT_REDRAWN_FLOORS.contains(f) && s.startsWith(f + "층 보스방(")) return false;
                 if (s.startsWith(f + "층 ")) return true;
                 if (f < ENFORCED_FLOORS && s.startsWith("층 평균 " + f + "층 ")) return true;
             }

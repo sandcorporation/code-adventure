@@ -12,23 +12,23 @@ public class Solution extends Adventure {
         hero.step();
     }
 
-    void safeWalk(int n) {
-        for (int i = 0; i < n && hero.canStep(); i++) {
+    void safeWalk() {
+        while (hero.canStep()) {
             safeStep();
         }
     }
 
-    void bend(int n, Direction d) {
-        safeWalk(n);
+    void bend(Direction d) {
+        safeWalk();
         hero.turn(d);
     }
 
     @Override
     public void run() {
-        bend(20, Direction.RIGHT);
-        bend(20, Direction.LEFT);
-        bend(20, Direction.RIGHT);
-        bend(20, Direction.LEFT);
-        safeWalk(20);
+        for (int i = 0; i < 3; i++) {
+            bend(Direction.RIGHT);
+            bend(Direction.LEFT);
+        }
+        safeWalk();
     }
 }
