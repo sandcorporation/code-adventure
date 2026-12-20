@@ -177,3 +177,15 @@ test("run() 밖에 정상으로 둔 메서드 줄의 오류는 그대로 말한�
   const [e] = explainDiagnostics([{ severity: "error", line: hdr, column: -1, message: "';' expected" }], full, lay.shown);
   assert.match(e.text, /줄 끝에 ; 가 빠졌어요/);
 });
+
+// #201 4: javac 가 같은 줄·같은 문구 진단을 두 번 내도(}가 모자란 코드) 같은 안내가 두 번 나오지 않는다
+test("같은 줄·같은 문구 진단은 한 번만 안내한다", () => {
+  const full = "public class A {\n    void run() {\n        int a = 1\n    }\n";
+  const shown = { start: 0, end: full.length };
+  const dup = { severity: "error" as const, line: 3, column: -1, message: "';' expected" };
+  const out = explainDiagnostics([dup, { ...dup }, { ...dup, line: 4, message: "reached end of file while parsing" }], full, shown);
+  assert.equal(out.length, 2, out.map((o) => o.text).join(" / "));
+  assert.equal(out.filter((o) => o.line === 3).length, 1);
+  // 줄이 다르거나 문구가 다르면 그대로 둔다
+  assert.equal(explainDiagnostics([dup, { ...dup, line: 4 }], full, shown).length, 2);
+});

@@ -173,10 +173,15 @@ function isNestedMethodHeader(full: string, fullLine: number): boolean {
 
 /** `locked(편집기 줄)` 가 참이면 그 줄은 잠긴 줄이다 — 학생이 친 줄이 아니라 틀 줄을 가리키는 오류임을 줄 번호 옆에 밝힌다(#197). */
 export function explainDiagnostics(diagnostics: Diagnostic[], full: string, shown: Range, locked?: (editorLine: number) => boolean): FriendlyDiagnostic[] {
-  return diagnostics.map((d) => {
+  const seen = new Set<string>();
+  return diagnostics.flatMap((d) => {
     const line = toEditorLine(d.line, full, shown);
     const msg = d.severity === "error" && d.line > 0 && isNestedMethodHeader(full, d.line) ? NESTED_METHOD : friendlyMessage(d.message);
     const text = line > 0 ? `${line}번째 줄${locked?.(line) ? "(잠긴 줄)" : ""}: ${msg}` : d.line > 0 ? `편집기에 안 보이는 부분(맨 위나 맨 아래)에 문제가 있어요 — 보이는 코드 때문일 수 있어요: ${msg}` : msg;
-    return { severity: d.severity, line, text, raw: d.message };
+    // javac 는 }가 모자란 코드 같은 데서 같은 줄에 같은 진단을 두 번 낸다(예: level-120 21번째 줄 `';' expected` ×2). 같은 줄·같은 문장은 한 번만 보여 준다(#201 4).
+    const key = `${d.severity}\n${text}`;
+    if (seen.has(key)) return [];
+    seen.add(key);
+    return [{ severity: d.severity, line, text, raw: d.message }];
   });
 }
