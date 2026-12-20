@@ -129,8 +129,8 @@ public final class Simulation {
         if (over) throw new Stop();
         List<World.Cycle> doors = level.world.doors;
         if (n < 1 || n > doors.size()) {
-            // 범위가 한 값뿐이면 「1 이상 1 이하」 대신 그 값을 바로 말한다(#204 4)
-            String range = doors.size() == 1 ? "문 번호는 1 하나뿐이다" : "1 이상 " + doors.size() + " 이하의 문 번호를 넣는다";
+            // 범위가 한 값뿐이면 「1 이상 1 이하」 대신 그 값을 바로 말한다(#204 4). 「하나뿐이다」가 뒤 「: 2」와 겹쳐 읽히지 않게 「1 만 넣는다」 꼴로(#206 5)
+            String range = doors.size() == 1 ? "문 번호 1 만 넣는다" : "1 이상 " + doors.size() + " 이하의 문 번호를 넣는다";
             throw new IllegalArgumentException(doors.isEmpty() ? "이 판에는 문이 없다" : "isDoorOpen 에는 " + range + ": " + n);
         }
         return doors.get(n - 1).isOn(trace.turns.size());
