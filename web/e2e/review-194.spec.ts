@@ -55,6 +55,16 @@ test("7: 10-20 처음 코드(컴파일 오류)에서 Alt+H 를 누르면 왜 안
   await expect(page.locator("[data-screen=hint]")).toHaveCount(0);
 });
 
+test("#197 5: 힌트가 열리기 전 Alt+H 는 코드 칸 아래에 눈에 띄는 알림으로 이유를 말한다(결과 창을 거치지 않고)", async ({ page }) => {
+  await openBoss(page, 0);
+  await expect(page.locator("[data-role=editor-notice]")).toBeHidden();
+  await page.keyboard.press("Alt+h");
+  const notice = page.locator("[data-role=editor-notice]");
+  await expect(notice).toBeVisible();
+  await expect(notice).toContainText("힌트는 2번 더 틀리면 열려요");
+  await expect(page.locator("[data-screen=hint]")).toHaveCount(0);
+});
+
 test("7: 10-20 결과 창에서 Alt+H 를 누르면 곧바로 힌트 창이 열린다", async ({ page }) => {
   test.setTimeout(90_000);
   await openBoss(page, 1);

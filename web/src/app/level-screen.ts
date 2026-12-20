@@ -893,7 +893,12 @@ export class LevelScreen implements Screen {
       e.preventDefault();
       const hs = hintState(this.ctx.progress(), this.level.id);
       if (hs.available) this.openHint();
-      else this.tell(hintLockedText(hs.fails, hintAfterFails(this.level.id)) + (this.diag.hidden ? "" : COMPILE_NOT_COUNTED));
+      else {
+        const text = hintLockedText(hs.fails, hintAfterFails(this.level.id)) + (this.diag.hidden ? "" : COMPILE_NOT_COUNTED);
+        this.tell(text);
+        // 상태 줄 글은 작아서 눌렀는데 아무 일도 없는 것처럼 보인다(#197 5) — 코드 칸 아래에 눈에 띄게도 띄운다
+        this.editor.say(text, true);
+      }
       return;
     }
     if (e.key === "Escape" && !e.ctrlKey && !e.altKey && !e.metaKey) {

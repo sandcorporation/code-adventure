@@ -361,8 +361,11 @@ export class Editor {
     this.area.setAttribute("aria-label", `코드 — ${describeLines(lineKinds(v, this.editable))}`);
   }
 
-  /** 알림을 잠깐 보인다(낭독기도 읽는다). */
-  private say(text: string): void {
+  /** 알림을 잠깐 보인다(낭독기도 읽는다). 코드 칸 밖(Alt+H 처럼 칸이 하는 일이 아닌 안내)도 쓴다. */
+  say(text: string, visualOnly = false): void {
+    // 낭독기에는 이미 다른 알림 영역이 같은 글을 읽어 준다면 두 번 읽히지 않게 눈으로만 보인다
+    if (visualOnly) this.notice.setAttribute("aria-hidden", "true");
+    else this.notice.removeAttribute("aria-hidden");
     this.notice.textContent = text;
     this.notice.hidden = false;
     window.clearTimeout(this.noticeTimer);
