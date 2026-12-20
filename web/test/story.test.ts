@@ -5,7 +5,7 @@ import { test } from "node:test";
 import { CHAPTERS } from "../src/app/levels.ts";
 import { parseRoute, routeHref } from "../src/app/router.ts";
 import { hasBatchim } from "../src/app/story-text.ts";
-import { fill, foreshadowLine, isSceneId, placeName, scene, sceneAfterClear } from "../src/app/story.ts";
+import { fill, foreshadowLine, isSceneId, placeName, scene, sceneAfterClear, sceneAfterRun } from "../src/app/story.ts";
 
 const ROOT = new URL("../../", import.meta.url).pathname;
 const story = JSON.parse(readFileSync(join(ROOT, "story.json"), "utf8")) as {
@@ -115,6 +115,21 @@ test("층 사이 장면은 보스방(각 층 20번째)을 처음 깼을 때만, 
   assert.equal(sceneAfterClear(19, true), null);
   assert.equal(sceneAfterClear(921, true), null);
   assert.equal(sceneAfterClear(910, true), null);
+});
+
+test("층 깨기 소리는 층 사이 장면과 같은 때: 보스 탈출 별을 처음 받을 때(층 전체 3별·완주 배지와 무관), 다시 깨면 없다", () => {
+  assert.equal(sceneAfterRun(20, true, true), 1);
+  assert.equal(sceneAfterRun(200, true, true), "end");
+  assert.equal(sceneAfterRun(20, true, false), null, "이미 깬 보스방을 다시 깨면 장면도 소리도 없다");
+  assert.equal(sceneAfterRun(20, false, true), null, "출구 별을 못 받았으면 없다");
+  assert.equal(sceneAfterRun(19, true, true), null);
+  assert.equal(sceneAfterRun(null, true, true), null);
+});
+
+test("단계 화면은 층 깨기 소리를 층 사이 장면(sceneAfterRun)에 묶는다", () => {
+  const src = readFileSync(new URL("../src/app/level-screen.ts", import.meta.url), "utf8");
+  assert.match(src, /floorClear: scene !== null/);
+  assert.doesNotMatch(src, /floorClear:[^,]*badges/);
 });
 
 test("이야기 주소: #/story/intro · 2 · end, 그 밖은 첫 화면", () => {

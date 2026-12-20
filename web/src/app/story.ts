@@ -36,3 +36,11 @@ export function sceneAfterClear(n: number, firstClear: boolean): SceneId | null 
   if (!firstClear || c === null || n % LEVELS_PER_CHAPTER !== 0) return null;
   return c < CHAPTER_COUNT ? c : "end";
 }
+
+/**
+ * 이번 실행이 끝난 뒤 보일 층 사이 장면(깼을 때만). 층 깨기 소리도 이때 난다: 층 전체 3별(완주 배지)이 아니라
+ * 보스 탈출 별을 처음 받는 때가 층 사이 장면과 같다(#190).
+ */
+export function sceneAfterRun(n: number | null, cleared: boolean, firstEscape: boolean): SceneId | null {
+  return cleared && n !== null ? sceneAfterClear(n, firstEscape) : null;
+}

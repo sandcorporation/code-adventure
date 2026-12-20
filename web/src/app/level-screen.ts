@@ -30,7 +30,7 @@ import { starsOf, type Progress } from "./progress.ts";
 import { editorFolded, type Phase } from "./fold.ts";
 import { statusText, transition, type PlayEffect, type PlayEvent } from "./playback.ts";
 import { nextAfter } from "./unlock.ts";
-import { sceneAfterClear } from "./story.ts";
+import { sceneAfterRun } from "./story.ts";
 import type { AppContext, Screen } from "./screen.ts";
 import { isSessionEnd } from "../admin/session-end.ts";
 
@@ -643,7 +643,7 @@ export class LevelScreen implements Screen {
       else notes.push(hintLockedText(hs.fails, hintAfterFails(this.level.id)));
     }
     // 층의 보스방을 처음 깼으면 다음 단계로 가기 전에 층 사이 장면(10층은 본편 끝)을 본다
-    const scene = cleared && n !== null ? sceneAfterClear(n, !starsOf(this.before, this.level.id).escape) : null;
+    const scene = sceneAfterRun(n, cleared, !starsOf(this.before, this.level.id).escape);
     if (scene !== null) {
       actions.push({ keys: ["r"], kbd: "R", label: "다시", run: retry });
       actions.push({ keys: ["Enter"], kbd: "Enter", label: "다음", primary: true, run: () => this.ctx.go({ name: "story", scene }) });
@@ -657,7 +657,7 @@ export class LevelScreen implements Screen {
       actions.push({ keys: ["r", "Enter"], kbd: "R", label: "다시", primary: true, run: retry });
     }
     this.phase = "result";
-    this.result = new ResultView({ title: `${levelLabel(this.level.id)} · ${this.level.title}`, model, best: starsOf(progress, this.level.id), notes, actions, onWorld: (w) => this.viewWorld(w), sound: this.ctx.sound, floorClear: cleared && news.badges.length > 0, instant: prefersReducedMotion() });
+    this.result = new ResultView({ title: `${levelLabel(this.level.id)} · ${this.level.title}`, model, best: starsOf(progress, this.level.id), notes, actions, onWorld: (w) => this.viewWorld(w), sound: this.ctx.sound, floorClear: scene !== null, instant: prefersReducedMotion() });
     this.view.append(this.result.root);
     this.result.start();
     if (!model.escaped) this.keepFailSpotVisible(trace);
