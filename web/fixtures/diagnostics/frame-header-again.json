@@ -1,0 +1,17 @@
+{
+ "level": "level-180",
+ "body": "    public void run() {\n        hero.step(400);",
+ "shown": {
+  "start": 51,
+  "end": 359
+ },
+ "source": "import kr.sandcorp.dungeon.*;\nimport java.util.*;\n\npublic class Solution extends Adventure {\n    @Override\n    public void onBlocked() {\n        // 막혔을 때 할 일을 여기에 써요\n    }\n\n    @Override\n    public void onEnemySeen(Enemy e) {\n        // 몬스터가 보일 때 할 일을 여기에 써요\n    }\n\n    @Override\n    public void run() {\n    public void run() {\n        hero.step(400);\n    }\n}\n",
+ "diagnostics": [
+  {
+   "severity": "error",
+   "line": 17,
+   "column": -1,
+   "message": "illegal start of expression"
+  }
+ ]
+}

@@ -320,13 +320,115 @@ function isHeroComma(full: string, fullLine: number): boolean {
   return text !== undefined && /^\s*hero\s*,/.test(codeOnly(text));
 }
 
+const FRAME_ABOVE = "이 줄은 이미 위에 있어요 — 지워요";
+const FRAME_BELOW = "이 줄은 이미 아래에 있어요 — 지워요";
+const FRAME_ERASED = "이 줄은 메서드 안에 있어야 해요 — 메서드 머리(void 이름() {)와 닫는 } 가 지워지지 않았는지 보세요";
+
+/** 앞쪽부터 맞추는 줄 짝짓기(최장 공통 부분열). `b` 의 줄마다 `a` 의 줄과 짝지어졌으면 true. 글이 아주 길면 짝짓지 않는다(안내를 못 하는 쪽이 안전하다). */
+function matchLines(a: string[], b: string[]): boolean[] {
+  const out = b.map(() => false);
+  if (a.length * b.length > 250_000) return out.map(() => true);
+  const dp = Array.from({ length: a.length + 1 }, () => new Array<number>(b.length + 1).fill(0));
+  for (let i = a.length - 1; i >= 0; i--) for (let j = b.length - 1; j >= 0; j--) dp[i][j] = a[i] === b[j] ? dp[i + 1][j + 1] + 1 : Math.max(dp[i + 1][j], dp[i][j + 1]);
+  for (let i = 0, j = 0; i < a.length && j < b.length; ) {
+    if (a[i] === b[j]) {
+      out[j] = true;
+      i++;
+      j++;
+    } else if (dp[i + 1][j] >= dp[i][j + 1]) i++;
+    else j++;
+  }
+  return out;
+}
+
+/** 짝지어지지 않은 줄의 덩어리들(`[from, to)`, b 줄 번호 0부터). */
+function unmatchedBlocks(matched: boolean[]): Array<[number, number]> {
+  const out: Array<[number, number]> = [];
+  for (let j = 0; j < matched.length; ) {
+    if (matched[j]) {
+      j++;
+      continue;
+    }
+    let k = j;
+    while (k < matched.length && !matched[k]) k++;
+    out.push([j, k]);
+    j = k;
+  }
+  return out;
+}
+
+const braceNet = (lines: string[]) => lines.reduce((n, l) => n + (codeOnly(l).match(/\{/g)?.length ?? 0) - (codeOnly(l).match(/\}/g)?.length ?? 0), 0);
+
+/**
+ * 학생이 칸 앞뒤의 틀 줄(메서드 머리·`@Override`·닫는 `}`)을 한 번 더 쳐서 겹친 줄(#214 4): 파일 전체 기준 줄 번호(1부터)와 위·아래.
+ * 처음 코드(`original`)와 줄 단위로 맞춰 보아 새로 생긴 덩어리가 바로 위(아래)의 짝 지어진 줄과 똑같고, 덩어리의 { } 가 한쪽으로 쏠려 있을 때만 겹친 줄로 본다
+ * (`if (x) { … }` 처럼 균형 잡힌 새 글의 `}` 는 겹친 줄이 아니다).
+ */
+export function duplicatedFrameLines(original: string, full: string): Array<{ line: number; where: "above" | "below" }> {
+  const a = original.split("\n").map((l) => l.trim());
+  const rawB = full.split("\n");
+  const b = rawB.map((l) => l.trim());
+  const out: Array<{ line: number; where: "above" | "below" }> = [];
+  // 머리(위): 앞쪽부터 맞춰, 새 덩어리의 앞 줄들이 바로 위 줄과 같다
+  // { } 의 균형은 새 줄 전체로 본다: `if (x) {` 와 그 `}` 는 사이의 짝 지어진 줄 때문에 다른 덩어리가 될 수 있다
+  const front = matchLines(a, b);
+  let surplus = braceNet(rawB.filter((_, j) => !front[j]));
+  for (const [from, to] of unmatchedBlocks(front)) {
+    if (surplus <= 0) break;
+    const above = b.slice(0, from).filter((l) => l !== "").slice(-3);
+    for (let j = from; j < to && surplus > 0; j++) {
+      if (b[j] === "") continue;
+      const head = /^@\w+(?:\(.*\))?$/.test(b[j]) || /\{$/.test(codeOnly(b[j]));
+      if (!head || !above.includes(b[j])) break;
+      out.push({ line: j + 1, where: "above" });
+      if (/\{$/.test(codeOnly(b[j]))) surplus--;
+    }
+  }
+  // 닫는 `}`(아래): 뒤쪽부터 맞춰, 새 덩어리의 끝 줄들이 바로 아래 줄과 같다
+  const back = matchLines([...a].reverse(), [...b].reverse()).reverse();
+  let missing = -braceNet(rawB.filter((_, j) => !back[j]));
+  for (const [from, to] of unmatchedBlocks(back)) {
+    if (missing <= 0) break;
+    const below = b.slice(to).filter((l) => l !== "").slice(0, 3);
+    for (let j = to - 1; j >= from && missing > 0; j--) {
+      if (b[j] === "") continue;
+      if (b[j] !== "}" || !below.includes("}")) break;
+      out.push({ line: j + 1, where: "below" });
+      missing--;
+    }
+  }
+  return out;
+}
+
+const STATEMENT_AT_CLASS_LEVEL = /^\s*(?:(?:for|if|while|switch|return|do)\b|[A-Za-z_]\w*(?:\.[A-Za-z_]\w*)*\s*\(.*\)\s*;\s*$)/;
+
+/** 파일 전체 기준 줄 `fullLine` 이 클래스 몸(메서드 밖)에 있는 명령 줄인가(#214 4): 메서드 머리·닫는 `}` 가 지워지고 본문만 남은 꼴이다. */
+function isStatementAtClassLevel(full: string, fullLine: number): boolean {
+  const lines = full.split("\n");
+  const text = lines[fullLine - 1];
+  if (text === undefined || !STATEMENT_AT_CLASS_LEVEL.test(codeOnly(text))) return false;
+  const pos = lines.slice(0, fullLine - 1).reduce((n, l) => n + l.length + 1, 0);
+  return braceDepthAt(full, pos) === 1;
+}
+
 /** `locked(편집기 줄)` 가 참이면 그 줄은 잠긴 줄이다 — 학생이 친 줄이 아니라 틀 줄을 가리키는 오류임을 줄 번호 옆에 밝힌다(#197). */
-export function explainDiagnostics(diagnostics: Diagnostic[], full: string, shown: Range, locked?: (editorLine: number) => boolean, opts: { easy?: boolean } = {}): FriendlyDiagnostic[] {
+export function explainDiagnostics(diagnostics: Diagnostic[], full: string, shown: Range, locked?: (editorLine: number) => boolean, opts: { easy?: boolean; original?: string } = {}): FriendlyDiagnostic[] {
   const seen = new Set<string>();
-  return diagnostics.flatMap((d) => {
+  // 겹친 틀 줄은 숨은 틀 오류 문장보다 먼저, 그 줄의 다른 진단 대신 말한다(#214 4)
+  const dups = opts.original === undefined ? [] : duplicatedFrameLines(opts.original, full);
+  const dupLines = new Set(dups.map((x) => x.line));
+  const first: FriendlyDiagnostic[] = dups
+    .sort((x, y) => x.line - y.line)
+    .flatMap((x) => {
+      const line = toEditorLine(x.line, full, shown);
+      if (line <= 0) return [];
+      return [{ severity: "error" as const, line, text: `${line}번째 줄${locked?.(line) ? "(잠긴 줄)" : ""}: ${x.where === "above" ? FRAME_ABOVE : FRAME_BELOW}`, raw: "duplicated frame line" }];
+    });
+  const rest = diagnostics.flatMap((d) => {
+    if (d.severity === "error" && dupLines.has(d.line)) return [];
     if (isSpuriousSemicolon(d, diagnostics, full)) return [];
     const line = toEditorLine(d.line, full, shown);
-    const msg = d.severity === "error" && d.line > 0 && isUnusedPackageLine(full, d.line) ? UNUSED_LINE : d.severity === "error" && d.line > 0 && isNestedMethodHeader(full, d.line) ? NESTED_METHOD : d.severity === "error" && d.line > 0 && /^not a statement/i.test(d.message) && isHeroComma(full, d.line) ? HERO_COMMA : friendlyMessage(d.message, { easy: opts.easy, parens: d.severity === "error" && d.line > 0 ? parenState(full, d.line) : undefined });
+    const msg = d.severity === "error" && d.line > 0 && isUnusedPackageLine(full, d.line) ? UNUSED_LINE : d.severity === "error" && d.line > 0 && isNestedMethodHeader(full, d.line) ? NESTED_METHOD : d.severity === "error" && d.line > 0 && /^not a statement/i.test(d.message) && isHeroComma(full, d.line) ? HERO_COMMA : d.severity === "error" && d.line > 0 && /^(?:<identifier> expected|illegal start of type)/i.test(d.message) && isStatementAtClassLevel(full, d.line) ? FRAME_ERASED : friendlyMessage(d.message, { easy: opts.easy, parens: d.severity === "error" && d.line > 0 ? parenState(full, d.line) : undefined });
     const text = line > 0 ? `${line}번째 줄${locked?.(line) ? "(잠긴 줄)" : ""}: ${msg}` : d.line > 0 ? `편집기에 안 보이는 부분(맨 위나 맨 아래)에 문제가 있어요 — 보이는 코드 때문일 수 있어요: ${msg}` : msg;
     // javac 는 }가 모자란 코드 같은 데서 같은 줄에 같은 진단을 두 번 낸다(예: level-120 21번째 줄 `';' expected` ×2). 같은 줄·같은 문장은 한 번만 보여 준다(#201 4).
     const key = `${d.severity}\n${text}`;
@@ -334,4 +436,5 @@ export function explainDiagnostics(diagnostics: Diagnostic[], full: string, show
     seen.add(key);
     return [{ severity: d.severity, line, text, raw: d.message }];
   });
+  return [...first, ...rest];
 }

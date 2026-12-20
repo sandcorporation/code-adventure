@@ -25,5 +25,9 @@
   { "name": "direction-forward-turn", "body": "hero.turn(Direction.FORWARD);" },
   { "name": "package-line", "body": "package kr.sandcorp.dungeon;\nhero.step(5);" },
   { "name": "comma-for-dot", "body": "hero,step(4);" },
-  { "name": "import-line", "body": "import java.util.*;\nhero.step(5);" }
+  { "name": "import-line", "body": "import java.util.*;\nhero.step(5);" },
+  { "name": "frame-erased-body-only", "level": "level-120", "region": 0, "body": "        hero.step(3);" },
+  { "name": "frame-header-again", "level": "level-180", "cell": 2, "body": "    public void run() {\n        hero.step(400);" },
+  { "name": "frame-header-override-again", "level": "level-180", "cell": 2, "body": "    @Override\n    public void run() {\n        hero.step(400);" },
+  { "name": "frame-close-again", "level": "level-200", "cell": 4, "body": "        hero.turn(side);\n    }" }
 ]

@@ -1,0 +1,23 @@
+{
+ "level": "level-120",
+ "body": "        hero.step(3);",
+ "shown": {
+  "start": 93,
+  "end": 337
+ },
+ "source": "import kr.sandcorp.dungeon.*;\nimport java.util.*;\n\npublic class Solution extends Adventure {\n        hero.step(3);\n    @Override\n    public void run() {\n        // 6층 보스방이에요. 계단처럼 꺾이는 긴 복도에 함정과 몬스터가 있어요.\n        // 복도마다 길이가 달라서 걸음 수를 세어 쓰면 다른 판에서 어긋나요.\n        // run() 을 다섯 줄 이하로 줄이면 코드 별이에요 - 걷기, 기다리기, 꺾기를 메서드로 나눠 보세요.\n        \n    }\n}\n",
+ "diagnostics": [
+  {
+   "severity": "error",
+   "line": 5,
+   "column": -1,
+   "message": "<identifier> expected"
+  },
+  {
+   "severity": "error",
+   "line": 5,
+   "column": -1,
+   "message": "illegal start of type"
+  }
+ ]
+}

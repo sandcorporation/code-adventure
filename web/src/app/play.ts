@@ -2,6 +2,7 @@
 import { explainDiagnostics, type FriendlyDiagnostic } from "../diagnostics-ko.ts";
 import type { Range } from "../layout.ts";
 import { isFirstFloor } from "./fail-note.ts";
+import { buildSource } from "../layout.ts";
 import type { Runner, Trace } from "../runner/types.ts";
 import type { LevelJson } from "./levels.ts";
 
@@ -24,7 +25,7 @@ export async function playOnce(runner: Runner, level: LevelJson, source: string,
   const built = await runner.compile(source, src);
   if (!built.compiled) {
     const errors = built.diagnostics.filter((d) => d.severity === "error");
-    return { kind: "compile-error", diagnostics: explainDiagnostics(errors.length ? errors : built.diagnostics, source, shown, locked, { easy: isFirstFloor(level.id) }) };
+    return { kind: "compile-error", diagnostics: explainDiagnostics(errors.length ? errors : built.diagnostics, source, shown, locked, { easy: isFirstFloor(level.id), original: buildSource(level.startCode) }) };
   }
   onPhase?.("run");
   const trace = await runner.run(built.compiled, src, { wallMs: wallMsOf(level) });

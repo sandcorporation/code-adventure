@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { explainDiagnostics, friendlyMessage, parenState, toEditorLine } from "../src/diagnostics-ko.ts";
+import { duplicatedFrameLines, explainDiagnostics, friendlyMessage, parenState, toEditorLine } from "../src/diagnostics-ko.ts";
 import { buildSource, computeLayout } from "../src/layout.ts";
 
 const sym = (kind: string, name: string) => `cannot find symbol\n  symbol:   ${kind} ${name}\n  location: class Solution`;
@@ -379,4 +379,62 @@ test("줄 끝에 ; 가 정말 없으면 같은 줄의 「명령이 아니에요�
   // 명령이 아니라는 말 없이 ; 만 빠진 평범한 경우는 그대로 말한다
   assert.deepEqual(explainRecorded("plain-missing-semicolon").length, 1);
   assert.match(explainRecorded("plain-missing-semicolon")[0], /줄 끝에 ; 가 빠졌어요/);
+});
+
+// #214 4: 칸 앞뒤의 틀(메서드 머리·닫는 })을 겹쳐 치거나 지운 꼴. 6-20·9-20·10-20 에서 학생이 실제로 이렇게 쳤다 — 실제 javac 원문 기록으로
+// 원인: Ctrl+A 는 고칠 수 있는 구간 전체(메서드 머리·닫는 } 포함)를 고르고(#194 5), Alt+↑↓ 칸은 본문만이라 둘이 다르다. 본문만 쳐서 덮으면 틀이 지워지고, 칸에 머리·} 까지 치면 겹친다.
+const originalOf = (name: string): string => {
+  const f = recorded(name);
+  const level = JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url)), "..", "..", "levels", `${f.level}.json`), "utf8")) as { startCode: string };
+  return buildSource(level.startCode);
+};
+const explainFrame = (name: string): string[] => {
+  const f = recorded(name);
+  return explainDiagnostics(f.diagnostics, f.source, f.shown, undefined, { original: originalOf(name) }).map((d) => d.text);
+};
+
+test("칸에 run() 머리를 또 치면 그 줄을 「이미 위에 있어요」로 짚고, 그 말이 먼저 나온다(9-20)", () => {
+  const out = explainFrame("frame-header-again");
+  assert.match(out[0], /^14번째 줄: 이 줄은 이미 위에 있어요/, out.join(" / "));
+  assert.equal(out.length, 1, "같은 줄의 「메서드 안에는 메서드를…」는 겹친 줄 안내로 갈음한다");
+  const over = explainFrame("frame-header-override-again");
+  assert.match(over[0], /^14번째 줄: 이 줄은 이미 위에 있어요/, over.join(" / "));
+  assert.match(over[1], /^15번째 줄: 이 줄은 이미 위에 있어요/, over.join(" / "));
+});
+
+test("메서드를 닫는 } 를 또 치면 그 줄을 「이미 아래에 있어요」로 짚는다(10-20)", () => {
+  const out = explainFrame("frame-close-again");
+  assert.match(out[0], /^\d+번째 줄: 이 줄은 이미 아래에 있어요/, out.join(" / "));
+  const f = recorded("frame-close-again");
+  const at = Number(/^(\d+)번째/.exec(out[0])![1]) + (f.source.slice(0, f.shown.start).split("\n").length - 1);
+  assert.equal(f.source.split("\n")[at - 1].trim(), "}", "짚은 줄이 닫는 } 줄이다");
+});
+
+test("틀 줄을 지우고 본문만 쳐 클래스 몸에 명령이 남으면 메서드 머리·} 가 지워졌다고 말한다(6-20)", () => {
+  const out = explainFrame("frame-erased-body-only");
+  assert.equal(out.length, 1, out.join(" / "));
+  assert.match(out[0], /^1번째 줄: 이 줄은 메서드 안에 있어야 해요 — 메서드 머리/);
+  // 원본(처음 코드)을 알려 주지 않아도 이 말은 한다
+  const f = recorded("frame-erased-body-only");
+  assert.match(explainDiagnostics(f.diagnostics, f.source, f.shown).map((d) => d.text)[0], /메서드 안에 있어야 해요/);
+});
+
+test("균형 잡힌 새 글의 닫는 } 는 틀과 같아도 겹친 줄이 아니다", () => {
+  const original = "class A {\n    void run() {\n        hero.step(1);\n    }\n}\n";
+  const typed = "class A {\n    void run() {\n        if (x) {\n            hero.step(1);\n        }\n    }\n}\n";
+  assert.deepEqual(duplicatedFrameLines(original, typed), []);
+  const dupClose = "class A {\n    void run() {\n        hero.step(1);\n    }\n    }\n}\n";
+  assert.deepEqual(duplicatedFrameLines(original, dupClose).length, 1);
+  // 처음 코드와 같으면 겹친 줄이 없다
+  assert.deepEqual(duplicatedFrameLines(original, original), []);
+});
+
+test("playOnce 는 단계의 처음 코드를 안내에 넘겨 겹친 틀 줄을 짚는다", async () => {
+  const { playOnce } = await import("../src/app/play.ts");
+  const f = recorded("frame-header-again");
+  const levelJson = readFileSync(join(dirname(fileURLToPath(import.meta.url)), "..", "..", "levels", `${f.level}.json`), "utf8");
+  const runner = { name: "fake", compile: async () => ({ diagnostics: f.diagnostics }), run: async () => { throw new Error("실행하지 않는다"); }, dispose() {} };
+  const out = await playOnce(runner as never, JSON.parse(levelJson), f.source, f.shown);
+  assert.equal(out.kind, "compile-error");
+  assert.match(out.kind === "compile-error" ? out.diagnostics[0].text : "", /이 줄은 이미 위에 있어요/);
 });
