@@ -1,0 +1,17 @@
+{
+ "level": "level-001",
+ "body": "hero.turnRight(2);",
+ "shown": {
+  "start": 131,
+  "end": 157
+ },
+ "source": "import kr.sandcorp.dungeon.*;\nimport java.util.*;\n\npublic class Solution extends Adventure {\n    @Override\n    public void run() {\n        hero.turnRight(2);    }\n}\n",
+ "diagnostics": [
+  {
+   "severity": "error",
+   "line": 7,
+   "column": -1,
+   "message": "method turnRight in class kr.sandcorp.dungeon.Hero cannot be applied to given types;\n  required: no arguments\n  found:    int\n  reason: actual and formal argument lists differ in length"
+  }
+ ]
+}

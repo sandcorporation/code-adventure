@@ -43,3 +43,15 @@ const ENTRIES: ApiEntry[] = (table.entries as RawEntry[])
 export function readApiTable(): ApiEntry[] {
   return ENTRIES;
 }
+
+/**
+ * 학생이 `.` 으로 부르는 메서드(`hero.step`)가 받는 값의 개수들(겹쳐 정의한 것마다 하나, 오름차순). 표에 없는 이름이면 null.
+ * 컴파일 안내 문장이 「step 에는 값을 하나만 넣거나 비워 둬요」를 이 표에서 읽는다(손으로 따로 적지 않는다).
+ */
+export function argCountsOf(owner: string, method: string): number[] | null {
+  const counts = new Set<number>();
+  for (const e of table.entries as Array<{ id: string; kind: string; params?: unknown[] }>) {
+    if (e.kind === "method" && e.id === `${owner}.${method}`) counts.add(e.params?.length ?? 0);
+  }
+  return counts.size ? [...counts].sort((a, b) => a - b) : null;
+}

@@ -5,6 +5,7 @@
 import type { Diagnostic } from "./runner/types.ts";
 import type { Range } from "./layout.ts";
 import { hasBatchim } from "./app/josa.ts";
+import { argCountsOf } from "./api-table.ts";
 
 export interface FriendlyDiagnostic {
   severity: "error" | "warning";
@@ -119,16 +120,34 @@ function countArgs(list: string): number {
   return n;
 }
 
+/** 받는 값의 개수 목록(오름차순)을 한 문장으로: [0] 넣지 않아요 · [1] 하나만 · [0,1] 하나만 넣거나 비워 둬요. */
+function countSentence(subject: string, counts: number[]): string {
+  const [a, b] = counts;
+  if (counts.length === 1) return a === 0 ? `${subject} 값을 넣지 않아요` : a === 1 ? `${subject} 값을 하나만 넣어요` : `${subject} 값을 ${a}개 넣어요`;
+  if (counts.length === 2 && a === 0 && b === 1) return `${subject} 값을 하나만 넣거나 비워 둬요`;
+  return `${subject} 값을 ${counts.map((c) => `${c}개`).join(" 또는 ")} 넣어요`;
+}
+
 /** 값의 개수가 틀린 호출(`hero.turn(Direction.LEFT, 1)`)은 몇 개를 넣는지 말한다(#204 4). 형이 틀린 호출은 아래 규칙이 말한다. */
 function argCountMismatch(raw: string): string | null {
   const m = /^(method|constructor) (\w+) in (?:class|interface|enum) [\w.$<>,]+ cannot be applied to given types/i.exec(raw);
   if (!m || !/reason:\s*actual and formal argument lists differ in length/i.test(raw)) return null;
   const req = /^\s*required:\s*(.+)$/im.exec(raw)?.[1];
   if (req === undefined) return null;
-  const n = countArgs(req);
   const name = m[2];
-  const subject = m[1].toLowerCase() === "constructor" ? `${name} 을 만들 때는` : `${name} 에는`;
-  return n === 0 ? `${subject} 값을 넣지 않아요` : n === 1 ? `${subject} 값을 하나만 넣어요` : `${subject} 값을 ${n}개 넣어요`;
+  return countSentence(m[1].toLowerCase() === "constructor" ? `${name} 을 만들 때는` : `${name} 에는`, [countArgs(req)]);
+}
+
+/**
+ * 겹쳐 정의한 명령(`step()` · `step(int)`)에 값 개수를 틀리게 넣으면 javac 는 `no suitable method found for step(int,int)` 하나만 말한다(#206 1).
+ * 받는 개수는 학생 API 표(student-api.json)에서 읽는다. 표에 없는 이름이거나 개수는 맞는데 형이 틀린 경우는 null.
+ */
+function noSuitableCount(head: string): string | null {
+  const m = /^no suitable method found for (\w+)\(([^)]*)\)/i.exec(head);
+  if (!m) return null;
+  const allowed = argCountsOf("hero", m[1]);
+  if (!allowed || allowed.includes(countArgs(m[2]))) return null;
+  return countSentence(`${m[1]} 에는`, allowed);
 }
 
 /** 영어 원문 대신 보이는 한 줄(원문은 FriendlyDiagnostic.raw 에 남는다). */
@@ -142,7 +161,7 @@ export function friendlyMessage(raw: string): string {
   const sym = cannotFindSymbol(first);
   if (sym) return sym;
   const head = first.split("\n")[0].trim();
-  const count = argCountMismatch(first);
+  const count = argCountMismatch(first) ?? noSuitableCount(head);
   if (count) return count;
   const pair = pairExpected(head);
   if (pair) return pair;

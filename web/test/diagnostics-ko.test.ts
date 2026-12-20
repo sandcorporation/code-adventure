@@ -1,5 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync, readdirSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { explainDiagnostics, friendlyMessage, toEditorLine } from "../src/diagnostics-ko.ts";
 import { buildSource, computeLayout } from "../src/layout.ts";
 
@@ -194,4 +197,56 @@ test("같은 줄·같은 문구 진단은 한 번만 안내한다", () => {
   assert.equal(out.filter((o) => o.line === 3).length, 1);
   // 줄이 다르거나 문구가 다르면 그대로 둔다
   assert.equal(explainDiagnostics([dup, { ...dup, line: 4 }], full, shown).length, 2);
+});
+
+// ---- #206: 1층 컴파일 안내 문장 — 실제 javac(브라우저와 같은 TeaVM 컴파일러) 원문 기록으로 ----
+// 기록 만들기: node --experimental-strip-types scripts/record-diagnostics.ts (경우 목록 scripts/diagnostics-cases.json)
+interface Recorded {
+  level: string;
+  body: string;
+  shown: { start: number; end: number };
+  source: string;
+  diagnostics: Array<{ severity: "error" | "warning"; line: number; column: number; message: string }>;
+}
+const FIXTURES = join(dirname(fileURLToPath(import.meta.url)), "..", "fixtures", "diagnostics");
+const recorded = (name: string): Recorded => JSON.parse(readFileSync(join(FIXTURES, `${name}.json`), "utf8")) as Recorded;
+const explainRecorded = (name: string): string[] => {
+  const f = recorded(name);
+  return explainDiagnostics(f.diagnostics, f.source, f.shown).map((d) => d.text);
+};
+
+test("기록한 javac 원문은 모두 오류가 하나 이상이고 줄 번호가 편집기 줄로 바뀐다", () => {
+  const names = readdirSync(FIXTURES).filter((n) => n.endsWith(".json"));
+  assert.ok(names.length >= 20, `기록이 모자란다: ${names.length}`);
+  for (const n of names) {
+    const f = recorded(n.replace(/\.json$/, ""));
+    assert.ok(f.diagnostics.length > 0, `${n}: 컴파일 오류가 없다 — 오류가 나는 코드여야 한다`);
+    // 클래스 끝 밖으로 번진 오류는 줄 번호 없이 알린다
+    for (const t of explainDiagnostics(f.diagnostics, f.source, f.shown)) assert.match(t.text, /^(?:\d+번째 줄|편집기에 안 보이는 부분)/, `${n}: ${t.text}`);
+  }
+});
+
+// 1. 값의 개수 — 명령마다 받는 개수는 학생 API 표(student-api.json)가 정본
+const EXPECT_COUNT: Record<string, string> = {
+  "[0]": "에는 값을 넣지 않아요",
+  "[1]": "에는 값을 하나만 넣어요",
+  "[0,1]": "에는 값을 하나만 넣거나 비워 둬요",
+};
+test("1층 명령마다 값 개수를 틀리게 넣은 호출은 몇 개를 넣는지 말한다(표에서 읽은 개수)", () => {
+  const table = JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url)), "..", "..", "engine", "src", "main", "resources", "kr", "sandcorp", "dungeon", "student-api.json"), "utf8")) as { entries: Array<{ id: string; kind: string; owner?: string; since: number; params?: unknown[] }> };
+  const firstFloor = table.entries.filter((e) => e.kind === "method" && e.owner === "hero" && e.since <= 19);
+  const names = [...new Set(firstFloor.map((e) => e.id.slice("hero.".length)))];
+  assert.deepEqual(names.sort(), ["rest", "step", "turn", "turnLeft", "turnRight"]);
+  const files = readdirSync(FIXTURES).map((n) => n.replace(/\.json$/, ""));
+  for (const name of names) {
+    const counts = [...new Set(firstFloor.filter((e) => e.id === `hero.${name}`).map((e) => e.params?.length ?? 0))].sort();
+    const want = `1번째 줄: ${name} ${EXPECT_COUNT[JSON.stringify(counts)]}`;
+    const mine = files.filter((f) => f.startsWith(`count-${name}-`));
+    assert.ok(mine.length > 0, `${name}: 개수를 틀리게 넣은 기록(count-${name}-*)이 없다`);
+    for (const f of mine) assert.deepEqual(explainRecorded(f), [want], f);
+  }
+});
+
+test("개수는 맞는데 형이 틀린 호출은 개수 문장이 아니다", () => {
+  assert.doesNotMatch(friendlyMessage("no suitable method found for step(String)\n    method kr.sandcorp.dungeon.Hero.step() is not applicable"), /넣어요|비워/);
 });
