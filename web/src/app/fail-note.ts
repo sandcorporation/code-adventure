@@ -668,9 +668,9 @@ function nullNames(lines: string[]): Map<string, number> {
   const out = new Map<string, number>();
   lines.forEach((raw, i) => {
     const code = codeOf(raw);
-    const bare = /^\s*(?:(?:private|public|protected|static|final|volatile)\s+)*(?:[A-Z][\w.]*(?:<[^;=]*>)?(?:\[\])*|(?:int|long|double|float|short|byte|char|boolean)(?:\[\])+)\s+([A-Za-z_]\w*)\s*;/.exec(code);
+    const bare = /^\s*(?:(?:private|public|protected|static|final|volatile)\s+)*(?:[A-Z][\w.]*(?:<[^;=]*>)?(?:\[\])*|(?:int|long|double|float|short|byte|char|boolean)(?:\[\])+)\s+([\p{L}_$][\p{L}\p{N}_$]*)\s*;/u.exec(code);
     if (bare) out.set(bare[1], i + 1);
-    for (const m of code.matchAll(/\b([A-Za-z_]\w*)\s*=\s*null\b/g)) out.set(m[1], i + 1);
+    for (const m of code.matchAll(/(?<![\p{L}\p{N}_$])([\p{L}_$][\p{L}\p{N}_$]*)\s*=\s*null\b/gu)) out.set(m[1], i + 1);
   });
   return out;
 }
@@ -682,7 +682,7 @@ function suspectLines(name: string, source: string | undefined): number[] {
   const NUMBER = /\b(?:Integer|Long|Double|Float|Short|Byte)\.(?:parse\w+|valueOf)\s*\(/;
   const pattern =
     name === "NullPointerException" ? /\.get\((?:[^()]|\([^()]*\))*\)\s*\./
-    : name === "ArrayIndexOutOfBoundsException" ? /[A-Za-z_]\w*\s*\[\s*[^\]\s][^\]]*\]/
+    : name === "ArrayIndexOutOfBoundsException" ? /[\p{L}\p{N}_$)\]]\s*\[\s*[^\]\s][^\]]*\]/u
     : name === "IndexOutOfBoundsException" || name === "StringIndexOutOfBoundsException" ? /\.(get|charAt|substring|remove|set|add)\(/
     : name === "ArithmeticException" ? /[^/*\s]\s*[\/%]\s*[^/*\s]/
     : name === "NumberFormatException" ? NUMBER

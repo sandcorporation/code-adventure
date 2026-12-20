@@ -79,3 +79,20 @@ test("TeaVM 브라우저 실행기는 클래스 이름만 준다(자세한 글 �
   assert.match(out, /비어 있|null/, out);
   assert.ok(out.includes(`${lineOf(f, "actions.get(word).act(hero)")}번째 줄`), out);
 });
+
+// #202 4: 10-20 배열 범위 예외 카드도 다른 예외 카드처럼 줄을 짚는다. 한글 이름의 배열(문들[순서])이나 호출 결과의 칸(gates.clone()[next])은 옛 짐작식이 놓쳤다.
+// 기록은 실제 엔진으로 받았다(모범 답의 문 이름 배열을 둘로 줄여 셋째 문에서 예외가 나게 했다).
+for (const [name, text] of [["aioobe-korean-name", "문들[순서]"], ["aioobe-call-index", "gates.clone()[next]"]] as const) {
+  test(`10-20 ${name}: 배열 범위 예외 카드가 칸을 읽는 줄(${text})을 짚는다`, () => {
+    const f = load(name);
+    assert.match(f.end.message ?? "", /^ArrayIndexOutOfBoundsException/);
+    const said = notesOf(f).join(" / ");
+    assert.ok(said.includes(`예외가 난 곳은 ${lineOf(f, text)}번째 줄`), said);
+  });
+}
+
+test("한글 이름의 변수가 null 이어도 NullPointerException 카드가 그 값을 쓰는 줄을 짚는다", () => {
+  const source = "public class Solution extends Adventure {\n    public void run() {\n        String 이름 = null;\n        hero.step();\n        int n = 이름.length();\n    }\n}\n";
+  const said = failNotes({ reason: "exception", turns: 1, message: 'NullPointerException: Cannot invoke "String.length()" because "이름" is null', turnList: [{ line: 4, changes: [] }] }, (l) => l - 2, undefined, source).join(" / ");
+  assert.ok(said.includes("3번째 줄"), said);
+});
