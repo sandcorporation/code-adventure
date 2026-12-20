@@ -135,12 +135,16 @@ echo "깨진 DB 에서 되살리기 확인: 원본은 $broken 로 옮겨졌고 �
 migrations="$root/backend/src/main/resources/db/migration"
 latest="$(ls "$migrations" | sed -E 's/^V([0-9]+)__.*/\1/' | sort -n | tail -1)"
 v7_tables="$(cat "$migrations"/V[1-7]__*.sql | grep -ioE 'CREATE TABLE (IF NOT EXISTS )?[a-z_]+' | awk '{print $NF}' | tr '\n' ' ')"
-python3 -I - "$work/backup.db" "$work/old-v7.db" "$v7_tables" <<'PY'
+# V8 이후 이주가 이미 있는 표에 더한 칸(ALTER TABLE … ADD COLUMN)도 이주 파일에서 읽어 걷어 낸다 — 안 걷으면 이주가 다시 돌 때 「duplicate column」으로 서버가 못 뜬다(#212 의 V12 로 드러남)
+later_columns="$(cat $(ls "$migrations"/V*__*.sql | awk -F/ '{n=$NF; sub(/^V/,"",n); sub(/__.*/,"",n); if (n+0 > 7) print $0}') | tr '\n' ' ' | grep -ioE 'ALTER TABLE [a-z_]+ ADD COLUMN [a-z_]+' | awk '{print $3 "." $6}' | tr '\n' ' ')"
+python3 -I - "$work/backup.db" "$work/old-v7.db" "$v7_tables" "$later_columns" <<'PY'
 import shutil, sqlite3, sys
 shutil.copyfile(sys.argv[1], sys.argv[2])
 keep = set(sys.argv[3].split()) | {"flyway_schema_history"}
 db = sqlite3.connect(sys.argv[2])
-db.execute("ALTER TABLE app_user DROP COLUMN session_version")
+for col in sys.argv[4].split():
+    table, column = col.split(".")
+    db.execute('ALTER TABLE "%s" DROP COLUMN "%s"' % (table, column))
 for (name,) in db.execute("SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'").fetchall():
     if name not in keep:
         db.execute('DROP TABLE "%s"' % name)
