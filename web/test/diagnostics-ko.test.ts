@@ -150,3 +150,30 @@ test("두 번 만든 메서드: 두 줄 모두 한국어 문장과 줄 번호로
   assert.deepEqual(ds.map((d) => d.line), [first, first + 2]);
   for (const d of ds) assert.match(d.text, /^\d+번째 줄: onBlocked 이름의 메서드를 이미 만들었어요/);
 });
+
+// 리뷰 17바퀴(#199 1b): 잠긴 틀 안에 메서드 전체를 다시 쳐서 run() 안에 메서드가 들어간 경우를 알아본다
+test("메서드 안에 메서드를 쓴 줄은 javac 가 뭐라 하든 그 까닭으로 말한다", () => {
+  const nested = (header: string, raw: string) => {
+    const full = buildSource(`void walk() {\n    hero.step();\n}\n\npublic void run() {\n    ${header} {\n        hero.step();\n    }\n    walk();\n}`);
+    const lay = computeLayout(full, "method");
+    const line = full.split("\n").findLastIndex((l) => l.includes(header)) + 1;
+    const [d] = explainDiagnostics([{ severity: "error", line, column: -1, message: raw }], full, lay.shown);
+    return d;
+  };
+  for (const [header, raw] of [["void walk()", "';' expected"], ["public void walk()", "illegal start of expression"], ["void go(int n)", "not a statement"], ["private int count()", "<identifier> expected"]]) {
+    const d = nested(header, raw);
+    assert.match(d.text, /^\d+번째 줄: 메서드 안에는 메서드를 만들 수 없어요 — 틀의 빈 칸에 쓰세요$/, `${header} / ${raw}`);
+    assert.equal(d.raw, raw);
+  }
+});
+
+test("run() 밖에 정상으로 둔 메서드 줄의 오류는 그대로 말한다", () => {
+  const full = buildSource("void walk() {\n    hero.step()\n}\n\npublic void run() {\n    walk();\n}");
+  const lay = computeLayout(full, "method");
+  const line = full.split("\n").findIndex((l) => l.includes("hero.step()")) + 1;
+  const [d] = explainDiagnostics([{ severity: "error", line, column: -1, message: "';' expected" }], full, lay.shown);
+  assert.match(d.text, /줄 끝에 ; 가 빠졌어요/);
+  const hdr = full.split("\n").findIndex((l) => l.includes("void walk()")) + 1;
+  const [e] = explainDiagnostics([{ severity: "error", line: hdr, column: -1, message: "';' expected" }], full, lay.shown);
+  assert.match(e.text, /줄 끝에 ; 가 빠졌어요/);
+});

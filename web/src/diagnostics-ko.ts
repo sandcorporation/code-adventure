@@ -139,11 +139,43 @@ export function toEditorLine(fullLine: number, full: string, shown: Range): numb
   return fullLine >= first && fullLine <= last ? fullLine - first + 1 : -1;
 }
 
+/** 메서드 머리줄(`void walk() {`, `public int count(int n)` 등). 명령 줄(`hero.step(2);`)·`if (…) {` 와는 앞말(형)이 있어 갈린다. */
+const METHOD_HEADER = /^\s*(?:(?:public|private|protected|static|final)\s+)*(?:void|int|boolean|String|double|long|char|float|byte|short|[A-Z][\w]*(?:<[^>]*>)?)(?:\[\])*\s+[\w$]+\s*\([^)]*\)\s*(?:throws\s+[\w.,\s]+)?\{?\s*$/;
+
+/** src[0..pos) 에서 문자열·글자·주석을 건너뛰고 센 `{` − `}` 수. 클래스 안(멤버 줄)은 1, 메서드 안은 2 이상이다. */
+function braceDepthAt(src: string, pos: number): number {
+  let depth = 0;
+  for (let i = 0; i < pos; i++) {
+    const c = src[i];
+    if (c === "/" && src[i + 1] === "/") {
+      while (i < pos && src[i] !== "\n") i++;
+    } else if (c === "/" && src[i + 1] === "*") {
+      const e = src.indexOf("*/", i + 2);
+      i = e < 0 ? pos : e + 1;
+    } else if (c === '"' || c === "'") {
+      for (i++; i < pos && src[i] !== c && src[i] !== "\n"; i++) if (src[i] === "\\") i++;
+    } else if (c === "{") depth++;
+    else if (c === "}") depth--;
+  }
+  return depth;
+}
+
+const NESTED_METHOD = "메서드 안에는 메서드를 만들 수 없어요 — 틀의 빈 칸에 쓰세요";
+
+/** 파일 전체 기준 줄 `fullLine` 이 다른 메서드 안에 들어간 메서드 머리줄인가(학생이 틀을 못 지워 메서드를 통째로 다시 쳤을 때). */
+function isNestedMethodHeader(full: string, fullLine: number): boolean {
+  const lines = full.split("\n");
+  const text = lines[fullLine - 1];
+  if (text === undefined || !METHOD_HEADER.test(text)) return false;
+  const pos = lines.slice(0, fullLine - 1).reduce((n, l) => n + l.length + 1, 0);
+  return braceDepthAt(full, pos) >= 2;
+}
+
 /** `locked(편집기 줄)` 가 참이면 그 줄은 잠긴 줄이다 — 학생이 친 줄이 아니라 틀 줄을 가리키는 오류임을 줄 번호 옆에 밝힌다(#197). */
 export function explainDiagnostics(diagnostics: Diagnostic[], full: string, shown: Range, locked?: (editorLine: number) => boolean): FriendlyDiagnostic[] {
   return diagnostics.map((d) => {
     const line = toEditorLine(d.line, full, shown);
-    const msg = friendlyMessage(d.message);
+    const msg = d.severity === "error" && d.line > 0 && isNestedMethodHeader(full, d.line) ? NESTED_METHOD : friendlyMessage(d.message);
     const text = line > 0 ? `${line}번째 줄${locked?.(line) ? "(잠긴 줄)" : ""}: ${msg}` : d.line > 0 ? `편집기에 안 보이는 부분(맨 위나 맨 아래)에 문제가 있어요 — 보이는 코드 때문일 수 있어요: ${msg}` : msg;
     return { severity: d.severity, line, text, raw: d.message };
   });

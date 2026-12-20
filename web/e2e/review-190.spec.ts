@@ -18,7 +18,8 @@ test("3: 잠긴 줄이 있는 단계에서 Ctrl+A → Delete 는 고칠 수 있�
   await page.keyboard.press("Delete");
   const after = await area(page).inputValue();
   expect(after.length).toBe(before.length - (first[1] - first[0]));
-  await expect(page.locator("[data-role=editor-notice]")).toBeHidden();
+  // 틀(잠긴 줄)이 남는 까닭을 말한다(#199 1)
+  await expect(page.locator("[data-role=editor-notice]")).toHaveText("잠긴 줄(틀)은 지울 수 없어요 — 빈 칸에 채워 쓰세요");
   // 한 번 더: 글 전체
   await page.keyboard.press("Control+A");
   await page.keyboard.press("Control+A");

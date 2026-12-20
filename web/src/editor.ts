@@ -574,6 +574,8 @@ export class Editor {
       this.closePopup();
       const t = selectAllTarget(selectCells(this.area.value, this.editable), this.area.selectionStart, this.area.selectionEnd, this.area.value.length);
       this.area.setSelectionRange(t.start, t.end, "forward");
+      // 고른 것이 글 전체가 아니면 잠긴 줄(틀)이 남는다: 지워도 안 지워지는 까닭을 미리 말한다(#199 1)
+      if (t.start > 0 || t.end < this.area.value.length) this.say(LOCKED_KEEP_NOTE);
       return;
     }
     if (e.key === "Escape" && !e.ctrlKey && !e.altKey && !e.metaKey && !e.shiftKey) {
@@ -591,6 +593,9 @@ export class Editor {
     }
   }
 }
+
+/** Ctrl+A 가 잠긴 줄을 뺀 채 골랐을 때 알리는 말(틀은 안 지워지니 빈 칸에 채워 쓰라고) */
+export const LOCKED_KEEP_NOTE = "잠긴 줄(틀)은 지울 수 없어요 — 빈 칸에 채워 쓰세요";
 
 function span(cls: string, text: string): HTMLSpanElement {
   const s = document.createElement("span");
