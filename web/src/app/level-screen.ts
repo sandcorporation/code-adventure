@@ -44,6 +44,9 @@ export interface ReplayOptions {
   trace: ViewTrace;
 }
 
+/** 컴파일 오류가 떠 있을 때 Alt+H 가 안 열리는 까닭에 붙는 말: 오류는 틀린 횟수에 안 세어져 힌트가 영영 안 열린 채로 보였다(#194 7). */
+const COMPILE_NOT_COUNTED = " · 컴파일 오류는 틀린 횟수에 안 세요. 코드를 실행되게 고쳐서 돌려 보세요";
+
 export class LevelScreen implements Screen {
   readonly root = el("section", "screen game");
   readonly editor: Editor;
@@ -866,7 +869,7 @@ export class LevelScreen implements Screen {
       e.preventDefault();
       const hs = hintState(this.ctx.progress(), this.level.id);
       if (hs.available) this.openHint();
-      else this.tell(hintLockedText(hs.fails, hintAfterFails(this.level.id)));
+      else this.tell(hintLockedText(hs.fails, hintAfterFails(this.level.id)) + (this.diag.hidden ? "" : COMPILE_NOT_COUNTED));
       return;
     }
     if (e.key === "Escape" && !e.ctrlKey && !e.altKey && !e.metaKey) {
