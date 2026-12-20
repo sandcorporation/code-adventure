@@ -2,7 +2,7 @@ import { type Page } from "@playwright/test";
 import { mkdirSync } from "node:fs";
 import { expect, test } from "./support/compile-cache";
 import { fastReplay } from "./support/fast-replay";
-import { SHOTS } from "./support/shots";
+import { EVIDENCE_SHOTS, SHOTS } from "./support/shots";
 
 // 효과와 소리(#83): 첫 키 전에는 소리 장치를 만들지 않고, 끄면 저장돼 다시 열어도 꺼져 있고,
 // 결과 카드의 별은 하나씩 채워지고, 벽에 부딪힌 판은 실패 반응(비틀거림·소리)과 함께 끝난다.
@@ -71,7 +71,9 @@ test("걷고 줍고 별을 채울 때 소리가 나고, 끄면 한 소리도 나
   const before = (await audio(page)).starts;
   await run(page, 3);
   await expect(card(page)).toBeVisible({ timeout: 45_000 });
-  await page.waitForTimeout(1600);
+  // 별이 다 채워진 뒤 마지막 소리(층 깨기)까지 한 걸음(REVEAL_STEP_MS=420) 더 기다려도 소리가 없다
+  await expect(page.locator(".this-run [data-star][data-fill=filled]")).toHaveCount(3);
+  await page.evaluate(() => new Promise((r) => setTimeout(r, 600)));
   expect((await audio(page)).starts).toBe(before);
 });
 
@@ -122,9 +124,11 @@ test("벽에 부딪힌 판은 실패 소리와 함께 끝난다", async ({ page 
   await expect(area(page)).toHaveValue("hero.step(9);");
   await page.keyboard.press("Control+Enter");
   // 막힌 턴마다 비틀거린다: 재생 도중 장면을 몇 장 남긴다
-  for (let i = 0; i < 4; i++) {
-    await page.waitForTimeout(450);
-    await page.screenshot({ path: `${SHOTS}/stumble-${i}.png` });
+  if (EVIDENCE_SHOTS) {
+    for (let i = 0; i < 4; i++) {
+      await page.waitForTimeout(450);
+      await page.screenshot({ path: `${SHOTS}/stumble-${i}.png` });
+    }
   }
   await expect(card(page)).toBeVisible({ timeout: 45_000 });
   await expect(card(page).locator(".bigstars .on[data-fill=filled]")).toHaveCount(0);

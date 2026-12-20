@@ -1,5 +1,6 @@
 import { type Page } from "@playwright/test";
 import { mkdirSync, writeFileSync } from "node:fs";
+import { asOwner } from "./support/api";
 import { expect, test } from "./support/compile-cache";
 import { SHOTS } from "./support/shots";
 
@@ -7,19 +8,6 @@ import { SHOTS } from "./support/shots";
 // 낭독기가 읽는 지도 칸은 접근성 스냅샷으로 본다(SHOTS_DIR 에 남긴다).
 
 test.use({ openLevels: false });
-
-async function api(page: Page, method: string, path: string, body?: unknown): Promise<unknown> {
-  return page.evaluate(
-    async ([m, p, b]) => {
-      const xsrf = () => decodeURIComponent(document.cookie.match(/XSRF-TOKEN=([^;]*)/)?.[1] ?? "");
-      if (!xsrf()) await fetch("/api/me");
-      const res = await fetch(p as string, { method: m as string, headers: { "Content-Type": "application/json", "X-XSRF-TOKEN": xsrf() }, body: b === undefined ? undefined : JSON.stringify(b) });
-      if (!res.ok) throw new Error(`${p} ${res.status}`);
-      return res.status === 204 ? null : res.json();
-    },
-    [method, path, body] as const,
-  );
-}
 
 async function signIn(page: Page, username: string, password: string) {
   await page.goto("/");
@@ -31,15 +19,12 @@ async function signIn(page: Page, username: string, password: string) {
 }
 
 test.beforeAll(async ({ browser, baseURL }) => {
-  const ctx = await browser.newContext({ baseURL });
-  const page = await ctx.newPage();
-  await page.goto("/");
-  await api(page, "POST", "/api/auth/login", { username: "owner", password: "owner-pass-1" });
-  const room = (await api(page, "POST", "/api/classrooms", { name: "잠금반" })) as { id: number };
-  const make = (username: string, displayName: string, role: string) => api(page, "POST", "/api/accounts", { username, password: "password1", displayName, role, classroomIds: [room.id] });
-  await make("lock-teacher", "잠금강사", "INSTRUCTOR");
-  await make("lock-student", "잠금학생", "STUDENT");
-  await ctx.close();
+  await asOwner(browser, baseURL, async (api) => {
+    const room = await api.call<{ id: number }>("POST", "/api/classrooms", { name: "잠금반" });
+    const make = (username: string, displayName: string, role: string) => api.call("POST", "/api/accounts", { username, password: "password1", displayName, role, classroomIds: [room.id] });
+    await make("lock-teacher", "잠금강사", "INSTRUCTOR");
+    await make("lock-student", "잠금학생", "STUDENT");
+  });
 });
 
 for (const [who, username, password] of [["강사", "lock-teacher", "password1"], ["관리자", "owner", "owner-pass-1"]] as const) {

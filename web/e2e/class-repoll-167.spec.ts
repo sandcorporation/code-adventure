@@ -1,5 +1,6 @@
 import { type Browser, type Page } from "@playwright/test";
-import { expect, test } from "./support/compile-cache";
+import { apiOf, asOwner } from "./support/api";
+import { expect, installFrameThrottle, test } from "./support/compile-cache";
 import { mkdirSync } from "node:fs";
 import { SHOTS } from "./support/shots";
 
@@ -8,29 +9,17 @@ import { SHOTS } from "./support/shots";
 const FAIL_CODE = "import kr.sandcorp.dungeon.Adventure;\n\npublic class Fail extends Adventure {\n    @Override\n    public void run() {\n        hero.step();\n    }\n}\n";
 
 async function api(page: Page, method: string, path: string, body?: unknown): Promise<unknown> {
-  return page.evaluate(
-    async ([m, p, b]) => {
-      const xsrf = () => decodeURIComponent(document.cookie.match(/XSRF-TOKEN=([^;]*)/)?.[1] ?? "");
-      if (!xsrf()) await fetch("/api/me");
-      const res = await fetch(p as string, { method: m as string, headers: { "Content-Type": "application/json", "X-XSRF-TOKEN": xsrf() }, body: b === undefined ? undefined : JSON.stringify(b) });
-      if (!res.ok) throw new Error(`${p} ${res.status}`);
-      return res.status === 204 ? null : res.json();
-    },
-    [method, path, body] as const,
-  );
+  return apiOf(page.context()).call<unknown>(method as "GET", path, body);
 }
 
 async function setup(browser: Browser, baseURL: string | undefined) {
-  const ctx = await browser.newContext({ baseURL });
-  const page = await ctx.newPage();
-  await page.goto("/");
-  await api(page, "POST", "/api/auth/login", { username: "owner", password: "owner-pass-1" });
-  const room = (await api(page, "POST", "/api/classrooms", { name: "폴링반" })) as { id: number };
-  const make = (username: string, displayName: string, role: string) => api(page, "POST", "/api/accounts", { username, password: "password1", displayName, role, classroomIds: [room.id] });
-  await make("poll-teacher", "폴링강사", "INSTRUCTOR");
-  await make("poll-s1", "마바학생", "STUDENT");
-  await make("poll-s2", "사아학생", "STUDENT");
-  await ctx.close();
+  await asOwner(browser, baseURL, async (api) => {
+    const room = await api.call<{ id: number }>("POST", "/api/classrooms", { name: "폴링반" });
+    const make = (username: string, displayName: string, role: string) => api.call("POST", "/api/accounts", { username, password: "password1", displayName, role, classroomIds: [room.id] });
+    await make("poll-teacher", "폴링강사", "INSTRUCTOR");
+    await make("poll-s1", "마바학생", "STUDENT");
+    await make("poll-s2", "사아학생", "STUDENT");
+  });
 }
 
 test("강사 화면: 바뀌지 않은 폴링은 고른 행을 그대로 두어 초점·낭독이 되풀이되지 않는다", async ({ browser, baseURL }) => {
@@ -89,6 +78,7 @@ test("강사 화면: 바뀌지 않은 폴링은 고른 행을 그대로 두어 �
 
   // 바뀐 행만 고친다: 사아학생이 단계를 시작하면 그 행만 새로 그려지고 마바학생 행(고른 행)은 그대로다
   const other = await browser.newContext({ baseURL });
+  await installFrameThrottle(other);
   const s = await other.newPage();
   await s.goto("/");
   await s.locator("[data-role=login]").click();

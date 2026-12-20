@@ -1,5 +1,5 @@
-import { type Page } from "@playwright/test";
 import { mkdirSync } from "node:fs";
+import { asOwner } from "./support/api";
 import { expect, test } from "./support/compile-cache";
 import { SHOTS } from "./support/shots";
 
@@ -34,19 +34,6 @@ function classProgress(classId: number) {
   return { classroom: { id: classId, academyId: 1, name: "스무명반" }, students };
 }
 
-async function api(page: Page, method: string, path: string, body?: unknown): Promise<unknown> {
-  return page.evaluate(
-    async ([m, p, b]) => {
-      const xsrf = () => decodeURIComponent(document.cookie.match(/XSRF-TOKEN=([^;]*)/)?.[1] ?? "");
-      if (!xsrf()) await fetch("/api/me");
-      const res = await fetch(p as string, { method: m as string, headers: { "Content-Type": "application/json", "X-XSRF-TOKEN": xsrf() }, body: b === undefined ? undefined : JSON.stringify(b) });
-      if (!res.ok) throw new Error(`${p} ${res.status}`);
-      return res.status === 204 ? null : res.json();
-    },
-    [method, path, body] as const,
-  );
-}
-
 /** 한 칸 안의 글이 몇 줄에 걸쳐 놓였는가(글 조각 상자들의 가운데 높이가 서로 다른 수). 알약·단추처럼 높이가 달라도 한 줄이면 가운데가 같다. */
 const LINES = (cell: Element): number => {
   const range = document.createRange();
@@ -59,13 +46,11 @@ const LINES = (cell: Element): number => {
 test("강사 표는 1280×800·1366×768 에서 이름·단계 이름·머리글을 한 줄로 두고 「끝내기」가 칸 안에 있다", async ({ browser, baseURL }) => {
   test.setTimeout(60_000);
   mkdirSync(SHOTS, { recursive: true });
-  const setup = await browser.newContext({ baseURL });
-  const sp = await setup.newPage();
-  await sp.goto("/");
-  await api(sp, "POST", "/api/auth/login", { username: "owner", password: "owner-pass-1" });
-  const room = (await api(sp, "POST", "/api/classrooms", { name: "스무명반" })) as { id: number };
-  await api(sp, "POST", "/api/accounts", { username: "wide-teacher", password: "password1", displayName: "넓은강사", role: "INSTRUCTOR", classroomIds: [room.id] });
-  await setup.close();
+  const room = await asOwner(browser, baseURL, async (api) => {
+    const r = await api.call<{ id: number }>("POST", "/api/classrooms", { name: "스무명반" });
+    await api.call("POST", "/api/accounts", { username: "wide-teacher", password: "password1", displayName: "넓은강사", role: "INSTRUCTOR", classroomIds: [r.id] });
+    return r;
+  });
 
   const ctx = await browser.newContext({ baseURL });
   const t = await ctx.newPage();

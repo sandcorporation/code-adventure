@@ -1,37 +1,21 @@
 import { type Browser, type Locator, type Page } from "@playwright/test";
+import { apiOf, asOwner, newContextAs } from "./support/api";
 import { expect, test } from "./support/compile-cache";
 
 // 강사 화면(#18): 자기 반 학생만 보이고, 학생이 강사를 부르면 강사 화면에 새로고침 없이 손든 표시가 뜬다.
 const FAIL_CODE = "import kr.sandcorp.dungeon.Adventure;\n\npublic class Fail extends Adventure {\n    @Override\n    public void run() {\n        hero.step();\n    }\n}\n";
 
-/** 같은 출처에서 API 를 부른다(XSRF 머리글 포함). */
-async function api(page: Page, method: string, path: string, body?: unknown): Promise<unknown> {
-  return page.evaluate(
-    async ([m, p, b]) => {
-      const xsrf = () => decodeURIComponent(document.cookie.match(/XSRF-TOKEN=([^;]*)/)?.[1] ?? "");
-      if (!xsrf()) await fetch("/api/me");
-      const res = await fetch(p as string, { method: m as string, headers: { "Content-Type": "application/json", "X-XSRF-TOKEN": xsrf() }, body: b === undefined ? undefined : JSON.stringify(b) });
-      if (!res.ok) throw new Error(`${p} ${res.status}`);
-      return res.status === 204 ? null : res.json();
-    },
-    [method, path, body] as const,
-  );
-}
-
 async function setup(browser: Browser, baseURL: string | undefined) {
-  const ctx = await browser.newContext({ baseURL });
-  const page = await ctx.newPage();
-  await page.goto("/");
-  await api(page, "POST", "/api/auth/login", { username: "owner", password: "owner-pass-1" });
-  const mine = (await api(page, "POST", "/api/classrooms", { name: "호출반" })) as { id: number };
-  const other = (await api(page, "POST", "/api/classrooms", { name: "다른반" })) as { id: number };
-  const make = (username: string, displayName: string, role: string, classroomIds: number[]) =>
-    api(page, "POST", "/api/accounts", { username, password: "password1", displayName, role, classroomIds });
-  await make("call-teacher", "한강사", "INSTRUCTOR", [mine.id]);
-  await make("call-student", "손든학생", "STUDENT", [mine.id]);
-  await make("other-student", "남의반학생", "STUDENT", [other.id]);
-  await ctx.close();
-  return mine.id;
+  return asOwner(browser, baseURL, async (api) => {
+    const mine = await api.call<{ id: number }>("POST", "/api/classrooms", { name: "호출반" });
+    const other = await api.call<{ id: number }>("POST", "/api/classrooms", { name: "다른반" });
+    const make = (username: string, displayName: string, role: string, classroomIds: number[]) =>
+      api.call("POST", "/api/accounts", { username, password: "password1", displayName, role, classroomIds });
+    await make("call-teacher", "한강사", "INSTRUCTOR", [mine.id]);
+    await make("call-student", "손든학생", "STUDENT", [mine.id]);
+    await make("other-student", "남의반학생", "STUDENT", [other.id]);
+    return mine.id;
+  });
 }
 
 async function signIn(page: Page, username: string) {
@@ -71,12 +55,10 @@ test("학생 문맥에서 강사를 부르면 강사 문맥에 손든 표시가 
   await expect(t.locator('[data-kpi="calls"] b')).toHaveText("0");
 
   // 학생: 3번 실패한 뒤 힌트를 끝 단계(강사 호출)까지 연다
-  const studentCtx = await browser.newContext({ baseURL });
+  const studentCtx = await newContextAs(browser, baseURL, "call-student");
+  for (let i = 0; i < 3; i++) await apiOf(studentCtx).call("POST", "/api/progress/levels/level-001/submissions", { code: FAIL_CODE });
   const s = await studentCtx.newPage();
-  await signIn(s, "call-student");
-  for (let i = 0; i < 3; i++) await api(s, "POST", "/api/progress/levels/level-001/submissions", { code: FAIL_CODE });
   await s.goto("/#/level/level-001");
-  await s.reload();
   await expect(s.locator(".editor-area")).toBeFocused();
   await s.keyboard.press("Alt+h");
   const hint = s.locator("[data-screen=hint]");

@@ -1,6 +1,7 @@
 import { type Browser, type Page } from "@playwright/test";
 import { mkdirSync, writeFileSync } from "node:fs";
-import { expect, test, installCompileCache } from "./support/compile-cache";
+import { apiOf, asOwner } from "./support/api";
+import { expect, test, installCompileCache, installFrameThrottle } from "./support/compile-cache";
 import { fastReplay } from "./support/fast-replay";
 import { SHOTS } from "./support/shots";
 
@@ -10,16 +11,7 @@ import { SHOTS } from "./support/shots";
 test.use({ openLevels: false });
 
 async function api(page: Page, method: string, path: string, body?: unknown): Promise<{ id?: number }> {
-  return page.evaluate(
-    async ([m, p, b]) => {
-      const xsrf = () => decodeURIComponent(document.cookie.match(/XSRF-TOKEN=([^;]*)/)?.[1] ?? "");
-      if (!xsrf()) await fetch("/api/me");
-      const res = await fetch(p as string, { method: m as string, headers: { "Content-Type": "application/json", "X-XSRF-TOKEN": xsrf() }, body: b === undefined ? undefined : JSON.stringify(b) });
-      if (!res.ok) throw new Error(`${p} ${res.status}`);
-      return res.status === 204 ? {} : res.json();
-    },
-    [method, path, body] as const,
-  );
+  return apiOf(page.context()).call<{ id?: number }>(method as "GET", path, body);
 }
 
 async function login(page: Page, username: string, password: string) {
@@ -29,18 +21,20 @@ async function login(page: Page, username: string, password: string) {
   await page.keyboard.press("Enter");
 }
 
-test("다른 곳에서 내 비밀번호를 다시 정하면 이 관리자 화면은 로그인으로 돌아가고, 다시 정한 쪽은 이어진다", async ({ page, browser }) => {
-  await login(page, "owner", "owner-pass-1");
+test("다른 곳에서 내 비밀번호를 다시 정하면 이 관리자 화면은 로그인으로 돌아가고, 다시 정한 쪽은 이어진다", async ({ page, browser, baseURL }) => {
+  // 원장 계정(owner)의 비밀번호를 바꾸면 다른 파일의 원장 로그인이 깨지므로, 이 시험은 제 원장 계정으로 한다
+  await asOwner(browser, baseURL, (api) => api.call("POST", "/api/accounts", { username: "end-admin", password: "password1", displayName: "끊김원장", role: "ACADEMY_ADMIN" }));
+  await login(page, "end-admin", "password1");
   await expect(page.getByTestId("me")).toContainText("원장");
 
   const other = await browser.newContext({ baseURL: "http://localhost:5199" });
   const op = await other.newPage();
-  await login(op, "owner", "owner-pass-1");
+  await login(op, "end-admin", "password1");
   await expect(op.getByTestId("me")).toContainText("원장");
   const id = (await api(op, "GET", "/api/me")).id as number;
 
   try {
-    await api(op, "PUT", `/api/accounts/${id}/password`, { password: "owner-pass-2" });
+    await api(op, "PUT", `/api/accounts/${id}/password`, { password: "password2" });
     // 다시 정한 쪽은 그대로 쓴다
     await expect(async () => expect((await api(op, "GET", "/api/me")).id).toBe(id)).toPass();
 
@@ -54,40 +48,34 @@ test("다른 곳에서 내 비밀번호를 다시 정하면 이 관리자 화면
     await page.screenshot({ path: `${SHOTS}/session-ended.png` });
 
     // 옛 비밀번호는 안 되고 새 비밀번호로는 들어간다
-    await page.getByLabel("아이디").fill("owner");
-    await page.getByLabel("비밀번호").fill("owner-pass-1");
+    await page.getByLabel("아이디").fill("end-admin");
+    await page.getByLabel("비밀번호").fill("password1");
     await page.keyboard.press("Enter");
     await expect(page.getByRole("alert")).toContainText("맞지 않는다");
-    await page.getByLabel("비밀번호").fill("owner-pass-2");
+    await page.getByLabel("비밀번호").fill("password2");
     await page.keyboard.press("Enter");
     await expect(page.getByTestId("me")).toContainText("원장");
   } finally {
-    await api(op, "PUT", `/api/accounts/${id}/password`, { password: "owner-pass-1" });
+    await api(op, "PUT", `/api/accounts/${id}/password`, { password: "password1" });
     await other.close();
   }
 });
 
 /** 원장이 그 계정의 비밀번호를 다시 정한다(그 계정의 세션이 끊긴다). */
 async function resetPassword(browser: Browser, baseURL: string | undefined, username: string, password: string) {
-  const ctx = await browser.newContext({ baseURL });
-  const page = await ctx.newPage();
-  await page.goto("/");
-  await api(page, "POST", "/api/auth/login", { username: "owner", password: "owner-pass-1" });
-  const list = (await api(page, "GET", "/api/accounts")) as unknown as { id: number; username: string }[];
-  const id = list.find((a) => a.username === username)?.id;
-  if (id === undefined) throw new Error(`${username} 계정이 없다`);
-  await api(page, "PUT", `/api/accounts/${id}/password`, { password });
-  await ctx.close();
+  await asOwner(browser, baseURL, async (api) => {
+    const list = await api.call<{ id: number; username: string }[]>("GET", "/api/accounts");
+    const id = list.find((a) => a.username === username)?.id;
+    if (id === undefined) throw new Error(`${username} 계정이 없다`);
+    await api.call("PUT", `/api/accounts/${id}/password`, { password });
+  });
 }
 
 async function makeAccounts(browser: Browser, baseURL: string | undefined, classroom: string, accounts: { username: string; displayName: string; role: string }[]) {
-  const ctx = await browser.newContext({ baseURL });
-  const page = await ctx.newPage();
-  await page.goto("/");
-  await api(page, "POST", "/api/auth/login", { username: "owner", password: "owner-pass-1" });
-  const room = (await api(page, "POST", "/api/classrooms", { name: classroom })) as { id?: number };
-  for (const a of accounts) await api(page, "POST", "/api/accounts", { ...a, password: "password1", classroomIds: [room.id] });
-  await ctx.close();
+  await asOwner(browser, baseURL, async (api) => {
+    const room = await api.call<{ id: number }>("POST", "/api/classrooms", { name: classroom });
+    for (const a of accounts) await api.call("POST", "/api/accounts", { ...a, password: "password1", classroomIds: [room.id] });
+  });
 }
 
 async function signIn(page: Page, username: string, password: string) {
@@ -147,6 +135,7 @@ test("비밀번호가 다시 정해지면 학생 화면은 저장되지 않았�
   await makeAccounts(browser, baseURL, "끊김학생반", [{ username: "end-s2", displayName: "마바학생", role: "STUDENT" }]);
   const ctx = await browser.newContext({ baseURL });
   await installCompileCache(ctx);
+  await installFrameThrottle(ctx);
   const s = await ctx.newPage();
   await signIn(s, "end-s2", "password1");
   await expect(s.locator("[data-role=account-name]")).toBeVisible();

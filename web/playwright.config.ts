@@ -3,10 +3,13 @@ import { defineConfig } from "@playwright/test";
 // 화면 시험은 진짜 백엔드(빈 SQLite, 첫 관리자 하나)와 개발 서버를 함께 띄운다.
 const BACKEND_PORT = 18080;
 
+// 파일 단위로 워커 둘이 나란히 돈다(파일 안 시험은 차례대로). 파일끼리는 서로의 계정·반·원장 비밀번호를 건드리지 않아야 한다. PLAYWRIGHT_WORKERS(숫자)로 바꾼다 — 러너는 4코어다.
+const WORKERS = Number(process.env.PLAYWRIGHT_WORKERS) || 2;
+
 export default defineConfig({
   testDir: "e2e",
   timeout: 15_000,
-  workers: 1,
+  workers: WORKERS,
   // CI 로그에 시험마다 걸린 시간이 남는다(느려지면 어느 시험인지 바로 읽는다).
   reporter: "list",
   // 러너의 브라우저 탭이 드물게 죽는다(Target crashed). 한 번만 다시 돈다.

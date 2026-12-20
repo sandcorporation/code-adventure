@@ -1,6 +1,7 @@
 import { test as base, expect, type BrowserContext } from "@playwright/test";
 import { fileURLToPath } from "node:url";
 import { NodeTeaVmRunner } from "../../src/runner/node/node-teavm.ts";
+import { skipEvidenceShots } from "./shots";
 
 /**
  * 화면 시험의 컴파일을 Node 쪽 한 컴파일러가 대신한다.
@@ -23,13 +24,63 @@ function build(source: string, levelJson: string, levelId: string): Promise<Entr
   let hit = results.get(key);
   if (!hit) {
     hit = (chain = chain.then(async () => {
+      const t0 = Date.now();
       const r = await runner.compile(source, { id: levelId, json: levelJson });
+      if (process.env.DEBUG_CC) console.log(`CC ${levelId} ${Date.now() - t0}ms ${source.length}ch`);
       const wasm = r.compiled ? (r.compiled as unknown as { wasm: Uint8Array }).wasm : null;
       return { diagnostics: r.diagnostics, wasm: wasm ? Buffer.from(wasm).toString("base64") : null };
     })) as Promise<Entry>;
     results.set(key, hit);
   }
   return hit;
+}
+
+/**
+ * 소프트웨어 GL 에서는 단계 화면을 열어 두기만 해도 장면을 매 프레임 다시 그려 CPU 를 통째로 먹는다(맥에서 1초에 5.5 CPU 초, 4코어 러너면 기계 전체).
+ * 시험은 대부분 가만히 기다리며 상태를 읽을 뿐이라, 재생 중이 아닐 때의 프레임을 `IDLE_FRAME_MS` 마다 한 번으로 줄인다 — 같은 시간에 컴파일·다른 화면이 쓸 CPU 가 남는다.
+ * 재생 중(`window.dungeon.player.state().playing`)에는 그대로 매 프레임이다. 프레임 간격을 재는 시험은 `test.use({ frameThrottle: false })`.
+ */
+const IDLE_FRAME_MS = 100;
+
+export async function installFrameThrottle(context: BrowserContext): Promise<void> {
+  await context.addInitScript((gap) => {
+    const w = window as unknown as { requestAnimationFrame: typeof requestAnimationFrame; cancelAnimationFrame: typeof cancelAnimationFrame; dungeon?: { player?: { state(): { playing: boolean } } } };
+    const real = w.requestAnimationFrame.bind(window);
+    const pending = new Map<number, FrameRequestCallback>();
+    let next = 1;
+    let pumping = false;
+    let slot = -1e9;
+    const busy = () => {
+      try {
+        return !!w.dungeon?.player?.state().playing;
+      } catch {
+        return false;
+      }
+    };
+    const pump = (t: number) => {
+      if (t - slot < gap && !busy()) {
+        real(pump);
+        return;
+      }
+      slot = t;
+      pumping = false;
+      const run = [...pending.values()];
+      pending.clear();
+      for (const cb of run) cb(t);
+    };
+    w.requestAnimationFrame = (cb) => {
+      const id = next++;
+      pending.set(id, cb);
+      if (!pumping) {
+        pumping = true;
+        real(pump);
+      }
+      return id;
+    };
+    w.cancelAnimationFrame = (id) => {
+      pending.delete(id);
+    };
+  }, IDLE_FRAME_MS);
 }
 
 export async function installCompileCache(context: BrowserContext): Promise<void> {
@@ -99,10 +150,12 @@ const fillBefore = ([key, upto]: readonly [string, number]): void => {
   }
 };
 
-export const test = base.extend<{ compileCache: boolean; openLevels: boolean }>({
+export const test = base.extend<{ compileCache: boolean; openLevels: boolean; frameThrottle: boolean }>({
   compileCache: [true, { option: true }],
+  frameThrottle: [true, { option: true }],
   openLevels: [true, { option: true }],
   page: async ({ page, openLevels }, use) => {
+    skipEvidenceShots(page);
     if (openLevels) {
       const goto = page.goto.bind(page);
       page.goto = async (url, options) => {
@@ -123,7 +176,8 @@ export const test = base.extend<{ compileCache: boolean; openLevels: boolean }>(
     }
     await use(page);
   },
-  context: async ({ context, compileCache }, use) => {
+  context: async ({ context, compileCache, frameThrottle }, use) => {
+    if (frameThrottle) await installFrameThrottle(context);
     if (compileCache) await installCompileCache(context);
     await use(context);
   },

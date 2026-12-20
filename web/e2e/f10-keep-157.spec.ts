@@ -1,4 +1,5 @@
 import { type Browser, type Page } from "@playwright/test";
+import { asOwner, newContextAs } from "./support/api";
 import { expect, test, installCompileCache } from "./support/compile-cache";
 import { fastReplay } from "./support/fast-replay";
 
@@ -32,37 +33,15 @@ test("첫 F10: 컴파일이 오래 걸려도 눌렀다는 표시가 바로 보�
 });
 
 async function createStudent(browser: Browser, baseURL: string | undefined, username: string, password: string, displayName: string) {
-  const ctx = await browser.newContext({ baseURL });
-  const page = await ctx.newPage();
-  await page.goto("/");
-  await page.evaluate(
-    async ([u, p, n]) => {
-      const xsrf = () => decodeURIComponent(document.cookie.match(/XSRF-TOKEN=([^;]*)/)?.[1] ?? "");
-      const post = async (path: string, body: unknown) => {
-        if (!xsrf()) await fetch("/api/me");
-        const res = await fetch(path, { method: "POST", headers: { "Content-Type": "application/json", "X-XSRF-TOKEN": xsrf() }, body: JSON.stringify(body) });
-        if (!res.ok) throw new Error(`${path} ${res.status}`);
-      };
-      await post("/api/auth/login", { username: "owner", password: "owner-pass-1" });
-      await post("/api/accounts", { username: u, password: p, displayName: n, role: "STUDENT" });
-    },
-    [username, password, displayName],
-  );
-  await ctx.close();
+  await asOwner(browser, baseURL, (api) => api.call("POST", "/api/accounts", { username, password, displayName, role: "STUDENT" }));
 }
 
 test("저장하는 동안 누른 F10 도 연속 재생이 아니라 한 턴씩 보기로 간다(진도 저장 응답을 붙잡는다)", async ({ browser, baseURL }) => {
   test.setTimeout(120_000);
   await createStudent(browser, baseURL, "han-teon", "password1", "한턴");
-  const ctx = await browser.newContext({ baseURL });
+  const ctx = await newContextAs(browser, baseURL, "han-teon");
   await installCompileCache(ctx);
   const page = await ctx.newPage();
-  await page.goto("/");
-  await page.locator("[data-role=login]").click();
-  await page.getByLabel("아이디").fill("han-teon");
-  await page.getByLabel("비밀번호").fill("password1");
-  await page.keyboard.press("Enter");
-  await expect(page.locator("[data-role=account-name]")).toBeVisible();
   await page.goto("/#/level/level-001");
   await expect(area(page)).toBeFocused();
   await fastReplay(page);

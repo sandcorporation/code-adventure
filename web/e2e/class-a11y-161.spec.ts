@@ -1,5 +1,6 @@
 import { type Browser, type Page } from "@playwright/test";
-import { expect, test } from "./support/compile-cache";
+import { apiOf, asOwner } from "./support/api";
+import { expect, installFrameThrottle, test } from "./support/compile-cache";
 import { mkdirSync } from "node:fs";
 import { SHOTS } from "./support/shots";
 
@@ -9,29 +10,17 @@ const FAIL_CODE = "import kr.sandcorp.dungeon.Adventure;\n\npublic class Fail ex
 const SOLVE_CODE = "import kr.sandcorp.dungeon.*;\n\npublic class Solution extends Adventure {\n    @Override\n    public void run() {\n        hero.step(3);\n        hero.turn(Direction.RIGHT);\n        hero.step(2);\n    }\n}\n";
 
 async function api(page: Page, method: string, path: string, body?: unknown): Promise<unknown> {
-  return page.evaluate(
-    async ([m, p, b]) => {
-      const xsrf = () => decodeURIComponent(document.cookie.match(/XSRF-TOKEN=([^;]*)/)?.[1] ?? "");
-      if (!xsrf()) await fetch("/api/me");
-      const res = await fetch(p as string, { method: m as string, headers: { "Content-Type": "application/json", "X-XSRF-TOKEN": xsrf() }, body: b === undefined ? undefined : JSON.stringify(b) });
-      if (!res.ok) throw new Error(`${p} ${res.status}`);
-      return res.status === 204 ? null : res.json();
-    },
-    [method, path, body] as const,
-  );
+  return apiOf(page.context()).call<unknown>(method as "GET", path, body);
 }
 
 async function setup(browser: Browser, baseURL: string | undefined) {
-  const ctx = await browser.newContext({ baseURL });
-  const page = await ctx.newPage();
-  await page.goto("/");
-  await api(page, "POST", "/api/auth/login", { username: "owner", password: "owner-pass-1" });
-  const room = (await api(page, "POST", "/api/classrooms", { name: "낭독반" })) as { id: number };
-  const make = (username: string, displayName: string, role: string) => api(page, "POST", "/api/accounts", { username, password: "password1", displayName, role, classroomIds: [room.id] });
-  await make("a11y-teacher", "낭독강사", "INSTRUCTOR");
-  await make("a11y-s1", "가나학생", "STUDENT");
-  await make("a11y-s2", "다라학생", "STUDENT");
-  await ctx.close();
+  await asOwner(browser, baseURL, async (api) => {
+    const room = await api.call<{ id: number }>("POST", "/api/classrooms", { name: "낭독반" });
+    const make = (username: string, displayName: string, role: string) => api.call("POST", "/api/accounts", { username, password: "password1", displayName, role, classroomIds: [room.id] });
+    await make("a11y-teacher", "낭독강사", "INSTRUCTOR");
+    await make("a11y-s1", "가나학생", "STUDENT");
+    await make("a11y-s2", "다라학생", "STUDENT");
+  });
 }
 
 async function signIn(page: Page, username: string) {
@@ -86,6 +75,7 @@ test("강사 화면: 고른 행이 낭독기에 읽히고, 새 호출·끝낸 �
 
   // 다라학생이 선생님을 부른다 → 3초 뒤 읽기에서 알림 영역이 새 호출을 말한다
   const studentCtx = await browser.newContext({ baseURL });
+  await installFrameThrottle(studentCtx);
   const s = await studentCtx.newPage();
   await signIn(s, "a11y-s2");
   for (let i = 0; i < 3; i++) await api(s, "POST", "/api/progress/levels/level-001/submissions", { code: FAIL_CODE });

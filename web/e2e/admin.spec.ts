@@ -25,7 +25,7 @@ test("반 하나·학생 셋을 만들고 학생으로 로그인한다, 끈 계�
   await page.getByRole("button", { name: "한 번에 만들기" }).click();
   await expect(page.getByTestId("notice")).toContainText("3명 만들었다");
   const table = page.getByRole("table", { name: "학생 목록" });
-  await expect(table.getByRole("row")).toHaveCount(4);
+  await expect(table.getByRole("row", { name: /ha-neul|ba-da|na-mu/ })).toHaveCount(3);
   await expect(table.getByRole("row", { name: /ha-neul/ })).toContainText("1반");
 
   // 학생으로 로그인(다른 브라우저 맥락)
