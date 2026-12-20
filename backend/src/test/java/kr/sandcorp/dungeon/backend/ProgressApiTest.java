@@ -90,6 +90,18 @@ class ProgressApiTest extends ApiTestBase {
     }
 
     @Test
+    void theSameFailingCodeSubmittedAgainCountsAsAnotherFailure() throws Exception {
+        MockHttpSession me = login("stud-a1");
+        String lazy = "import kr.sandcorp.dungeon.*;\npublic class Lazy extends Adventure {\n    @Override\n    public void run() {\n        hero.step();\n    }\n}\n";
+        for (int i = 1; i <= 3; i++) {
+            submit(me, LEVEL, lazy, null)
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.progress.fails").value(i))
+                    .andExpect(jsonPath("$.progress.attempts").value(i));
+        }
+    }
+
+    @Test
     void starsOnlyGrowAndTheLastCodeIsTheLatestSubmission() throws Exception {
         MockHttpSession me = login("stud-a1");
         submit(me, LEVEL, levelFile(".solution.java"), null).andExpect(status().isOk());
