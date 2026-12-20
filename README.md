@@ -5,9 +5,9 @@
 
 ## 개발 길잡이
 
-필요한 도구: JDK 21(없으면 Gradle toolchain 이 홈 아래로 받는다) · Node 22(저장소 루트 `.nvmrc`, `web/package.json` 의 `engines`) · git. Docker 는 설치본 길(`scripts/install/e2e.sh`)에만 쓴다.
+필요한 도구: `./gradlew` 를 돌릴 JDK(`JAVA_HOME` 이나 `PATH` 의 `java`, 아무 판이나 된다 — 없으면 첫 줄에서 「JAVA_HOME is not set」으로 멈춘다). 빌드·시험용 JDK 21 은 Gradle toolchain 이 홈 아래로 받는다 · Node 22(저장소 루트 `.nvmrc`, `web/package.json` 의 `engines`) · git. Docker 는 설치본 길(`scripts/install/e2e.sh`)에만 쓴다.
 
-`npm ci` 가 `npm warn allow-scripts … esbuild@… (postinstall: node install.js)` 같은 경고를 낼 수 있다(새 npm 이 패키지의 설치 스크립트를 기본으로 막는다는 알림). esbuild 는 플랫폼별 실행 파일이 패키지에 들어 있어 스크립트 없이도 `npm run build`·`npm run dev` 가 되니 무시한다. 빌드가 `esbuild` 를 못 찾는다고 실패할 때만 `npm approve-scripts esbuild`(경고가 없는 npm 에서는 필요 없다).
+`npm ci` 가 `npm warn install-scripts … esbuild@… (postinstall: node install.js)` 같은 경고를 낼 수 있다(새 npm 이 패키지의 설치 스크립트를 기본으로 막는다는 알림, 막힌 목록은 `npm install-scripts ls`). esbuild 는 플랫폼별 실행 파일이 패키지에 들어 있어 스크립트 없이도 `npm run build`·`npm run dev` 가 되니 무시한다. 빌드가 `esbuild` 를 못 찾는다고 실패할 때만 `npm install-scripts approve esbuild`(경고가 없는 npm 에서는 필요 없다).
 
 ```sh
 # 엔진·단계 시험
