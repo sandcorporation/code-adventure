@@ -176,15 +176,46 @@ export function selectCells(text: string, editable: Range[]): Range[] {
 const METHOD_LINE = /^[ \t]*((?:[\w<>\[\],.?]+[ \t]+)+)\w+[ \t]*\([^)\n]*\)[ \t]*\{[ \t]*$/;
 const NOT_METHOD = new Set(["if", "else", "for", "while", "switch", "catch", "do", "try", "synchronized", "return", "new", "throw"]);
 
+/** 메서드 밖 조각(클래스 몸·필드·끝 쓸 자리)에서 칸이 못 되는 줄: 빈 줄, 닫는 `}` 줄, 애너테이션 줄, 블록을 여는 줄(클래스·생성자 머리). */
+function isFrameLine(line: string): boolean {
+  const t = line.trim();
+  return t === "" || /^[};\s]*$/.test(t) || /^@\w+(\(.*\))?$/.test(t) || t.endsWith("{");
+}
+
+/** [from, to) 안에서 주석·코드가 있는 줄들을, 머리·닫는 `}` 줄로 끊어 이어진 덩어리마다 한 칸(앞뒤 빈 줄은 뺀다)으로 돌려준다. */
+function looseCells(text: string, from: number, to: number): Range[] {
+  const out: Range[] = [];
+  let cur: Range | null = null;
+  for (let at = from; at < to; ) {
+    const nl = text.indexOf("\n", at);
+    const lineTo = nl < 0 || nl >= to ? to : nl;
+    const next = lineTo + 1;
+    const line = text.slice(at, lineTo);
+    if (line.trim() === "") {
+      // 덩어리 속 빈 줄은 덩어리에 딸린다(뒤에 줄이 이어질 때만 끝이 늘어난다)
+    } else if (isFrameLine(line)) {
+      if (cur) out.push(cur);
+      cur = null;
+    } else {
+      cur = { start: cur ? cur.start : at, end: Math.min(next, to) };
+    }
+    at = next;
+  }
+  if (cur) out.push(cur);
+  return out;
+}
+
 /**
  * Alt+↑↓ 가 오가는 「고칠 칸」(#203 1): 고칠 수 있는 구간 안의 메서드 본문마다 한 칸, 메서드가 없는 구간(run() 본문 등)은 구간(run() 을 닫는 `}` 줄은 뺀) 하나가 한 칸.
  * 이벤트 메서드를 한 구간에 이어서 두는 9층~ 보스방은 onBlocked 칸·onEnemySeen 칸·run() 칸이 따로 잡힌다. 문서 순서. `text` 는 편집기에 보이는 글.
+ * 메서드가 있는 구간에서도 메서드 밖 조각(클래스 몸·필드·끝 쓸 자리 — 머리·닫는 `}`·애너테이션·빈 줄 제외)에 주석·코드가 있으면 그것도 칸이다(#205 1).
  */
 export function editCells(text: string, editable: Range[]): Range[] {
   const out: Range[] = [];
   for (const r of selectCells(text, editable)) {
     if (r.end <= r.start) continue;
     const found: Range[] = [];
+    const covered: Range[] = [];
     for (let from = r.start; from < r.end; ) {
       const nl = text.indexOf("\n", from);
       const to = nl < 0 || nl > r.end ? r.end : nl;
@@ -198,13 +229,25 @@ export function editCells(text: string, editable: Range[]): Range[] {
           const closeLine = lineStart(text, close);
           if (closeLine > body) found.push({ start: body, end: Math.min(closeLine, r.end) });
           next = lineEnd(text, close) + 1;
+          covered.push({ start: from, end: Math.min(next, r.end) });
         }
       }
       from = next;
     }
-    out.push(...(found.length ? found : [r]));
+    if (found.length === 0) {
+      // run() 뒤 조각(`}` 로 시작: 클래스를 닫고 아래 클래스를 쓰는 자리)은 머리·닫는 줄을 빼고 주석·코드 덩어리마다 칸이다
+      out.push(...(text.slice(r.start, r.end).trimStart().startsWith("}") ? looseCells(text, r.start, r.end) : [r]));
+      continue;
+    }
+    out.push(...found);
+    let at = r.start;
+    for (const c of covered) {
+      if (c.start > at) out.push(...looseCells(text, at, c.start));
+      at = Math.max(at, c.end);
+    }
+    if (at < r.end) out.push(...looseCells(text, at, r.end));
   }
-  return out.filter((c) => c.end > c.start);
+  return out.filter((c) => c.end > c.start).sort((a, b) => a.start - b.start);
 }
 
 /** 편집 [p, p+del) → ins 글자 뒤 구간 좌표를 다시 맞춘다. 편집이 들어간 구간은 늘거나 줄고 뒤 구간은 밀린다. */
