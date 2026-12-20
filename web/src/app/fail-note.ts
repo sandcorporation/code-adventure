@@ -677,6 +677,29 @@ export function exceptionSentence(message: string | null): string {
 /** 소스 줄에서 `//` 뒤를 뺀 글(주석 줄이 걸리지 않게). */
 const codeOf = (line: string): string => line.replace(/\/\/.*$/, "");
 
+/** 주석 글 안의 명령 모양: `hero.step(3)` 같은 모험가 호출, 또는 `이름(…);` 꼴. */
+const COMMAND_SHAPE = /\bhero\s*\.\s*[A-Za-z]\w*\s*\([^()]*\)\s*;?|\b[A-Za-z_]\w*\s*\([^()]*\)\s*;/;
+
+/**
+ * `//` 뒤에 친 명령(#208 2): 주석 줄 끝에 이어 친 코드는 주석이 되어 실행되지 않는데, 카드는 「코드가 끝났다 · 마지막으로 실행한 줄」뿐이라 학생이 이유를 몰랐다.
+ * 틀(startCode)에 원래 있던 주석 줄은 건너뛴다(틀의 설명 글에 `hero.step()` 이 나올 수 있다). 편집기에 안 보이는 줄도 건너뛴다.
+ */
+function commentedCodeNotes(source: string, startCode: string | undefined, where: (full: number) => string): string[] {
+  const original = new Set((startCode ?? "").split("\n").map((l) => l.trim()));
+  const out: string[] = [];
+  source.split("\n").forEach((raw, i) => {
+    if (out.length >= 2 || original.has(raw.trim()) || !where(i + 1)) return;
+    // 문자열 안의 `//` 는 주석이 아니다: 문자열을 같은 길이의 빈칸으로 바꿔 `//` 자리를 찾는다
+    const blanked = raw.replace(/"(?:[^"\\]|\\.)*"/g, (m) => " ".repeat(m.length));
+    const at = blanked.indexOf("//");
+    if (at < 0) return;
+    const snippet = COMMAND_SHAPE.exec(raw.slice(at + 2))?.[0].trim();
+    if (!snippet) return;
+    out.push(`${where(i + 1)}의 ${snippet.length > 24 ? snippet.slice(0, 23) + "…" : snippet} 는 // 뒤라 주석이 되어 실행되지 않았어요 · 코드는 // 앞이나 다음 줄에 쓰세요`);
+  });
+  return out;
+}
+
 /** 값을 안 넣어 null 인 이름: `Type name;`(초기값 없는 참조형 선언)이나 `name = null` 로 둔 것. 이름 → 선언 줄(1부터). */
 function nullNames(lines: string[]): Map<string, number> {
   const out = new Map<string, number>();
@@ -820,9 +843,11 @@ export function failNotes(end: FailSource, toLine: (fullLine: number) => number,
   const out: string[] = [];
   const turns = end.turnList;
   const unrun = source ? unrunNotes(source, turns, where) : [];
+  // 코드가 끝나서 못 닿은 것이라, `//` 뒤에 친 코드가 있으면 그 까닭을 맨 앞에서 말한다
+  const commented = source ? commentedCodeNotes(source, (world as { startCode?: string } | undefined)?.startCode, where) : [];
   if (turns.length === 0) {
     const none = source && !hasHeroAction(source, where) ? ["코드에 hero.step 같은 명령이 한 줄도 없어요 · 모험가를 움직이는 명령을 부르는 줄이 있는지 보세요"] : [];
-    return [...unrun, ...none, "모험가가 한 번도 움직이지 않았어요 · hero.step() 같은 명령이 실행됐는지 보세요"];
+    return [...commented, ...unrun, ...none, "모험가가 한 번도 움직이지 않았어요 · hero.step() 같은 명령이 실행됐는지 보세요"];
   }
 
   // 끝낸 원인(몬스터·함정·문에 걸림)은 마지막 턴의 충돌 기록으로 가른다. 있으면 그것을 앞세우고, 벽 막힘은 지나간 일로 뒤에 붙인다
@@ -835,6 +860,7 @@ export function failNotes(end: FailSource, toLine: (fullLine: number) => number,
     out.push(...bumpNotes(turns, world, where, false));
     return out;
   }
+  out.push(...commented);
   const spell = spellNote(turns, world, where);
   if (spell) out.push(spell);
   out.push(...bumpNotes(turns, world, where, true));
