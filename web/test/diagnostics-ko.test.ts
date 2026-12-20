@@ -210,9 +210,9 @@ interface Recorded {
 }
 const FIXTURES = join(dirname(fileURLToPath(import.meta.url)), "..", "fixtures", "diagnostics");
 const recorded = (name: string): Recorded => JSON.parse(readFileSync(join(FIXTURES, `${name}.json`), "utf8")) as Recorded;
-const explainRecorded = (name: string): string[] => {
+const explainRecorded = (name: string, easy = false): string[] => {
   const f = recorded(name);
-  return explainDiagnostics(f.diagnostics, f.source, f.shown).map((d) => d.text);
+  return explainDiagnostics(f.diagnostics, f.source, f.shown, undefined, { easy }).map((d) => d.text);
 };
 
 test("기록한 javac 원문은 모두 오류가 하나 이상이고 줄 번호가 편집기 줄로 바뀐다", () => {
@@ -243,10 +243,38 @@ test("1층 명령마다 값 개수를 틀리게 넣은 호출은 몇 개를 넣�
     const want = `1번째 줄: ${name} ${EXPECT_COUNT[JSON.stringify(counts)]}`;
     const mine = files.filter((f) => f.startsWith(`count-${name}-`));
     assert.ok(mine.length > 0, `${name}: 개수를 틀리게 넣은 기록(count-${name}-*)이 없다`);
-    for (const f of mine) assert.deepEqual(explainRecorded(f), [want], f);
+    for (const f of mine) {
+      for (const easy of [true, false]) assert.deepEqual(explainRecorded(f, easy), [want], `${f} easy=${easy}`);
+    }
   }
 });
 
 test("개수는 맞는데 형이 틀린 호출은 개수 문장이 아니다", () => {
   assert.doesNotMatch(friendlyMessage("no suitable method found for step(String)\n    method kr.sandcorp.dungeon.Hero.step() is not applicable"), /넣어요|비워/);
+});
+
+// 2. 패키지 이름이 새지 않는다
+test("안내 문장에 kr.sandcorp.dungeon.·java.lang. 이 나오지 않는다(모든 기록·두 모드)", () => {
+  for (const n of readdirSync(FIXTURES).map((x) => x.replace(/\.json$/, ""))) {
+    for (const easy of [true, false]) for (const t of explainRecorded(n, easy)) assert.doesNotMatch(t, /kr\.sandcorp|java\.(lang|util)\./, `${n}: ${t}`);
+  }
+  for (const raw of [
+    "incompatible types: java.lang.String cannot be converted to kr.sandcorp.dungeon.Direction",
+    "array required, but java.util.List<kr.sandcorp.dungeon.Enemy> found",
+    "incompatible types: possible lossy conversion from double to int",
+    "kr.sandcorp.dungeon.Hero has private access in kr.sandcorp.dungeon.Hero",
+  ]) assert.doesNotMatch(friendlyMessage(raw), /kr\.sandcorp|java\.(lang|util)\./, raw);
+  assert.equal(friendlyMessage("incompatible types: int cannot be converted to kr.sandcorp.dungeon.Direction"), "int 값을 Direction 칸에 넣을 수 없어요. 형을 맞춰 주세요");
+});
+
+test("1층(쉬운 안내)은 형 이름 대신 「글자가 아니라 숫자를 넣어요」 꼴이다", () => {
+  assert.deepEqual(explainRecorded("type-step-string", true), ["1번째 줄: 글자(따옴표 안)가 아니라 숫자를 넣어요"]);
+  assert.deepEqual(explainRecorded("type-rest-string", true), ["1번째 줄: 글자(따옴표 안)가 아니라 숫자를 넣어요"]);
+  assert.deepEqual(explainRecorded("type-turn-int", true), ["1번째 줄: 숫자가 아니라 Direction.LEFT 나 Direction.RIGHT 를 넣어요"]);
+  assert.deepEqual(explainRecorded("type-turn-string", true), ["1번째 줄: 글자(따옴표 안)가 아니라 Direction.LEFT 나 Direction.RIGHT 를 넣어요"]);
+  assert.deepEqual(explainRecorded("type-step-direction", true), ["1번째 줄: 방향이 아니라 숫자를 넣어요"]);
+  assert.deepEqual(explainRecorded("type-step-double", true), ["1번째 줄: 소수점이 있는 수가 아니라 정수(1, 2, 3 …)를 넣어요"]);
+  // 위 층은 형 이름을 쓰되 패키지는 뗀다
+  assert.deepEqual(explainRecorded("type-step-string"), ["1번째 줄: String 값을 int 칸에 넣을 수 없어요. 형을 맞춰 주세요"]);
+  assert.deepEqual(explainRecorded("type-turn-int"), ["1번째 줄: int 값을 Direction 칸에 넣을 수 없어요. 형을 맞춰 주세요"]);
 });

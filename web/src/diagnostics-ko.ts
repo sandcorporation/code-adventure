@@ -17,6 +17,12 @@ export interface FriendlyDiagnostic {
   raw: string;
 }
 
+/** 안내 문장을 고르는 데 쓰는 곁 사정. 없으면 원문만 보고 말한다. */
+export interface MessageContext {
+  /** 1층(쉬운 안내 단계): 형 이름 대신 「글자가 아니라 숫자를 넣어요」 꼴의 쉬운 말로 */
+  easy?: boolean;
+}
+
 const T = "[A-Za-z_][\\w.<>\\[\\],? ]*";
 
 /** [원본 패턴, 문구]. 문구의 $1 $2 는 패턴 묶음. 위에서부터 처음 맞는 것을 쓴다. */
@@ -150,19 +156,39 @@ function noSuitableCount(head: string): string | null {
   return countSentence(`${m[1]} 에는`, allowed);
 }
 
+/** 1층: 형 이름 대신 쉬운 말. 「A 가 아니라 B 를 넣어요」 꼴이고 조사는 낱말마다 정해 둔다. */
+const EASY_CONVERT: Record<string, string> = {
+  "String>int": "글자(따옴표 안)가 아니라 숫자를 넣어요",
+  "String>Direction": "글자(따옴표 안)가 아니라 Direction.LEFT 나 Direction.RIGHT 를 넣어요",
+  "int>Direction": "숫자가 아니라 Direction.LEFT 나 Direction.RIGHT 를 넣어요",
+  "Direction>int": "방향이 아니라 숫자를 넣어요",
+  "boolean>int": "true·false 가 아니라 숫자를 넣어요",
+  "double>int": "소수점이 있는 수가 아니라 정수(1, 2, 3 …)를 넣어요",
+};
+
+function easyConvert(head: string): string | null {
+  const m = /^incompatible types: (?:(\w+) cannot be converted to (\w+)|possible lossy conversion from (\w+) to (\w+))$/i.exec(head);
+  return m ? (EASY_CONVERT[`${m[1] ?? m[3]}>${m[2] ?? m[4]}`] ?? null) : null;
+}
+
 /** 영어 원문 대신 보이는 한 줄(원문은 FriendlyDiagnostic.raw 에 남는다). */
 export const UNKNOWN_ENGLISH = "코드에 문제가 있어요. 괄호·쉼표·세미콜론·따옴표를 확인해 보세요";
 const HANGUL = /[가-힣]/;
 /** 한글이 든 원문(엔진이 직접 쓴 한국어 문장)은 길면 줄여서 그대로 보인다. */
 const RAW_MAX = 80;
 
-export function friendlyMessage(raw: string): string {
-  const first = raw.trim();
+/** 학생에게 낯선 패키지 앞이름(`kr.sandcorp.dungeon.Direction` · `java.lang.String`)은 모든 규칙에서 뗀다(#206 2). 원문은 FriendlyDiagnostic.raw 에 그대로 남는다. */
+const PACKAGE_PREFIX = /\b(?:kr\.sandcorp\.dungeon|java\.lang|java\.util)\./g;
+
+export function friendlyMessage(raw: string, ctx: MessageContext = {}): string {
+  const first = raw.trim().replace(PACKAGE_PREFIX, "");
   const sym = cannotFindSymbol(first);
   if (sym) return sym;
   const head = first.split("\n")[0].trim();
   const count = argCountMismatch(first) ?? noSuitableCount(head);
   if (count) return count;
+  const easy = ctx.easy ? easyConvert(head) : null;
+  if (easy) return easy;
   const pair = pairExpected(head);
   if (pair) return pair;
   for (const [re, text] of RULES) {
@@ -220,11 +246,11 @@ function isNestedMethodHeader(full: string, fullLine: number): boolean {
 }
 
 /** `locked(편집기 줄)` 가 참이면 그 줄은 잠긴 줄이다 — 학생이 친 줄이 아니라 틀 줄을 가리키는 오류임을 줄 번호 옆에 밝힌다(#197). */
-export function explainDiagnostics(diagnostics: Diagnostic[], full: string, shown: Range, locked?: (editorLine: number) => boolean): FriendlyDiagnostic[] {
+export function explainDiagnostics(diagnostics: Diagnostic[], full: string, shown: Range, locked?: (editorLine: number) => boolean, opts: { easy?: boolean } = {}): FriendlyDiagnostic[] {
   const seen = new Set<string>();
   return diagnostics.flatMap((d) => {
     const line = toEditorLine(d.line, full, shown);
-    const msg = d.severity === "error" && d.line > 0 && isNestedMethodHeader(full, d.line) ? NESTED_METHOD : friendlyMessage(d.message);
+    const msg = d.severity === "error" && d.line > 0 && isNestedMethodHeader(full, d.line) ? NESTED_METHOD : friendlyMessage(d.message, { easy: opts.easy });
     const text = line > 0 ? `${line}번째 줄${locked?.(line) ? "(잠긴 줄)" : ""}: ${msg}` : d.line > 0 ? `편집기에 안 보이는 부분(맨 위나 맨 아래)에 문제가 있어요 — 보이는 코드 때문일 수 있어요: ${msg}` : msg;
     // javac 는 }가 모자란 코드 같은 데서 같은 줄에 같은 진단을 두 번 낸다(예: level-120 21번째 줄 `';' expected` ×2). 같은 줄·같은 문장은 한 번만 보여 준다(#201 4).
     const key = `${d.severity}\n${text}`;

@@ -1,6 +1,7 @@
 // 실행 한 번: 컴파일 → (오류면 쉬운 한국어 진단) → 실행 → Trace. 화면은 이 결과만 본다.
 import { explainDiagnostics, type FriendlyDiagnostic } from "../diagnostics-ko.ts";
 import type { Range } from "../layout.ts";
+import { isFirstFloor } from "./fail-note.ts";
 import type { Runner, Trace } from "../runner/types.ts";
 import type { LevelJson } from "./levels.ts";
 
@@ -23,7 +24,7 @@ export async function playOnce(runner: Runner, level: LevelJson, source: string,
   const built = await runner.compile(source, src);
   if (!built.compiled) {
     const errors = built.diagnostics.filter((d) => d.severity === "error");
-    return { kind: "compile-error", diagnostics: explainDiagnostics(errors.length ? errors : built.diagnostics, source, shown, locked) };
+    return { kind: "compile-error", diagnostics: explainDiagnostics(errors.length ? errors : built.diagnostics, source, shown, locked, { easy: isFirstFloor(level.id) }) };
   }
   onPhase?.("run");
   const trace = await runner.run(built.compiled, src, { wallMs: wallMsOf(level) });
