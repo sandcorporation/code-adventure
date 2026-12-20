@@ -178,9 +178,12 @@ test("8: 로그인 전 첫 화면과 관리 화면을 열어도 콘솔 오류·�
   page.on("console", (m) => { if (m.type() === "error") bad.push(`console: ${m.text()}`); });
   page.on("pageerror", (e) => bad.push(`pageerror: ${e.message}`));
   page.on("response", (r) => { if (r.status() >= 400) bad.push(`${r.status()} ${r.url()}`); });
-  for (const url of ["/", "/#/level/level-001", "/#/admin"]) {
+  // 관리 화면은 경로 /admin 이다(main.ts). `/#/admin` 은 게임 앱의 해시라 관리 화면이 아니다(#197 6).
+  for (const url of ["/", "/#/level/level-001", "/admin"]) {
     await page.goto(url);
     await page.waitForLoadState("networkidle");
   }
+  // 로그인 칸이 떠 있어야 관리 화면이 정말 열린 것이다
+  await expect(page.locator("input[type=password]")).toBeVisible();
   expect(bad).toEqual([]);
 });
