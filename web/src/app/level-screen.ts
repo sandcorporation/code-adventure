@@ -349,7 +349,16 @@ export class LevelScreen implements Screen {
   }
 
   private async run(source: string, step = false): Promise<void> {
-    if (this.disposed || this.phase === "busy" || this.phase === "result") return;
+    if (this.disposed || this.phase === "result") return;
+    if (this.phase === "busy") {
+      // 준비 중에 누른 실행은 사라지지 않는다: 먼저 눌러 둔 F10(한 턴씩)을 거두고 끝나면 이어서 재생한다
+      if (this.stepAfter) {
+        this.stepAfter = false;
+        this.setStatus(this.status.textContent?.replace(/ 끝나면 한 턴씩 봐요$/, "") ?? "");
+        this.notice.replaceChildren(el("div", "", "준비 중이에요 — 끝나면 이어서 재생해요"));
+      }
+      return;
+    }
     if (!this.level.map) return;
     this.cancelPlayback();
     this.phase = "busy";
@@ -723,6 +732,12 @@ export class LevelScreen implements Screen {
       return;
     }
     if (this.phase === "playing" || this.phase === "stepping") {
+      if (e.key === "Enter" && e.ctrlKey && !e.altKey && !e.metaKey) {
+        // 재생·한 턴 중의 Ctrl+Enter 는 지금 코드를 처음부터 다시 실행한다(코드 칸에 초점이 없어도)
+        e.preventDefault();
+        void this.run(this.editor.source());
+        return;
+      }
       const event = playEventOf(e);
       if (event) {
         e.preventDefault();

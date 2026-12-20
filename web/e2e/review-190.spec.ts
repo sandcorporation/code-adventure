@@ -2,6 +2,7 @@ import { type Page } from "@playwright/test";
 import { CLASS_SETTINGS_POLL_MS } from "../src/app/class-settings-poll";
 import { asOwner, newContextAs } from "./support/api";
 import { expect, test } from "./support/compile-cache";
+import { fastReplay } from "./support/fast-replay";
 
 // 14회차 화면 고칠 것(#190): 전체 선택·…
 const area = (page: Page) => page.locator(".editor-area");
@@ -76,4 +77,39 @@ test("1: 수업 중 반 소리를 끄면 열려 있는 학생 화면이 새로�
   await expect(toggle).toBeVisible();
   await expect(note).toHaveText("");
   await ctx.close();
+});
+
+const result = (page: Page) => page.locator("[data-screen=result]");
+
+test("5: 준비(컴파일) 중에 누른 F10 뒤의 Ctrl+Enter 는 사라지지 않고, 끝나면 한 턴씩이 아니라 이어서 재생한다", async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await page.goto("/#/level/level-001");
+  await expect(area(page)).toBeFocused();
+  await fastReplay(page);
+  await page.evaluate(() => {
+    const w = window as unknown as { __ccBuild?: (...a: unknown[]) => Promise<unknown> };
+    const orig = w.__ccBuild!;
+    w.__ccBuild = (...a) => new Promise((r) => setTimeout(() => r(orig(...a)), 1500));
+  });
+  await page.keyboard.press("F10");
+  await expect(page.locator(".status")).toContainText("한 턴씩");
+  await page.keyboard.press("F10");
+  await expect(page.locator("[data-role=level-notice]")).toContainText("준비 중이에요");
+  await page.keyboard.press("Control+Enter");
+  await expect(page.locator(".status")).not.toContainText("한 턴씩");
+  await expect(page.locator("[data-role=level-notice]")).toContainText("이어서 재생해요");
+  // 한 턴에서 멈추지 않고 끝까지 재생해 결과가 선다
+  await expect(result(page)).toBeVisible({ timeout: 45_000 });
+});
+
+test("5: 한 턴씩 보는 중의 Ctrl+Enter 는 코드 칸에 초점이 없어도 다시 실행한다", async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await page.goto("/#/level/level-001");
+  await expect(area(page)).toBeFocused();
+  await fastReplay(page);
+  await page.keyboard.press("F10");
+  await expect(page.locator(".screen.game")).toHaveAttribute("data-turn", "1", { timeout: 45_000 });
+  await expect(area(page)).not.toBeFocused();
+  await page.keyboard.press("Control+Enter");
+  await expect(result(page)).toBeVisible({ timeout: 45_000 });
 });
