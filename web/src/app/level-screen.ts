@@ -601,6 +601,7 @@ export class LevelScreen implements Screen {
     this.result?.root.remove();
     this.result = null;
     this.stage?.setSideInset(0);
+    this.view.style.removeProperty("--room");
   }
 
   /**
@@ -610,7 +611,10 @@ export class LevelScreen implements Screen {
   private makeRoomForCard(): void {
     const card = this.result?.root.querySelector<HTMLElement>(".card");
     if (!this.level.boss || !this.stage || !card) return;
-    this.stage.setSideInset(card.getBoundingClientRect().width + 14 + 10);
+    const room = card.getBoundingClientRect().width + 14 + 10;
+    this.stage.setSideInset(room);
+    // 턴·알림 칩도 카드 왼쪽 판 위에 선다
+    this.view.style.setProperty("--room", `${room}px`);
   }
 
   /** 못 푼 판의 결과 카드가 모험가가 선 칸(막히거나 부딪힌 자리)을 덮으면 카드를 다른 모서리로 옮긴다. */

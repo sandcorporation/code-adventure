@@ -84,9 +84,9 @@ select.btn { padding: 5px 8px; }
 .chip[hidden] { display: none; }
 .goals { top: 14px; left: 14px; line-height: 1.8; margin: 0; list-style: none; }
 .goals .s { color: var(--star); margin-right: 6px; }
-.turnchip { top: 14px; right: 14px; color: var(--dim); font-variant-numeric: tabular-nums; }
+.turnchip { top: 14px; right: calc(14px + var(--room, 0px)); color: var(--dim); font-variant-numeric: tabular-nums; }
 .turnchip:empty { display: none; }
-.notechip { top: 14px; left: 50%; transform: translateX(-50%); font-weight: 600; }
+.notechip { top: 14px; left: calc((100% - var(--room, 0px)) / 2); transform: translateX(-50%); font-weight: 600; }
 .notechip:empty { display: none; }
 .notechip[data-kind="answer-right"], .notechip[data-kind="key"], .notechip[data-kind="gate"] { color: var(--ok); }
 .notechip[data-kind="answer-wrong"] { color: var(--danger); }
