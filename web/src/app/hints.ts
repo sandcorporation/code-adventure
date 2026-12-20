@@ -1,6 +1,6 @@
 // 힌트 내용. 언제 열리는가는 rules.ts, 여기는 열린 단계에 무엇을 보일지(순수 함수)와 AI 힌트 제공자 자리.
 import type { LevelJson } from "./levels.ts";
-import { faultLine, stuckStart, type WorldRules } from "./fail-note.ts";
+import { faultLine, isFirstFloor, stuckStart, type WorldRules } from "./fail-note.ts";
 import { HINT_STEPS, type HintStep } from "./rules.ts";
 
 /** 강사 호출이 내는 사건 이름(document). detail = TeacherCall. 로그인한 학생의 호출은 힌트 단계를 서버에 적을 때 서버가 함께 열어 강사 화면에 뜬다. */
@@ -60,7 +60,8 @@ export function pointLine(
   const stuck = hitAt >= 0 ? hitAt : stuckStart(rec);
   const last = real[stuck >= 0 ? stuck : real.length - 1];
   if (!last) return null;
-  const fault = hitAt < 0 && stuck >= 0 && world ? faultLine(rec, world) : null;
+  // 고칠 줄로 옮기는 건 실패 안내가 「이 줄을 보세요」 하는 1층(쉬운 안내)뿐이다. 1-20 보스방과 위 층은 카드가 막힌 줄을 앞세우므로(「마지막으로 막힌 곳은 5번째 줄」) 힌트도 그 줄이다
+  const fault = hitAt < 0 && stuck >= 0 && world && isFirstFloor((world as { id?: string }).id ?? "") ? faultLine(rec, world) : null;
   const at = (fullLine: number): PointedLine | null => {
     const all = source.split("\n");
     const prefixLines = source.slice(0, shownStart).split("\n").length - 1;

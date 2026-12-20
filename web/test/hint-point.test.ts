@@ -62,3 +62,10 @@ test("한 줄이 걷다 벽에 닿았거나 돌아서는 줄이 없으면 막힌
   assert.equal(pointOf("l01-over-wall.json")?.line, 1);
   assert.equal(pointOf("l05-no-turn.json")?.line, 2);
 });
+
+// 보스방(1-20)은 카드가 막힌 줄을 앞세우고(「마지막으로 막힌 곳은 5번째 줄」) 힌트도 같은 줄을 짚는다. 1층 쉬운 안내처럼 앞줄(3번째 줄)로 옮기지 않는다.
+test("1-20 보스방: 모퉁이 앞에서 멈춰 벽을 밀면 힌트는 처음 막힌 줄(5번째)을 짚는다", () => {
+  const f = JSON.parse(readFileSync(new URL("../fixtures/boss-fail/corner-short-steps.json", import.meta.url), "utf8")) as Fixture;
+  const level = JSON.parse(readFileSync(new URL(`../../levels/${f.level}.json`, import.meta.url), "utf8")) as LevelJson;
+  assert.equal(pointLine(f.turns, f.source, f.shownStart, f.source.lastIndexOf("}"), level)?.line, 5);
+});
