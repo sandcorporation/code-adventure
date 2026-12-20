@@ -80,6 +80,17 @@ export function buildSource(startCode: string): string {
   return `${sourceHeader()}\npublic class ${source.className} extends ${source.superclass} {\n${body}\n}\n`;
 }
 
+/**
+ * 편집기에 보이는 글(`shown`)을 숨은 앞뒤 틀과 붙여 학생 파일 전체 글을 만든다.
+ * 보이는 글이 줄바꿈 없이 끝나면(run·method 단계에서 글을 통째로 덮어쓰거나 마지막 줄을 `// 메모` 로 끝낸 경우) 뒤 틀의 `}` 가 그 줄 끝에 붙어,
+ * 마지막 줄의 `//` 가 닫는 괄호를 주석으로 삼킨다(#210 4). 뒤 틀이 줄바꿈으로 시작하지 않으면 줄바꿈을 하나 끼워 틀이 늘 제 줄에 서게 한다.
+ * 끼운 줄바꿈은 보이는 글 끝 뒤에 있어 편집기 줄 번호·보이는 구간(`prefix.length` 부터 `shown.length` 만큼)은 그대로다.
+ */
+export function joinSource(prefix: string, shown: string, suffix: string): string {
+  const seam = suffix !== "" && shown !== "" && !shown.endsWith("\n") && !suffix.startsWith("\n") ? "\n" : "";
+  return prefix + shown + seam + suffix;
+}
+
 export function computeLayout(full: string, visible: Visible): Layout {
   const cls = CLASS_HEADER.exec(full);
   const run = RUN_HEADER.exec(full);

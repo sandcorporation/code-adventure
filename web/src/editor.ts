@@ -1,6 +1,6 @@
 import { complete, expandSnippet, type Completion } from "./completion.ts";
 import { describeLines, droppedNote, lineKinds, type LineKind } from "./editor-lines.ts";
-import { buildSource, canEdit, computeLayout, editCells, restoredSource, selectAllTarget, selectCells, shiftRanges, type Range, type Visible } from "./layout";
+import { buildSource, canEdit, computeLayout, editCells, joinSource, restoredSource, selectAllTarget, selectCells, shiftRanges, type Range, type Visible } from "./layout";
 
 export interface EditorLevel {
   startCode: string;
@@ -233,7 +233,7 @@ export class Editor {
 
   /** 학생 파일 전체 글(보이지 않는 틀 포함) */
   source(): string {
-    return this.prefix + this.area.value + this.suffix;
+    return joinSource(this.prefix, this.area.value, this.suffix);
   }
 
   // ── 편집 ──────────────────────────────────────────────
