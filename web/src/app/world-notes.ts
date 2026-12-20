@@ -71,6 +71,8 @@ export function worldNotes(run: WorldRun, toLine: (fullLine: number) => number, 
     if (notes.some((n) => n.includes(FIXED_REST_NOTE))) return notes;
     // 문이 닫혀 있을 때 닿아 끝났으면 그것이 까닭이라 갈라진 줄 문장보다 앞선다(「문이 닫히는 순간 …」 · 「닫힌 문 앞에서 막혀요」)
     if (notes.some((n) => DOOR_NOTE.test(n))) return notes;
+    // 함정·문·몬스터에 닿아 끝났으면 그 닿은 줄이 까닭이다. 나선처럼 판마다 걸음 수가 다른 앞부분에서 줄이 먼저 갈라졌다는 말이 까닭(worldCause)보다 앞서면 멀쩡한 줄을 탓한다(#201 2)
+    if (run.turns[run.turns.length - 1]?.changes.some((c) => c.type === "collision")) return notes;
     return [...(split ? [split] : []), ...notes];
   }
   // 탈출은 했는데 보물을 밟지 못했다: 보물 칸에 가장 가까이 갔을 때의 줄을 짚는다

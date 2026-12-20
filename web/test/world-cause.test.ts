@@ -60,3 +60,13 @@ test("진 까닭 한마디: 함정에 걸림·문이 닫힘·턴을 다 씀, 모
   assert.equal(worldCause(limit, worldLevel(levelOf("level-100"), limit.name) as LevelJson), "턴을 다 써서 끝났어요");
   assert.equal(worldCause({ ...limit, end: { reason: "exception", turns: 3, message: "x" } }, levelOf("level-100")), null);
 });
+
+// #201 2: 함정에 닿아 끝난 판의 카드는 까닭(함정)에 이어 그 함정에 닿은 줄을 짚는다. 걸음 수만 판마다 다른 나선의 첫 줄(3번째 줄)이 「조건이 판마다 다르게 풀려요」라며 앞서면 까닭과 어긋난다.
+// 5-20 에서 함정을 안 살피는 코드(isEnemyAhead 만 봄)는 큰 나선 판 (4)에서 함정에 걸리는데, 기본 판과 줄이 처음 갈라지는 곳은 판마다 걸음 수가 다른 나선(hero.step(n))이라 그 줄이 틀렸다고 말했다.
+test("5-20: 함정에 걸려 끝난 판은 까닭에 이어 함정에 닿은 줄을 말하고, 나선의 줄이 처음 갈라졌다는 말이 앞서지 않는다", () => {
+  const rows = cardClues("b520-world-trap");
+  assert.equal(rows.length, 1);
+  const text = rows[0].text;
+  assert.match(text, /^함정에 걸려서 끝났어요 · 15번째 줄 · 함정이 켜지는 순간 함정 칸에 서 있었어요/, text);
+  assert.doesNotMatch(text, /처음 기본 판과 달라졌어요/, text);
+});
