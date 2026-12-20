@@ -27,3 +27,19 @@ test("묶인 로그인: 남은 초가 없으면 최대 60초라고 말한다", a
   await expect(err).toContainText("60초");
   await expect(err).toContainText("이 계정 제한 풀기");
 });
+
+// #201 5: 로그인 단추는 이름·비밀번호 칸 바로 뒤에 온다. 맨 위 「로그인」 단추는 로그인 화면에서 Tab 순서를 앞서 가로채지 않는다.
+test("로그인 화면: Tab 은 아이디 → 비밀번호 → 로그인 단추 순서이고 맨 위에는 따로 로그인 단추가 없다", async ({ page }) => {
+  await page.goto("/");
+  await page.locator("[data-role=login]").click();
+  const id = page.getByLabel("아이디");
+  await expect(id).toBeFocused();
+  await expect(page.locator("[data-role=login]")).toHaveCount(0);
+  await page.keyboard.press("Tab");
+  await expect(page.getByLabel("비밀번호")).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(page.locator("form button[type=submit]")).toBeFocused();
+  // 돌아가면 맨 위 단추가 다시 생긴다
+  await page.getByRole("button", { name: "돌아가기" }).click();
+  await expect(page.locator("[data-role=login]")).toBeVisible();
+});

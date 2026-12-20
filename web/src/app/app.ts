@@ -313,7 +313,8 @@ export class App implements AppContext {
       out.dataset.role = "logout";
       out.onclick = () => void this.logout().then(() => this.go({ name: "start" }));
       this.who.append(name, out);
-    } else {
+    } else if (this.route?.name !== "login") {
+      // 로그인 화면에는 맨 위 「로그인」 단추를 두지 않는다: 이미 그 화면이라 누를 일이 없는데, Tab 으로 아이디·비밀번호보다 먼저 닿아 로그인 단추가 칸들 뒤에 오지 않았다(#201 5)
       const inn = el("button", "btn", "로그인");
       inn.type = "button";
       inn.dataset.role = "login";
@@ -446,6 +447,7 @@ export class App implements AppContext {
     const prevRoute = this.route;
     const prev = this.screen;
     this.route = route;
+    if ((prevRoute?.name === "login") !== (route.name === "login")) this.renderWho();
     this.syncEndBar();
     this.screen = null;
     // 좁아져 안내로 바뀌어도 같은 단계 화면이면 코드·결과를 잃지 않게 접어 둔다(#127). 다른 곳으로 가면 버린다.
