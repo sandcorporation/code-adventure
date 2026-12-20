@@ -84,7 +84,10 @@ export function hintCards(level: LevelJson, opened: number, pointed: PointedLine
     }
     if (step === "skeleton") {
       const code = level.hints?.skeleton;
-      return code ? { step, title: "2 · 답안 모양 — ▮ 는 채울 빈칸", code, locked } : { step, title: "2 · 답안 모양 — ▮ 는 채울 빈칸", body: "이 단계는 뼈대가 없어요.", locked };
+      // 보스방은 뼈대 앞에 판 모양 읽는 법이 먼저 온다(개념 이름 → 판 읽는 법 → 뼈대, #197 3)
+      const read = level.hints?.read;
+      const title = `2 · ${read ? "판 읽는 법과 답안 모양" : "답안 모양"} — ▮ 는 채울 빈칸`;
+      return code ? { step, title, body: read, code, locked } : { step, title, body: read ?? "이 단계는 뼈대가 없어요.", locked };
     }
     return { step, title: "3 · 선생님 부르기 — 선생님 화면에 손든 표시가 떠요", body: "선생님에게 알렸어요.", locked };
   });

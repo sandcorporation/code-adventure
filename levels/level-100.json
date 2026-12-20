@@ -105,7 +105,8 @@
     "hero.getShout"
   ],
   "hints": {
-    "line": "두 구간이에요. 앞은 외친 수에서 시작해 마디마다 1씩 느는 나선, 뒤는 함정·몬스터·문이 있는 복도예요. 외친 수를 코드에 박아 두면 다른 판에서는 나선이 어긋나요.",
+    "line": "이 방의 개념: 변수",
+    "read": "두 구간이에요. 앞은 외친 수에서 시작해 마디마다 1씩 느는 나선, 뒤는 함정·몬스터·문이 있는 복도예요. 외친 수를 코드에 박아 두면 다른 판에서는 나선이 어긋나요.",
     "skeleton": "int n = hero.getShout();\nfor (int i = 0; i < 4; i++) {\n    hero.step(n);\n    hero.turn(Direction.RIGHT);\n    n++;\n}\nwhile (hero.getX() < ▮) {\n    boolean wait = ...;\n}"
   },
   "naiveExpect": {

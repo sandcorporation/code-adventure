@@ -198,7 +198,8 @@
   "boss": true,
   "bossConcept": "event",
   "hints": {
-    "line": "막히면 오른쪽으로 돌고, 거기도 막혀 있으면 왼쪽으로 두 번 돌아 처음 방향의 왼쪽을 본다. 몬스터가 새로 보이면 잠깐 쉰다. 몬스터 시야는 3칸이에요.",
+    "line": "이 방의 개념: 이벤트 메서드",
+    "read": "길이 막힐 때 알려 주는 메서드와 몬스터가 새로 보일 때 알려 주는 메서드가 따로 있어요. 몬스터 시야는 3칸이에요. 막힌 곳과 몬스터가 어디서 나올지는 판마다 달라요.",
     "skeleton": "@Override\npublic void onBlocked() {\n    hero.turnRight();\n    if (▮) {\n        ...\n    }\n}\n\n@Override\npublic void onEnemySeen(Enemy e) {\n    hero.rest(▮);\n}"
   }
 }

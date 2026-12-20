@@ -173,6 +173,11 @@
     "continue"
   ],
   "newApi": [],
+  "hints": {
+    "line": "이 방의 개념: while",
+    "read": "길은 한 줄로 감긴 나선이고 판마다 크기가 달라요. 함정이 아홉 개인데 켜지는 때가 함정마다·판마다 달라서, 쉬는 횟수를 세어 적어 두면 다른 판에서 걸려요. 막다른 곳에 닿으면 꺾어서 길을 이어 가요.",
+    "skeleton": "while (▮) {\n    while (hero.canStep()) {\n        if (▮) {\n            hero.rest(▮);\n        } else if (▮) {\n            hero.rest(▮);\n        } else {\n            hero.step();\n        }\n    }\n    hero.turnRight();\n}"
+  },
   "naiveExpect": {
     "earns": [],
     "misses": ["escape","treasure","code"],

@@ -117,6 +117,8 @@
     "hero.isEnemyAhead"
   ],
   "hints": {
+    "line": "이 방의 개념: if",
+    "read": "판마다 함정이 켜지고 꺼지는 때와 몬스터가 오가는 길이 달라요. 앞이 함정인지·몬스터인지·벽인지는 한 걸음마다 새로 살펴야 해요.",
     "skeleton": "for (int i = 0; i < ▮; i++) {\n    if (▮) {\n        hero.rest(▮);\n    } else if (▮) {\n        hero.rest(▮);\n    } else if (▮) {\n        hero.turnRight();\n        if (▮) {\n            hero.turnLeft();\n            hero.turnLeft();\n        }\n    } else {\n        hero.step();\n    }\n}"
   },
   "naiveExpect": {

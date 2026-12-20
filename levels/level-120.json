@@ -151,7 +151,8 @@
     {"id": "m2", "path": [[19, 11], [20, 11], [21, 11]], "mode": "pingpong"}
   ],
   "hints": {
-    "line": "걷기·기다리기·꺾기를 메서드로 쪼갠다: pause → safeStep → safeWalk → bend.",
+    "line": "이 방의 개념: 메서드",
+    "read": "걷기·기다리기·꺾기를 메서드로 쪼갠다: pause → safeStep → safeWalk → bend.",
     "skeleton": "void safeStep() {\n    while (▮ || ▮) {\n        pause();\n    }\n    hero.step();\n}"
   },
   "naiveExpect": {
