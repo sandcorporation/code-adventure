@@ -16,6 +16,7 @@
   5. 지도 곡선·문법: `./gradlew :engine:test` 가 `MapGrammarTest`·`DifficultyCurveTest` 로 본다. 단계를 바꾸면 `docs/level-map-baseline.md` 의 단계별 행(판 크기·방·갈림·점수)이 바뀌므로 곡선 위반 수가 0 그대로여도 `./gradlew :engine:levelBaseline` 으로 다시 쓰고 같이 커밋한다(`LevelBaselineDocTest` 가 지금 단계와 어긋난 문서를 빨강으로 잡는다).
   6. 시작 코드는 일부러 덜 된 초안이어야 한다 — 그대로 돌려 ★★★ 이면 `StartCodeStarsTest` 가 실패한다.
   7. 학생 API·시작 코드·변형을 바꿨으면 `cd web && npm run test:runner`.
+  8. 단계에 묶인 화면 시험 기록(`web/fixtures/` 아래 — 실마리·보스방 기록 `first-floor/`·`boss-fail/`·`door-fail/`·`exception/`·`clue*/`·`world/`, 그리고 `level-NNN.trace.json` 같은 Trace)을 다시 만든다. 엔진 시험은 초록인데 이 기록에 박힌 옛 Trace 때문에 화면 시험(`hint-point.test.ts`·`first-floor-fail.test.ts`·`boss-fail-notes.test.ts` …)만 빨개지는 일을 막는다(예: 1-4 를 바꾸면 `first-floor/l04-*.json` 이 옛 지도로 남아 `hint-point.test.ts` 가 빨강). 실마리 기록: `./gradlew :engine:testClasses` 뒤 `cd web && node --experimental-strip-types scripts/rerecord-fail.ts level-004`(그 단계에 묶인 기록의 코드 `body` 를 지금 엔진으로 다시 돌려 같은 자리에 덮어쓴다. 새 기록은 `scripts/record-fail.ts`). Trace 기록: `UPDATE_FIXTURES=1 ./gradlew :engine:test --tests "*TraceFixtureTest"`. 다시 만든 기록이 달라졌으면 그 차이가 단계를 바꾼 뜻과 맞는지 보고 같이 커밋한 뒤 `cd web && node --experimental-strip-types --test test/hint-point.test.ts test/first-floor-fail.test.ts test/boss-fail-notes.test.ts`(바뀐 층에 닿는 시험).
 - 화면에서 보기: `cd web && npm ci && npm run prepare:runner` 로 실행기를 만든 뒤(처음 한 번, 엔진·단계를 고치면 다시) `npm run dev` 를 띄우고 `http://localhost:5173/#/level/level-121` 을 연다. 옛 주소 `/?level=level-121` 도 읽는다. 학생(손님 포함)은 앞 단계를 풀지 않은 단계·보스방(스무 번째)·숨은 던전을 주소로 못 열어 지도로 돌아가므로, 새로 짠 단계는 **강사·관리자 계정으로 로그인해 여는 것**이 가장 빠르다(백엔드와 함께 띄운 설치본·개발 스택에서 잠금 예외). 개발 스택의 계정은 백엔드를 `DUNGEON_ADMIN_USERNAME`·`DUNGEON_ADMIN_PASSWORD`(8자 이상)를 정해 띄우면 첫 관리자로 생기고(README 「로그인·진도 서버」), 설치본은 `.env` 의 같은 값이다. 8080 이 쓰이면 `SERVER_PORT` 를 바꾸고 `DUNGEON_API` 를 같은 주소로 맞춘다. 로그인 없이 개발 서버만 쓸 때는 앞 단계(보스방·숨은 던전은 별·완주)를 진도에 채워 두거나, 잠금과 무관한 시험용 번호(`/?level=<id>` 의 `web/e2e/fixtures/` 단계)로 본다.
 - 고친 뒤: `./gradlew :engine:test --tests 'kr.sandcorp.dungeon.LevelsTest'`(아래 「변형을 만들 때」의 확인 명령 참고). 시작 코드·모범 답안·API 목록·변형을 바꿨으면 `cd web && npm run test:runner` 도 돈다.
 
@@ -48,6 +49,7 @@
 | `turnLimit` | 턴 한도. 넘으면 `timeout` (기본 100) |
 | `sight` | 시야(칸, 기본 3). 가로+세로 거리가 이 안인 몬스터가 `hero.scan()`·`onEnemySeen` 에 보인다 |
 | `variants` | (선택, 챕터 3–10 = 41–200단계만) 세계 변형 목록. 아래 「세계 변형」. 없으면 지금과 같다 |
+| `columnNote` | (선택, 5-20 만) `true` 만 적는다. 결과 카드가 못 푼 판에서 문·출구 칸의 가로 번호(`hero.getX()` 와 견줄 값)를 말한다. 변형 판마다 문·출구 칸이 다르면 기본 판 값을 박게 이끌므로, 모든 변형 판의 칸이 기본 판과 같을 때만 켠다(화면이 한 번 더 확인한다) |
 | `boss` | (선택, 3–10층의 20번째 보스방) `true` 만 적는다(보스방이 아니면 칸을 두지 않는다). 있으면 `variants` 가 꼭 있어야 하고, 탈출 별이 모든 변형 판에서 출구에 닿아야 받는 별이 된다. 아래 「세계 변형」 |
 | `bossConcept` | (`boss` 와 함께, 보스방엔 꼭) 그 층 개념: `if`(3층) · `while`(4층) · `variable`(5층) · `method`(6층) · `return`(7층) · `array`(8층) · `event`(9층) · `class`(10층). 모든 판에서 출구에 닿아도 이 개념이 걸음에 쓰이지 않았으면 탈출 별이 없다. 아래 「보스 개념 판정」 |
 | `keys` | (선택, 8층) `[{ "x": 열, "y": 줄 }, …]` 열쇠 칸. 번호는 목록 순서(0부터). 벽·`S`·`E`·`T`·다른 열쇠·공방 문과 겹치지 않는다. 있으면 열쇠를 `keyOrder` 순서대로 다 주워야 출구에서 탈출한다. 아래 「열쇠와 공방 문」 |
