@@ -2,7 +2,7 @@
 // 서버(#17)가 진도를 다시 판정할 때도 같은 함수를 쓴다 — 입력은 Progress(JSON)와 단계 목록뿐이다.
 import { CHAPTER_COUNT, Catalog, LEVELS_PER_CHAPTER, STAR_KINDS, bossGateStars, chapterOf, isBossNumber, levelLabel, levelNumber, levelNumberId } from "./levels.ts";
 import { eulReul, eunNeun } from "./josa.ts";
-import type { Progress } from "./progress.ts";
+import { starsOf, type Progress } from "./progress.ts";
 
 // ── 별·관문 ────────────────────────────────────────────
 
@@ -120,6 +120,16 @@ export function canEnter(catalog: Catalog, p: Progress, id: string, role?: strin
   if (hiddenChapterOf(n) !== null) return isHiddenOpen(catalog, p, id);
   if (chapterOf(n) !== null) return isOpen(catalog, p, n);
   return true;
+}
+
+/**
+ * 이야기 장면을 볼 수 있나(#194 10). 처음 이야기는 누구나, 층 사이 장면(c 층)·본편 끝은 그 층의 보스방 출구 별을 받은 학생만
+ * (본편 끝 글은 10층 보스방을 이긴 뒤의 글이라 1층 학생이 주소를 쳐서 미리 보지 못하게). 강사·관리자는 예외.
+ */
+export function canSeeScene(p: Progress, scene: "intro" | "end" | number, role?: string | null): boolean {
+  if (scene === "intro" || exemptFromLocks(role)) return true;
+  const c = scene === "end" ? CHAPTER_COUNT : scene;
+  return starsOf(p, levelNumberId(c * LEVELS_PER_CHAPTER)).escape;
 }
 
 /** 진도 → 열림 상태 전부. 서버 재판정은 이 값을 저장된 것과 견준다. */

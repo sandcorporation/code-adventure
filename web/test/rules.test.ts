@@ -9,6 +9,7 @@ import {
   canEnter,
   enterDeniedNote,
   isOpenFor,
+  canSeeScene,
   chapterComplete,
   hiddenLevelId,
   hintState,
@@ -258,4 +259,18 @@ test("잠긴 단계 주소로 들어오면 돌려보내며 까닭 한 줄을 말
   assert.equal(enterDeniedNote(catalog, p, "level-020"), "1-20 은 아직 잠겨 있어요 — 이 층 별 36개를 모으면 열려요 (지금 0개)");
   assert.match(enterDeniedNote(catalog, p, "level-901") ?? "", /숨은 던전/);
   assert.equal(enterDeniedNote(catalog, run(p, 1, three), "level-002"), null);
+});
+
+test("이야기 장면: 처음 이야기는 누구나, 층 사이·본편 끝은 그 층 보스방 출구 별을 받은 뒤에만(#194 10)", () => {
+  const p = emptyProgress();
+  assert.equal(canSeeScene(p, "intro"), true);
+  assert.equal(canSeeScene(p, 1), false);
+  assert.equal(canSeeScene(p, "end"), false);
+  const boss1 = run(p, 20, { escape: "earned", treasure: "missed", code: "missed" });
+  assert.equal(canSeeScene(boss1, 1), true);
+  assert.equal(canSeeScene(boss1, 2), false);
+  assert.equal(canSeeScene(boss1, "end"), false);
+  assert.equal(canSeeScene(run(p, 200, { escape: "earned", treasure: "missed", code: "missed" }), "end"), true);
+  assert.equal(canSeeScene(p, "end", "INSTRUCTOR"), true);
+  assert.equal(canSeeScene(p, 3, "STUDENT"), false);
 });
