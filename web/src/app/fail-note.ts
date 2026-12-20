@@ -754,14 +754,17 @@ const COMMAND_SHAPE = /\bhero\s*\.\s*[A-Za-z]\w*\s*\([^()]*\)\s*;?|\b[A-Za-z_]\w
  * 틀(startCode)에 원래 있던 주석 줄은 건너뛴다(틀의 설명 글에 `hero.step()` 이 나올 수 있다). 편집기에 안 보이는 줄도 건너뛴다.
  */
 function commentedCodeNotes(source: string, startCode: string | undefined, where: (full: number) => string): string[] {
-  const original = new Set((startCode ?? "").split("\n").map((l) => l.trim()));
+  // 문자열 안의 `//` 는 주석이 아니다: 문자열을 같은 길이의 빈칸으로 바꿔 `//` 자리를 찾는다
+  const commentAt = (raw: string): number => raw.replace(/"(?:[^"\\]|\\.)*"/g, (m) => " ".repeat(m.length)).indexOf("//");
+  const frame = (startCode ?? "").split("\n");
+  const original = new Set(frame.map((l) => l.trim()));
+  // 틀의 「코드 + // 설명」 줄은 앞 코드를 고쳐도 `//` 뒤 설명 글이 그대로면 틀의 글이다(줄 전체 비교만 하면 고친 줄의 설명 글을 주석이 된 명령으로 짚는다, #210 2)
+  const frameComments = new Set(frame.flatMap((l) => (commentAt(l) >= 0 ? [l.slice(commentAt(l)).trim()] : [])));
   const out: string[] = [];
   source.split("\n").forEach((raw, i) => {
     if (out.length >= 2 || original.has(raw.trim()) || !where(i + 1)) return;
-    // 문자열 안의 `//` 는 주석이 아니다: 문자열을 같은 길이의 빈칸으로 바꿔 `//` 자리를 찾는다
-    const blanked = raw.replace(/"(?:[^"\\]|\\.)*"/g, (m) => " ".repeat(m.length));
-    const at = blanked.indexOf("//");
-    if (at < 0) return;
+    const at = commentAt(raw);
+    if (at < 0 || frameComments.has(raw.slice(at).trim())) return;
     const snippet = COMMAND_SHAPE.exec(raw.slice(at + 2))?.[0].trim();
     if (!snippet) return;
     out.push(`${where(i + 1)}의 ${snippet.length > 24 ? snippet.slice(0, 23) + "…" : snippet} 는 // 뒤라 주석이 되어 실행되지 않았어요 · 코드는 // 앞이나 다음 줄에 쓰세요`);
@@ -969,6 +972,8 @@ const EASY_SENTENCES: [RegExp, string][] = [
   [/걸으려던 칸 수가 알맞은지 보세요$/, "몇 칸 걸을지 다시 세어 보세요"],
   [/^그 방향 앞은 벽이에요 · 길이 이어진 쪽을 보고 있는지 보세요$/, "앞이 벽이에요 · 길이 있는 쪽을 보고 있는지 보세요"],
   [/^헛걸음도 칸 수에 세어져요 · (.+?)이 실제로 걸은 칸은 (\d+)칸이에요.* · .*$/, "$1은 $2칸만 걸었어요 · 닫힌 문 앞에서 쉬어 갈지 정해 보세요"],
+  // `//` 뒤에 이어 친 명령: 1층 한 줄 한도 안에 든다(#210 3)
+  [/^(\d+번째 줄)의 .+ 는 \/\/ 뒤라 주석이 되어 실행되지 않았어요 · .*$/, "$1은 // 뒤라 실행이 안 돼요 · // 앞이나 다음 줄에 쓰세요"],
   // 코드가 안 움직인 까닭
   [/^코드에 hero\.step 같은 명령이 한 줄도 없어요 · .*$/, "걷게 하는 줄이 한 줄도 없어요 · 모험가를 걷게 해 보세요"],
   [/^모험가가 한 번도 움직이지 않았어요 · .*$/, "모험가가 한 번도 안 움직였어요 · 걷는 줄이 실행됐는지 보세요"],

@@ -46,5 +46,5 @@ test("문자열 안의 // 와 명령 모양이 없는 주석은 짚지 않는다
 
 test("1층 쉬운 말에서도 이 까닭이 맨 앞에 남는다", () => {
   const easy = easyNotes(notes(), "level-005");
-  assert.match(easy[0], /주석이 되어 실행되지 않았어요/);
+  assert.match(easy[0], /\/\/ 뒤라 실행이 안 돼요/); // 1층 한 줄 한도 안의 짧은 꼴(#210 3)
 });
