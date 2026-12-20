@@ -70,7 +70,7 @@
   "doors": [{"id":"d1","x":11,"y":2,"open":2,"closed":3,"phase":0}],
   "traps": [{"id":"t1","x":4,"y":2,"on":1,"off":2,"phase":0}],
   "stars": {"escape": true, "treasure": null, "code": {"maxLines": 18}},
-  "startCode": "public void run() {\n    // 5층 보스방이에요. 앞은 나선, 뒤는 함정·몬스터·문이 있는 복도예요.\n    // 나선의 첫 걸음 수는 판마다 달라요 — 문지기가 외치는 수를 hero.getShout() 으로 읽어요.\n    // 마디를 돌 때마다 걸음 수가 하나씩 늘어요. 복도에서는 앞을 살피며 걷고, 문은 때를 맞춰 지나요.\n    \n}",
+  "startCode": "public void run() {\n    // 5층 보스방이에요. 앞은 나선, 뒤는 함정, 몬스터, 문이 있는 복도예요.\n    // 나선의 첫 걸음 수는 판마다 달라요 - 문지기가 외치는 수를 hero.getShout() 으로 읽어요.\n    // 마디를 돌 때마다 걸음 수가 하나씩 늘어요. 복도에서는 앞을 살피며 걷고, 문은 때를 맞춰 지나요.\n    \n}",
   "visible": "run",
   "api": [
     "hero.step",

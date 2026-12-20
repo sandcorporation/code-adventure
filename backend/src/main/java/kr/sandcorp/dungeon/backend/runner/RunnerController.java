@@ -72,7 +72,7 @@ class RunnerController {
     ResponseEntity<String> run(@AuthenticationPrincipal AccountPrincipal me, @RequestBody @Valid RunRequest body) {
         String json = levels.json(body.levelId()).orElseThrow(() -> ApiException.notFound("단계"));
         if (body.code().length() > maxCodeChars) throw new ApiException(HttpStatus.CONTENT_TOO_LARGE, "코드가 너무 길다(" + maxCodeChars + "자까지)");
-        StudentCode.requireNoUnicodeEscape(body.code());
+        StudentCode.requireReadable(body.code());
         try (var permit = gate.enter(me.id())) {
             long limit = timeLimitMs(json);
             JudgeRunner.Raw raw = judge.runRaw(json, limit, body.code());

@@ -157,7 +157,7 @@
       ]
     }
   },
-  "startCode": "public void run() {\n    hero.step(4);\n    // 순찰병이 오른쪽 위 칸에 있으면 곧 길을 막는다. 없을 때까지 기다린다(왼쪽·오른쪽으로 한 번씩 돌기)\n    hero.step(5);\n}",
+  "startCode": "public void run() {\n    hero.step(4);\n    // 순찰병이 오른쪽 위 칸에 있으면 곧 길을 막는다. 없을 때까지 기다린다(왼쪽, 오른쪽으로 한 번씩 돌기)\n    hero.step(5);\n}",
   "visible": "method",
   "api": [
     "hero.step",

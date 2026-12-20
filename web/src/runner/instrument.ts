@@ -92,14 +92,5 @@ function countNl(s: string): number {
   return k;
 }
 
-// javac 는 글 어디서든 `\uXXXX` 를 먼저 글자로 푼다(JLS §3.3). 그 셈을 손으로 흉내 내다 javac 와 갈린 적이 세 번이라(#193·#196·#198)
-// 흉내를 그만두고, 원문에 역슬래시 + u 가 한 번이라도 있으면(글 안도 포함) 그 줄을 돌려준다. 없으면 null. 서버는 같은 규칙으로 422 를 낸다.
-export const UNICODE_ESCAPE_MESSAGE = "코드에 역슬래시와 u 를 붙여 쓴 곳이 있어요. 이 글자 모양은 쓸 수 없으니 지우고 다시 내 보세요.";
-
-export function unicodeEscapeLine(src: string): number | null {
-  const at = src.indexOf("\\u");
-  if (at < 0) return null;
-  let line = 1;
-  for (let i = 0; i < at; i++) if (src[i] === "\n") line++;
-  return line;
-}
+// 입구 검사(역슬래시 + u · 허용 글자 목록)는 student-code.ts 가 한다. 아래는 그것을 쓰던 자리가 그대로 읽도록 다시 내보낸다.
+export { UNICODE_ESCAPE_MESSAGE, unicodeEscapeLine } from "./student-code.ts";

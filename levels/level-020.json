@@ -77,7 +77,7 @@
       "maxLines": 22
     }
   },
-  "startCode": "public void run() {\n    // 첫 보스방이에요. 길은 한 줄로 이어지고 문 두 개, 함정, 몬스터가 있어요.\n    // 위에서부터 걸을 칸 수와 돌 방향을 차례로 써서 출구까지 가 보세요.\n    // 한 구간씩 써서 돌려 보세요 — 코드가 끝난 곳에서 모험가가 멈추고, 결과가 어디까지 왔는지 알려 줘요.\n    // 문과 함정은 열렸다 닫혔다 해요 — 닫힌 문 앞에서 걷는 걸음은 헛돌아요.\n    \n}",
+  "startCode": "public void run() {\n    // 첫 보스방이에요. 길은 한 줄로 이어지고 문 두 개, 함정, 몬스터가 있어요.\n    // 위에서부터 걸을 칸 수와 돌 방향을 차례로 써서 출구까지 가 보세요.\n    // 한 구간씩 써서 돌려 보세요 - 코드가 끝난 곳에서 모험가가 멈추고, 결과가 어디까지 왔는지 알려 줘요.\n    // 문과 함정은 열렸다 닫혔다 해요 - 닫힌 문 앞에서 걷는 걸음은 헛돌아요.\n    \n}",
   "visible": "run",
   "api": [
     "hero.step",
@@ -88,7 +88,7 @@
     "Direction"
   ],
   "hints": {
-    "skeleton": "// 구간 1 · 첫 복도 두 개\nhero.step(▮);\nhero.turn(▮);\nhero.step(▮);\n\n// 구간 2 · 문 두 개 앞에서 방향 잡고 기다리기\nhero.turn(▮);\nhero.turn(▮);\nhero.rest(▮);\nhero.turn(▮);\nhero.step(▮);\n\n// 구간 3 · 보물 곁길 다녀오기\nhero.turn(▮);\nhero.step(▮);\nhero.turn(▮);\nhero.turn(▮);\nhero.step(▮);\nhero.turn(▮);\n\n// 구간 4 · 함정과 몬스터 앞\nhero.step(▮);\nhero.rest(▮);\nhero.rest(▮);\n\n// 구간 5 · 출구까지\nhero.turn(▮);\nhero.step(▮);"
+    "skeleton": "// 구간 1: 첫 복도 두 개\nhero.step(▮);\nhero.turn(▮);\nhero.step(▮);\n\n// 구간 2: 문 두 개 앞에서 방향 잡고 기다리기\nhero.turn(▮);\nhero.turn(▮);\nhero.rest(▮);\nhero.turn(▮);\nhero.step(▮);\n\n// 구간 3: 보물 곁길 다녀오기\nhero.turn(▮);\nhero.step(▮);\nhero.turn(▮);\nhero.turn(▮);\nhero.step(▮);\nhero.turn(▮);\n\n// 구간 4: 함정과 몬스터 앞\nhero.step(▮);\nhero.rest(▮);\nhero.rest(▮);\n\n// 구간 5: 출구까지\nhero.turn(▮);\nhero.step(▮);"
   },
   "naiveExpect": { "earns": ["escape", "treasure"], "misses": ["code"], "missedWorlds": [], "missedKeys": [] }
 }

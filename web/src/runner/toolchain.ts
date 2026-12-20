@@ -1,5 +1,6 @@
 // TeaVM 위의 javac: 학생 소스 + 엔진 소스 → javac 진단 → wasm. 주 스레드·Worker·Node 어디서나 같은 코드가 돈다.
-import { UNICODE_ESCAPE_MESSAGE, instrumentLines, unicodeEscapeLine } from "./instrument.ts";
+import { instrumentLines } from "./instrument.ts";
+import { entranceRefusal } from "./student-code.ts";
 import type { Diagnostic } from "./types.ts";
 
 /** 이름으로 자산 바이트를 가져오는 함수(브라우저는 fetch, Node 는 파일). */
@@ -64,9 +65,9 @@ export class Toolchain {
       return { diagnostics: [{ severity: "error", line: -1, column: -1, message: "public class 선언이 없다" }] };
     }
     const name = m[1];
-    const escapeLine = unicodeEscapeLine(source);
-    if (escapeLine != null) {
-      return { diagnostics: [{ severity: "error", line: escapeLine, column: -1, message: UNICODE_ESCAPE_MESSAGE }] };
+    const refused = entranceRefusal(source);
+    if (refused) {
+      return { diagnostics: [{ severity: "error", line: refused.line, column: -1, message: refused.message }] };
     }
     const c = this.compiler;
     this.pending = [];

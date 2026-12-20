@@ -90,7 +90,7 @@
       ]
     }
   },
-  "startCode": "int probe(Direction d) {\n    // d 쪽 곁길로 들어가 막힐 때까지 걸음을 세고, 걸어온 만큼 되돌아와 d 쪽으로 다시 돈 뒤 그 수를 돌려준다\n    return 0;\n}\n\npublic void run() {\n    hero.step(4);\n    int n = probe(Direction.LEFT);\n    // 7층 보스의 물음은 hero.ask() — n 과 물음으로 답을 만들어 hero.answer(...)\n}",
+  "startCode": "int probe(Direction d) {\n    // d 쪽 곁길로 들어가 막힐 때까지 걸음을 세고, 걸어온 만큼 되돌아와 d 쪽으로 다시 돈 뒤 그 수를 돌려준다\n    return 0;\n}\n\npublic void run() {\n    hero.step(4);\n    int n = probe(Direction.LEFT);\n    // 7층 보스의 물음은 hero.ask() - n 과 물음으로 답을 만들어 hero.answer(...)\n}",
   "visible": "method",
   "api": [
     "hero.step",

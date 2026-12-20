@@ -89,7 +89,7 @@ class ProgressController {
         String json = levels.json(levelId).orElseThrow(() -> ApiException.notFound("단계"));
         requireUnlocked(me, levelId);
         if (body.code().length() > maxCodeChars) throw new ApiException(HttpStatus.CONTENT_TOO_LARGE, "코드가 너무 길다(" + maxCodeChars + "자까지)");
-        StudentCode.requireNoUnicodeEscape(body.code());
+        StudentCode.requireReadable(body.code());
         Verdict v;
         try (var permit = gate.enter(me.id())) {
             v = judge.judge(json, timeLimitMs(json), body.code());

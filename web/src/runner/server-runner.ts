@@ -1,6 +1,7 @@
 // 서버 실행기: 소스를 백엔드로 보내면 백엔드가 따로 띄운 JVM 에서 컴파일·실행해 진단 또는 Trace 를 돌려준다.
 // 로그인한 계정만 부를 수 있다. 컴파일과 실행이 서버에서 한 번에 끝나므로 compile 이 결과(Trace)를 쥐고 run 은 그것을 돌려준다.
 // 시간 한도는 서버가 단계 데이터의 timeLimitMs 로 건다(RunLimits.wallMs 는 쓰지 않는다).
+import { entranceRefusal } from "./student-code.ts";
 import type { CompileResult, Compiled, Diagnostic, LevelSource, RunLimits, Runner, Trace } from "./types.ts";
 
 /** 요청 한 번: 본문을 JSON 으로 보내고 JSON 을 받는다. 실패는 던진다(`Error.message` 가 서버가 준 문구). */
@@ -30,6 +31,9 @@ export class ServerRunner implements Runner {
   }
 
   async compile(source: string, level: LevelSource): Promise<CompileResult> {
+    // 서버도 같은 규칙으로 422 를 내지만(StudentCode) 줄 번호와 함께 먼저 알려 준다
+    const refused = entranceRefusal(source);
+    if (refused) return { diagnostics: [{ severity: "error", line: refused.line, column: -1, message: refused.message }] };
     let res: RunResponse;
     try {
       res = (await this.call("/api/runner/run", { levelId: level.id, code: source })) as RunResponse;

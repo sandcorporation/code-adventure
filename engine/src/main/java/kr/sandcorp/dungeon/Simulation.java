@@ -488,8 +488,8 @@ public final class Simulation {
             default -> everyWorldEscaped ? "출구에 닿으면 ⭐ 하나 더"
                     : "다른 판(" + String.join("·", trace.missedEscapeWorlds) + ")에서는 출구에 못 닿았다 — 모든 판에서 출구에 닿으면 ⭐ 하나 더";
         });
-        // 역슬래시 + u 가 든 코드는 입구가 거절하지만 여기까지 왔다면 javac 와 같게 읽을 수 없으니 코드를 읽는 별은 주지 않는다(#198)
-        boolean unreadable = source != null && source.indexOf("\\u") >= 0;
+        // 역슬래시 + u 나 허용 목록 밖 글자(SourceChars)가 든 코드는 입구가 거절하지만 여기까지 왔다면 javac 와 같게 읽을 수 없으니 코드를 읽는 별은 주지 않는다(#198·#200)
+        boolean unreadable = source != null && !SourceChars.readable(source);
         if (level.boss && escaped && everyWorldEscaped && source != null
                 && (unreadable || !ConceptUse.used(level.bossConcept, source, ranLines, JvmLines.hasStack() ? callLines : null, handlerTurns))) {
             String name = ConceptUse.nameOf(level.bossConcept);

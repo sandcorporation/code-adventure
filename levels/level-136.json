@@ -100,7 +100,7 @@
       ]
     }
   },
-  "startCode": "public void run() {\n    // 곁길이 넷이다. 왼쪽·오른쪽이 번갈아 나온다\n}",
+  "startCode": "public void run() {\n    // 곁길이 넷이다. 왼쪽, 오른쪽이 번갈아 나온다\n}",
   "visible": "method",
   "api": [
     "hero.step",

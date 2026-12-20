@@ -63,7 +63,7 @@
   "heroDir": "E",
   "turnLimit": 97,
   "stars": {"escape": true, "treasure": true, "code": {"uses": ["return"]}},
-  "startCode": "int depth() {\n    // 깊이를 돌려주는 메서드를 여기에 써요 — 이름은 마음대로, 더 만들어도 돼요\n    return 0;\n}\n\npublic void run() {\n    // 7층 보스방이에요. 긴 복도 위쪽으로 막다른 가지들이 뻗어 있고, 출구는 7층 보스의 물음에 답해야 열려요.\n    // 가지가 몇 개, 얼마나 깊은지는 판마다 달라요 — 가지 하나를 다녀오며 깊이를 돌려주는 메서드를 만들어 보세요.\n    // 깊이를 모두 더한 값에 hero.ask() 를 곱해 hero.answer() 로 답하면 출구가 열려요.\n    \n}",
+  "startCode": "int depth() {\n    // 깊이를 돌려주는 메서드를 여기에 써요 - 이름은 마음대로, 더 만들어도 돼요\n    return 0;\n}\n\npublic void run() {\n    // 7층 보스방이에요. 긴 복도 위쪽으로 막다른 가지들이 뻗어 있고, 출구는 7층 보스의 물음에 답해야 열려요.\n    // 가지가 몇 개, 얼마나 깊은지는 판마다 달라요 - 가지 하나를 다녀오며 깊이를 돌려주는 메서드를 만들어 보세요.\n    // 깊이를 모두 더한 값에 hero.ask() 를 곱해 hero.answer() 로 답하면 출구가 열려요.\n    \n}",
   "visible": "method",
   "api": [
     "hero.step",
