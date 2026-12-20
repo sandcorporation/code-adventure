@@ -65,7 +65,7 @@ echo 'DUNGEON_VOLUME=dungeon-install-v014_dungeon-data' >> .env
 ./restore.sh dungeon-backup-….db # 되살리기
 ```
 
-두 스크립트를 돌리면 `Picked up JAVA_TOOL_OPTIONS: …` 줄이 늘 한 줄 나온다 — 컨테이너의 Java 설정(`JAVA_TOOL_OPTIONS`)을 Java 가 읽었다고 알리는 줄이라 정상이다. 오류가 아니다.
+두 스크립트를 돌리면 `Picked up JAVA_TOOL_OPTIONS: …` 줄이 한 줄 나올 수 있다(새 볼륨의 `restore.sh` 에서는 안 나오기도 한다) — 컨테이너의 Java 설정(`JAVA_TOOL_OPTIONS`)을 Java 가 읽었다고 알리는 줄이라 나와도 정상이다. 오류가 아니다.
 
 `dungeon.db` 파일을 그냥 복사하면 안 된다 — 실행 중인 SQLite 는 최근 쓰기를 `dungeon.db-wal` 에 두고 있어서 복사본에서 최근 진도가 빠진다. `backup.sh` 는 SQLite 가 읽기 한 번 안에서 일관된 복사본을 만들게 한다(`java -jar /app/app.jar backup`).
 
