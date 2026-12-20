@@ -8,6 +8,7 @@ import { fileURLToPath } from "node:url";
 import { NodeTeaVmRunner } from "../src/runner/node/node-teavm.ts";
 import { JvmRunner } from "../src/runner/node/jvm-runner.ts";
 import type { LevelSource, Runner, Trace } from "../src/runner/types.ts";
+import { judgedTrace } from "../src/app/verdict.ts";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, "..", "..");
@@ -140,6 +141,36 @@ export function defineContract(shard: number, shards: number): void {
       assert.ok(j.turns.length > 0);
       assert.deepEqual(t, j);
     });
+
+    // #196 2: 개념을 걸음에 쓰지 않은 보스방 탈출. 호출 스택을 읽는 쪽(JVM = 서버 재판정)만 탈출 별을 막는다 — 브라우저 실행기는 같은 기록에 별을 줄 수 있다.
+    // 그래서 로그인 학생의 카드는 서버 판정(judgedTrace)으로 정한다: 화면이 보여 주는 별이 JVM 판정과 같아야 한다.
+    for (const [name, id, body] of [
+      ["안 도는 while 몸에 tick() 이름만", "level-080", "        boolean never = false;\n        while (never) {\n            tick();\n        }\n        for (int i = 0; i < 300; i++) {\n            tick();\n        }"],
+      ["한 줄 꼴 거짓 if", "level-060", "        int n = 0;\n        if (n > 9) tick(); for (int i = 0; i < 300; i++) tick();"],
+    ] as const) {
+      extra(`보스방 개념 없이 탈출(${name}): 화면이 보여 주는 탈출 별은 서버(JVM) 판정이다`, async () => {
+        const tick = [
+          "    void tick() {",
+          "        boolean wait = hero.isTrapAhead() || hero.isEnemyAhead();",
+          "        hero.rest(wait ? 2 : 0);",
+          "        boolean b = hero.isBlocked();",
+          "        hero.step(wait || b ? 0 : 1);",
+          "        for (int q = 0; q < (!wait && b ? 1 : 0); q++) { hero.turnRight(); }",
+          "        int twice = !wait && b && hero.isBlocked() ? 2 : 0;",
+          "        for (int q = 0; q < twice; q++) { hero.turnLeft(); }",
+          "    }",
+        ].join("\n");
+        const src = `import kr.sandcorp.dungeon.*;\npublic class Student extends Adventure {\n${tick}\n    public void run() {\n${body}\n    }\n}\n`;
+        const lv = levelOf(id);
+        const [j, t] = await Promise.all([traceOf(jvm, src, lv), traceOf(teavm, src, lv)]);
+        assert.equal(j.end.reason, "escaped");
+        assert.equal(j.stars.escape, "missed", "서버(JVM)는 개념을 안 쓴 탈출에 별을 주지 않는다");
+        const verdict = { stars: j.stars, missed: j.missed ?? {}, corrected: t.stars.escape !== j.stars.escape };
+        const shown = judgedTrace(t, verdict);
+        assert.equal(shown.stars.escape, j.stars.escape, "화면이 보여 주는 탈출 별");
+        assert.deepEqual(shown.missed, j.missed);
+      });
+    }
 
     // 5·7층 새 API: 실제 5·7층 단계는 뒤 티켓이 만든다. 단계 데이터를 시험 안에서 만들어 두 구현이 같은 Trace·같은 별을 내는지 본다(변형 판 포함).
     extra("5층 외친 수: 두 구현이 같고, 외친 수를 읽는 풀이만 모든 판의 보물을 줍는다", async () => {

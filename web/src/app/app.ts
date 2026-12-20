@@ -136,7 +136,7 @@ export class App implements AppContext {
     if (same) {
       for (const run of ended.pending) {
         try {
-          this.current = await this.store.record(run);
+          this.current = (await this.store.record(run)).progress;
         } catch {
           /* 이 풀이는 서버가 받지 않았다: 화면은 다시 풀 수 있다 */
         }
@@ -325,8 +325,9 @@ export class App implements AppContext {
   progress = (): Progress => this.current;
 
   record: ProgressStore["record"] = async (run) => {
-    this.current = await this.guarded(() => this.store.record(run), run);
-    return this.current;
+    const recorded = await this.guarded(() => this.store.record(run), run);
+    this.current = recorded.progress;
+    return recorded;
   };
 
   revealHint: ProgressStore["revealHint"] = async (levelId) => {

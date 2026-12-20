@@ -18,6 +18,7 @@ import { el, keyHint } from "./dom.ts";
 import { chapterOf, CHAPTERS, levelLabel, levelNumber, levelNumberId, type LevelJson, type StarKind } from "./levels.ts";
 import { playOnce } from "./play.ts";
 import { previewTrace, toLevelData } from "./preview.ts";
+import { judgedTrace } from "./verdict.ts";
 import { easyNotes, failNotes, runErrorSentence } from "./fail-note.ts";
 import { missedWorldClues, missedWorldNames, worldLevel, worldNotes, worldRunOf } from "./world-notes.ts";
 import { apiItems } from "./api-list.ts";
@@ -474,7 +475,9 @@ export class LevelScreen implements Screen {
     let saveError = "";
     this.saveError = "";
     try {
-      await this.ctx.record({ levelId: this.level.id, stars, code: this.lastSource });
+      // 로그인한 학생은 서버가 코드를 다시 돌려 낸 별이 카드·층 깨기·「다음」을 정한다(브라우저는 보스방 개념을 호출 사슬로 못 읽는다)
+      const recorded = await this.ctx.record({ levelId: this.level.id, stars, code: this.lastSource });
+      trace = judgedTrace(trace, recorded.verdict);
     } catch (err) {
       // 서버에 못 남겨도 재생은 계속한다
       saveError = `진도를 저장하지 못했어요: ${err instanceof Error ? err.message : String(err)}`;

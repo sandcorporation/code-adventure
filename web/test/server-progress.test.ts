@@ -34,7 +34,7 @@ test("ServerProgressStore: 불러오기 한 번, 제출은 서버가 돌려준 �
   await store.load();
   assert.equal(calls.length, 1);
 
-  const after = await store.record({ levelId: "level-005", stars: { escape: "earned", treasure: "earned", code: "earned" }, code: "x" });
+  const after = (await store.record({ levelId: "level-005", stars: { escape: "earned", treasure: "earned", code: "earned" }, code: "x" })).progress;
   assert.deepEqual(calls[1], {
     method: "POST",
     path: "/api/progress/levels/level-005/submissions",

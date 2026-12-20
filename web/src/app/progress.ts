@@ -27,10 +27,28 @@ export interface RunRecord {
   code?: string;
 }
 
+/**
+ * 서버가 낸 코드를 다시 컴파일·실행해 내린 판정(로그인한 학생). 브라우저 실행기는 호출 스택을 못 읽어 보스방 개념 판정이 서버와 갈릴 수 있어,
+ * 결과 카드의 별·층 깨기·「다음」은 이것으로 정한다(#196 2). 개념을 안 쓴 탈출이면 `missed.escape` 가 그 층 개념 이름을 말한다.
+ */
+export interface ServerVerdict {
+  stars: Record<string, "earned" | "missed" | "pending">;
+  /** 놓친 별마다 빠진 이유 한 줄 */
+  missed: Record<string, string>;
+  /** 화면이 받았다고 한 별을 서버가 인정하지 않았다 */
+  corrected: boolean;
+}
+
+/** 저장한 결과: 새 진도, 그리고 서버가 판정했으면 그 판정(이 브라우저에만 저장하면 null). */
+export interface Recorded {
+  progress: Progress;
+  verdict: ServerVerdict | null;
+}
+
 export interface ProgressStore {
   load(): Promise<Progress>;
   /** 실행 결과를 합쳐 저장하고 새 진도를 돌려준다. */
-  record(run: RunRecord): Promise<Progress>;
+  record(run: RunRecord): Promise<Recorded>;
   /** 힌트를 한 단계 더 열고(열 수 있을 때만) 새 진도를 돌려준다. */
   revealHint(levelId: string): Promise<Progress>;
   /** 강사 호출 단계를 이미 연 단계에서 다시 부른다(강사가 끝낸 호출을 다시 올린다) */
@@ -125,10 +143,10 @@ export class BrowserProgressStore implements ProgressStore {
     return this.current;
   }
 
-  async record(run: RunRecord): Promise<Progress> {
+  async record(run: RunRecord): Promise<Recorded> {
     this.current = applyRun(await this.load(), run);
     this.persist();
-    return this.current;
+    return { progress: this.current, verdict: null };
   }
 
   async recallTeacher(): Promise<void> {}

@@ -1,6 +1,6 @@
 // 로그인한 학생의 진도: 서버가 기억한다. 별은 서버가 낸 코드를 다시 컴파일·실행해 판정한 값만 담는다.
 import { STAR_KINDS } from "./levels.ts";
-import { emptyProgress, emptyStars, type LevelProgress, type Progress, type ProgressStore, type RunRecord } from "./progress.ts";
+import { emptyProgress, emptyStars, type LevelProgress, type Progress, type ProgressStore, type Recorded, type RunRecord, type ServerVerdict } from "./progress.ts";
 import { HINT_STEPS, hintState, nextHintStep } from "./rules.ts";
 
 /** 서버가 주는 단계 하나의 진도(`GET /api/progress` 의 원소·제출 응답의 `progress`·힌트 응답). */
@@ -12,6 +12,22 @@ export interface ServerLevelProgress {
   /** 연 힌트 단계 이름들(`HINT_STEPS` 의 이름) */
   hints: string[];
   lastCode: string | null;
+}
+
+/** 제출 응답(`POST …/submissions`) 중 화면이 읽는 것. */
+export interface SubmitResponse {
+  /** 서버가 돌려 판정했으면 `judged`, 시간 안에 못 끝났으면 `timeout` */
+  result: string;
+  stars?: Record<string, "earned" | "missed" | "pending">;
+  missed?: Record<string, string>;
+  corrected?: boolean;
+  progress: ServerLevelProgress;
+}
+
+/** 서버가 별을 판정한 응답이면 그 판정, 아니면 null(그러면 화면은 브라우저 실행기의 판정을 그대로 보인다). */
+export function verdictOf(res: SubmitResponse): ServerVerdict | null {
+  if (res.result !== "judged" || !res.stars) return null;
+  return { stars: res.stars, missed: res.missed ?? {}, corrected: res.corrected === true };
 }
 
 export function fromServer(list: ServerLevelProgress[]): Progress {
@@ -44,14 +60,14 @@ export class ServerProgressStore implements ProgressStore {
     return this.current;
   }
 
-  async record(run: RunRecord): Promise<Progress> {
+  async record(run: RunRecord): Promise<Recorded> {
     if (run.code === undefined) throw new Error("서버에 낼 코드가 없다");
     // 화면이 계산한 별도 같이 보내지만 서버는 믿지 않고 다시 판정한다.
     const res = (await this.send("POST", `/api/progress/levels/${encodeURIComponent(run.levelId)}/submissions`, {
       code: run.code,
       claimedStars: run.stars,
-    })) as { progress: ServerLevelProgress };
-    return this.merge(res.progress);
+    })) as SubmitResponse;
+    return { progress: this.merge(res.progress), verdict: verdictOf(res) };
   }
 
   async revealHint(levelId: string): Promise<Progress> {
