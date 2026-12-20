@@ -33,7 +33,7 @@ type RegionEntry = { /** 다른 장소 위에 덮어쓴다(보스방·숨은 던
 const file = regionsFile as unknown as {
   fallback: string;
   chapters: string[];
-  /** 장소 id → 그 장소 안의 보스방(각 층 20번째)·숨은 던전 장소 id. 1–3층만 있다. */
+  /** 장소 id → 그 장소 안의 보스방(각 층 20번째)·숨은 던전 장소 id. 1–3층만 있다(4–10층 장소는 20번째도 같은 모습). */
   variants: Record<string, { boss: string; hidden: string }>;
   default: RegionFields;
   regions: Record<string, RegionEntry>;

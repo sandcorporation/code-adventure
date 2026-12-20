@@ -88,7 +88,8 @@ export function statusOf(s: ClassStudent): { kind: StatusKind; text: string } {
   if (s.call) return { kind: "call", text: callLabel(s.call) };
   if (s.stuck) return { kind: "stuck", text: "막힘" };
   if (!s.current) return { kind: "idle", text: "시작 전" };
-  if (s.current.lastEnd === "escaped") return { kind: "done", text: "깼어요" };
+  // 보스방은 기본 판만 탈출하고 다른 판을 놓치면 마지막 끝은 escaped 이지만 출구 별이 없다(다음 층은 잠겨 있다)
+  if (s.current.lastEnd === "escaped" && s.current.stars.escape) return { kind: "done", text: "깼어요" };
   return { kind: "working", text: "풀이 중" };
 }
 

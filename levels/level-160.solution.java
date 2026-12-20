@@ -40,7 +40,8 @@ public class Solution extends Adventure {
     public void run() {
         int[] xs = {3, 3, 7, 11, 13};
         int[] ys = {1, 9, 2, 8, 1};
-        for (int k : hero.getKeyOrder()) {
+        int[] order = hero.getKeyOrder();
+        for (int k : order) {
             goY(5);
             goX(xs[k]);
             goY(ys[k]);

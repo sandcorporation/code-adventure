@@ -31,11 +31,11 @@ class RepoRulesTest {
     /** brand.json 만 고친 이름 바꾸기는 시험을 깨지 않고, 새 이름이 다른 곳에 새면 깬다. 시험이 이름을 따로 들고 있지 않다는 증거. */
     @Test
     void renamingOnlyBrandJsonKeepsTheRuleGreen(@TempDir Path root) throws IOException {
-        Files.writeString(root.resolve("brand.json"), "{\"name\": \"Foo Quest\"}");
+        Files.writeString(root.resolve("brand.json"), "{\"name\": \"Zorblax Quillnest\"}");
         Files.writeString(root.resolve("README.md"), "이름 없는 문서. sandcorporation/code-adventure 는 주소.");
         assertTrue(namesOutsideBrandJson(root).isEmpty());
 
-        Files.writeString(root.resolve("page.html"), "<title>foo-quest</title>");
+        Files.writeString(root.resolve("page.html"), "<title>zorblax-quillnest</title>");
         assertTrue(namesOutsideBrandJson(root).equals(List.of("page.html")), namesOutsideBrandJson(root).toString());
     }
 

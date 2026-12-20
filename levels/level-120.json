@@ -72,7 +72,7 @@
       "traps": [{"id":"t1","x":5,"y":1,"on":1,"off":2,"phase":2},{"id":"t2","x":17,"y":9,"on":1,"off":2,"phase":1}]
     },
     {
-      "name": "가로로 줄인 판 (21×13)",
+      "name": "가로로 줄인 판 (22×15)",
       "map": [
         "######################",
         "#S.....###############",
@@ -100,7 +100,7 @@
   "heroDir": "E",
   "turnLimit": 140,
   "stars": {"escape": true, "treasure": null, "code": {"maxLines": 5}},
-  "startCode": "public void run() {\n    // 6층 보스방이에요. 계단처럼 꺾이는 긴 복도에 함정과 몬스터가 있어요.\n    // 복도마다 길이가 달라서 걸음 수를 세어 쓰면 다른 판에서 어긋나요.\n    // run() 은 다섯 줄 안에 끝나야 해요 — 걷기·기다리기·꺾기를 메서드로 나눠 보세요.\n    \n}",
+  "startCode": "public void run() {\n    // 6층 보스방이에요. 계단처럼 꺾이는 긴 복도에 함정과 몬스터가 있어요.\n    // 복도마다 길이가 달라서 걸음 수를 세어 쓰면 다른 판에서 어긋나요.\n    // run() 을 다섯 줄 이하로 줄이면 코드 별이에요 — 걷기·기다리기·꺾기를 메서드로 나눠 보세요.\n    \n}",
   "visible": "method",
   "api": [
     "hero.step",
@@ -148,8 +148,8 @@
   "naiveExpect": {
     "earns": [],
     "misses": ["escape","treasure","code"],
-    "missedWorlds": ["함정 시각이 다른 판","가로로 줄인 판 (21×13)"],
-    "missedEscapeWorlds": ["가로로 늘린 판 (29×16)","함정 시각이 다른 판","가로로 줄인 판 (21×13)"],
+    "missedWorlds": ["함정 시각이 다른 판","가로로 줄인 판 (22×15)"],
+    "missedEscapeWorlds": ["가로로 늘린 판 (29×16)","함정 시각이 다른 판","가로로 줄인 판 (22×15)"],
     "missedKeys": []
   },
   "boss": true

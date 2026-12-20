@@ -27,4 +27,12 @@ class AdminPageTest extends ApiTestBase {
     void otherUnknownPathsStay404() throws Exception {
         mvc.perform(get("/no-such-page")).andExpect(status().isNotFound());
     }
+
+    @Test
+    void unknownPageShowsKoreanNotFoundNotWhitelabel() throws Exception {
+        String body = mvc.perform(get("/login").accept("text/html")).andExpect(status().isNotFound())
+                .andReturn().getResponse().getContentAsString(java.nio.charset.StandardCharsets.UTF_8);
+        org.junit.jupiter.api.Assertions.assertTrue(body.contains("없는 주소"), body);
+        org.junit.jupiter.api.Assertions.assertFalse(body.contains("Whitelabel"), body);
+    }
 }

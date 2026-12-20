@@ -1,4 +1,5 @@
 import { readdirSync, readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { defineConfig } from "vite";
 
 // 화면에 나오는 제품 이름은 루트 brand.json 하나에서만 읽는다.
@@ -15,7 +16,7 @@ const levelsModule = {
     if (id !== `\0${LEVELS_ID}`) return null;
     const files = readdirSync(LEVELS_DIR).filter((f) => /^level-.*\.json$/.test(f)).sort();
     const levels = files.map((f) => {
-      this.addWatchFile(new URL(f, LEVELS_DIR).pathname);
+      this.addWatchFile(fileURLToPath(new URL(f, LEVELS_DIR)));
       return JSON.parse(readFileSync(new URL(f, LEVELS_DIR), "utf8"));
     });
     return `export default ${JSON.stringify(levels)};`;

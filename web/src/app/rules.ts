@@ -55,6 +55,17 @@ export function lockReason(catalog: Catalog, p: Progress, n: number): string | n
   return before ? `앞 단계 ${levelLabel(before.id)} 을 풀면 열려요` : "준비 중";
 }
 
+/** 잠긴 단계 주소로 들어왔다가 지도로 돌려보낼 때 말할 까닭 한 줄(#183 3). 열려 있으면 null. */
+export function enterDeniedNote(catalog: Catalog, p: Progress, id: string): string | null {
+  const n = levelNumber(id);
+  if (n === null) return null;
+  const label = levelLabel(id);
+  if (hiddenChapterOf(n) !== null) return "숨은 던전은 그 층의 모든 단계를 별 셋으로 풀면 열려요";
+  if (!catalog.byNo(n)) return `${label} 은 아직 준비 중인 단계예요`;
+  const why = lockReason(catalog, p, n);
+  return why === null ? null : `${label} 은 아직 잠겨 있어요 — ${why}`;
+}
+
 // ── 숨은 던전·배지 ─────────────────────────────────────
 
 /** 챕터 c 의 숨은 던전 단계 id: `level-(900+c)`. */

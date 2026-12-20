@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { ASSETS_DIR, loadCatalog } from './catalog.mjs';
 
-const PACKS = { Dungeon: 'kaykit-dungeon', Forest: 'kaykit-forest', 'Halloween Bits': 'kaykit-halloween-bits' };
+const PACKS = { Dungeon: 'kaykit-dungeon', Forest: 'kaykit-forest', 'Halloween Bits': 'kaykit-halloween-bits', 'Furniture Bits': 'kaykit-furniture-bits', 'RPG Tools Bits': 'kaykit-rpg-tools-bits', 'Resource Bits': 'kaykit-resource-bits' };
 const catalog = loadCatalog();
 const byId = new Map(catalog.assets.map((a) => [a.id, a]));
 const norm = (name) => name.replace(/_Color\d+$/, '');
@@ -70,13 +70,13 @@ function findMismatches(tableRows) {
 }
 
 test('표의 ID 가 모두 assets.yaml 에 있고 지금 모형(파일·팩)이 yaml 과 같다', () => {
-  assert.ok(rows.length >= 15, `표 행을 못 읽었다: ${rows.length}`);
+  assert.ok(rows.length >= 40, `표 행을 못 읽었다: ${rows.length}`);
   assert.deepEqual(findMismatches(rows), []);
 });
 
 test('web/regions.json 이 부르는 KayKit 모형 ID 는 모두 표에 있다', () => {
   const regions = readFileSync(join(ASSETS_DIR, '..', 'web', 'regions.json'), 'utf8');
-  // `floor`·`wall` 은 4층 이상이 쓰는 기본 모형(fallback)이라 이 표(1–3층 장소 모형)에 없다.
+  // `floor`·`wall` 은 시험용 단계가 쓰는 기본 모형(fallback)이라 이 표(장소 모형)에 없다.
   const inTable = new Set([...rows.flatMap((r) => r.ids), 'floor', 'wall']);
   const missing = catalog.assets.filter((a) => a.generator.type === 'kaykit' && regions.includes(`"${a.id}"`) && !inTable.has(a.id)).map((a) => a.id);
   assert.deepEqual(missing, []);

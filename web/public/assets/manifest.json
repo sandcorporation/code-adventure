@@ -568,6 +568,942 @@
       "triangles": 1776,
       "actions": [],
       "generator": "kaykit"
+    },
+    "corridor-floor": {
+      "file": "models/corridor-floor.glb",
+      "kind": "tile",
+      "size": [
+        1,
+        0.075,
+        1
+      ],
+      "triangles": 66,
+      "actions": [],
+      "generator": "kaykit"
+    },
+    "corridor-wall": {
+      "file": "models/corridor-wall.glb",
+      "kind": "tile",
+      "size": [
+        0.25,
+        1,
+        1
+      ],
+      "triangles": 724,
+      "actions": [],
+      "generator": "kaykit"
+    },
+    "corridor-base": {
+      "file": "models/corridor-base.glb",
+      "kind": "tile",
+      "size": [
+        1,
+        0.038,
+        1
+      ],
+      "triangles": 188,
+      "actions": [],
+      "generator": "kaykit"
+    },
+    "corridor-pillar": {
+      "file": "models/corridor-pillar.glb",
+      "kind": "prop",
+      "size": [
+        0.47,
+        1.1,
+        0.614
+      ],
+      "triangles": 761,
+      "actions": [],
+      "generator": "kaykit"
+    },
+    "corridor-torch": {
+      "file": "models/corridor-torch.glb",
+      "kind": "prop",
+      "size": [
+        0.406,
+        0.7,
+        0.363
+      ],
+      "triangles": 278,
+      "actions": [],
+      "generator": "kaykit"
+    },
+    "corridor-banner": {
+      "file": "models/corridor-banner.glb",
+      "kind": "prop",
+      "size": [
+        0.088,
+        0.777,
+        0.9
+      ],
+      "triangles": 263,
+      "actions": [],
+      "generator": "kaykit"
+    },
+    "corridor-shield": {
+      "file": "models/corridor-shield.glb",
+      "kind": "prop",
+      "size": [
+        0.141,
+        0.826,
+        0.6
+      ],
+      "triangles": 396,
+      "actions": [],
+      "generator": "kaykit"
+    },
+    "corridor-candles": {
+      "file": "models/corridor-candles.glb",
+      "kind": "prop",
+      "size": [
+        0.179,
+        0.4,
+        0.23
+      ],
+      "triangles": 198,
+      "actions": [],
+      "generator": "kaykit"
+    },
+    "corridor-decor-barrier": {
+      "file": "models/corridor-decor-barrier.glb",
+      "kind": "prop",
+      "size": [
+        0.227,
+        0.5,
+        0.909
+      ],
+      "triangles": 42,
+      "actions": [],
+      "generator": "kaykit"
+    },
+    "corridor-decor-stool": {
+      "file": "models/corridor-decor-stool.glb",
+      "kind": "prop",
+      "size": [
+        0.675,
+        0.45,
+        0.675
+      ],
+      "triangles": 172,
+      "actions": [],
+      "generator": "kaykit"
+    },
+    "corridor-decor-column": {
+      "file": "models/corridor-decor-column.glb",
+      "kind": "prop",
+      "size": [
+        0.25,
+        0.5,
+        0.839
+      ],
+      "triangles": 86,
+      "actions": [],
+      "generator": "kaykit"
+    },
+    "lab-floor": {
+      "file": "models/lab-floor.glb",
+      "kind": "tile",
+      "size": [
+        0.5,
+        0.257,
+        1
+      ],
+      "triangles": 142,
+      "actions": [],
+      "generator": "kaykit"
+    },
+    "lab-wall": {
+      "file": "models/lab-wall.glb",
+      "kind": "tile",
+      "size": [
+        0.25,
+        1,
+        1
+      ],
+      "triangles": 736,
+      "actions": [],
+      "generator": "kaykit"
+    },
+    "lab-base": {
+      "file": "models/lab-base.glb",
+      "kind": "tile",
+      "size": [
+        1,
+        0.038,
+        1
+      ],
+      "triangles": 188,
+      "actions": [],
+      "generator": "kaykit"
+    },
+    "lab-bottle-green": {
+      "file": "models/lab-bottle-green.glb",
+      "kind": "prop",
+      "size": [
+        0.208,
+        0.5,
+        0.208
+      ],
+      "triangles": 144,
+      "actions": [],
+      "generator": "kaykit"
+    },
+    "lab-bottle-brown": {
+      "file": "models/lab-bottle-brown.glb",
+      "kind": "prop",
+      "size": [
+        0.312,
+        0.5,
+        0.312
+      ],
+      "triangles": 144,
+      "actions": [],
+      "generator": "kaykit"
+    },
+    "lab-bottle-labeled": {
+      "file": "models/lab-bottle-labeled.glb",
+      "kind": "prop",
+      "size": [
+        0.229,
+        0.55,
+        0.229
+      ],
+      "triangles": 144,
+      "actions": [],
+      "generator": "kaykit"
+    },
+    "lab-shelf": {
+      "file": "models/lab-shelf.glb",
+      "kind": "prop",
+      "size": [
+        0.453,
+        0.9,
+        0.905
+      ],
+      "triangles": 231,
+      "actions": [],
+      "generator": "kaykit"
+    },
+    "lab-table": {
+      "file": "models/lab-table.glb",
+      "kind": "prop",
+      "size": [
+        0.9,
+        0.45,
+        0.9
+      ],
+      "triangles": 270,
+      "actions": [],
+      "generator": "kaykit"
+    },
+    "lab-decor-barrel": {
+      "file": "models/lab-decor-barrel.glb",
+      "kind": "prop",
+      "size": [
+        0.45,
+        0.5,
+        0.45
+      ],
+      "triangles": 561,
+      "actions": [],
+      "generator": "kaykit"
+    },
+    "lab-decor-flasks": {
+      "file": "models/lab-decor-flasks.glb",
+      "kind": "prop",
+      "size": [
+        0.325,
+        0.4,
+        0.325
+      ],
+      "triangles": 144,
+      "actions": [],
+      "generator": "kaykit"
+    },
+    "lab-decor-box": {
+      "file": "models/lab-decor-box.glb",
+      "kind": "prop",
+      "size": [
+        0.45,
+        0.45,
+        0.45
+      ],
+      "triangles": 188,
+      "actions": [],
+      "generator": "kaykit"
+    },
+    "library-floor": {
+      "file": "models/library-floor.glb",
+      "kind": "tile",
+      "size": [
+        1,
+        0.075,
+        1
+      ],
+      "triangles": 78,
+      "actions": [],
+      "generator": "kaykit"
+    },
+    "library-wall": {
+      "file": "models/library-wall.glb",
+      "kind": "tile",
+      "size": [
+        0.25,
+        1,
+        1
+      ],
+      "triangles": 664,
+      "actions": [],
+      "generator": "kaykit"
+    },
+    "library-base": {
+      "file": "models/library-base.glb",
+      "kind": "tile",
+      "size": [
+        1,
+        0.037,
+        1
+      ],
+      "triangles": 272,
+      "actions": [],
+      "generator": "kaykit"
+    },
+    "library-shelf": {
+      "file": "models/library-shelf.glb",
+      "kind": "prop",
+      "size": [
+        0.238,
+        0.388,
+        0.95
+      ],
+      "triangles": 482,
+      "actions": [],
+      "generator": "kaykit"
+    },
+    "library-books": {
+      "file": "models/library-books.glb",
+      "kind": "prop",
+      "size": [
+        0.256,
+        0.35,
+        0.546
+      ],
+      "triangles": 196,
+      "actions": [],
+      "generator": "kaykit"
+    },
+    "library-journal": {
+      "file": "models/library-journal.glb",
+      "kind": "prop",
+      "size": [
+        0.221,
+        0.473,
+        0.6
+      ],
+      "triangles": 539,
+      "actions": [],
+      "generator": "kaykit"
+    },
+    "library-map": {
+      "file": "models/library-map.glb",
+      "kind": "prop",
+      "size": [
+        0.6,
+        0.117,
+        0.118
+      ],
+      "triangles": 348,
+      "actions": [],
+      "generator": "kaykit"
+    },
+    "library-lamp": {
+      "file": "models/library-lamp.glb",
+      "kind": "prop",
+      "size": [
+        0.357,
+        0.9,
+        0.357
+      ],
+      "triangles": 320,
+      "actions": [],
+      "generator": "kaykit"
+    },
+    "library-decor-books": {
+      "file": "models/library-decor-books.glb",
+      "kind": "prop",
+      "size": [
+        0.328,
+        0.449,
+        0.7
+      ],
+      "triangles": 196,
+      "actions": [],
+      "generator": "kaykit"
+    },
+    "library-decor-table": {
+      "file": "models/library-decor-table.glb",
+      "kind": "prop",
+      "size": [
+        0.562,
+        0.187,
+        0.9
+      ],
+      "triangles": 276,
+      "actions": [],
+      "generator": "kaykit"
+    },
+    "library-decor-stool": {
+      "file": "models/library-decor-stool.glb",
+      "kind": "prop",
+      "size": [
+        0.675,
+        0.45,
+        0.675
+      ],
+      "triangles": 216,
+      "actions": [],
+      "generator": "kaykit"
+    },
+    "forge-floor": {
+      "file": "models/forge-floor.glb",
+      "kind": "tile",
+      "size": [
+        1,
+        0.052,
+        1
+      ],
+      "triangles": 104,
+      "actions": [],
+      "generator": "kaykit"
+    },
+    "forge-wall": {
+      "file": "models/forge-wall.glb",
+      "kind": "tile",
+      "size": [
+        0.25,
+        1,
+        1
+      ],
+      "triangles": 604,
+      "actions": [],
+      "generator": "kaykit"
+    },
+    "forge-base": {
+      "file": "models/forge-base.glb",
+      "kind": "tile",
+      "size": [
+        1,
+        0.038,
+        1
+      ],
+      "triangles": 188,
+      "actions": [],
+      "generator": "kaykit"
+    },
+    "forge-anvil": {
+      "file": "models/forge-anvil.glb",
+      "kind": "prop",
+      "size": [
+        0.278,
+        0.297,
+        0.6
+      ],
+      "triangles": 316,
+      "actions": [],
+      "generator": "kaykit"
+    },
+    "forge-hammer": {
+      "file": "models/forge-hammer.glb",
+      "kind": "prop",
+      "size": [
+        0.3,
+        0.758,
+        0.5
+      ],
+      "triangles": 396,
+      "actions": [],
+      "generator": "kaykit"
+    },
+    "forge-tongs": {
+      "file": "models/forge-tongs.glb",
+      "kind": "prop",
+      "size": [
+        0.092,
+        0.6,
+        0.192
+      ],
+      "triangles": 340,
+      "actions": [],
+      "generator": "kaykit"
+    },
+    "forge-grindstone": {
+      "file": "models/forge-grindstone.glb",
+      "kind": "prop",
+      "size": [
+        0.7,
+        0.478,
+        0.597
+      ],
+      "triangles": 1114,
+      "actions": [],
+      "generator": "kaykit"
+    },
+    "forge-ingots": {
+      "file": "models/forge-ingots.glb",
+      "kind": "prop",
+      "size": [
+        0.48,
+        0.45,
+        0.48
+      ],
+      "triangles": 648,
+      "actions": [],
+      "generator": "kaykit"
+    },
+    "forge-cog": {
+      "file": "models/forge-cog.glb",
+      "kind": "prop",
+      "size": [
+        0.201,
+        0.536,
+        0.5
+      ],
+      "triangles": 192,
+      "actions": [],
+      "generator": "kaykit"
+    },
+    "forge-decor-bucket": {
+      "file": "models/forge-decor-bucket.glb",
+      "kind": "prop",
+      "size": [
+        0.311,
+        0.45,
+        0.354
+      ],
+      "triangles": 466,
+      "actions": [],
+      "generator": "kaykit"
+    },
+    "forge-decor-nuggets": {
+      "file": "models/forge-decor-nuggets.glb",
+      "kind": "prop",
+      "size": [
+        0.716,
+        0.4,
+        0.782
+      ],
+      "triangles": 360,
+      "actions": [],
+      "generator": "kaykit"
+    },
+    "forge-decor-bricks": {
+      "file": "models/forge-decor-bricks.glb",
+      "kind": "prop",
+      "size": [
+        0.476,
+        0.367,
+        0.6
+      ],
+      "triangles": 282,
+      "actions": [],
+      "generator": "kaykit"
+    },
+    "treasury-floor": {
+      "file": "models/treasury-floor.glb",
+      "kind": "tile",
+      "size": [
+        1,
+        0.038,
+        1
+      ],
+      "triangles": 188,
+      "actions": [],
+      "generator": "kaykit"
+    },
+    "treasury-wall": {
+      "file": "models/treasury-wall.glb",
+      "kind": "tile",
+      "size": [
+        0.375,
+        1,
+        1
+      ],
+      "triangles": 540,
+      "actions": [],
+      "generator": "kaykit"
+    },
+    "treasury-trunk": {
+      "file": "models/treasury-trunk.glb",
+      "kind": "prop",
+      "size": [
+        0.65,
+        0.5,
+        0.75
+      ],
+      "triangles": 204,
+      "actions": [],
+      "generator": "kaykit"
+    },
+    "treasury-coins": {
+      "file": "models/treasury-coins.glb",
+      "kind": "prop",
+      "size": [
+        0.75,
+        0.4,
+        0.802
+      ],
+      "triangles": 416,
+      "actions": [],
+      "generator": "kaykit"
+    },
+    "treasury-shield": {
+      "file": "models/treasury-shield.glb",
+      "kind": "prop",
+      "size": [
+        0.09,
+        0.448,
+        0.6
+      ],
+      "triangles": 542,
+      "actions": [],
+      "generator": "kaykit"
+    },
+    "treasury-keys": {
+      "file": "models/treasury-keys.glb",
+      "kind": "prop",
+      "size": [
+        0.157,
+        0.5,
+        0.279
+      ],
+      "triangles": 728,
+      "actions": [],
+      "generator": "kaykit"
+    },
+    "treasury-gold": {
+      "file": "models/treasury-gold.glb",
+      "kind": "prop",
+      "size": [
+        0.48,
+        0.45,
+        0.48
+      ],
+      "triangles": 648,
+      "actions": [],
+      "generator": "kaykit"
+    },
+    "treasury-decor-coins": {
+      "file": "models/treasury-decor-coins.glb",
+      "kind": "prop",
+      "size": [
+        0.484,
+        0.3,
+        0.465
+      ],
+      "triangles": 968,
+      "actions": [],
+      "generator": "kaykit"
+    },
+    "treasury-decor-box": {
+      "file": "models/treasury-decor-box.glb",
+      "kind": "prop",
+      "size": [
+        0.451,
+        0.45,
+        0.452
+      ],
+      "triangles": 928,
+      "actions": [],
+      "generator": "kaykit"
+    },
+    "treasury-decor-nuggets": {
+      "file": "models/treasury-decor-nuggets.glb",
+      "kind": "prop",
+      "size": [
+        0.716,
+        0.4,
+        0.782
+      ],
+      "triangles": 360,
+      "actions": [],
+      "generator": "kaykit"
+    },
+    "trap-floor": {
+      "file": "models/trap-floor.glb",
+      "kind": "tile",
+      "size": [
+        1,
+        0.263,
+        1
+      ],
+      "triangles": 292,
+      "actions": [],
+      "generator": "kaykit"
+    },
+    "trap-wall": {
+      "file": "models/trap-wall.glb",
+      "kind": "tile",
+      "size": [
+        0.25,
+        1,
+        1
+      ],
+      "triangles": 449,
+      "actions": [],
+      "generator": "kaykit"
+    },
+    "trap-base": {
+      "file": "models/trap-base.glb",
+      "kind": "tile",
+      "size": [
+        1,
+        0.038,
+        1
+      ],
+      "triangles": 188,
+      "actions": [],
+      "generator": "kaykit"
+    },
+    "trap-cog": {
+      "file": "models/trap-cog.glb",
+      "kind": "prop",
+      "size": [
+        0.281,
+        0.751,
+        0.7
+      ],
+      "triangles": 192,
+      "actions": [],
+      "generator": "kaykit"
+    },
+    "trap-jerrycan": {
+      "file": "models/trap-jerrycan.glb",
+      "kind": "prop",
+      "size": [
+        0.459,
+        0.5,
+        0.256
+      ],
+      "triangles": 640,
+      "actions": [],
+      "generator": "kaykit"
+    },
+    "trap-spikes": {
+      "file": "models/trap-spikes.glb",
+      "kind": "prop",
+      "size": [
+        0.9,
+        0.473,
+        0.9
+      ],
+      "triangles": 638,
+      "actions": [],
+      "generator": "kaykit"
+    },
+    "trap-wrench": {
+      "file": "models/trap-wrench.glb",
+      "kind": "prop",
+      "size": [
+        0.067,
+        0.5,
+        0.161
+      ],
+      "triangles": 356,
+      "actions": [],
+      "generator": "kaykit"
+    },
+    "trap-barrier": {
+      "file": "models/trap-barrier.glb",
+      "kind": "prop",
+      "size": [
+        0.157,
+        0.315,
+        0.9
+      ],
+      "triangles": 110,
+      "actions": [],
+      "generator": "kaykit"
+    },
+    "trap-decor-cog": {
+      "file": "models/trap-decor-cog.glb",
+      "kind": "prop",
+      "size": [
+        0.169,
+        0.45,
+        0.42
+      ],
+      "triangles": 192,
+      "actions": [],
+      "generator": "kaykit"
+    },
+    "trap-decor-barrier": {
+      "file": "models/trap-decor-barrier.glb",
+      "kind": "prop",
+      "size": [
+        0.227,
+        0.5,
+        0.909
+      ],
+      "triangles": 42,
+      "actions": [],
+      "generator": "kaykit"
+    },
+    "trap-decor-barrel": {
+      "file": "models/trap-decor-barrel.glb",
+      "kind": "prop",
+      "size": [
+        0.372,
+        0.5,
+        0.372
+      ],
+      "triangles": 868,
+      "actions": [],
+      "generator": "kaykit"
+    },
+    "golem-floor": {
+      "file": "models/golem-floor.glb",
+      "kind": "tile",
+      "size": [
+        1,
+        0.159,
+        1
+      ],
+      "triangles": 338,
+      "actions": [],
+      "generator": "kaykit"
+    },
+    "golem-wall": {
+      "file": "models/golem-wall.glb",
+      "kind": "tile",
+      "size": [
+        0.25,
+        1,
+        1
+      ],
+      "triangles": 257,
+      "actions": [],
+      "generator": "kaykit"
+    },
+    "golem-base": {
+      "file": "models/golem-base.glb",
+      "kind": "tile",
+      "size": [
+        1,
+        0.038,
+        1
+      ],
+      "triangles": 188,
+      "actions": [],
+      "generator": "kaykit"
+    },
+    "golem-chisel": {
+      "file": "models/golem-chisel.glb",
+      "kind": "prop",
+      "size": [
+        0.07,
+        0.5,
+        0.07
+      ],
+      "triangles": 214,
+      "actions": [],
+      "generator": "kaykit"
+    },
+    "golem-mallet": {
+      "file": "models/golem-mallet.glb",
+      "kind": "prop",
+      "size": [
+        0.338,
+        0.765,
+        0.5
+      ],
+      "triangles": 472,
+      "actions": [],
+      "generator": "kaykit"
+    },
+    "golem-blueprint": {
+      "file": "models/golem-blueprint.glb",
+      "kind": "prop",
+      "size": [
+        0.578,
+        0.089,
+        0.7
+      ],
+      "triangles": 384,
+      "actions": [],
+      "generator": "kaykit"
+    },
+    "golem-bricks": {
+      "file": "models/golem-bricks.glb",
+      "kind": "prop",
+      "size": [
+        0.8,
+        0.319,
+        0.759
+      ],
+      "triangles": 768,
+      "actions": [],
+      "generator": "kaykit"
+    },
+    "golem-chunks": {
+      "file": "models/golem-chunks.glb",
+      "kind": "prop",
+      "size": [
+        0.679,
+        0.5,
+        0.968
+      ],
+      "triangles": 554,
+      "actions": [],
+      "generator": "kaykit"
+    },
+    "golem-pickaxe": {
+      "file": "models/golem-pickaxe.glb",
+      "kind": "prop",
+      "size": [
+        0.086,
+        0.574,
+        0.6
+      ],
+      "triangles": 508,
+      "actions": [],
+      "generator": "kaykit"
+    },
+    "golem-decor-chunks": {
+      "file": "models/golem-decor-chunks.glb",
+      "kind": "prop",
+      "size": [
+        0.42,
+        0.31,
+        0.6
+      ],
+      "triangles": 554,
+      "actions": [],
+      "generator": "kaykit"
+    },
+    "golem-decor-bricks": {
+      "file": "models/golem-decor-bricks.glb",
+      "kind": "prop",
+      "size": [
+        0.476,
+        0.367,
+        0.6
+      ],
+      "triangles": 282,
+      "actions": [],
+      "generator": "kaykit"
+    },
+    "golem-decor-bucket": {
+      "file": "models/golem-decor-bucket.glb",
+      "kind": "prop",
+      "size": [
+        0.311,
+        0.45,
+        0.354
+      ],
+      "triangles": 466,
+      "actions": [],
+      "generator": "kaykit"
     }
   },
   "sounds": {
