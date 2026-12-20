@@ -344,8 +344,26 @@ test("마침표 대신 쉼표를 친 hero,step(4); 는 「명령이 아니에요
   for (const easy of [true, false]) {
     const out = explainRecorded("comma-for-dot", easy);
     assert.equal(out.length, 1, out.join(" / "));
-    assert.match(out[0], /^1번째 줄: 명령이 아니에요/);
+    assert.match(out[0], /^1번째 줄: (?:명령이 아니에요|hero 뒤에는 쉼표)/);
   }
+});
+
+// #214 3: 「명령이 아니에요」만으로는 초5 가 쉼표를 못 찾았다 — hero 바로 뒤가 쉼표면 그 글자를 짚는다
+test("hero 바로 뒤가 쉼표이면 쉼표 대신 점을 쓰라고 짚는다(#214 3)", () => {
+  for (const easy of [true, false]) {
+    const out = explainRecorded("comma-for-dot", easy);
+    assert.equal(out.length, 1, out.join(" / "));
+    assert.match(out[0], /^1번째 줄: hero 뒤에는 쉼표\(,\)가 아니라 점\(\.\)을 써요/, `easy=${easy}`);
+  }
+  // 공백이 끼어도, 한 줄 앞에 다른 명령이 있어도 같다
+  const full = "public class A {\n    void run() {\n        hero.step(1);\n        hero ,turnLeft();\n    }\n}\n";
+  const d = { severity: "error" as const, line: 4, column: -1, message: "not a statement" };
+  const out = explainDiagnostics([d], full, { start: 0, end: full.length }).map((x) => x.text);
+  assert.match(out[0], /hero 뒤에는 쉼표\(,\)가 아니라 점\(\.\)을 써요/);
+  // 쉼표가 아닌 「명령이 아니에요」(값만 쓴 줄)는 옛 문장 그대로
+  const plain = "public class A {\n    void run() {\n        hero;\n    }\n}\n";
+  const p = explainDiagnostics([{ ...d, line: 3 }], plain, { start: 0, end: plain.length }).map((x) => x.text);
+  assert.match(p[0], /^3번째 줄: 명령이 아니에요/);
 });
 
 test("줄 끝에 ; 가 정말 없으면 같은 줄의 「명령이 아니에요」와 함께여도 ; 안내를 남긴다(#212 3)", () => {
