@@ -96,11 +96,11 @@ export class ResultView {
         rows.append(row);
         continue;
       }
-      // 판 이름 칩이 뒤따르는 줄은 칩이 문장 끝이다
-      row.append(r.worlds?.length ? r.text : endSentence(r.text));
       // 탈출 줄: 설명 줄에 이름이 이미 칩으로 선 판은 여기서 뺀다. 보물 줄은 어느 판에서 놓쳤는지를 그대로 보인다
       const shown = r.star === "escape" ? r.worlds?.filter((w) => !clued.has(w)) : r.worlds;
-      if (shown?.length) row.append(this.worldChips(shown));
+      // 칩이 그려지는 줄은 칩이 문장 끝이다(칩 뒤에 낭독용 마침표). 칩이 하나도 안 그려지면 글이 문장 끝이다(#207 2: 마침표 조건이 칩 목록과 다른 값을 보고 있었다)
+      if (shown?.length) row.append(r.text, this.worldChips(shown), el("span", "sr-only", "."));
+      else row.append(endSentence(r.text));
       rows.append(row);
     }
     for (const n of opts.notes ?? []) rows.append(el("div", "row note", endSentence(n)));

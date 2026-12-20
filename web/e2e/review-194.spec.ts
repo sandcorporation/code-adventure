@@ -163,6 +163,37 @@ test("4: 놓친 판 이름 칩은 긴 이름도 글자가 잘리거나 깨지지
   await page.screenshot({ path: `${SHOTS}/4-world-chip.png` });
 });
 
+// #207 2: 칩이 없는 줄·칩으로 끝나는 줄도 낭독기가 다음 줄과 이어 읽지 않게 마침표로 맺는다(그려진 카드의 줄마다).
+test("#207 2: 결과 카드의 줄은 칩이 걸러져 비든 칩으로 끝나든 마침표로 맺는다", async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await page.goto("/#/level/level-001");
+  await expect(area(page)).toBeFocused();
+  await page.evaluate(async () => {
+    const { ResultView } = await import("/src/app/result-view.ts");
+    const model = {
+      stars: { escape: false, treasure: false, code: true },
+      earned: 1,
+      escaped: false,
+      turns: 40,
+      rows: [
+        // 탈출 줄: 두 판 모두 설명 줄에 이름이 이미 칩으로 서 있다 → 칩 없이 글로 끝난다
+        { kind: "miss", star: "escape", text: "모든 판에서 출구에 닿으면 ★ 하나 더 · 놓친 판", worlds: ["가 판", "나 판"] },
+        { kind: "note", text: "가 판, 나 판 · 3번째 줄 · 벽에 막혀요", clue: { names: ["가 판", "나 판"], text: "3번째 줄 · 벽에 막혀요" } },
+        // 보물 줄: 칩으로 끝난다
+        { kind: "miss", star: "treasure", text: "모든 판에서 보물을 줍고 출구에 닿으면 ★ 하나 더 · 놓친 판", worlds: ["다 판"] },
+      ],
+    };
+    const view = document.querySelector(".screen.game .view") as HTMLElement;
+    view.append(new ResultView({ title: "1-1 · 첫 걸음", model: model as never, actions: [{ keys: ["Escape"], kbd: "Esc", label: "닫기", run: () => {} }], instant: true }).root);
+  });
+  const rows = page.locator("[data-screen=result] .rows .row");
+  await expect(rows).toHaveCount(3);
+  const lines = await rows.evaluateAll((els) => els.map((e) => (e as HTMLElement).innerText.trim()));
+  for (const l of lines) expect(l, `줄이 마침표로 맺지 않는다: ${l}`).toMatch(/[.!?…]$/);
+  // 낭독기가 이어 읽는 글: 줄 사이에 끊김이 있다
+  expect(lines.join(" ")).toMatch(/놓친 판\.\s+가 판/);
+});
+
 for (const width of [1280, 1366]) {
   test(`6: 편집기 머리 안내 「되감기」가 ${width} 폭에서 낱말 가운데서 줄바꿈되지 않는다`, async ({ page }) => {
     mkdirSync(SHOTS, { recursive: true });
