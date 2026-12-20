@@ -52,3 +52,13 @@ test("옛 안내의 깨진 말(몇 칸가·걸은 칸는)이 어느 기록에도
     assert.doesNotMatch(text, /몇 칸(가|는|를|에 세어)|걸은 칸는|보는 쪽 앞/, file);
   }
 });
+
+// #197 2: 1-5 에서 첫 줄 hero.step(5); 는 맞게 걸었다. 그 뒤 줄이 벽에 막혔을 때 안내가 맞게 걸은 1번째 줄을 고치라고 하면 안 된다.
+test("1-5: 맞게 걸은 줄 뒤에서 막혀도 그 줄의 칸 수가 넘쳤다고 하지 않고, 실제 틀린 줄(몸을 돌린 줄·돌아서는 곳)을 가리킨다", () => {
+  const wrongTurn = notesOf(JSON.parse(readFileSync(new URL("l05-wrong-turn.json", dir), "utf8")) as Fixture);
+  assert.doesNotMatch(wrongTurn.join(" / "), /1번째 줄에서 너무 많이|넘쳤|너무 많이/, wrongTurn.join(" / "));
+  assert.match(wrongTurn.join(" / "), /2번째 줄에서 돌아선 쪽이 길과 맞는지 보세요/, wrongTurn.join(" / "));
+  const noTurn = notesOf(JSON.parse(readFileSync(new URL("l05-no-turn.json", dir), "utf8")) as Fixture);
+  assert.doesNotMatch(noTurn.join(" / "), /너무 많이|넘쳤/, noTurn.join(" / "));
+  assert.match(noTurn.join(" / "), /돌아서는 줄이 있는지 보세요/, noTurn.join(" / "));
+});

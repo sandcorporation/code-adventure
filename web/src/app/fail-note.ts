@@ -174,15 +174,17 @@ const dirOfStep = (from: Cell, to: Cell): Dir | null => (["N", "E", "S", "W"] as
 
 /**
  * 벽에 멈춰 선 까닭을 지도와 기록으로 가른다(정답 명령은 말하지 않는다). 못 가르면 null.
- * short: 걷던 방향으로 길이 더 이어져 있는데 돌았다(칸 수 모자람) · turn: 길은 이 칸에서 다른 쪽으로 이어진다(방향 틀림) · over: 걷던 방향으로도 길이 끝난다(칸 수 넘침).
+ * short: 걷던 방향으로 길이 더 이어져 있는데 돌았다(칸 수 모자람) · turn: 길은 이 칸에서 다른 쪽(온 쪽 포함)으로 이어진다(방향 틀림·돌아서야 함).
+ * 걷던 줄이 막히지 않고 끝난 뒤 다른 줄이 첫 걸음에 막혔다면 걷던 줄의 칸 수는 넘치지 않았다 — 칸 수가 넘쳤다는 말(옛 over)은 하지 않는다(#197 2: 1-5 에서 맞게 걸은 1번째 줄을 고치라고 했다).
  */
-function wallCause(turns: FailSource["turnList"], first: number, world: WorldRules | undefined): { kind: "short" | "turn" | "over"; turnLine: number | null; more: number } | null {
+function wallCause(turns: FailSource["turnList"], first: number, world: WorldRules | undefined): { kind: "short" | "turn"; turnLine: number | null; more: number } | null {
   const map = world?.map;
   const stuck = turns[first];
   const facing = stuck.hero?.dir as Dir | undefined;
   const at = stuck.hero;
   if (!map || !at || !facing || !VEC[facing]) return null;
-  const open = (c: Cell): boolean => map[c.y]?.[c.x] !== undefined && map[c.y][c.x] !== "#";
+  // 기둥(P)도 벽이다(엔진 Level.java: 'P' 는 장식 벽)
+  const open = (c: Cell): boolean => map[c.y]?.[c.x] !== undefined && map[c.y][c.x] !== "#" && map[c.y][c.x] !== "P";
   const step = (c: Cell, d: Dir): Cell => ({ x: c.x + VEC[d].x, y: c.y + VEC[d].y });
   let moved = first - 1;
   while (moved >= 0 && !turns[moved].changes.some((c) => c.type === "move")) moved--;
@@ -199,8 +201,7 @@ function wallCause(turns: FailSource["turnList"], first: number, world: WorldRul
     for (let c = step(at, walking); open(c); c = step(c, walking)) more++;
     return { kind: "short", turnLine, more };
   }
-  const sides = (["N", "E", "S", "W"] as Dir[]).filter((d) => d !== facing && d !== BACK[walking] && open(step(at, d)));
-  return { kind: sides.length > 0 ? "turn" : "over", turnLine, more: 0 };
+  return { kind: "turn", turnLine, more: 0 };
 }
 
 /** 벽·닫힌 문에 막힌 걸음을 센다. 끝낸 원인이 따로 있으면(`lead` 가 거짓) 지나간 일로만 말한다. */
@@ -261,9 +262,7 @@ function bumpNotes(turns: FailSource["turnList"], world: WorldRules | undefined,
         ? `${head} · 길은 그 줄이 걷던 방향으로 벽까지 ${cause.more}칸 더 이어져 있어요 · 그 줄에서 걷는 칸 수가 모자랐어요`
         : cause?.kind === "turn"
           ? `${head} · 거기까지 걸은 칸 수는 맞아요 · ${turned ? `이 칸에서 길은 보던 쪽이 아니라 다른 쪽으로 이어져요 · 몸을 돌린 줄(${turned})의 방향을 보세요` : "걷던 방향 앞은 벽이고 길은 다른 쪽으로 이어져요 · 몸을 돌리는 줄이 없어요 · 길이 이어진 쪽을 보고 있는지 보세요"}`
-          : cause?.kind === "over"
-            ? `${head} · 길은 그 방향으로 이 칸에서 끝나요 · 그 줄에서 걸은 칸 수가 넘쳤어요`
-            : `${head} · 거기서 몇 칸을 걸었는지, 길이 이어진 쪽을 보고 있는지 보세요`,
+          : `${head} · 거기서 몇 칸을 걸었는지, 길이 이어진 쪽을 보고 있는지 보세요`,
     );
   } else if (where(stuck.line)) {
     // 막힌 줄이 앞서 몇 칸을 걷다가 벽에 닿았다면 방향은 맞다: 걸으려던 칸 수가 지나친 것이다
@@ -730,7 +729,6 @@ const EASY_SENTENCES: [RegExp, string][] = [
   [/^막히기 전에 마지막으로 걸어간 곳은 (.+?) · 길은 그 줄이 걷던 방향으로 벽까지 (\d+)칸 더 이어져 있어요 · .*$/, "$1에서 $2칸 더 걸을 수 있었어요 · 몇 칸 걸을지 다시 세어 보세요"],
   [/^막히기 전에 마지막으로 걸어간 곳은 .+? · 거기까지 걸은 칸 수는 맞아요 · .*몸을 돌린 줄\((.+?)\)의 방향을 보세요$/, "$1에서 돌아선 쪽이 길과 맞는지 보세요"],
   [/^막히기 전에 마지막으로 걸어간 곳은 .+? · 거기까지 걸은 칸 수는 맞아요 · .*몸을 돌리는 줄이 없어요 · .*$/, "걷던 쪽 앞이 벽이에요 · 돌아서는 줄이 있는지 보세요"],
-  [/^막히기 전에 마지막으로 걸어간 곳은 (.+?) · 길은 그 방향으로 이 칸에서 끝나요 · .*$/, "$1에서 너무 많이 걸었어요 · 몇 칸 걸을지 다시 세어 보세요"],
   [/^막히기 전에 마지막으로 걸어간 곳은 (.+?) · 거기서 몇 칸을 걸었는지, .*$/, "$1에서 몇 칸 걸었는지, 길 쪽을 보고 있는지 보세요"],
   [/걸으려던 칸 수가 알맞은지 보세요$/, "몇 칸 걸을지 다시 세어 보세요"],
   [/^그 방향 앞은 벽이에요 · 길이 이어진 쪽을 보고 있는지 보세요$/, "앞이 벽이에요 · 길이 있는 쪽을 보고 있는지 보세요"],
