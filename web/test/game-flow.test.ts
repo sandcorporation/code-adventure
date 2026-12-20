@@ -168,7 +168,7 @@ test("보스방: 다른 판에서 출구에 못 닿으면 탈출 별 줄에 놓�
   assert.equal(r.escaped, true);
   assert.deepEqual(r.stars, { escape: false, treasure: false, code: true });
   assert.deepEqual(r.rows.map((x) => [x.kind, x.star ?? null]), [["miss", "escape"], ["note", null], ["note", null], ["miss", "treasure"], ["ok", "code"]]);
-  assert.equal(r.rows[0].text, "모든 판에서 출구에 닿으면 ★ 하나 더 · 놓친 판");
+  assert.equal(r.rows[0].text, "모든 판에서 출구에 닿으면 ★ 하나 더 · 다음 층 열쇠 · 놓친 판");
   assert.deepEqual(r.rows[0].worlds, ["긴 복도", "굽은 길"]);
   assert.equal(r.rows[1].text, "긴 복도 · 3번째 줄 · 벽에 막혔어요");
   assert.deepEqual(r.rows[3].worlds, ["긴 복도", "굽은 길"], "보물 줄도 판 이름은 싣되 실마리는 되풀이하지 않는다");
@@ -178,7 +178,7 @@ test("보스방: 다른 판에서 출구에 못 닿으면 탈출 별 줄에 놓�
     missedEscapeWorlds: ["굽은 길"],
     end: { reason: "escaped", turns: 4, message: null },
   });
-  assert.equal(only.rows[0].text, "모든 판에서 출구에 닿으면 ★ 하나 더 · 놓친 판");
+  assert.equal(only.rows[0].text, "모든 판에서 출구에 닿으면 ★ 하나 더 · 다음 층 열쇠 · 놓친 판");
   assert.deepEqual(only.rows[0].worlds, ["굽은 길"]);
   assert.deepEqual(only.rows[1], { kind: "ok", star: "treasure", text: "보물 얻기" });
 });
@@ -189,7 +189,7 @@ test("세계 변형: 목표 줄에 「모든 판」, 결과에 놓친 판 이름
   const withVariants = { ...base, variants: [{ name: "긴 복도", map: ["######", "#S.T.E"] }] } as LevelJson;
   assert.equal(goalLines(withVariants).find((g) => g.star === "treasure")?.text, "보물 얻기 · 모든 판");
   assert.equal(goalLines(withVariants).find((g) => g.star === "escape")?.text, "출구 도착");
-  assert.equal(goalLines({ ...withVariants, boss: true }).find((g) => g.star === "escape")?.text, "출구 도착 · 모든 판");
+  assert.equal(goalLines({ ...withVariants, boss: true }).find((g) => g.star === "escape")?.text, "출구 도착 · 모든 판 · 다음 층 열쇠");
   const r = buildResult(withVariants, {
     stars: { escape: "earned", treasure: "missed", code: "pending" },
     missed: { treasure: "다른 판(긴 복도)에서는 보물을 못 주웠다 — 모든 판에서 보물을 주우면 ⭐ 하나 더" },

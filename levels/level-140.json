@@ -27,7 +27,8 @@
         "#S...............E#",
         "###################"
       ],
-      "ask": {"question": 2, "answer": 46}
+      "ask": {"question": 7, "answer": 161},
+      "turnLimit": 111
     },
     {
       "name": "가지 자리가 다른 판",
@@ -40,7 +41,8 @@
         "#S...............E#",
         "###################"
       ],
-      "ask": {"question": 5, "answer": 60}
+      "ask": {"question": 11, "answer": 132},
+      "turnLimit": 89
     },
     {
       "name": "복도가 긴 판",
@@ -54,11 +56,12 @@
         "#S...................E#",
         "#######################"
       ],
-      "ask": {"question": 3, "answer": 57}
+      "ask": {"question": 8, "answer": 152},
+      "turnLimit": 117
     }
   ],
   "heroDir": "E",
-  "turnLimit": 180,
+  "turnLimit": 97,
   "stars": {"escape": true, "treasure": true, "code": {"uses": ["return"]}},
   "startCode": "public void run() {\n    // 7층 보스방이에요. 긴 복도 위쪽으로 막다른 가지들이 뻗어 있고, 출구는 대장장이의 물음에 답해야 열려요.\n    // 가지가 몇 개, 얼마나 깊은지는 판마다 달라요 — 가지 하나를 다녀오며 깊이를 돌려주는 메서드를 만들어 보세요.\n    // 깊이를 모두 더한 값에 hero.ask() 를 곱해 hero.answer() 로 답하면 출구가 열려요.\n    \n}",
   "visible": "method",
@@ -106,7 +109,7 @@
     "missedEscapeWorlds": ["가지가 깊은 판","가지 자리가 다른 판","복도가 긴 판"],
     "missedKeys": []
   },
-  "ask": {"question": 3, "answer": 48},
+  "ask": {"question": 9, "answer": 144},
   "boss": true,
   "hints": {
     "line": "가지마다 끝까지 갔다 돌아오며 깊이를 return 한다. 복도를 걸으며 위쪽이 열려 있으면 그 깊이를 더해 두었다가, 출구 앞에서 합 × 물음 으로 답한다.",

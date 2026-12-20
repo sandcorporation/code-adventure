@@ -52,6 +52,7 @@ export function lockReason(catalog: Catalog, p: Progress, n: number): string | n
   }
   const prev = catalog.prevNumber(n);
   const before = prev === null ? undefined : catalog.byNo(prev);
+  if (before && prev !== null && isBossNumber(prev)) return `앞 층 보스방 ${levelLabel(before.id)} 의 출구 별(모든 판에서 출구 도착)을 받으면 열려요`;
   return before ? `앞 단계 ${levelLabel(before.id)} 을 풀면 열려요` : "준비 중";
 }
 

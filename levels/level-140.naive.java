@@ -91,7 +91,7 @@ public class Naive extends Adventure {
         hero.step();
         hero.turnLeft();
         hero.step();
-        hero.answer(48);
+        hero.answer(144);
         hero.step();
     }
 }

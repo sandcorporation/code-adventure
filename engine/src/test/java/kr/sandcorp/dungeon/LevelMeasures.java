@@ -63,9 +63,14 @@ final class LevelMeasures {
     /** 모범 풀이로 잰 한 단계. 개념 {@code seen} 은 앞 단계까지 나온 개념(새 개념 표시용). */
     static Row measure(Path levels, int number, Set<String> seen) throws Exception {
         String id = String.format("level-%03d", number);
-        Level level = Level.parse(Files.readString(levels.resolve(id + ".json")));
         String source = Files.readString(levels.resolve(id + ".solution.java"));
-        Trace trace = Simulation.run(level, JavaSource.factory(source), source);
+        return measure(levels, number, seen, source, JavaSource.factory(source));
+    }
+
+    private static Row measure(Path levels, int number, Set<String> seen, String source, java.util.function.Supplier<Adventure> factory) throws Exception {
+        String id = String.format("level-%03d", number);
+        Level level = Level.parse(Files.readString(levels.resolve(id + ".json")));
+        Trace trace = Simulation.run(level, factory, source);
         if (trace.end != Trace.End.ESCAPED) throw new IllegalStateException(id + ": 모범 풀이가 탈출하지 못한다 — " + trace.end);
         Concepts concepts = Concepts.analyze(source);
         List<String> used = new ArrayList<>(concepts.used);
@@ -75,11 +80,15 @@ final class LevelMeasures {
         return new Row(number, level.title, map, trace.turns.size(), used, fresh, score);
     }
 
+    /** 200 단계를 재느라 컴파일러를 200번 부르던 것을 한 번으로 줄였다(시험이 부하에서 5초 한도를 넘던 이유). */
     static List<Row> all(Path levels) throws Exception {
+        List<String> sources = new ArrayList<>();
+        for (int n = FIRST; n <= LAST; n++) sources.add(Files.readString(levels.resolve(String.format("level-%03d.solution.java", n))));
+        List<java.util.function.Supplier<Adventure>> factories = JavaSource.factories(sources);
         List<Row> rows = new ArrayList<>();
         Set<String> seen = new HashSet<>();
         for (int n = FIRST; n <= LAST; n++) {
-            Row r = measure(levels, n, seen);
+            Row r = measure(levels, n, seen, sources.get(n - FIRST), factories.get(n - FIRST));
             seen.addAll(r.concepts());
             rows.add(r);
         }
