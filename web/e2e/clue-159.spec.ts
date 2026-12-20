@@ -68,6 +68,6 @@ test("4-8: 놓친 판의 결과 줄에서 그 판의 틀린 줄과 까닭을 바
   await page.screenshot({ path: `${SHOTS}/4-8-missed-world.png` });
   const miss = card(page).locator(".row.note .world");
   await expect(miss).toHaveCount(2);
-  await expect(card(page)).toContainText(/첫 복도가 긴 판 · 1번째 줄 · 함정이 켜지는 순간 함정 칸에 서 있었어요/);
+  await expect(card(page)).toContainText(/첫 복도가 긴 판 · 함정에 걸려서 끝났어요 · 1번째 줄 · 함정이 켜지는 순간 함정 칸에 서 있었어요/);
   await expect(card(page)).toContainText(/복도가 늘어난 판 · 벽에 \d+번 막혔어요/);
 });
