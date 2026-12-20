@@ -65,6 +65,8 @@ echo 'DUNGEON_VOLUME=dungeon-install-v014_dungeon-data' >> .env
 ./restore.sh dungeon-backup-….db # 되살리기
 ```
 
+두 스크립트를 돌리면 `Picked up JAVA_TOOL_OPTIONS: …` 줄이 늘 한 줄 나온다 — 컨테이너의 Java 설정(`JAVA_TOOL_OPTIONS`)을 Java 가 읽었다고 알리는 줄이라 정상이다. 오류가 아니다.
+
 `dungeon.db` 파일을 그냥 복사하면 안 된다 — 실행 중인 SQLite 는 최근 쓰기를 `dungeon.db-wal` 에 두고 있어서 복사본에서 최근 진도가 빠진다. `backup.sh` 는 SQLite 가 읽기 한 번 안에서 일관된 복사본을 만들게 한다(`java -jar /app/app.jar backup`).
 
 - 백업 파일에는 학생 이름·진도·제출한 코드가 들어 있다(개인정보). `backup.sh` 가 권한 600 으로 만든다. 서버 밖(다른 디스크·학원이 정한 보관 장소)에 두되 그 폴더의 접근을 막고, 보관 기간이 지나면 지운다. 메일·공용 폴더로 보내지 않는다.
