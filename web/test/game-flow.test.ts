@@ -148,6 +148,41 @@ test("세계 변형: 결과의 놓친 판 문구는 엔진의 판정 문구(출�
   assert.equal(r.rows.find((x) => x.kind === "miss")?.text, "모든 판에서 보물을 줍고 출구에 닿으면 ★ 하나 더 · 놓친 판");
 });
 
+test("보스방: 다른 판에서 출구에 못 닿으면 탈출 별 줄에 놓친 판 이름과 엔진 문구의 뒤쪽", () => {
+  const boss = { ...lv(20), map: ["#####", "#S.T#", "####E"], boss: true, variants: [{ name: "긴 복도", map: ["######", "#S.T.E"] }, { name: "굽은 길", map: ["######", "#S.T.E"] }] } as unknown as LevelJson;
+  const r = buildResult(
+    boss,
+    {
+      stars: { escape: "missed", treasure: "missed", code: "earned" },
+      missed: {
+        escape: "다른 판(긴 복도·굽은 길)에서는 출구에 못 닿았다 — 모든 판에서 출구에 닿으면 ⭐ 하나 더",
+        treasure: "다른 판(긴 복도·굽은 길)에서는 보물을 못 주웠다 — 모든 판에서 보물을 주우면 ⭐ 하나 더",
+      },
+      missedWorlds: ["긴 복도", "굽은 길"],
+      missedEscapeWorlds: ["긴 복도", "굽은 길"],
+      end: { reason: "escaped", turns: 4, message: null },
+    },
+    [],
+    [{ name: "긴 복도", text: "3번째 줄 · 벽에 막혔어요" }, { name: "굽은 길", text: "4번째 줄 · 함정" }],
+  );
+  assert.equal(r.escaped, true);
+  assert.deepEqual(r.stars, { escape: false, treasure: false, code: true });
+  assert.deepEqual(r.rows.map((x) => [x.kind, x.star ?? null]), [["miss", "escape"], ["note", null], ["note", null], ["miss", "treasure"], ["ok", "code"]]);
+  assert.equal(r.rows[0].text, "모든 판에서 출구에 닿으면 ★ 하나 더 · 놓친 판");
+  assert.deepEqual(r.rows[0].worlds, ["긴 복도", "굽은 길"]);
+  assert.equal(r.rows[1].text, "긴 복도 · 3번째 줄 · 벽에 막혔어요");
+  assert.deepEqual(r.rows[3].worlds, ["긴 복도", "굽은 길"], "보물 줄도 판 이름은 싣되 실마리는 되풀이하지 않는다");
+  // 탈출만 놓치고 보물은 받은 판: 보물 줄은 ok, 엔진 문구가 없으면 기본 문구
+  const only = buildResult(boss, {
+    stars: { escape: "missed", treasure: "earned", code: "pending" },
+    missedEscapeWorlds: ["굽은 길"],
+    end: { reason: "escaped", turns: 4, message: null },
+  });
+  assert.equal(only.rows[0].text, "모든 판에서 출구에 닿으면 ★ 하나 더 · 놓친 판");
+  assert.deepEqual(only.rows[0].worlds, ["굽은 길"]);
+  assert.deepEqual(only.rows[1], { kind: "ok", star: "treasure", text: "보물 얻기" });
+});
+
 test("세계 변형: 목표 줄에 「모든 판」, 결과에 놓친 판 이름", () => {
   const base = { ...lv(1), map: ["#####", "#S.T#", "####E"], stars: { escape: true, treasure: null, code: null } } as LevelJson;
   assert.equal(goalLines(base).find((g) => g.star === "treasure")?.text, "보물 얻기");

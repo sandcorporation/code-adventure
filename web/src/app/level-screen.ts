@@ -19,7 +19,7 @@ import { chapterOf, CHAPTERS, levelLabel, levelNumber, levelNumberId, type Level
 import { playOnce } from "./play.ts";
 import { previewTrace, toLevelData } from "./preview.ts";
 import { failNotes, runErrorSentence } from "./fail-note.ts";
-import { missedWorldClues, worldLevel, worldNotes, worldRunOf } from "./world-notes.ts";
+import { missedWorldClues, missedWorldNames, worldLevel, worldNotes, worldRunOf } from "./world-notes.ts";
 import { apiItems } from "./api-list.ts";
 import { buildResult, goalLines, type ResultModel } from "./result.ts";
 import { ResultView, type ResultAction } from "./result-view.ts";
@@ -583,7 +583,7 @@ export class LevelScreen implements Screen {
     if (!name || !base || !run || !world) return;
     const src = this.editor.source();
     const lines = worldNotes(run, (line) => toEditorLine(line, src, this.editor.shownRange()), world, src, base.turns);
-    const others = (base.missedWorlds ?? []).filter((w) => w !== name && worldRunOf(base, w));
+    const others = missedWorldNames(base).filter((w) => w !== name && worldRunOf(base, w));
     const rows: ResultModel["rows"] = [...lines.map((text) => ({ kind: "miss" as const, text }))];
     if (others.length) rows.push({ kind: "note", text: "다른 놓친 판", worlds: others });
     const model: ResultModel = { stars: { escape: false, treasure: false, code: false }, earned: 0, escaped: run.end.reason === "escaped", turns: run.end.turns, rows };

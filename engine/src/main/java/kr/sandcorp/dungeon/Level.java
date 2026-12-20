@@ -49,6 +49,11 @@ public final class Level {
     public final String spell;
     /** 주문 이름 → 그 주문이 여는 공방 문 이름({@code hero.getSpellBook()}). 공방 문이 없으면 빈 Map. */
     public final Map<String, String> spellBook;
+    /**
+     * 층 보스방(3–10층의 20번째 단계)인가. 보스방은 기본 판만 외운 풀이가 이기지 못한다: 변형 판 전부에서 출구에 닿아야 탈출 별을 받는다
+     * (일반 단계는 변형 판에서 보물만 본다). 변형 판 자신은 늘 false.
+     */
+    public final boolean boss;
 
     /** 이름이 붙은 공방 문의 칸. 열리기 전에는 벽처럼 막는다. */
     public record Gate(String name, Pos pos) {}
@@ -56,7 +61,7 @@ public final class Level {
     private Level(String id, String title, boolean[][] wall, boolean[][] decor, Pos start, Dir startDir, Pos exit, int turnLimit,
             World world, Pos treasure, long timeLimitMs, int maxLines, List<String> usesConcepts, int sight,
             List<String> api, List<Level> variants, String variantName, Integer shout, Ask ask, List<Pos> keys,
-            List<Integer> keyOrder, List<Gate> gates, String spell, Map<String, String> spellBook) {
+            List<Integer> keyOrder, List<Gate> gates, String spell, Map<String, String> spellBook, boolean boss) {
         this.id = id;
         this.title = title;
         this.height = wall.length;
@@ -83,6 +88,7 @@ public final class Level {
         this.gates = gates;
         this.spell = spell;
         this.spellBook = spellBook;
+        this.boss = boss;
     }
 
     public boolean hasCodeStar() {
@@ -174,7 +180,14 @@ public final class Level {
         List<Gate> gates = parseGates(id, m, wall, start, exit, treasure, keys);
         String spell = m.get("spell") instanceof String sp ? sp : "";
         Map<String, String> spellBook = parseSpellBook(id, m, gates, spell);
+        boolean boss = false;
+        if (m.containsKey("boss")) {
+            if (!Boolean.TRUE.equals(m.get("boss"))) throw new IllegalArgumentException(id + ": boss 는 true 만 적는다(보스방이 아니면 칸을 두지 않는다)");
+            boss = withVariants;
+        }
         List<Level> variants = List.of();
+        if (boss && !(withVariants && m.get("variants") instanceof List<?> bv && !bv.isEmpty()))
+            throw new IllegalArgumentException(id + ": boss 단계에는 변형(variants)이 있어야 한다 — 변형 판이 없으면 기본 판만 외운 풀이도 이긴다");
         if (withVariants && m.get("variants") instanceof List<?> raw && !raw.isEmpty()) {
             if (treasure == null) throw new IllegalArgumentException(id + ": variants 가 있으면 기본 판 map 에 보물 T 가 있어야 한다");
             List<Level> built = new java.util.ArrayList<>();
@@ -198,7 +211,7 @@ public final class Level {
             variants = java.util.Collections.unmodifiableList(built);
         }
         return new Level(id, title, wall, decor, start, dir, exit, limit, world, treasure, timeMs, maxLines, uses, sight, api, variants, null, shout, ask,
-                keys, keyOrder, gates, spell, spellBook);
+                keys, keyOrder, gates, spell, spellBook, boss);
     }
 
     @SuppressWarnings("unchecked")
@@ -275,7 +288,7 @@ public final class Level {
 
     private Level named(String name) {
         return new Level(id, title, wall, decor, start, startDir, exit, turnLimit, world, treasure, timeLimitMs, maxLines, usesConcepts, sight,
-                api, List.of(), name, shout, ask, keys, keyOrder, gates, spell, spellBook);
+                api, List.of(), name, shout, ask, keys, keyOrder, gates, spell, spellBook, false);
     }
 
     private static Pos unique(String id, Pos old, Pos now, String ch) {

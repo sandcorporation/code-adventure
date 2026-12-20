@@ -6,9 +6,10 @@ public class Solution extends Adventure {
     public void run() {
         Map<String, Strategy> actions = new HashMap<>();
         actions.put("go", new Careful());
+        actions.put("open", new Opener());
         actions.put("left", new Turn(Direction.LEFT));
         actions.put("right", new Turn(Direction.RIGHT));
-        String[] script = {"go", "right", "go", "left", "go", "right", "go"};
+        String[] script = {"go", "open", "go", "right", "go", "open", "go", "right", "go", "open", "go"};
         for (String word : script) {
             actions.get(word).act(hero);
         }
@@ -33,6 +34,16 @@ class Careful extends Walker implements Strategy {
             } else {
                 hero.step();
                 blocked = 0;
+            }
+        }
+    }
+}
+
+class Opener implements Strategy {
+    public void act(Hero hero) {
+        for (String spell : hero.getSpellBook().keySet()) {
+            if (hero.isBlocked()) {
+                hero.cast(spell);
             }
         }
     }

@@ -263,22 +263,32 @@ public final class Simulation {
     }
 
     /**
-     * 기본 판을 돌리고, 기본 판에서 보물 별 조건(보물을 밟고 탈출)을 채웠을 때만 변형 판을 돌려 보물을 줍는지 본다
+     * 기본 판을 돌리고, 변형 판을 돌려 본다. 일반 단계는 기본 판에서 보물 별 조건(보물을 밟고 탈출)을 채웠을 때만 돈다
      * (기본 판에서 이미 놓쳤으면 변형을 돌려도 결과가 같다 — 멈추지 않는 코드가 판 수만큼 시간을 쓰지 않게).
+     * 보스방({@link Level#boss})은 기본 판에서 탈출했으면 돈다: 변형 판 하나라도 출구에 못 닿으면 탈출 별이 없다(이름이 {@code missedEscape}).
+     * 보물을 못 주운 판({@code missed})은 기본 판에서 보물을 주웠을 때만 센다.
      */
     private static Trace runWorlds(Level level, String source, java.util.function.Function<Level, Simulation> runner) {
         Simulation base = runner.apply(level);
         List<String> missed = new ArrayList<>();
+        List<String> missedEscape = new ArrayList<>();
         List<Trace.WorldRun> runs = new ArrayList<>();
-        if (!level.variants.isEmpty() && base.treasureEarned()) {
+        boolean baseTreasure = base.treasureEarned();
+        boolean baseEscaped = base.trace.end == Trace.End.ESCAPED;
+        if (!level.variants.isEmpty() && (level.boss ? baseEscaped : baseTreasure)) {
             for (Level v : level.variants) {
                 Simulation sim = runner.apply(v);
-                if (sim.worldCleared()) continue;
-                missed.add(v.variantName);
-                runs.add(new Trace.WorldRun(v.variantName, sim.trace));
+                boolean escaped = sim.escapedEnd();
+                boolean cleared = sim.worldCleared();
+                boolean treasureMiss = baseTreasure && !cleared;
+                boolean escapeMiss = level.boss && !escaped;
+                if (treasureMiss) missed.add(v.variantName);
+                if (escapeMiss) missedEscape.add(v.variantName);
+                if (treasureMiss || escapeMiss) runs.add(new Trace.WorldRun(v.variantName, sim.trace));
             }
         }
         base.trace.worldRuns.addAll(runs);
+        base.trace.missedEscapeWorlds.addAll(missedEscape);
         return base.judge(source, missed);
     }
 
@@ -452,10 +462,12 @@ public final class Simulation {
     private synchronized Trace judge(String source, List<String> missedWorlds) {
         over = true;
         boolean escaped = trace.end == Trace.End.ESCAPED;
-        setStar(Trace.Star.ESCAPE, escaped, switch (trace.end) {
+        boolean everyWorldEscaped = trace.missedEscapeWorlds.isEmpty();
+        setStar(Trace.Star.ESCAPE, escaped && everyWorldEscaped, switch (trace.end) {
             case TIMEOUT -> "너무 오래 걸렸다 — 더 적은 턴으로 출구에 닿으면 ⭐ 하나 더";
             case EXCEPTION -> "코드에서 예외가 나서 멈췄다 — 고쳐서 출구에 닿으면 ⭐ 하나 더";
-            default -> "출구에 닿으면 ⭐ 하나 더";
+            default -> everyWorldEscaped ? "출구에 닿으면 ⭐ 하나 더"
+                    : "다른 판(" + String.join("·", trace.missedEscapeWorlds) + ")에서는 출구에 못 닿았다 — 모든 판에서 출구에 닿으면 ⭐ 하나 더";
         });
         for (int i = keysTaken; i < level.keys.size(); i++) trace.missedKeys.add(level.keyOrder.get(i));
         if (level.treasure != null) {
@@ -495,6 +507,12 @@ public final class Simulation {
         String reason = c == null ? "코드를 읽지 못했다 — 문법을 고치고 " + how + " ⭐ 하나 더"
                 : escaped ? how + " ⭐ 하나 더" : "출구에 닿은 뒤 " + how + " ⭐ 하나 더";
         setStar(Trace.Star.CODE, escaped && (linesOk || usesOk), reason);
+    }
+
+    /** 이 판이 출구에 닿아 끝났나. 끝난 판을 잠가 버려진 학생 스레드가 더는 바꾸지 못하게 한다. */
+    private synchronized boolean escapedEnd() {
+        over = true;
+        return trace.end == Trace.End.ESCAPED;
     }
 
     /** 기본 판 판정: 탈출했고 보물을 주웠나(변형 판을 돌려 볼 값어치가 있나). 끝난 판을 잠가 버려진 학생 스레드가 더는 바꾸지 못하게 한다. */

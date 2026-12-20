@@ -4,32 +4,27 @@ import java.util.*;
 public class Naive extends Adventure {
     @Override
     public void run() {
-        for (int i = 0; i < 6; i++) {
-            while (hero.isTrapAhead() || hero.isEnemyAhead() || hero.isBlocked()) {
-                hero.rest(2);
-            }
-            hero.step();
-        }
-        hero.turn(Direction.RIGHT);
-        for (int i = 0; i < 4; i++) {
-            while (hero.isTrapAhead() || hero.isEnemyAhead() || hero.isBlocked()) {
-                hero.rest(2);
-            }
-            hero.step();
-        }
-        hero.turn(Direction.LEFT);
-        for (int i = 0; i < 5; i++) {
-            while (hero.isTrapAhead() || hero.isEnemyAhead() || hero.isBlocked()) {
-                hero.rest(2);
-            }
-            hero.step();
-        }
-        hero.turn(Direction.RIGHT);
-        for (int i = 0; i < 4; i++) {
-            while (hero.isTrapAhead() || hero.isEnemyAhead() || hero.isBlocked()) {
-                hero.rest(2);
-            }
-            hero.step();
-        }
+        hero.step(7);
+        hero.rest(4);
+        hero.cast("불꽃");
+        hero.step(2);
+        hero.rest(2);
+        hero.step(6);
+        hero.rest(4);
+        hero.turnRight();
+        hero.step(3);
+        hero.rest(4);
+        hero.cast("불꽃");
+        hero.cast("얼음");
+        hero.step(6);
+        hero.rest(4);
+        hero.turnRight();
+        hero.step(6);
+        hero.rest(4);
+        hero.cast("불꽃");
+        hero.cast("얼음");
+        hero.cast("번개");
+        hero.step(8);
     }
 }
+

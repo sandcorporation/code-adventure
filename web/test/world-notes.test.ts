@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { buildResult } from "../src/app/result.ts";
-import { worldLevel, worldNotes, worldRunOf } from "../src/app/world-notes.ts";
+import { missedWorldClues, missedWorldNames, worldLevel, worldNotes, worldRunOf } from "../src/app/world-notes.ts";
 import { toEditorLine } from "../src/diagnostics-ko.ts";
 import type { LevelJson } from "../src/app/levels.ts";
 import type { Trace } from "../src/runner/types.ts";
@@ -88,4 +88,19 @@ test("결과 줄의 놓친 판은 이름과 짝지어진 기록이 있는 판만
   assert.deepEqual(miss?.worlds, ["첫 복도가 긴 판", "복도가 늘어난 판"]);
   assert.equal(worldRunOf(trace, "첫 복도가 긴 판")?.name, "첫 복도가 긴 판");
   assert.equal(worldRunOf(trace, "없는 판"), null);
+});
+
+test("보스방: 출구에 못 닿은 판도 놓친 판 실마리를 내고, 두 목록에 다 있는 판은 한 번만", () => {
+  assert.deepEqual(missedWorldNames({ missedEscapeWorlds: ["가", "나"], missedWorlds: ["나", "다"] }), ["가", "나", "다"]);
+  assert.deepEqual(missedWorldNames({}), []);
+  const f = load("walk");
+  const level = levelOf(f.level);
+  const shown = { start: f.shownStart, end: f.source.lastIndexOf("}") };
+  const toLine = (l: number) => toEditorLine(l, f.source, shown);
+  const treasureOnly = missedWorldClues({ missedWorlds: f.missedWorlds, worldRuns: f.worldRuns, turns: f.turns }, level, toLine, f.source);
+  assert.equal(treasureOnly.length, 1);
+  const escapeOnly = missedWorldClues({ missedEscapeWorlds: f.missedWorlds, worldRuns: f.worldRuns, turns: f.turns }, level, toLine, f.source);
+  assert.deepEqual(escapeOnly, treasureOnly);
+  const both = missedWorldClues({ missedWorlds: f.missedWorlds, missedEscapeWorlds: f.missedWorlds, worldRuns: f.worldRuns, turns: f.turns }, level, toLine, f.source);
+  assert.deepEqual(both, treasureOnly);
 });

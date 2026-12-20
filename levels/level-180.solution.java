@@ -12,8 +12,13 @@ public class Solution extends Adventure {
 
     @Override
     public void onTreasure() {
-        hero.turnLeft();
-        hero.turnLeft();
+        turnAround();
+    }
+
+    void turnAround() {
+        for (int i = 0; i < 2; i++) {
+            hero.turnLeft();
+        }
     }
 
     @Override
@@ -23,6 +28,6 @@ public class Solution extends Adventure {
 
     @Override
     public void run() {
-        hero.step(120);
+        hero.step(400);
     }
 }
