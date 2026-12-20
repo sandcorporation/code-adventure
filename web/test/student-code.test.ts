@@ -9,7 +9,7 @@ import { ServerRunner } from "../src/runner/server-runner.ts";
 const head = "public class Solution extends Adventure {\n    @Override\n    public void run() {\n";
 const body = (lines: string) => `${head}${lines}    }\n}\n`;
 
-test("18바퀴 꼴(무시 글자·결합 부호·서로게이트)과 15–17바퀴 꼴(역슬래시 + u)은 모두 거절한다", () => {
+test("무시 글자·결합 부호·서로게이트와 역슬래시 + u 꼴은 모두 거절한다", () => {
   const invisible = ["\u00AD", "\u200B", "\u200D", "\uFEFF", "\u2060", "\u0301", "\u202E", "\uD83D\uDE00", "\uD83D"];
   for (const ch of invisible) {
     const r = entranceRefusal(body(`        void go${ch}while() { }\n`));
@@ -71,4 +71,14 @@ test("1–10층 시작 코드·힌트 뼈대(빈칸 ▮ 만 뺀)·변형 시작 
     for (const s of shown) if (disallowedLine(s) != null) bad.push(`${f}: ${s.split("\n")[disallowedLine(s)! - 1]}`);
   }
   assert.deepEqual(bad, []);
+});
+
+test("안 보이는 한글 채움 글자·미배정 자리는 거절하고 구간 끝의 배정된 한글은 통과한다(#202 6)", () => {
+  const refused = [0x115f, 0x1160, 0x3164, 0x3130, 0x318f, 0xa97d, 0xa97e, 0xa97f, 0xd7c7, 0xd7ca, 0xd7fc, 0xd7ff];
+  for (const cp of refused) {
+    assert.equal(allowedChar(cp), false, `U+${cp.toString(16)}`);
+    assert.deepEqual(entranceRefusal(body(`        int ${String.fromCodePoint(cp)} = 1;\n`)), { line: 4, message: NOT_ALLOWED_MESSAGE }, `U+${cp.toString(16)}`);
+  }
+  for (const cp of [0x1100, 0x115e, 0x1161, 0x11ff, 0x3131, 0x3163, 0x3165, 0x318e, 0xa960, 0xa97c, 0xac00, 0xd7a3, 0xd7b0, 0xd7c6, 0xd7cb, 0xd7fb]) assert.equal(allowedChar(cp), true, `U+${cp.toString(16)}`);
+  assert.equal(entranceRefusal(body("        int 걸음수 = 3;\n")), null);
 });

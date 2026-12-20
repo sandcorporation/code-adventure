@@ -53,11 +53,11 @@ class SourceCharsTest {
         assertEquals(SourceChars.NOT_ALLOWED_MESSAGE, messages.get("notAllowed"));
     }
 
-    /** 15–18바퀴 꼴: 모두 거절한다. 18바퀴(무시 글자·결합 부호·서로게이트)는 글자 그대로, 15–17바퀴는 역슬래시 + u. */
+    /** 우회 꼴: 모두 거절한다. 무시 글자·결합 부호·서로게이트는 글자 그대로, 나머지는 역슬래시 + u. */
     @Test
     void everyBypassShapeIsRefused() {
         List<String> shapes = new ArrayList<>(List.of(
-                "        void go\u00ADwhile() { }\n", // 18바퀴: 소프트 하이픈(javac 가 빼고 읽는 무시 글자)
+                "        void go\u00ADwhile() { }\n", // 소프트 하이픈(javac 가 빼고 읽는 무시 글자)
                 "        void go\u200Bwhile() { }\n", // 영폭 공백
                 "        void go\u200Dwhile() { }\n", // 영폭 연결자
                 "        void go\uFEFFwhile() { }\n", // BOM
@@ -104,6 +104,19 @@ class SourceCharsTest {
                 "        void 가기() { }\n")) {
             assertNull(SourceChars.refusal(body(ok)), ok);
         }
+    }
+
+    /** 안 보이는 한글 채움 글자와 미배정 자리는 거절하고, 구간 양 끝의 배정된 한글은 통과한다(#202 6). */
+    @Test
+    void invisibleHangulFillersAndUnassignedAreRefused() {
+        int[] refused = {0x115F, 0x1160, 0x3164, 0x3130, 0x318F, 0xA97D, 0xA97E, 0xA97F, 0xD7C7, 0xD7C8, 0xD7C9, 0xD7CA, 0xD7FC, 0xD7FD, 0xD7FE, 0xD7FF};
+        for (int cp : refused) {
+            assertFalse(SourceChars.allowed((char) cp), "허용되면 안 된다: U+" + Integer.toHexString(cp));
+            assertNotNull(SourceChars.refusal(body("        int a" + (char) cp + " = 1;\n")), "U+" + Integer.toHexString(cp));
+        }
+        assertNotNull(SourceChars.refusal(body("        int \u3164 = 1;\n")));
+        int[] passed = {0x1100, 0x115E, 0x1161, 0x11FF, 0x3131, 0x3163, 0x3165, 0x318E, 0xA960, 0xA97C, 0xAC00, 0xD7A3, 0xD7B0, 0xD7C6, 0xD7CB, 0xD7FB};
+        for (int cp : passed) assertTrue(SourceChars.allowed((char) cp), "허용돼야 한다: U+" + Integer.toHexString(cp));
     }
 
     /** 입구를 비켜 Simulation 까지 온 글도 코드를 읽는 별을 못 받는다: 모범 답에 소프트 하이픈 한 글자만 더해도 탈출 별이 없다. */
