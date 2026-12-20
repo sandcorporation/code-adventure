@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { deadEndNote, failNotes } from "../src/app/fail-note.ts";
+import { deadEndNote, failNotes, readsTime } from "../src/app/fail-note.ts";
 import { pointLine } from "../src/app/hints.ts";
 import { toEditorLine } from "../src/diagnostics-ko.ts";
 import type { LevelJson } from "../src/app/levels.ts";
@@ -145,4 +145,39 @@ test("막다른 길 문장은 시작·출구·보물 칸과 들어가지 않은 
   assert.equal(deadEndNote([], level), null);
   // 시작 칸(S, 1열 2행)은 이웃 길이 하나뿐이지만 막다른 길로 세지 않는다
   assert.equal(deadEndNote([{ n: 1, line: 1, action: "step", hero: { x: 1, y: 1 }, changes: [] }], level), null);
+});
+
+// 리뷰 18바퀴(#200 3): 엔진은 앞 칸이 닫힌 공방 문이 아니면 아무 변화 없이 한 턴만 쓴다. 그런 외침을 「맞지 않는 주문」으로 세면
+// 문을 다 열고 다른 까닭으로 진 학생에게도 카드 첫 줄로 나온다.
+test("10-20: 문 앞이 아닌 곳에서 외친 주문은 「맞지 않는 주문」으로 세지 않는다", () => {
+  const f = load("b10-cast-boss-spell");
+  const level = levelOf(f.level);
+  const gates = (level as unknown as { gates: { name: string; x: number; y: number }[] }).gates;
+  const run = (turns: Fixture["turns"]) => {
+    const full = f.source;
+    return failNotes({ ...f.end, turnList: turns }, (l) => toEditorLine(l, full, { start: f.shownStart, end: full.lastIndexOf("}") }), level, full);
+  };
+  const countOf = (notes: string[]) => notes.find((n) => n.startsWith("문 앞에서 맞지 않는 주문을 외웠어요"));
+  // 기록: 첫째 문을 연 외침(n 12), 둘째 문 앞(17,5 아래를 봄)의 틀린 외침(n 35), 문이 아닌 곳을 본 외침(n 46)
+  const first = f.turns.find((t) => t.n === 12)!.hero;
+  const second = f.turns.find((t) => t.n === 35)!.hero as { x: number; y: number; dir?: string };
+  assert.deepEqual([first.x + 1, first.y], [gates[0].x, gates[0].y]);
+  assert.deepEqual([second.x, second.y + 1], [gates[1].x, gates[1].y]);
+  const base = run(f.turns);
+  assert.ok(countOf(base), base.join(" / "));
+  assert.doesNotMatch(countOf(base)!, /안 열린 외침이/, "문 앞이 아닌 외침(n 46)은 세지 않아 한 번뿐이다");
+  // 둘째 문 앞의 외침도 문이 없는 쪽을 보게 바꾸면 세는 외침이 하나도 없다
+  const none = f.turns.map((t) => (t.n === 35 ? { ...t, hero: { ...t.hero, dir: "W" } } : t));
+  assert.equal(countOf(run(none)), undefined, run(none).join(" / "));
+  // 이미 연 첫째 문을 또 보고 외쳐도 세지 않는다
+  const again = f.turns.map((t) => (t.n === 35 ? { ...t, hero: { x: first.x, y: first.y, dir: "E" } } : t));
+  assert.equal(countOf(run(again)), undefined, run(again).join(" / "));
+});
+
+// 리뷰 18바퀴(#200 4): readsTime 주석은 막힘·몬스터 이벤트와 훑어보기를 읽는 코드도 때에 따라 달라진다고 하는데 정규식에 빠져 있었다.
+test("때를 읽는 코드: 막힘 이벤트·훑어보기도 때를 읽는 것으로 본다", () => {
+  for (const code of ["public void onBlocked() { hero.rest(2); }", "if (hero.scan().length > 0) { hero.rest(2); }", "if (!hero.scanList().isEmpty()) {}", "hero.scanMap();", "void onEnemySeen(Enemy e) {}", "if (hero.getTurn() % 5 == 0) {}"]) {
+    assert.equal(readsTime(code), true, code);
+  }
+  assert.equal(readsTime("hero.step(3);\nhero.rest(2);"), false);
 });

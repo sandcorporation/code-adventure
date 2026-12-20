@@ -112,7 +112,7 @@ export function stuckStart(turns: { changes: { type?: unknown }[] }[]): number {
  * 그런 코드는 쉬는 값을 바꾸면 반복 횟수·갈림길이 달라져, 기록한 행동을 시간만 바꿔 돌린 되짚기(fail-replay.ts)가 실제와 어긋난다.
  * 그래서 이런 코드에는 쉬는 값을 숫자로 말하지 않는다(틀린 값을 주느니 안 준다). 소스를 모르면 모르는 것이라 곧은 코드로 본다.
  */
-const TIME_DEPENDENT = /\bhero\.(?:isTrapAhead|isEnemyAhead|isDoorOpen|getTurn)\b|\bonEnemySeen\b/;
+const TIME_DEPENDENT = /\bhero\.(?:isTrapAhead|isEnemyAhead|isDoorOpen|getTurn|scan|scanList|scanMap)\b|\bonEnemySeen\b|\bonBlocked\b/;
 export function readsTime(source: string | undefined): boolean {
   return !!source && TIME_DEPENDENT.test(codeLines(source).join("\n"));
 }
@@ -724,9 +724,22 @@ export function runErrorSentence(raw: string, status?: number): string {
  * 10층 공방 문 앞에서 외친 주문이 문을 못 연 일(#199 5): 몇 번인지와 마지막 줄, 주문 이름을 알 수 있는 길(주문서·보스가 외친 주문).
  * 외친 주문이 하나도 없거나 모두 문을 열었으면 null.
  */
+const DIR_STEP: Record<string, [number, number]> = { N: [0, -1], E: [1, 0], S: [0, 1], W: [-1, 0] };
+
 function spellNote(turns: FailSource["turnList"], world: WorldRules | undefined, where: (full: number) => string): string | null {
   if (!world?.gates?.length) return null;
-  const wrong = turns.filter((t) => t.action === "cast" && !t.changes.some((c) => c.type === "gate" && (c as { state?: string }).state === "open"));
+  // 엔진은 앞 칸이 닫힌 공방 문이 아니면 아무 변화 없이 한 턴만 쓴다(Simulation `cast`): 그런 외침은 「맞지 않는 주문」이 아니다.
+  // 앞 칸이 아직 안 열린 공방 문인데 문이 안 열린 외침만 센다(제자리에서 외치니 이 턴 뒤의 칸·방향이 외칠 때의 것이다).
+  const opened = new Set<string>();
+  const wrong = turns.filter((t) => {
+    const opens = t.changes.filter((c) => c.type === "gate" && (c as { state?: string }).state === "open");
+    for (const c of opens) opened.add(String(c.id));
+    if (t.action !== "cast" || opens.length > 0 || !t.hero?.dir) return false;
+    const d = DIR_STEP[t.hero.dir];
+    if (!d) return false;
+    const gate = world.gates?.find((g) => g.x === t.hero!.x + d[0] && g.y === t.hero!.y + d[1]);
+    return !!gate && !opened.has(gate.name);
+  });
   if (wrong.length === 0) return null;
   const at = where(wrong[wrong.length - 1].line);
   const times = wrong.length > 1 ? ` · 문이 안 열린 외침이 ${wrong.length}번이에요` : "";
