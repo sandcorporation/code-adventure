@@ -45,6 +45,12 @@ test("10-20: 힌트가 문 이름·주문서 읽기(keySet·get·equals)·열 �
     assert.match(code, new RegExp(String.raw`\.${m}\(`), `힌트 뼈대에 ${m} 이 없다`);
   }
   for (const m of ["getSpellBook", "cast"]) assert.match(screen, new RegExp(String.raw`hero\.${m}\(`), `힌트·시작 코드에 hero.${m} 이 없다`);
-  assert.match(code, /next\+\+;/);
-  assert.match(code, /String\[\] gates = \{▮, ▮, ▮\};/);
+  // 「지금 몇 번째 문인지」 기억할 자리·늘리는 줄·문 이름은 학생이 채운다 — 뼈대가 모범 답의 Opener 를 그대로 주지 않는다(#202 1)
+  assert.doesNotMatch(code, /next/);
+  assert.doesNotMatch(code, /\+\+/);
+  assert.doesNotMatch(code, /gates/);
+  assert.doesNotMatch(code, /int\s+\w+\s*=\s*0/);
+  assert.doesNotMatch(code, /String\[\]/);
+  for (const g of level.gates ?? []) assert.ok(!code.includes(g.name), `뼈대에 문 이름 ${g.name} 이 있다`);
+  assert.ok((code.match(/▮/g) ?? []).length >= 4, "기억할 자리·열 때·문 이름·늘리기가 빈칸이다");
 });
