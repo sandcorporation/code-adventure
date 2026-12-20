@@ -17,11 +17,11 @@ interface Fixture {
 const load = (name: string): Fixture => JSON.parse(readFileSync(new URL(`../fixtures/boss-fail/${name}.json`, import.meta.url), "utf8")) as Fixture;
 const levelOf = (id: string): LevelJson => JSON.parse(readFileSync(new URL(`../../levels/${id}.json`, import.meta.url), "utf8")) as LevelJson;
 
-function notesOf(name: string): string[] {
+function notesOf(name: string, withSource = false): string[] {
   const f = load(name);
   const full = f.source;
   const shown = { start: f.shownStart, end: full.lastIndexOf("}") };
-  return failNotes({ ...f.end, turnList: f.turns }, (l) => toEditorLine(l, full, shown), levelOf(f.level));
+  return failNotes({ ...f.end, turnList: f.turns }, (l) => toEditorLine(l, full, shown), levelOf(f.level), withSource ? full : undefined);
 }
 function pointOf(name: string) {
   const f = load(name);
@@ -100,4 +100,21 @@ test("5-20: 말한 값(줄이는 쪽·늘리는 쪽)으로 쉬기 줄 하나만 
   }
   // 하나를 맞추면 다음 것에 걸릴 수 있다고 미리 말한다(rest 값을 이리저리 되돌리게 되는 까닭)
   assert.ok(notesOf("b5-rest4").some((n) => /하나를 맞춰도 다음 것에 걸릴 수 있어요/.test(n)));
+});
+
+// 리뷰 17바퀴(#199 4): 5-20 에서 함정 앞 rest(1)→2·rest(2)→1·3·rest(4)→3·5 로 말했는데 어느 값도 그 함정을 못 지났다.
+// 코드가 getTurn·isTrapAhead 처럼 때에 따라 달라지는 값을 읽으면 쉬는 값을 바꿨을 때 되풀이 횟수가 달라져 기록을 시간만 바꿔 돌린 말이 안 맞는다.
+// 그런 코드는 숫자를 말하지 않고(틀린 값을 주느니 안 준다) 쉬는 곳을 옮겨 보라고만 한다. fixtures/boss-fail/b5-loop-sensor-rest*.json 은 실제 엔진 기록(코드: 같은 줄 하나가 함정 앞·문 앞에서 getTurn 으로 기다린다).
+test("5-20: 때를 읽는 반복 코드는 쉬는 값을 숫자로 말하지 않고 쉬는 곳을 옮겨 보라고 한다", () => {
+  for (const name of ["b5-loop-sensor-rest1", "b5-loop-sensor-rest2", "b5-loop-sensor-rest5"]) {
+    const notes = notesOf(name, true);
+    const all = notes.join(" / ");
+    assert.match(all, /함정이 켜지는 순간 함정 칸에 서 있었어요/, all);
+    assert.doesNotMatch(all, /\d+턴으로 (줄이|늘리)|쉬지 않으면|쉬지 않거나/, `${name}: 틀릴 수 있는 숫자를 말했다 — ${all}`);
+    assert.match(all, /쉬는 곳을 옮겨 보세요/, all);
+  }
+});
+
+test("5-20: 때를 읽지 않는 곧은 코드는 말한 값 그대로 말한다(위 시험의 숫자는 이 줄의 코드와 다른 코드의 것이다)", () => {
+  assert.match(notesOf("b5-rest4", true)[0], /3턴으로 줄이거나 5턴으로 늘리면/);
 });

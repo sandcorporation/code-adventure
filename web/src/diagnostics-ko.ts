@@ -105,7 +105,7 @@ function pairExpected(head: string): string | null {
 }
 
 /** 영어 원문 대신 보이는 한 줄(원문은 FriendlyDiagnostic.raw 에 남는다). */
-const UNKNOWN_ENGLISH = "코드에 문제가 있어요. 괄호·쉼표·세미콜론·따옴표를 확인해 보세요";
+export const UNKNOWN_ENGLISH = "코드에 문제가 있어요. 괄호·쉼표·세미콜론·따옴표를 확인해 보세요";
 const HANGUL = /[가-힣]/;
 /** 한글이 든 원문(엔진이 직접 쓴 한국어 문장)은 길면 줄여서 그대로 보인다. */
 const RAW_MAX = 80;

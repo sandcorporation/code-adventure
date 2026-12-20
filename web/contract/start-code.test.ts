@@ -5,7 +5,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { after, before, describe, test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { friendlyMessage } from "../src/diagnostics-ko.ts";
+import { friendlyMessage, UNKNOWN_ENGLISH } from "../src/diagnostics-ko.ts";
 import { buildSource } from "../src/layout.ts";
 import { NodeTeaVmRunner } from "../src/runner/node/node-teavm.ts";
 
@@ -37,7 +37,7 @@ describe("시작 코드는 브라우저에서 컴파일된다", () => {
       assert.ok(errors.length > 0, `${id} 는 startCodeBroken 인데 시작 코드가 컴파일된다 — 표시를 뺀다`);
       for (const e of errors) {
         const text = friendlyMessage(e.message);
-        assert.ok(/[가-힣]/.test(text) && !text.startsWith("알 수 없는 오류예요"), `${id} 오류가 한국어 문구로 안 나온다: ${e.message}`);
+        assert.ok(/[가-힣]/.test(text) && text !== UNKNOWN_ENGLISH, `${id} 오류가 한국어 문구로 안 나온다: ${e.message}`);
       }
     });
   }
