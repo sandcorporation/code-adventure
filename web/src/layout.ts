@@ -173,6 +173,40 @@ export function selectCells(text: string, editable: Range[]): Range[] {
   return out;
 }
 
+const METHOD_LINE = /^[ \t]*((?:[\w<>\[\],.?]+[ \t]+)+)\w+[ \t]*\([^)\n]*\)[ \t]*\{[ \t]*$/;
+const NOT_METHOD = new Set(["if", "else", "for", "while", "switch", "catch", "do", "try", "synchronized", "return", "new", "throw"]);
+
+/**
+ * Alt+↑↓ 가 오가는 「고칠 칸」(#203 1): 고칠 수 있는 구간 안의 메서드 본문마다 한 칸, 메서드가 없는 구간(run() 본문 등)은 구간(run() 을 닫는 `}` 줄은 뺀) 하나가 한 칸.
+ * 이벤트 메서드를 한 구간에 이어서 두는 9층~ 보스방은 onBlocked 칸·onEnemySeen 칸·run() 칸이 따로 잡힌다. 문서 순서. `text` 는 편집기에 보이는 글.
+ */
+export function editCells(text: string, editable: Range[]): Range[] {
+  const out: Range[] = [];
+  for (const r of selectCells(text, editable)) {
+    if (r.end <= r.start) continue;
+    const found: Range[] = [];
+    for (let from = r.start; from < r.end; ) {
+      const nl = text.indexOf("\n", from);
+      const to = nl < 0 || nl > r.end ? r.end : nl;
+      const line = text.slice(from, to);
+      const m = METHOD_LINE.exec(line);
+      let next = to + 1;
+      if (m && !NOT_METHOD.has(m[1].trim().split(/\s+/)[0])) {
+        const close = matchBrace(text, from + line.lastIndexOf("{"));
+        if (close > 0 && close < r.end + 1) {
+          const body = to + 1;
+          const closeLine = lineStart(text, close);
+          if (closeLine > body) found.push({ start: body, end: Math.min(closeLine, r.end) });
+          next = lineEnd(text, close) + 1;
+        }
+      }
+      from = next;
+    }
+    out.push(...(found.length ? found : [r]));
+  }
+  return out.filter((c) => c.end > c.start);
+}
+
 /** 편집 [p, p+del) → ins 글자 뒤 구간 좌표를 다시 맞춘다. 편집이 들어간 구간은 늘거나 줄고 뒤 구간은 밀린다. */
 export function shiftRanges(ranges: Range[], p: number, del: number, ins: number): Range[] {
   const delta = ins - del;

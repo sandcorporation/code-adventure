@@ -1,6 +1,6 @@
 import { complete, expandSnippet, type Completion } from "./completion.ts";
 import { describeLines, droppedNote, lineKinds, type LineKind } from "./editor-lines.ts";
-import { buildSource, canEdit, computeLayout, restoredSource, selectAllTarget, selectCells, shiftRanges, type Range, type Visible } from "./layout";
+import { buildSource, canEdit, computeLayout, editCells, restoredSource, selectAllTarget, selectCells, shiftRanges, type Range, type Visible } from "./layout";
 
 export interface EditorLevel {
   startCode: string;
@@ -473,7 +473,7 @@ export class Editor {
 
   /** 고칠 수 있는 칸(이어진 고칠 수 있는 구간)의 수. 둘 이상이면 Alt+↑↓ 로 칸 사이를 옮긴다. */
   cellCount(): number {
-    return this.editable.filter((r) => r.end > r.start).length;
+    return editCells(this.area.value, this.editable).length;
   }
 
   /**
@@ -485,6 +485,8 @@ export class Editor {
     const end = Math.min(r.end, v.length);
     const lines: { from: number; to: number }[] = [];
     for (let from = v.lastIndexOf("\n", r.start - 1) + 1; from <= end; ) {
+      // 칸이 줄 처음에서 끝나면(닫는 `}` 줄 바로 앞) 그 자리의 빈 조각은 줄이 아니다 — 쓸 자리로 잡으면 `}` 앞에 붙는다
+      if (from === end && end > r.start && v[end - 1] === "\n") break;
       const nl = v.indexOf("\n", from);
       const to = nl < 0 ? v.length : nl;
       if (to >= r.start) lines.push({ from: Math.max(from, r.start), to: Math.min(to, end) });
@@ -505,7 +507,7 @@ export class Editor {
     if ((e.key !== "ArrowUp" && e.key !== "ArrowDown") || !e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return false;
     e.preventDefault();
     this.closePopup();
-    const cells = this.editable.filter((r) => r.end > r.start);
+    const cells = editCells(this.area.value, this.editable);
     if (cells.length < 2) {
       this.say("고칠 수 있는 칸이 하나뿐이에요");
       return true;

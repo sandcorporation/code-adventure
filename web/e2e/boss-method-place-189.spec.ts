@@ -103,16 +103,16 @@ test("#201 3: 6-20 Alt+↑↓ 로 칸 사이를 옮겨 walk() 칸과 run() 칸�
   await open(page, "level-120");
   await expect(page.locator(".keys")).toContainText("고칠 칸 옮기기");
   const at = () => page.evaluate(() => { const a = document.querySelector(".editor-area") as HTMLTextAreaElement; const v = a.value; return { line: v.slice(0, a.selectionStart).split("\n").length, text: v.split("\n")[v.slice(0, a.selectionStart).split("\n").length - 1] }; });
-  // run() 칸으로: 쓸 자리(주석 아래 빈 줄)에 선다
+  // 처음 Alt+↓ 는 첫 칸(walk() 본문, 주석 줄 끝)이다 — run() 칸이 아니다(#203 1)
   await page.keyboard.press("Alt+ArrowDown");
-  await expect(page.locator("[data-role=editor-notice]")).toContainText("2/2");
-  expect((await at()).line).toBeGreaterThanOrEqual(7);
-  await page.keyboard.type("walk();");
-  // 다시 위로: walk() 본문 칸(주석 줄 끝)
-  await page.keyboard.press("Alt+ArrowUp");
   await expect(page.locator("[data-role=editor-notice]")).toContainText("1/2");
   expect((await at()).text).toContain("// 메서드를 여기에 써요");
   await page.keyboard.type("\nhero.step(2);");
+  // 다음 칸 run(): 쓸 자리(주석 아래 빈 줄)에 선다
+  await page.keyboard.press("Alt+ArrowDown");
+  await expect(page.locator("[data-role=editor-notice]")).toContainText("2/2");
+  expect((await at()).line).toBeGreaterThanOrEqual(8);
+  await page.keyboard.type("walk();");
   const v = await area(page).inputValue();
   expect(v).toMatch(/\/\/ 메서드를 여기에 써요[^\n]*\n\s*hero\.step\(2\);\n\s*\}/);
   expect(v).toMatch(/public void run\(\) \{[\s\S]*\n\s*walk\(\);/);
@@ -120,4 +120,28 @@ test("#201 3: 6-20 Alt+↑↓ 로 칸 사이를 옮겨 walk() 칸과 run() 칸�
   await open(page, "level-001");
   await page.keyboard.press("Alt+ArrowDown");
   await expect(page.locator("[data-role=editor-notice]")).toContainText("하나뿐");
+});
+
+// #203 1: 9-20 은 고칠 칸이 셋(onBlocked · onEnemySeen · run). Alt+↓ 가 문서 순서로 모두 돌고, 처음 Alt+↓ 는 첫 칸이다.
+test("#203 1: 9-20 Alt+↑↓ 가 onBlocked 칸·onEnemySeen 칸·run() 칸을 문서 순서로 돈다", async ({ page }) => {
+  await open(page, "level-180");
+  const notice = page.locator("[data-role=editor-notice]");
+  const lineText = () => page.evaluate(() => { const a = document.querySelector(".editor-area") as HTMLTextAreaElement; return a.value.slice(0, a.selectionStart).split("\n").pop() ?? ""; });
+  await page.keyboard.press("Alt+ArrowDown");
+  await expect(notice).toContainText("1/3");
+  expect(await lineText()).toContain("막혔을 때 할 일");
+  await page.keyboard.type("\nhero.turnRight();");
+  await page.keyboard.press("Alt+ArrowDown");
+  await expect(notice).toContainText("2/3");
+  expect(await lineText()).toContain("몬스터가 보일 때 할 일");
+  await page.keyboard.press("Alt+ArrowDown");
+  await expect(notice).toContainText("3/3");
+  await page.keyboard.press("Alt+ArrowDown");
+  await expect(notice).toContainText("1/3");
+  await page.keyboard.press("Alt+ArrowUp");
+  await expect(notice).toContainText("3/3");
+  await page.keyboard.press("Alt+ArrowUp");
+  await expect(notice).toContainText("2/3");
+  const v = await area(page).inputValue();
+  expect(v).toMatch(/막혔을 때 할 일[^\n]*\n\s*hero\.turnRight\(\);\n\s*\}/);
 });
