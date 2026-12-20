@@ -12,12 +12,13 @@ test("행동 호출에만 줄 번호를 넣고 줄 수는 그대로다", () => {
   );
 });
 
-test("7층 answer 도 행동이라 줄 번호를 넣고, 읽기만 하는 ask·getShout·isDoorOpen 은 건드리지 않는다", () => {
-  const src = "int q = hero.ask();\nhero.answer(q);\nif (hero.isDoorOpen(1) && hero.getShout() > 0) {}\n";
-  assert.equal(
-    instrumentLines(src),
-    "int q = hero.ask();\nkr.sandcorp.dungeon.Hero.at(2, hero).answer(q);\nif (hero.isDoorOpen(1) && hero.getShout() > 0) {}\n",
-  );
+test("7층 answer 도 행동이라 줄 번호를 넣고, 읽기만 하는 ask·getShout 은 건드리지 않는다", () => {
+  const src = "int q = hero.ask();\nhero.answer(q);\nif (hero.getShout() > 0) {}\n";
+  assert.equal(instrumentLines(src), "int q = hero.ask();\nkr.sandcorp.dungeon.Hero.at(2, hero).answer(q);\nif (hero.getShout() > 0) {}\n");
+});
+
+test("isDoorOpen 은 틀린 문 번호에 예외를 던져서(#208) 어느 줄인지 알도록 줄 번호를 넣는다", () => {
+  assert.equal(instrumentLines("a();\nif (hero.isDoorOpen(2)) {}\n"), "a();\nif (kr.sandcorp.dungeon.Hero.at(2, hero).isDoorOpen(2)) {}\n");
 });
 
 test("10층 cast 도 한 턴을 쓰는 행동이라 줄 번호를 넣고, 읽기만 하는 getSpell·getSpellBook·getKeyOrder 는 건드리지 않는다", () => {

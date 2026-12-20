@@ -35,6 +35,17 @@ final class JvmLines {
         });
     }
 
+    /** 예외가 난 학생 코드의 줄(예외 호출 스택에서 안쪽부터 첫 학생 프레임). 학생 프레임이 없으면 -1. */
+    static int throwLine(Throwable e) {
+        for (StackTraceElement f : e.getStackTrace()) {
+            String c = f.getClassName();
+            if (c.equals(SIMULATION) && f.getMethodName().equals("execute")) return -1; // 엔진이 학생 코드를 부른 자리: 이 밑은 학생 코드가 아니다
+            if (c.equals(SIMULATION) || c.startsWith(SIMULATION + "$") || isEngineOrJdk(c)) continue;
+            return f.getLineNumber() > 0 ? f.getLineNumber() : -1;
+        }
+        return -1;
+    }
+
     private static final String SIMULATION = Simulation.class.getName();
     private static final String HERO = Hero.class.getName();
     private static final String ME = JvmLines.class.getName();

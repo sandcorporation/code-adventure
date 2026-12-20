@@ -59,6 +59,7 @@
 | `end.reason` | `escaped` 탈출 · `failed` 출구에 못 닿고 코드가 끝남 또는 몬스터·함정·문에 닿음(`message` 에 이유) · `timeout` 턴 한도 또는 실행 시간 한도 초과 · `exception` 학생 코드 예외 |
 | `end.turns` | 쓴 턴 수 |
 | `end.message` | 사람이 읽을 보충(없으면 `null`). `timeout` 은 「너무 오래 걸렸다 …」 |
+| `end.line` | (선택) `exception` 으로 끝났을 때 예외가 난 학생 소스 줄(1부터). 마지막으로 실행한 걸음의 줄(`turns[].line`)과 다를 수 있다. JVM 실행기는 예외의 호출 스택에서 읽고, 브라우저(TeaVM)는 스택 줄이 없어 모험가 명령(`hero.isDoorOpen` 의 틀린 번호 등)이 던진 예외만 안다. 모르면 칸 자체가 없다 |
 | `stars` | 별마다 `earned` 받음 · `missed` 놓침 · `pending` 판정 규칙이 아직 없는 자리 |
 | `missed` | 놓친(`missed`) 별마다 빠진 이유 한 줄. 놓치지 않은 별은 없다 |
 | `missedKeys` | (선택) 순서대로 줍지 못한 열쇠 번호 목록(기본 판 기준, 차례 순). 열쇠를 다 주웠거나 열쇠가 없으면 칸 자체가 없다 |

@@ -315,9 +315,18 @@ public final class Simulation {
         } catch (Stop stop) {
             // 탈출 또는 턴 한도로 끝남. 이유는 이미 기록됨
         } catch (Throwable e) {
+            // 예외가 난 학생 줄: JVM 은 예외의 호출 스택에서, 브라우저는 모험가 명령이 던진 것만 실행기가 넣은 줄로 안다(모르면 -1)
+            int line = JvmLines.hasStack() ? JvmLines.throwLine(e) : faultLine;
             finishIfOpen(Trace.End.EXCEPTION,
-                    e.getClass().getSimpleName() + (e.getMessage() == null ? "" : ": " + e.getMessage()));
+                    e.getClass().getSimpleName() + (e.getMessage() == null ? "" : ": " + e.getMessage()), line);
         }
+    }
+
+    /** 브라우저 실행기: 모험가 명령이 던진 예외의 호출 줄(실행기가 넣은 표시). 없으면 -1. */
+    private int faultLine = -1;
+
+    void noteFault(int line) {
+        if (line > 0) faultLine = line;
     }
 
     /**
@@ -463,6 +472,13 @@ public final class Simulation {
 
     private synchronized void finishIfOpen(Trace.End end, String message) {
         if (!over) finish(end, message);
+    }
+
+    private synchronized void finishIfOpen(Trace.End end, String message, int line) {
+        if (!over) {
+            finish(end, message);
+            trace.exceptionLine = line;
+        }
     }
 
     private void finish(Trace.End end, String message) {

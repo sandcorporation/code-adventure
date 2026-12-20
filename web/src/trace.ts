@@ -37,7 +37,7 @@ export interface Trace {
   level: string;
   initial?: Partial<TraceInitial>;
   turns: TraceTurn[];
-  end: { reason: string; turns: number; message: string | null };
+  end: { reason: string; turns: number; message: string | null; line?: number };
   stars: Record<string, "earned" | "missed" | "pending">;
   /** 놓친 별마다 빠진 이유 한 줄(엔진이 적는다) */
   missed?: Record<string, string>;

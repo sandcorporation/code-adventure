@@ -36,7 +36,7 @@ export interface Trace {
     hero: { x: number; y: number; dir: "N" | "E" | "S" | "W" };
     changes: Array<Record<string, unknown>>;
   }>;
-  end: { reason: "escaped" | "failed" | "timeout" | "exception"; turns: number; message: string | null };
+  end: { reason: "escaped" | "failed" | "timeout" | "exception"; turns: number; message: string | null; line?: number };
   stars: Record<string, "earned" | "missed" | "pending">;
   /** 놓친 별마다 빠진 이유 한 줄 */
   missed?: Record<string, string>;

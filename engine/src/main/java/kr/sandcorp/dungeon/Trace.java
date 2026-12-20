@@ -79,6 +79,8 @@ public final class Trace {
     public final List<Turn> turns = new ArrayList<>();
     public End end;
     public String message;
+    /** {@code exception} 으로 끝났을 때 예외가 난 학생 소스 줄(1부터). 모르면 -1(브라우저에서 학생 코드 안의 예외 등). */
+    public int exceptionLine = -1;
     public final StarState[] stars = {StarState.PENDING, StarState.PENDING, StarState.PENDING};
     /** 놓친 별의 빠진 이유 한 줄. 놓치지 않은 별은 null. */
     public final String[] starReasons = new String[3];
@@ -118,7 +120,9 @@ public final class Trace {
             b.append(turns.get(k).json());
         }
         b.append("],\"end\":{\"reason\":").append(Json.quote(end.json)).append(",\"turns\":").append(turns.size());
-        b.append(",\"message\":").append(message == null ? "null" : Json.quote(message)).append('}');
+        b.append(",\"message\":").append(message == null ? "null" : Json.quote(message));
+        if (end == End.EXCEPTION && exceptionLine > 0) b.append(",\"line\":").append(exceptionLine);
+        b.append('}');
     }
 
     public String toJson() {

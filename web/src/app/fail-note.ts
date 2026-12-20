@@ -6,6 +6,8 @@ export interface FailSource {
   reason: string;
   turns: number;
   message: string | null;
+  /** 예외로 끝났을 때 엔진이 적은 예외가 난 소스 줄(전체 소스 줄 번호, 1부터). 없으면 글에서 짐작한다 */
+  line?: number;
   /** Trace 의 turns: 줄 번호·변화 종류·(충돌이면) 부딪힌 것의 id 와 칸을 본다 */
   turnList: { n?: number; line: number; action?: string; hero?: { x: number; y: number; dir?: string }; changes: { type?: unknown; id?: unknown; to?: unknown }[] }[];
 }
@@ -733,6 +735,12 @@ function exceptionNotes(end: FailSource, where: (full: number) => string, source
   const name = /^([A-Za-z0-9_.$]+)/.exec((end.message ?? "").trim())?.[1] ?? "";
   const kind = name.slice(name.lastIndexOf(".") + 1);
   const out = [exceptionSentence(end.message)];
+  // 엔진이 예외가 난 줄을 적었으면 그 줄을 그대로 짚는다(마지막으로 실행한 줄이 아니다)
+  const at = end.line !== undefined && end.line > 0 ? where(end.line) : "";
+  if (at) {
+    out.push(`예외가 난 곳은 ${at}이에요${SPOT_HINT[kind] ?? ""}`);
+    return out;
+  }
   const spots = suspectLines(kind, source).map(where).filter(Boolean);
   if (spots.length) out.push(`예외가 난 곳은 ${spots.slice(0, 3).join(", ")} 근처예요${SPOT_HINT[kind] ?? " · 칸 번호가 크기 안인지 보세요"}`);
   const last = end.turnList.length ? where(end.turnList[end.turnList.length - 1].line) : "";

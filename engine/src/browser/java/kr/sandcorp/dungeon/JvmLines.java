@@ -14,4 +14,8 @@ final class JvmLines {
     static int[] studentLines() {
         return new int[0];
     }
+
+    static int throwLine(Throwable e) {
+        return -1;
+    }
 }

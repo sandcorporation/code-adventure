@@ -13,7 +13,7 @@ export interface TraceSummary {
   missed?: Record<string, string>;
   missedWorlds?: string[];
   missedEscapeWorlds?: string[];
-  end: { reason: string; turns: number; message: string | null };
+  end: { reason: string; turns: number; message: string | null; line?: number };
 }
 
 export interface ResultRow {
