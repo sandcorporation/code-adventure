@@ -209,6 +209,27 @@ test("#215 1: 길이 카드 밖에 드는 놓친 판(13×13)은 카드가 열려
   await page.screenshot({ path: `${SHOTS}/215-1-world-card-tall-1366.png` });
 });
 
+// #215 2: 초5 가 1-20 을 ★☆★ 로 깼는데 보물 별 조건을 어디서 보는지, 보물이 어디 있었는지 못 찾았다.
+test("#215 2: 1-20 은 시작 화면에 별 셋의 조건이 보이고, 보물을 못 얻고 깬 카드는 보물이 지도 어디 있었는지 말한다", async ({ page }) => {
+  test.setTimeout(90_000);
+  mkdirSync(SHOTS, { recursive: true });
+  await openFloorBoss(page, 1, { width: 1366, height: 768 });
+  const goals = page.locator(".chip.goals .goal");
+  await expect(goals).toHaveText(["★출구 도착", "★보물 얻기", "★22줄 이하"]);
+  await page.screenshot({ path: `${SHOTS}/215-2-goals-before-run-1-20.png` });
+  // 1-7: 보물은 곁길 끝에 있고, 곧장 출구로 가면 보물 별만 놓친다
+  await page.goto("/#/level/level-007");
+  await expect(area(page)).toBeFocused();
+  await fastReplay(page);
+  await area(page).fill("    hero.step(8);");
+  await page.keyboard.press("Control+Enter");
+  const miss = page.locator('[data-screen=result] .row.miss[data-star="treasure"]');
+  await expect(miss).toBeVisible({ timeout: 45_000 });
+  await expect(miss).toContainText("보물은 지도 6열 2행에 있어요");
+  await expect(page.locator("[data-screen=result] .row.ok[data-star=escape]")).toBeVisible();
+  await page.screenshot({ path: `${SHOTS}/215-2-treasure-spot-card-1-7.png` });
+});
+
 /** 긴 이름(최대 35자)의 놓친 판 칩을 실제 결과 카드 컴포넌트로 세워 본다. */
 async function mountWorldCard(page: Page, names: string[]) {
   await page.evaluate(async (ns) => {

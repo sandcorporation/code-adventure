@@ -44,6 +44,13 @@ export function codeGoal(rule: CodeRule | null | undefined): string | null {
   return parts.length ? parts.join(" 또는 ") : null;
 }
 
+/** 지도의 보물 칸 자리: 왼쪽 위를 1열 1행으로 센 `3열 2행` 꼴(실패 안내의 칸 이름과 같은 셈). */
+export function treasureSpots(map: readonly string[] | undefined): string[] {
+  const out: string[] = [];
+  (map ?? []).forEach((row, y) => [...row].forEach((ch, x) => { if (ch === "T") out.push(`${x + 1}열 ${y + 1}행`); }));
+  return out;
+}
+
 /** 단계 화면 위쪽에 보이는 별 조건들. */
 export function goalLines(level: LevelJson): { star: StarKind; text: string }[] {
   const out: { star: StarKind; text: string }[] = [{ star: "escape", text: level.boss ? "출구 도착 · 모든 판 · 다음 층 열쇠" : "출구 도착" }];
@@ -101,7 +108,12 @@ export function buildResult(level: LevelJson, trace: TraceSummary, failNotes: st
         const clues = worldClues.filter((c) => (k === "treasure" || worlds.includes(c.name)) && !told.has(c.name));
         for (const c of clues) told.add(c.name);
         for (const c of groupWorldClues(clues)) rows.push({ kind: "note", text: `${c.name} · ${c.text}`, clue: { names: c.names, text: c.text } });
-      } else if (s === "missed") rows.push({ kind: "miss", star: k, text: reasonOf(k, `${goal[k]} ${eulReul(goal[k])} 채우면 ★ 하나 더`) });
+      } else if (s === "missed") {
+        const text = reasonOf(k, `${goal[k]} ${eulReul(goal[k])} 채우면 ★ 하나 더`);
+        // 보물 별을 놓쳤으면 보물이 지도 어디에 있었는지만 짚는다(길은 말하지 않는다, #215 2)
+        const spots = k === "treasure" ? treasureSpots(level.map) : [];
+        rows.push({ kind: "miss", star: k, text: spots.length ? `${text} · 보물은 지도 ${spots.join(", ")}에 있어요` : text });
+      }
     }
   }
   return { stars, earned: STAR_KINDS.filter((k) => stars[k]).length, escaped, turns: trace.end.turns, rows };
