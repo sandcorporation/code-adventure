@@ -590,11 +590,27 @@ export class LevelScreen implements Screen {
   private backToEditing(): void {
     this.phase = "idle";
     this.saveError = "";
-    this.result?.root.remove();
-    this.result = null;
+    this.dropResult();
     this.runButton.disabled = false;
     this.editor.setLocked(false);
     this.editor.focus();
+  }
+
+  /** 결과 카드를 걷고 판을 원래 폭으로 되돌린다. */
+  private dropResult(): void {
+    this.result?.root.remove();
+    this.result = null;
+    this.stage?.setSideInset(0);
+  }
+
+  /**
+   * 보스방은 판이 넓어 오른쪽 위 결과 카드가 판의 오른쪽(출구·다른 방)을 덮는다(#194 3). 카드가 선 만큼 판을 왼쪽으로 줄여 놓는다.
+   * 카드가 걷히면 {@link dropResult} 가 되돌린다.
+   */
+  private makeRoomForCard(): void {
+    const card = this.result?.root.querySelector<HTMLElement>(".card");
+    if (!this.level.boss || !this.stage || !card) return;
+    this.stage.setSideInset(card.getBoundingClientRect().width + 14 + 10);
   }
 
   /** 못 푼 판의 결과 카드가 모험가가 선 칸(막히거나 부딪힌 자리)을 덮으면 카드를 다른 모서리로 옮긴다. */
@@ -623,8 +639,7 @@ export class LevelScreen implements Screen {
     const run = base ? worldRunOf(base, name) : null;
     const world = this.worldScene(name);
     if (!base || !run || !world) return;
-    this.result?.root.remove();
-    this.result = null;
+    this.dropResult();
     this.viewing = name;
     this.root.dataset.world = name;
     const view: ViewTrace = { schema: 1, level: this.level.id, initial: (run.initial ?? previewTrace(world).initial) as ViewTrace["initial"], turns: run.turns as ViewTrace["turns"], end: run.end, stars: {} };
@@ -646,8 +661,7 @@ export class LevelScreen implements Screen {
   private backToResult(): void {
     const base = this.lastTrace;
     this.player.pause();
-    this.result?.root.remove();
-    this.result = null;
+    this.dropResult();
     this.viewing = null;
     delete this.root.dataset.world;
     if (!base) return;
@@ -671,8 +685,7 @@ export class LevelScreen implements Screen {
     const model: ResultModel = { stars: { escape: false, treasure: false, code: false }, earned: 0, escaped: run.end.reason === "escaped", turns: run.end.turns, rows };
     const back = () => this.backToResult();
     const again = () => {
-      this.result?.root.remove();
-      this.result = null;
+      this.dropResult();
       this.viewWorld(name);
     };
     const actions: ResultAction[] = [
@@ -682,6 +695,7 @@ export class LevelScreen implements Screen {
     this.phase = "result";
     this.result = new ResultView({ title: `${levelLabel(this.level.id)} · ${name}`, model, actions, world: true, onWorld: (w) => this.viewWorld(w) });
     this.view.append(this.result.root);
+    this.makeRoomForCard();
     if (!model.escaped) this.keepFailSpotVisible(trace);
     this.result.focus();
     this.setStatus("");
@@ -742,6 +756,7 @@ export class LevelScreen implements Screen {
     this.result = new ResultView({ title: `${levelLabel(this.level.id)} · ${this.level.title}`, model, best: starsOf(progress, this.level.id), notes, actions, onWorld: (w) => this.viewWorld(w), sound: this.ctx.sound, floorClear: scene !== null, instant: prefersReducedMotion() });
     this.view.append(this.result.root);
     this.result.start();
+    this.makeRoomForCard();
     if (!model.escaped) this.keepFailSpotVisible(trace);
     this.result.focus();
     this.setStatus("");

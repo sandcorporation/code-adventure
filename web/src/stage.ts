@@ -87,6 +87,8 @@ export class Stage {
   private camTarget: CamState = { dist: 20, mix: 0 };
   private overview = false;
   private glideOnResize = false;
+  /** 오른쪽에서 비워 두는 폭(px): 결과 카드가 서는 자리. 판은 그 왼쪽 안에 통째로 들어온다. */
+  private inset = 0;
   /** 움직임 줄이기에서 setOverview 뒤 다음 프레임이 새 크기로 카메라를 바로 놓아야 한다(ResizeObserver 는 그 프레임 뒤에 온다). */
   private snapNextFrame = false;
   /** 소프트웨어 GL(GPU 없이 CPU 가 그림)인가: 접은 판의 픽셀 수를 줄여야 한다. */
@@ -399,17 +401,32 @@ export class Stage {
     placeCamera(this.camera, this.level.map[0].length, this.level.map.length, this.cam.dist, this.cam.mix);
   }
 
+  /** 오른쪽 `px` 만큼을 비우고 판을 그 왼쪽에 맞춘다(0 이면 원래대로). 카메라는 바로 옮긴다. */
+  setSideInset(px: number): void {
+    const next = Math.max(0, Math.round(px));
+    if (next === this.inset) return;
+    this.inset = next;
+    this.glideOnResize = false;
+    this.resize();
+  }
+
   private resize(): void {
     const w = Math.max(1, this.host.clientWidth);
     const h = Math.max(1, this.host.clientHeight);
+    const inset = Math.min(this.inset, Math.floor(w * 0.6));
     const ratio = pixelRatioFor(window.devicePixelRatio, w, h, this.overview, this.software);
     if (ratio !== this.renderer.getPixelRatio()) this.renderer.setPixelRatio(ratio);
     this.renderer.setSize(w, h);
-    this.camera.aspect = w / h;
+    // 판이 (비워 둔 폭을 뺀) 화면 비율에 맞게 통째로 보이게 카메라를 다시 물린다
+    this.camera.clearViewOffset();
+    this.camera.aspect = (w - inset) / h;
     this.camera.updateProjectionMatrix();
-    // 판이 화면 비율에 맞게 통째로 보이게 카메라를 다시 물린다
     const mix = this.overview ? 1 : 0;
     this.camTarget = { dist: fitDistance(this.camera, this.level.map[0].length, this.level.map.length, mix), mix };
+    // 그려지는 화면은 전체 폭이고, 판은 비운 폭의 절반만큼 왼쪽으로 민다
+    this.camera.aspect = w / h;
+    if (inset > 0) this.camera.setViewOffset(w, h, inset / 2, 0, w, h);
+    this.camera.updateProjectionMatrix();
     if (!this.glideOnResize || prefersReducedMotion()) this.cam = { ...this.camTarget };
     this.glideOnResize = false;
     this.applyCamera();
