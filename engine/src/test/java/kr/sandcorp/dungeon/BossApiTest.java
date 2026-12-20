@@ -1,6 +1,7 @@
 package kr.sandcorp.dungeon;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -66,6 +67,11 @@ class BossApiTest {
             assertEquals(Trace.End.EXCEPTION, t.end);
             assertTrue(t.message.contains("문 번호"), t.message);
         }
+        // 문이 하나뿐이면 「1 이상 1 이하」가 아니라 「문 번호는 1」 꼴로 말한다(#204 4)
+        Trace one = run(level("[\"#######\",\"#S..#E#\",\"#######\"]", ",\"doors\":[{\"id\":\"A\",\"x\":2,\"y\":1,\"open\":1,\"closed\":1}]"), src("", "hero.isDoorOpen(2);"));
+        assertEquals(Trace.End.EXCEPTION, one.end);
+        assertTrue(one.message.contains("문 번호는 1 하나뿐이다: 2"), one.message);
+        assertFalse(one.message.contains("1 이상"), one.message);
         Trace none = run(level(CORRIDOR, ""), src("", "hero.isDoorOpen(1);"));
         assertEquals(Trace.End.EXCEPTION, none.end);
         assertTrue(none.message.contains("문이 없다"), none.message);

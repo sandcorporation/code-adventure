@@ -36,7 +36,13 @@ const TABLE: Array<[string, string]> = [
   // 안쪽 클래스는 「Solution.Careful」, 다른 패키지의 약속은 「kr.sandcorp.dungeon.Strategy」로 적힌다(#152)
   ["Solution.Careful is not abstract and does not override abstract method act(kr.sandcorp.dungeon.Hero) in Strategy", "Careful 에 Strategy 이 약속한 act 메서드가 없어요. 채워 넣어 주세요"],
   ["Careful is not abstract and does not override abstract method act(kr.sandcorp.dungeon.Hero) in kr.sandcorp.dungeon.Strategy", "Careful 에 Strategy 이 약속한 act 메서드가 없어요. 채워 넣어 주세요"],
+  ["method turn in class Adventure cannot be applied to given types;\n  required: no arguments\n  found:    int\n  reason: actual and formal argument lists differ in length", "turn 에는 값을 넣지 않아요"],
   ["method turn in class Adventure cannot be applied to given types;\n  required: no arguments\n  found:    int", "turn 에 넣은 값의 개수나 형이 맞지 않아요"],
+  // 실행기 원문은 클래스 이름에 패키지가 붙는다(#204 4: 이 줄이 영어 원문 자리 문구로 뭉뚱그려졌다)
+  ["method turn in class kr.sandcorp.dungeon.Hero cannot be applied to given types;\n  required: kr.sandcorp.dungeon.Direction\n  found:    kr.sandcorp.dungeon.Direction,int\n  reason: actual and formal argument lists differ in length", "turn 에는 값을 하나만 넣어요"],
+  ["method cast in class kr.sandcorp.dungeon.Hero cannot be applied to given types;\n  required: java.lang.String\n  found:    no arguments\n  reason: actual and formal argument lists differ in length", "cast 에는 값을 하나만 넣어요"],
+  ["method put in class Foo cannot be applied to given types;\n  required: Map<String,String>,int\n  found:    int\n  reason: actual and formal argument lists differ in length", "put 에는 값을 2개 넣어요"],
+  ["method turn in class kr.sandcorp.dungeon.Hero cannot be applied to given types;\n  required: kr.sandcorp.dungeon.Direction\n  found:    int\n  reason: argument mismatch; int cannot be converted to kr.sandcorp.dungeon.Direction", "turn 에 넣은 값의 개수나 형이 맞지 않아요"],
   ["method onBlocked() is already defined in class Solution", "onBlocked 이름의 메서드를 이미 만들었어요. 같은 메서드가 둘이면 하나를 지워 주세요"],
   ["method walk(int) is already defined in class Solution", "walk 이름의 메서드를 이미 만들었어요. 같은 메서드가 둘이면 하나를 지워 주세요"],
   ["statements not expected outside of methods and initializers", "명령은 메서드 { } 안에 써야 해요. run() 의 } 가 너무 일찍 닫히지 않았는지 확인해 보세요"],

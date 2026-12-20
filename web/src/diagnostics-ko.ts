@@ -70,8 +70,9 @@ const RULES: Array<[RegExp, string]> = [
   [/^non-static (method|variable) (\w+).* cannot be referenced from a static context/i, "$2 은 이 자리에서 바로 쓸 수 없어요"],
   [/^(\w+) has private access in (\w+)/i, "$1 은 private 이라 밖에서 쓸 수 없어요"],
   [/^unreported exception (\w+)/i, "$1 예외를 처리하지 않았어요. try-catch 로 감싸 보세요"],
-  [/^method (\w+) in class \w+ cannot be applied to given types/i, "$1 에 넣은 값의 개수나 형이 맞지 않아요"],
-  [/^constructor (\w+) in class \w+ cannot be applied to given types/i, "$1 을 만들 때 넣은 값의 개수나 형이 맞지 않아요"],
+  // 클래스 이름은 패키지가 붙어 올 수 있다(kr.sandcorp.dungeon.Hero). 개수가 틀린 경우는 argCountMismatch 가 먼저 말한다
+  [/^method (\w+) in (?:class|interface|enum) [\w.$<>,]+ cannot be applied to given types/i, "$1 에 넣은 값의 개수나 형이 맞지 않아요"],
+  [/^constructor (\w+) in (?:class|interface|enum) [\w.$<>,]+ cannot be applied to given types/i, "$1 을 만들 때 넣은 값의 개수나 형이 맞지 않아요"],
   [/^no suitable (method|constructor) found for (\w+)/i, "$2 에 넣은 값이 맞지 않아요. 값의 개수와 형을 확인해 보세요"],
   [/^class (\w+) is public, should be declared in a file/i, "클래스 이름 $1 은 바꿀 수 없어요"],
   [/^unexpected type/i, "여기에는 이 값을 쓸 수 없어요. 변수가 와야 해요"],
@@ -104,6 +105,32 @@ function pairExpected(head: string): string | null {
   return `${name(a)} 또는 ${name(b)} 가 필요한 자리예요. ${hints.join("·")}${hasBatchim(hints[hints.length - 1]) ? "을" : "를"} 확인해 보세요`;
 }
 
+/** 매개변수 목록 글(`Direction,int` · `Map<String,String>,int`)의 개수. `no arguments` 는 0. */
+function countArgs(list: string): number {
+  const t = list.trim();
+  if (t === "" || /^no arguments$/i.test(t)) return 0;
+  let depth = 0;
+  let n = 1;
+  for (const c of t) {
+    if (c === "<" || c === "(" || c === "[") depth++;
+    else if (c === ">" || c === ")" || c === "]") depth--;
+    else if (c === "," && depth === 0) n++;
+  }
+  return n;
+}
+
+/** 값의 개수가 틀린 호출(`hero.turn(Direction.LEFT, 1)`)은 몇 개를 넣는지 말한다(#204 4). 형이 틀린 호출은 아래 규칙이 말한다. */
+function argCountMismatch(raw: string): string | null {
+  const m = /^(method|constructor) (\w+) in (?:class|interface|enum) [\w.$<>,]+ cannot be applied to given types/i.exec(raw);
+  if (!m || !/reason:\s*actual and formal argument lists differ in length/i.test(raw)) return null;
+  const req = /^\s*required:\s*(.+)$/im.exec(raw)?.[1];
+  if (req === undefined) return null;
+  const n = countArgs(req);
+  const name = m[2];
+  const subject = m[1].toLowerCase() === "constructor" ? `${name} 을 만들 때는` : `${name} 에는`;
+  return n === 0 ? `${subject} 값을 넣지 않아요` : n === 1 ? `${subject} 값을 하나만 넣어요` : `${subject} 값을 ${n}개 넣어요`;
+}
+
 /** 영어 원문 대신 보이는 한 줄(원문은 FriendlyDiagnostic.raw 에 남는다). */
 export const UNKNOWN_ENGLISH = "코드에 문제가 있어요. 괄호·쉼표·세미콜론·따옴표를 확인해 보세요";
 const HANGUL = /[가-힣]/;
@@ -115,6 +142,8 @@ export function friendlyMessage(raw: string): string {
   const sym = cannotFindSymbol(first);
   if (sym) return sym;
   const head = first.split("\n")[0].trim();
+  const count = argCountMismatch(first);
+  if (count) return count;
   const pair = pairExpected(head);
   if (pair) return pair;
   for (const [re, text] of RULES) {
