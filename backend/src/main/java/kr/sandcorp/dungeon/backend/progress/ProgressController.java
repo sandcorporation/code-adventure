@@ -120,6 +120,18 @@ class ProgressController {
                 progress.find(me.id(), levelId).orElseThrow());
     }
 
+    /**
+     * 컴파일 오류로 끝난 실행을 시도·실패 한 번으로 센다(#211 2). 본문은 없다 — 코드는 싣지 않고, 서버가 컴파일하지도 않는다(브라우저가 컴파일하므로 학생이 거짓으로 올릴 수는 있어도
+     * 늘어나는 것은 자기 진도의 실패 수뿐이고 별은 그대로다). 잠긴 단계는 제출과 같이 403(학생).
+     */
+    @PostMapping("/levels/{levelId}/compile-errors")
+    LevelProgress compileError(@AuthenticationPrincipal AccountPrincipal me, @PathVariable String levelId) {
+        if (levels.json(levelId).isEmpty()) throw ApiException.notFound("단계");
+        requireUnlocked(me, levelId);
+        progress.recordCompileError(me.id(), levelId);
+        return progress.find(me.id(), levelId).orElseThrow();
+    }
+
     /** 단계의 힌트 단계를 처음 연 때를 적는다(같은 단계를 다시 열어도 그대로). 힌트를 써도 별은 깎이지 않는다. 잠긴 단계는 제출과 같이 403(학생). */
     @PostMapping("/levels/{levelId}/hints")
     LevelProgress hint(@AuthenticationPrincipal AccountPrincipal me, @PathVariable String levelId, @RequestBody @Valid HintRequest body) {

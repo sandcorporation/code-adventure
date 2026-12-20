@@ -108,6 +108,26 @@ public class ProgressRepository {
                 .update();
     }
 
+    /**
+     * 컴파일 오류로 끝난 실행 한 번을 시도·실패로 센다(#211 2). 별은 그대로 두고, 코드는 받지 않으며 마지막 코드도 건드리지 않는다.
+     * 끝난 이유는 {@code compile-error}.
+     */
+    public void recordCompileError(long userId, String levelId) {
+        jdbc.sql("""
+                        INSERT INTO level_progress (user_id, level_id, attempts, fails, last_end, updated_at)
+                        VALUES (:u, :l, 1, 1, 'compile-error', :now)
+                        ON CONFLICT (user_id, level_id) DO UPDATE SET
+                            attempts = attempts + 1,
+                            fails = fails + 1,
+                            last_end = 'compile-error',
+                            updated_at = excluded.updated_at
+                        """)
+                .param("u", userId)
+                .param("l", levelId)
+                .param("now", Instant.now().toString())
+                .update();
+    }
+
     /** 힌트 단계를 처음 연 때만 적는다(같은 단계를 다시 열어도 그대로). 새로 적었으면 true. */
     public boolean recordHint(long userId, String levelId, String stage) {
         // 제출 없이 힌트만 연 단계도 진도 한 줄이 있어야 목록에 나온다

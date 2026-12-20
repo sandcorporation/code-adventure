@@ -338,6 +338,11 @@ export class App implements AppContext {
 
   recallTeacher: ProgressStore["recallTeacher"] = (levelId) => this.guarded(() => this.store.recallTeacher(levelId));
 
+  recordCompileError: ProgressStore["recordCompileError"] = async (levelId) => {
+    this.current = await this.guarded(() => this.store.recordCompileError(levelId));
+    return this.current;
+  };
+
   takeMapNote = (): string | null => {
     const note = this.mapNote;
     this.mapNote = null;

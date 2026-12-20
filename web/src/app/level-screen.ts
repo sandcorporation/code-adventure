@@ -496,6 +496,8 @@ export class LevelScreen implements Screen {
         this.showDiag(out.diagnostics.map((d) => ({ text: d.text, raw: d.raw })));
         this.setStatus("");
         this.backToEditing();
+        // 컴파일 오류도 시도·실패다(#211 2): 입문반에서 가장 흔한 막힘이 강사 화면에 「시작 전」으로 남지 않게 서버에 센다. 코드는 싣지 않는다
+        void this.ctx.recordCompileError(this.level.id).then(() => this.syncHintKey(), () => {});
         const at = out.diagnostics.find((d) => d.line > 0);
         if (at) this.editor.revealLine(at.line);
         return;

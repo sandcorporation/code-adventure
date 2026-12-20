@@ -79,6 +79,12 @@ export class ServerProgressStore implements ProgressStore {
     return { progress: this.merge(res.progress), verdict: verdictOf(res) };
   }
 
+  async recordCompileError(levelId: string): Promise<Progress> {
+    await this.load();
+    const res = (await this.send("POST", `/api/progress/levels/${encodeURIComponent(levelId)}/compile-errors`)) as ServerLevelProgress;
+    return this.merge(res);
+  }
+
   async revealHint(levelId: string): Promise<Progress> {
     const p = await this.load();
     const next = nextHintStep(p, levelId);

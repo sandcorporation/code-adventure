@@ -1,6 +1,8 @@
 import { type Browser, type Locator, type Page } from "@playwright/test";
 import { apiOf, asOwner, newContextAs } from "./support/api";
 import { expect, test } from "./support/compile-cache";
+import { mkdirSync } from "node:fs";
+import { EVIDENCE_SHOTS, SHOTS } from "./support/shots";
 
 // 강사 화면(#18): 자기 반 학생만 보이고, 학생이 강사를 부르면 강사 화면에 새로고침 없이 손든 표시가 뜬다.
 const FAIL_CODE = "import kr.sandcorp.dungeon.Adventure;\n\npublic class Fail extends Adventure {\n    @Override\n    public void run() {\n        hero.step();\n    }\n}\n";
@@ -96,4 +98,47 @@ test("학생 문맥에서 강사를 부르면 강사 문맥에 손든 표시가 
 
   await teacherCtx.close();
   await studentCtx.close();
+});
+
+// #211 2: 새 학생이 1-1 에서 컴파일 오류만 되풀이해도 강사 표는 「시작 전」이 아니라 지금 단계·실패·막힘이다(코드는 서버에 남지 않는다).
+test("컴파일 오류만 되풀이한 학생은 강사 화면에 지금 단계·실패 수·막힘으로 보인다", async ({ browser, baseURL }) => {
+  test.setTimeout(120_000);
+  const classId = await asOwner(browser, baseURL, async (api) => {
+    const room = await api.call<{ id: number }>("POST", "/api/classrooms", { name: "컴파일반" });
+    await api.call("POST", "/api/accounts", { username: "ce-teacher", password: "password1", displayName: "이강사", role: "INSTRUCTOR", classroomIds: [room.id] });
+    await api.call("POST", "/api/accounts", { username: "ce-student", password: "password1", displayName: "오류학생", role: "STUDENT", classroomIds: [room.id] });
+    return room.id;
+  });
+
+  const studentCtx = await newContextAs(browser, baseURL, "ce-student");
+  const s = await studentCtx.newPage();
+  await s.goto("/#/level/level-001");
+  const area = s.locator(".editor-area");
+  await expect(area).toBeFocused();
+  await area.fill("hero.turn(Direction.UP);");
+  for (let i = 1; i <= 3; i++) {
+    const saved = s.waitForResponse((r) => r.url().endsWith("/levels/level-001/compile-errors") && r.request().method() === "POST");
+    await s.keyboard.press("Control+Enter");
+    const body = (await (await saved).json()) as { attempts: number; fails: number; lastCode: string | null };
+    expect(body, `${i}번째`).toMatchObject({ attempts: i, fails: i });
+    expect(body.lastCode ?? null, `${i}번째 코드 내용은 남기지 않는다`).toBeNull();
+  }
+
+  await expect(s.locator("ul.diag li").first()).toBeVisible();
+  const teacherCtx = await newContextAs(browser, baseURL, "ce-teacher");
+  const t = await teacherCtx.newPage();
+  await t.setViewportSize({ width: 1366, height: 768 });
+  await t.goto(`/#/class/${classId}`);
+  const row = t.locator("[data-student]", { hasText: "오류학생" });
+  await expect(row).toBeVisible();
+  await expect(row).toHaveAttribute("data-status", "stuck");
+  await expect(row).toContainText("1-1");
+  await expect(row).toContainText("막힘");
+  await expect(row).not.toContainText("시작 전");
+  if (EVIDENCE_SHOTS) {
+    mkdirSync(SHOTS, { recursive: true });
+    await t.screenshot({ path: `${SHOTS}/211-class-compile-errors.png` });
+  }
+  await studentCtx.close();
+  await teacherCtx.close();
 });

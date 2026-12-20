@@ -55,6 +55,8 @@ export interface ProgressStore {
   revealHint(levelId: string): Promise<Progress>;
   /** 강사 호출 단계를 이미 연 단계에서 다시 부른다(강사가 끝낸 호출을 다시 올린다) */
   recallTeacher(levelId: string): Promise<void>;
+  /** 컴파일 오류로 끝난 실행 한 번을 시도·실패로 세어 새 진도를 돌려준다(#211 2). 코드는 싣지 않는다. 이 브라우저에만 두는 진도는 강사가 보지 않아 세지 않는다 */
+  recordCompileError(levelId: string): Promise<Progress>;
 }
 
 export function emptyProgress(): Progress {
@@ -152,6 +154,10 @@ export class BrowserProgressStore implements ProgressStore {
   }
 
   async recallTeacher(): Promise<void> {}
+
+  async recordCompileError(): Promise<Progress> {
+    return this.load();
+  }
 
   async revealHint(levelId: string): Promise<Progress> {
     const p = await this.load();

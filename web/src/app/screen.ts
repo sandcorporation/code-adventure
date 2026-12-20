@@ -38,6 +38,8 @@ export interface AppContext {
   revealHint: ProgressStore["revealHint"];
   /** 열어 둔 강사 호출 단계에서 강사를 다시 부른다 */
   recallTeacher: ProgressStore["recallTeacher"];
+  /** 컴파일 오류로 끝난 실행을 서버에 남긴다(강사 화면의 실패·막힘 셈) */
+  recordCompileError: ProgressStore["recordCompileError"];
   /** AI 힌트 제공자(기본은 끔) */
   hintProvider: HintProvider;
   /** 강사 화면이 반 진도를 읽는 통로. 로그인한 강사·관리자가 아니면 없다 */

@@ -99,6 +99,18 @@ class ClassProgressApiTest extends ApiTestBase {
                 .andExpect(jsonPath("$.students[0].touchedLevels").value(3));
     }
 
+    /** #211 2: 새 학생이 컴파일 오류만 5번 되풀이해도 강사 화면에 「시작 전」이 아니라 지금 단계·실패 5·막힘으로 보인다. */
+    @Test
+    void aStudentWhoOnlyRepeatsCompileErrorsIsStuckOnThatLevel() throws Exception {
+        for (int i = 0; i < 5; i++) progress.recordCompileError(studentA1, "level-001");
+        mvc.perform(get("/api/classrooms/" + classA1 + "/progress").session(login("inst-a1")))
+                .andExpect(jsonPath("$.students[0].current.levelId").value("level-001"))
+                .andExpect(jsonPath("$.students[0].current.fails").value(5))
+                .andExpect(jsonPath("$.students[0].current.attempts").value(5))
+                .andExpect(jsonPath("$.students[0].current.lastEnd").value("compile-error"))
+                .andExpect(jsonPath("$.students[0].stuck").value(true));
+    }
+
     @Test
     void aStudentWithoutProgressHasNoCurrentLevelAndIsNotStuck() throws Exception {
         mvc.perform(get("/api/classrooms/" + classA1 + "/progress").session(login("inst-a1")))

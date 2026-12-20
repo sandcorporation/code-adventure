@@ -25,6 +25,7 @@ sequenceDiagram
 |---|---|
 | `GET /api/progress` | 내 단계별 진도 목록 |
 | `POST /api/progress/levels/{levelId}/submissions` | 본문 `{code, claimedStars?}`. 다시 판정해 저장하고 `{result, end, message, turns, stars, missed, diagnostics, forbidden, corrected, progress}` 를 돌려준다 |
+| `POST /api/progress/levels/{levelId}/compile-errors` | 본문 없음. 컴파일 오류로 끝난 실행 한 번을 `attempts`·`fails` 에 +1, `lastEnd` 를 `compile-error` 로 적고 단계 진도를 돌려준다. 별·마지막 코드는 그대로고 코드는 싣지 않는다. 서버가 컴파일하지 않으므로 화면이 컴파일 오류를 낸 뒤 부른다(잠긴 단계는 403·없는 단계는 404, 제출과 같다) |
 | `POST /api/progress/levels/{levelId}/hints` | 본문 `{stage}`. 힌트 단계를 처음 연 때만 적고 단계 진도를 돌려준다 |
 
 단계 진도 한 개: `{levelId, stars:{escape,treasure,code}, attempts, fails, hints:[…], lastCode, lastEnd, updatedAt}`.
@@ -35,7 +36,7 @@ sequenceDiagram
 | 404 | 없는 단계 |
 | 413 | 코드가 `dungeon.judge.max-code-chars`(20000자) 초과 |
 | 429 | 같은 계정이 이미 제출·실행 중(한 번에 한 건) |
-| 422 | 컴파일 오류, 쓸 수 없는 클래스를 씀, 또는 입구가 거절하는 글(원문에 역슬래시 + `u` 가 있거나 허용 글자 밖의 글자가 있음 — `docs/student-api.md` 「코드 입구 글자 제한」). 아무것도 기록하지 않고 제출 횟수도 세지 않는다 |
+| 422 | 컴파일 오류, 쓸 수 없는 클래스를 씀, 또는 입구가 거절하는 글(원문에 역슬래시 + `u` 가 있거나 허용 글자 밖의 글자가 있음 — `docs/student-api.md` 「코드 입구 글자 제한」). 제출로는 아무것도 기록하지 않는다(컴파일 오류는 화면이 위 `compile-errors` 로 따로 센다) |
 | 503 | 판정 대기열이 `dungeon.judge.queue-wait` 안에 비지 않음 |
 | 200 + `result: "timeout"` | 재판정이 시간 안에 끝나지 않음. 별 없이 제출 횟수만 센다 |
 
@@ -58,7 +59,7 @@ sequenceDiagram
 
 ## 별 규칙
 
-한 번 받은 별은 다시 풀어 놓쳐도 남는다(단계별로 `MAX`). 제출 횟수(`attempts`)는 컴파일이 된 제출만 센다. `fails` 는 그중 출구에 닿지 못한 제출 수로, 화면이 힌트를 여는 기준(진행 규칙의 「실패 3번」, 보스방은 2번 — `hintAfterFails`)이다. 마지막 코드는 가장 최근에 컴파일된 제출이다.
+한 번 받은 별은 다시 풀어 놓쳐도 남는다(단계별로 `MAX`). 제출 횟수(`attempts`)는 판정까지 간 제출에 컴파일 오류 실행(`compile-errors`)을 더해 센다. `fails` 는 그중 출구에 닿지 못한 제출과 컴파일 오류 실행의 수로, 화면이 힌트를 여는 기준(진행 규칙의 「실패 3번」, 보스방은 2번 — `hintAfterFails`)이고 강사 화면의 「막힘」 기준이다. 컴파일 오류만 되풀이하는 학생도 입문반에서 가장 흔한 막힘으로 강사 표에 올라오게 한 것이다(#211). 마지막 코드는 가장 최근에 컴파일된 제출이다(컴파일 오류 실행은 코드를 남기지 않는다).
 
 ## 힌트 단계
 

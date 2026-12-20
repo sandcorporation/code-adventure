@@ -113,3 +113,16 @@ test("지난 코드 이어 쓰기: 숨은 머리(import)만 옛것이면 학생�
   // 머리 말고 잠긴 틀이 달라졌으면 여전히 쓰지 않는다
   assert.equal(restoredSource(start, "run", oldHead.replace("public class", "class").replace("hero.step();", "hero.step();\n")), null);
 });
+
+test("ServerProgressStore: 컴파일 오류 실행은 본문 없이 compile-errors 로 보내고 서버가 돌려준 진도로 바꾼다(#211 2)", async () => {
+  const calls: { method: string; path: string; body?: unknown }[] = [];
+  const send: Transport = async (method, path, body) => {
+    calls.push({ method, path, body });
+    if (method === "GET") return [];
+    return row({ levelId: "level-001", stars: { escape: false, treasure: false, code: false }, attempts: 3, fails: 3, hints: [], lastCode: null });
+  };
+  const after = await new ServerProgressStore(send).recordCompileError("level-001");
+  assert.deepEqual(calls[1], { method: "POST", path: "/api/progress/levels/level-001/compile-errors", body: undefined });
+  assert.equal(after.levels["level-001"].fails, 3);
+  assert.equal(after.levels["level-001"].lastCode, undefined);
+});

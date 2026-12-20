@@ -154,6 +154,36 @@ class ProgressApiTest extends ApiTestBase {
         mvc.perform(get("/api/progress").session(me)).andExpect(jsonPath("$", hasSize(0)));
     }
 
+    /** #211 2: 컴파일 오류만 되풀이하는 학생도 시도·실패로 남는다(코드는 싣지 않는다). */
+    @Test
+    void compileErrorRunsCountAsAttemptsAndFailsWithoutTouchingStarsOrLastCode() throws Exception {
+        MockHttpSession me = login("stud-a1");
+        for (int i = 1; i <= 3; i++) {
+            mvc.perform(post("/api/progress/levels/" + LEVEL + "/compile-errors").session(me).with(xsrf()))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.attempts").value(i))
+                    .andExpect(jsonPath("$.fails").value(i))
+                    .andExpect(jsonPath("$.lastEnd").value("compile-error"))
+                    .andExpect(jsonPath("$.lastCode").doesNotExist())
+                    .andExpect(jsonPath("$.stars.escape").value(false));
+        }
+        // 풀이를 낸 뒤의 컴파일 오류는 그 코드·별을 지우지 않고 횟수만 늘린다
+        submit(me, LEVEL, levelFile(".solution.java"), null).andExpect(status().isOk());
+        mvc.perform(post("/api/progress/levels/" + LEVEL + "/compile-errors").session(me).with(xsrf()))
+                .andExpect(jsonPath("$.attempts").value(5))
+                .andExpect(jsonPath("$.stars.escape").value(true))
+                .andExpect(jsonPath("$.lastCode").value(containsString("hero.")));
+    }
+
+    @Test
+    void compileErrorRecordingNeedsALoginAnExistingLevelAndAnOpenLevel() throws Exception {
+        mvc.perform(post("/api/progress/levels/" + LEVEL + "/compile-errors").with(xsrf())).andExpect(status().isUnauthorized());
+        MockHttpSession me = login("stud-a1");
+        mvc.perform(post("/api/progress/levels/level-999/compile-errors").session(me).with(xsrf())).andExpect(status().isNotFound());
+        mvc.perform(post("/api/progress/levels/level-005/compile-errors").session(me).with(xsrf())).andExpect(status().isForbidden());
+        mvc.perform(get("/api/progress").session(me)).andExpect(jsonPath("$", hasSize(0)));
+    }
+
     @Test
     void endlessLoopEndsAsTimeoutWithoutHangingTheServer() throws Exception {
         MockHttpSession me = login("stud-a1");
