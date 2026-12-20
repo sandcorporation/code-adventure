@@ -105,11 +105,12 @@ export function toEditorLine(fullLine: number, full: string, shown: Range): numb
   return fullLine >= first && fullLine <= last ? fullLine - first + 1 : -1;
 }
 
-export function explainDiagnostics(diagnostics: Diagnostic[], full: string, shown: Range): FriendlyDiagnostic[] {
+/** `locked(편집기 줄)` 가 참이면 그 줄은 잠긴 줄이다 — 학생이 친 줄이 아니라 틀 줄을 가리키는 오류임을 줄 번호 옆에 밝힌다(#197). */
+export function explainDiagnostics(diagnostics: Diagnostic[], full: string, shown: Range, locked?: (editorLine: number) => boolean): FriendlyDiagnostic[] {
   return diagnostics.map((d) => {
     const line = toEditorLine(d.line, full, shown);
     const msg = friendlyMessage(d.message);
-    const text = line > 0 ? `${line}번째 줄: ${msg}` : d.line > 0 ? `편집기에 안 보이는 부분(맨 위나 맨 아래)에 문제가 있어요 — 보이는 코드 때문일 수 있어요: ${msg}` : msg;
+    const text = line > 0 ? `${line}번째 줄${locked?.(line) ? "(잠긴 줄)" : ""}: ${msg}` : d.line > 0 ? `편집기에 안 보이는 부분(맨 위나 맨 아래)에 문제가 있어요 — 보이는 코드 때문일 수 있어요: ${msg}` : msg;
     return { severity: d.severity, line, text, raw: d.message };
   });
 }

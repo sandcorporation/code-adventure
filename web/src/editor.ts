@@ -170,6 +170,22 @@ export class Editor {
     this.placeMark();
   }
 
+  /** 편집기 줄(1부터)이 잠긴 줄인가. */
+  isLockedLine(line: number): boolean {
+    return lineKinds(this.area.value, this.editable)[line - 1] === "lock";
+  }
+
+  /** 편집기 줄(1부터)이 칸 안에 보이도록 끌어온다(컴파일 오류가 가리키는 줄이 위·아래 스크롤 밖에 있어도 보이게). */
+  revealLine(line: number): void {
+    const row = this.back.children[line - 1] as HTMLElement | undefined;
+    const h = this.area.clientHeight;
+    if (!row || h <= 0) return;
+    const top = row.offsetTop;
+    if (top < this.area.scrollTop || top + row.offsetHeight > this.area.scrollTop + h) {
+      this.area.scrollTop = Math.max(0, top - (h - row.offsetHeight) / 2);
+    }
+  }
+
   /** 실행하는 동안 글을 못 고치게 잠근다. */
   setLocked(locked: boolean): void {
     this.locked = locked;
@@ -244,16 +260,18 @@ export class Editor {
       // 고른 글이 잠긴 줄에 걸쳤으면 아래 비교가 같은 글을 되채운 부분(붙여넣기·덮어쓰기)을 걸러 받는다
     }
     // 같은 결과를 내는 자리가 여럿이면(같은 글자가 이어질 때) 허용되는 자리를 고른다.
+    // 고칠 칸 끝에서 친 글자가 바로 뒤 잠긴 줄의 들여쓰기 공백과 같은 글자면(칸 끝 공백) 앞뒤 비교는 그 공백만큼 뒤로 밀린 자리를 가리킨다:
+    // 그 자리는 잠긴 줄 안이라, 공백만 사라지고 나머지 글자는 들어가는 일이 없도록 글자를 친 자리에서 옮기지 않은 꼴도 같이 본다.
     const candidates = [cp, this.selHint, cp - 1, cp - 2].filter((p) => p >= 0 && p <= cp);
     for (const p of candidates) {
       const shift = cp - p;
-      const del = del0 + shift;
-      const ins = ins0 + shift;
-      if (old.slice(0, p) + cur.slice(p, p + ins) + old.slice(p + del) !== cur) continue;
-      if (canEdit(this.editable, p, del)) {
-        this.editable = shiftRanges(this.editable, p, del, ins);
-        this.commit(sel);
-        return;
+      for (const [del, ins] of [[del0 + shift, ins0 + shift], [del0, ins0]] as const) {
+        if (old.slice(0, p) + cur.slice(p, p + ins) + old.slice(p + del) !== cur) continue;
+        if (canEdit(this.editable, p, del)) {
+          this.editable = shiftRanges(this.editable, p, del, ins);
+          this.commit(sel);
+          return;
+        }
       }
     }
     this.rejectInput(old);
@@ -280,8 +298,29 @@ export class Editor {
     return true;
   }
 
+  /**
+   * 고칠 칸 끝은 잠긴 줄 바로 앞이다. 칸의 마지막 글자가 줄바꿈이 아니면(칸을 통째로 덮어쓴 글이 줄바꿈 없이 끝날 때) 그 글이 잠긴 줄 머리에 붙어
+   * 「}    @Override」처럼 한 줄이 된다 — 줄바꿈을 칸 끝에 하나 채워 잠긴 줄이 늘 제 줄에 서게 한다. 커서는 칸 안 글 끝에 그대로 둔다.
+   */
+  private sealSeams(caret: number): number {
+    let at = caret;
+    let changed = false;
+    for (let i = 0; i < this.editable.length; i++) {
+      const r = this.editable[i];
+      const v = this.area.value;
+      if (r.end <= r.start || r.end >= v.length || v[r.end - 1] === "\n") continue;
+      this.area.value = v.slice(0, r.end) + "\n" + v.slice(r.end);
+      this.editable = shiftRanges(this.editable, r.end, 0, 1);
+      if (at > r.end) at++;
+      changed = true;
+    }
+    if (changed) this.area.setSelectionRange(at, at);
+    return at;
+  }
+
   private commit(caret: number): void {
     this.applied = true;
+    caret = this.sealSeams(caret);
     this.prev = this.area.value;
     this.paintBack();
     this.updatePopup(caret);

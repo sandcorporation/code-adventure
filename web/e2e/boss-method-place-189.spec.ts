@@ -54,3 +54,46 @@ for (const [id, marker, add] of [
     expect(await area(page).inputValue()).toContain(add.trim());
   });
 }
+
+// #197 1: 틀(잠긴 줄)이 있는 보스방에서 Ctrl+A 뒤 코드를 새로 쳐도 잠긴 줄이 제 줄에 한 번만 남고 공백이 빠지지 않으며, 오류 줄 번호는 보이는 줄 번호다.
+const lines = async (page: Page) => (await area(page).inputValue()).split("\n");
+
+test("#197 1: 6-20 Ctrl+A 뒤 쳐도 공백이 그대로이고 잠긴 줄이 쳐 넣은 글에 붙지 않으며, 오류 줄 번호는 보이는 줄이다", async ({ page }) => {
+  await open(page, "level-120");
+  const before = await lines(page);
+  await area(page).focus();
+  await page.keyboard.press("Control+A");
+  await page.keyboard.type("void walk() {\nhero.step(3);\nfoo();\n}\n\npublic void run() {\nwalk();\n}");
+  const now = await lines(page);
+  const text = now.join("\n");
+  expect(text, "친 글의 공백이 빠지지 않는다").toContain("void walk() {");
+  expect(text).toContain("public void run() {\nwalk();\n}\n    @Override\n    public void run() {\n");
+  expect(now.filter((l) => l === "    @Override"), "잠긴 @Override 줄은 제 줄에 한 번").toHaveLength(1);
+  expect(now.filter((l) => l === before.find((b) => /public void run\(\) \{/.test(b))), "잠긴 run() 줄은 제 줄에 한 번").toHaveLength(1);
+  await page.keyboard.press("Control+Enter");
+  const diag = page.locator("[data-screen=level] ul li, .diag li").filter({ hasText: "번째 줄" });
+  await expect(diag.first()).toBeVisible({ timeout: 20_000 });
+  const texts = await diag.allInnerTexts();
+  for (const t of texts) {
+    const n = Number(/^(\d+)번째 줄/.exec(t)?.[1]);
+    expect(n, t).toBeGreaterThan(0);
+    const shown = now[n - 1];
+    if (/잠긴 줄/.test(t)) expect(shown, t).toBe("    public void run() {");
+    else expect(shown, t).toContain("foo();");
+  }
+  expect(texts.some((t) => /잠긴 줄/.test(t)), texts.join(" / ")).toBe(true);
+  expect(texts.some((t) => /foo/.test(t)), texts.join(" / ")).toBe(true);
+});
+
+test("#197 1: 9-20 Ctrl+A 뒤 이벤트 메서드를 쳐도 공백이 그대로이고 잠긴 줄이 그대로 제 줄에 남는다", async ({ page }) => {
+  await open(page, "level-180");
+  // 통째로 잠긴 줄(칸 안 .ln 의 자식이 모두 .lock)
+  const locked = () => page.locator(".editor-back .ln").evaluateAll((rows) => rows.filter((r) => r.children.length > 0 && Array.from(r.children).every((c) => c.classList.contains("lock"))).map((r) => r.textContent));
+  const before = await locked();
+  expect(before.length, "9-20 에는 잠긴 줄이 있다").toBeGreaterThan(0);
+  await area(page).focus();
+  await page.keyboard.press("Control+A");
+  await page.keyboard.type("int x = 1;");
+  expect(await area(page).inputValue()).toContain("int x = 1;");
+  expect(await locked(), "잠긴 줄은 그대로 제 줄에 서 있다").toEqual(before);
+});

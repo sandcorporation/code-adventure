@@ -440,12 +440,14 @@ export class LevelScreen implements Screen {
     this.editor.setLocked(true);
     this.runButton.disabled = true;
     try {
-      const out = await playOnce(this.ctx.runner, this.level, source, this.editor.shownRange(), (p) => this.setStatus(this.busyText(p)));
+      const out = await playOnce(this.ctx.runner, this.level, source, this.editor.shownRange(), (p) => this.setStatus(this.busyText(p)), (n) => this.editor.isLockedLine(n));
       if (this.disposed) return;
       if (out.kind === "compile-error") {
         this.showDiag(out.diagnostics.map((d) => ({ text: d.text, raw: d.raw })));
         this.setStatus("");
         this.backToEditing();
+        const at = out.diagnostics.find((d) => d.line > 0);
+        if (at) this.editor.revealLine(at.line);
         return;
       }
       await this.finishRun(out.trace);
