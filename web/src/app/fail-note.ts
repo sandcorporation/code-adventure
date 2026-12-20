@@ -540,6 +540,35 @@ function cycleSentence(turns: FailSource["turnList"], where: (full: number) => s
   return said;
 }
 
+/**
+ * 막다른 곳(이웃 길이 하나뿐인 칸, 시작·출구·보물 칸은 뺀다)에 들어간 횟수와 자리(#199 6).
+ * 자리는 지도에서 왼쪽 위를 1열 1행으로 센 칸이다. 지도가 없거나 한 번도 안 들어갔으면 null.
+ */
+export function deadEndNote(turns: FailSource["turnList"], world: WorldRules | undefined): string | null {
+  const map = world?.map;
+  if (!map) return null;
+  const open = (x: number, y: number): boolean => !!map[y] && x >= 0 && x < map[y].length && !"#P".includes(map[y][x]);
+  const tip = (x: number, y: number): boolean => open(x, y) && !"SET".includes(map[y][x]) && [[1, 0], [-1, 0], [0, 1], [0, -1]].filter(([dx, dy]) => open(x + dx, y + dy)).length === 1;
+  const spots = new Map<string, number>();
+  let total = 0;
+  let prev = "";
+  for (const t of turns) {
+    if (!t.hero) continue;
+    const key = `${t.hero.x},${t.hero.y}`;
+    if (key !== prev && tip(t.hero.x, t.hero.y)) {
+      total++;
+      spots.set(key, (spots.get(key) ?? 0) + 1);
+    }
+    prev = key;
+  }
+  if (total === 0) return null;
+  const places = [...spots.entries()].sort((a, b) => b[1] - a[1]).slice(0, 3).map(([k, c]) => {
+    const [x, y] = k.split(",").map(Number);
+    return `${x + 1}열 ${y + 1}행${c > 1 ? ` ${c}번` : ""}`;
+  });
+  return `막다른 길에 ${total}번 들어갔어요 · ${places.join(" · ")}${spots.size > places.length ? " 외" : ""}`;
+}
+
 function limitNotes(limit: string, turns: FailSource["turnList"], where: (full: number) => string, world?: WorldRules): string[] {
   const head = `턴 한도(${limit}) 안에 출구에 못 닿았어요`;
   const cycleLine = cycleSentence(turns, where, world);
@@ -564,6 +593,8 @@ function limitNotes(limit: string, turns: FailSource["turnList"], where: (full: 
   const cycle = cycleLine ? endingCycle(turns) : null;
   const saidOne = !!cycle && cycle.lines.length === 1 && cycle.blockedSpots > 0;
   if (top && !(saidOne && cycle.lines[0] === top[0])) out.push(`가장 턴을 많이 쓴 곳은 ${where(top[0])}(${top[1]}턴)`);
+  const dead = deadEndNote(turns, world);
+  if (dead) out.push(dead);
   if (advice && !(saidOne && kind === "막힘")) out.push(advice);
   return out;
 }

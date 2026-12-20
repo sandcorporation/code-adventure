@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { failNotes } from "../src/app/fail-note.ts";
+import { deadEndNote, failNotes } from "../src/app/fail-note.ts";
 import { pointLine } from "../src/app/hints.ts";
 import { toEditorLine } from "../src/diagnostics-ko.ts";
 import type { LevelJson } from "../src/app/levels.ts";
@@ -129,4 +129,20 @@ test("10-20: 문을 못 여는 주문을 외치면 「맞지 않는 주문」이
   assert.match(first, /hero\.getSpell\(\)/, first);
   // 주문 이름을 직접 알려 주지는 않는다
   assert.doesNotMatch(notes.join(" "), /얼음|안개|불꽃|번개/);
+});
+
+// 리뷰 17바퀴(#199 6): 6-20 에서 턴 한도(75)로 졌을 때 막다른 길에 몇 번 들어갔고 어느 칸인지(지도 열·행)를 말한다.
+test("6-20: 턴 한도로 질 때 막다른 길에 들어간 횟수와 자리를 말한다", () => {
+  const notes = notesOf("b6-dead-ends", true);
+  const dead = notes.find((n) => n.startsWith("막다른 길에 "));
+  assert.ok(dead, notes.join(" / "));
+  assert.match(dead, /^막다른 길에 3번 들어갔어요 · 3열 6행 · 9열 10행 · 15열 14행$/, dead);
+  assert.ok(notes.some((n) => /가장 턴을 많이 쓴 곳은/.test(n)), notes.join(" / "));
+});
+
+test("막다른 길 문장은 시작·출구·보물 칸과 들어가지 않은 판에는 나오지 않는다", () => {
+  const level = levelOf("level-120");
+  assert.equal(deadEndNote([], level), null);
+  // 시작 칸(S, 1열 2행)은 이웃 길이 하나뿐이지만 막다른 길로 세지 않는다
+  assert.equal(deadEndNote([{ n: 1, line: 1, action: "step", hero: { x: 1, y: 1 }, changes: [] }], level), null);
 });
