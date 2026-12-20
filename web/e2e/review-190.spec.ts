@@ -30,3 +30,16 @@ test("3: 1-1 에서 Ctrl+A → Delete 는 코드 전체를 지운다(맨 끝 줄
   await page.keyboard.press("Delete");
   await expect(area(page)).toHaveValue("");
 });
+
+test("4: 소리 단추 이름은 「소리」로 고정이고 상태는 aria-pressed 와 눈에 보이는 켬/끔이다", async ({ page }) => {
+  await page.goto("/");
+  const b = page.locator("[data-role=sound-toggle]");
+  await expect(b).toHaveAccessibleName("소리");
+  await expect(b).toHaveAttribute("aria-pressed", "true");
+  await expect(b.locator(".toggle-state")).toHaveText("켬");
+  await b.click();
+  await expect(b).toHaveAccessibleName("소리");
+  await expect(b).toHaveAttribute("aria-pressed", "false");
+  await expect(b.locator(".toggle-state")).toHaveText("끔");
+  await expect(b.locator(".toggle-state")).toBeVisible();
+});

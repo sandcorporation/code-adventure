@@ -4,7 +4,7 @@ import { isSessionEnd, sessionEndText } from "../admin/session-end.ts";
 import { applyTheme, currentTheme, nextTheme, themeKeys, themeName } from "../theme.ts";
 import type { Runner } from "../runner/types.ts";
 import { showsAdminLink } from "./admin-link.ts";
-import { el, isTyping } from "./dom.ts";
+import { el, isTyping, paintToggle } from "./dom.ts";
 import { offHintProvider, type HintProvider } from "./hints.ts";
 import type { ClassPort } from "./class-progress.ts";
 import { ClassScreen } from "./class-screen.ts";
@@ -394,8 +394,7 @@ export class App implements AppContext {
     const sync = () => {
       const on = this.sound.studentOn();
       b.hidden = !this.sound.classOn();
-      b.textContent = on ? "소리 켬" : "소리 끔";
-      b.setAttribute("aria-pressed", String(on));
+      paintToggle(b, "소리", on);
       b.title = on ? "효과음 끄기" : "효과음 켜기";
     };
     b.onclick = () => this.sound.setStudentOn(!this.sound.studentOn());

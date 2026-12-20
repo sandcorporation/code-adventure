@@ -59,3 +59,16 @@ export function isTyping(target: EventTarget | null): boolean {
   const t = target as HTMLElement | null;
   return !!t && (t.tagName === "TEXTAREA" || t.tagName === "INPUT" || t.tagName === "SELECT" || t.isContentEditable);
 }
+
+/**
+ * 켜고 끄는 단추: 이름은 늘 `name` 으로 고정하고(낭독기가 「소리, 토글 단추, 눌림」으로 읽는다) 상태는 `aria-pressed` 와
+ * 눈에 보이는 「켬/끔」 표시가 맡는다(#190). 이름에 상태를 넣으면 「소리 끔, 눌리지 않음」처럼 상태인지 동작인지 헷갈린다.
+ */
+export function paintToggle(btn: HTMLElement, name: string, on: boolean): void {
+  const state = el("span", "toggle-state", on ? "켬" : "끔");
+  state.setAttribute("aria-hidden", "true");
+  btn.replaceChildren(el("span", "toggle-name", name), state);
+  btn.setAttribute("aria-label", name);
+  btn.setAttribute("aria-pressed", String(on));
+  btn.dataset.state = on ? "on" : "off";
+}

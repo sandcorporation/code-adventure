@@ -46,7 +46,8 @@ test("강사가 반의 소리를 끄면 그 반 학생의 소리 단추가 사�
 
   await klass.click();
   await expect(klass).toHaveAttribute("aria-pressed", "false");
-  await expect(klass).toHaveText("반 소리 끔");
+  await expect(klass).toHaveAccessibleName("반 소리");
+  await expect(klass.locator(".toggle-state")).toHaveText("끔");
   await t.screenshot({ path: `${SHOTS}/class-sound-off.png` });
   // 저장돼 있다: 다시 열어도 꺼져 있다
   await t.reload();

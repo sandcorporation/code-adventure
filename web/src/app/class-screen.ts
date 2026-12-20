@@ -1,7 +1,7 @@
 // 강사 화면: 한 반의 진도·별·힌트·지금 단계와 손든 학생. 서버에 몇 초마다 다시 묻는다(새로고침 없이 갱신).
 import type { ClassProgress, ClassSettings, ClassStudent, Classroom } from "../admin/api.ts";
 import { CLASS_HEADS, callLevelLabel, chapterPercent, currentLabel, gaugeLabel, hintLabel, statusOf, summarize, type ClassPort } from "./class-progress.ts";
-import { el, isTyping, keyHint } from "./dom.ts";
+import { el, isTyping, keyHint, paintToggle } from "./dom.ts";
 import type { AppContext, Screen } from "./screen.ts";
 
 /** 서버에 다시 묻는 간격(밀리초). */
@@ -104,8 +104,7 @@ export class ClassScreen implements Screen {
   }
 
   private paintSound(): void {
-    this.soundBtn.textContent = this.soundOn ? "반 소리 켬" : "반 소리 끔";
-    this.soundBtn.setAttribute("aria-pressed", String(this.soundOn));
+    paintToggle(this.soundBtn, "반 소리", this.soundOn);
     this.soundBtn.hidden = false;
   }
 
