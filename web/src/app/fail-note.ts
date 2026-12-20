@@ -157,19 +157,43 @@ function collisionNote(turns: FailSource["turnList"], world: WorldRules | undefi
     // (hero.step(10) 처럼 한 줄이 칸 수만큼 걷는 것은 반복문이 아니다: 소스에서 그 줄이 for·while 안에 있는지 본다)
     const repeats = turns.filter((t) => t.line === last.line && t.action !== "rest").length;
     const loop = advice !== null && advice.startsWith("지금은 쉬는 턴이 없어요") && repeats >= 3 && insideLoop(source, last.line) ? "이 줄은 반복해서 돌아요 · 쉬는 줄을 반복 안에 넣으면 걸음마다 쉬어요" : null;
-    return [`${at}${arrived}${tail(cycle, advice, loop)}`, ...(advice && several ? [several] : [])];
+    const rested0 = restPlaces(turns, entry, spot, kind, where);
+    return [`${at}${arrived}${tail(cycle, advice, loop)}`, ...(rested0 ? [rested0] : []), ...(advice && several ? [several] : [])];
   }
   const where2 = kind === "door" ? "문 칸 위에서" : kind === "trap" ? "함정 칸 위에서" : "그 칸에서";
   const event = kind === "door" ? "문이 닫혔어요" : kind === "trap" ? "함정이 켜졌어요" : "몬스터와 마주쳤어요";
   const head = `${at}${where2} ${doing} 닿은 지 ${extra}턴째에 ${event}${tail(cycle)}`;
-  if (!replay) return [head];
+  // 쉰 자리(그 칸 위/앞)와 줄: 같은 「N턴째」라도 앞에서 쉰 값을 바꾼 것인지 칸 위에서 쉰 값을 바꾼 것인지 학생이 가를 수 있게 한다(#210 5)
+  const rested = restPlaces(turns, entry, spot, kind, where);
+  const placed = rested ? [rested] : [];
+  if (!replay) return [head, ...placed];
   // 때를 읽는 코드: 몇 턴 머물 수 있는지도 되짚기가 맞지 않아 숫자를 말하지 않는다
-  if (!numbers) return [`${head}${tail(MOVE_REST_NOTE)}`];
+  if (!numbers) return [`${head}${tail(MOVE_REST_NOTE)}`, ...placed];
   let most = 0;
   for (let w = extra; w >= 1; w--) if (replay.stays(w)) { most = w; break; }
-  if (most > 0) return [`${head} · ${most - 1 > 0 ? `${most - 1}턴까지만 더 머물면` : "머물지 않고 바로 떠나면"} 지나가요`];
+  if (most > 0) return [`${head} · ${most - 1 > 0 ? `${most - 1}턴까지만 더 머물면` : "머물지 않고 바로 떠나면"} 지나가요`, ...placed];
   const advice = restAdvice(replay, pass, where, sharedWithBase);
-  return [`${head}${tail(advice)}`, ...(advice && several ? [several] : [])];
+  return [`${head}${tail(advice)}`, ...placed, ...(advice && several ? [several] : [])];
+}
+
+/**
+ * 닿은 칸(`spot`)에서 쉰 턴과 그 앞 칸(들어서기 직전에 서 있던 칸)에서 쉰 턴을 줄마다 센다: `쉰 곳 · 문 칸 앞 5번째 줄(2턴) · 문 칸 위 7번째 줄(3턴)`.
+ * 쉰 일이 없으면 null. 어느 값을 바꿔야 지나가는지는 말하지 않는다(그건 restAdvice 몫이다).
+ */
+function restPlaces(turns: FailSource["turnList"], entry: number, spot: Cell, kind: "door" | "trap" | "monster", where: (full: number) => string): string | null {
+  const prior = entry > 0 ? (turns[entry - 1].hero as Cell | undefined) : undefined;
+  const label = kind === "door" ? "문 칸" : kind === "trap" ? "함정 칸" : "마주친 칸";
+  const parts: string[] = [];
+  for (const [cell, side] of [[prior, "앞"], [spot, "위"]] as const) {
+    if (!cell) continue;
+    const byLine = new Map<number, number>();
+    for (const t of turns) if (t.action === "rest" && t.hero && same(t.hero as Cell, cell)) byLine.set(t.line, (byLine.get(t.line) ?? 0) + 1);
+    for (const [line, n] of [...byLine.entries()].sort((a, b) => a[0] - b[0])) {
+      const at = where(line);
+      if (at) parts.push(`${label} ${side} ${at}(${n}턴)`);
+    }
+  }
+  return parts.length ? `쉰 곳 · ${parts.join(" · ")}` : null;
 }
 
 /** 막힌 걸음을 세는 값이 무엇인지: 한 줄에서만이면 그 줄의 걸음 가운데 몇 번인지, 줄이 여럿이면 줄마다 몇 번인지(이번 실행 전체를 센 값). */
