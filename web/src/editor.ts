@@ -1,6 +1,6 @@
 import { complete, expandSnippet, type Completion } from "./completion.ts";
 import { describeLines, droppedNote, lineKinds, type LineKind } from "./editor-lines.ts";
-import { buildSource, canEdit, computeLayout, restoredSource, selectAllTarget, shiftRanges, type Range, type Visible } from "./layout";
+import { buildSource, canEdit, computeLayout, restoredSource, selectAllTarget, selectCells, shiftRanges, type Range, type Visible } from "./layout";
 
 export interface EditorLevel {
   startCode: string;
@@ -530,7 +530,7 @@ export class Editor {
       // Ctrl/⌘+A: 고칠 수 있는 줄 전체(맥의 Ctrl+A 는 원래 줄 처음이라 아무것도 안 골라진다). 한 번 더 누르면 글 전체
       e.preventDefault();
       this.closePopup();
-      const t = selectAllTarget(this.editable, this.area.selectionStart, this.area.selectionEnd, this.area.value.length);
+      const t = selectAllTarget(selectCells(this.area.value, this.editable), this.area.selectionStart, this.area.selectionEnd, this.area.value.length);
       this.area.setSelectionRange(t.start, t.end, "forward");
       return;
     }

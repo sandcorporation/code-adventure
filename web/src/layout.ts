@@ -156,6 +156,23 @@ export function selectAllTarget(editable: Range[], start: number, end: number, l
   return pick.start === start && pick.end === end ? all : pick;
 }
 
+/**
+ * Ctrl/⌘+A 가 고르는 「칸」들(#194 5): 고칠 수 있는 구간에서 run() 을 닫는 `}` 줄을 뺀 조각들.
+ * 클래스·메서드가 보이는 단계(이벤트 메서드를 더하는 9층~)는 run() 의 닫는 `}` 가 고칠 수 있는 구간 안에 있어(그 아래에 메서드를 더하려고) 구간 전체를 골라 지우면 `}` 도 같이 지워졌다.
+ * `text` 는 편집기에 보이는 글, `editable` 은 그 글 좌표의 구간. run() 이 안 보이면(run 만 보이는 단계) 구간 그대로.
+ */
+export function selectCells(text: string, editable: Range[]): Range[] {
+  const run = RUN_HEADER.exec(text);
+  if (!run) return editable;
+  const runOpen = run.index + run[0].length - 1;
+  const runClose = matchBrace(text, runOpen);
+  if (runClose < 0) return editable;
+  const out: Range[] = [];
+  const brace = lockLines(text, runClose, runClose);
+  for (const r of editable) out.push(...subtract(r, [brace]));
+  return out;
+}
+
 /** 편집 [p, p+del) → ins 글자 뒤 구간 좌표를 다시 맞춘다. 편집이 들어간 구간은 늘거나 줄고 뒤 구간은 밀린다. */
 export function shiftRanges(ranges: Range[], p: number, del: number, ins: number): Range[] {
   const delta = ins - del;
