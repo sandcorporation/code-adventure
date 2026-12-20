@@ -131,7 +131,7 @@
 | method | `hero.getY` | `hero.getY()` | 81 | 지금 서 있는 칸의 세로 번호 (위쪽이 0) |
 | method | `hero.getFacing` | `hero.getFacing()` | 81 | 바라보는 방향 (Compass.NORTH·EAST·SOUTH·WEST) |
 | method | `hero.getTurn` | `hero.getTurn()` | 81 | 지금까지 쓴 턴 수 |
-| method | `hero.isDoorOpen` | `hero.isDoorOpen(int n)` | 81 | n번째 문이 지금 열려 있으면 true (n: 문 번호, 1부터. 턴을 쓰지 않는다) |
+| method | `hero.isDoorOpen` | `hero.isDoorOpen(int n)` | 81 | n번째 문이 지금 열려 있으면 true (n: 문 번호, 1부터 — 문이 하나뿐인 판은 1. 한 턴 뒤가 아니라 지금 열린 문만 본다. 턴을 쓰지 않는다) |
 | method | `hero.getShout` | `hero.getShout()` | 81 | 5층 보스가 외친 수 (판마다 다르다. 턴을 쓰지 않는다) |
 | type | `Compass` | `Compass` | 81 | 바라보는 방향 (NORTH·EAST·SOUTH·WEST) |
 | constant | `Compass.NORTH` | `Compass.NORTH` | 81 | 위쪽 (형이 열리면 같이) |

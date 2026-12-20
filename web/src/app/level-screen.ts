@@ -290,6 +290,7 @@ export class LevelScreen implements Screen {
     for (const it of apiItems(this.level.api, this.level.newApi ?? [])) {
       const code = el("code", it.fresh ? "new" : "", it.text);
       code.dataset.api = it.id;
+      code.title = it.detail;
       const li = el("li", "");
       li.append(code);
       list.append(li);

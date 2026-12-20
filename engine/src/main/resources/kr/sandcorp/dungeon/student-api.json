@@ -32,7 +32,7 @@
     {"id": "hero.getY", "kind": "method", "owner": "hero", "label": "getY()", "detail": "지금 서 있는 칸의 세로 번호 (위쪽이 0)", "snippet": "getY()▮", "since": 81, "returns": "int"},
     {"id": "hero.getFacing", "kind": "method", "owner": "hero", "label": "getFacing()", "detail": "바라보는 방향 (Compass.NORTH·EAST·SOUTH·WEST)", "snippet": "getFacing()▮", "since": 81, "returns": "Compass"},
     {"id": "hero.getTurn", "kind": "method", "owner": "hero", "label": "getTurn()", "detail": "지금까지 쓴 턴 수", "snippet": "getTurn()▮", "since": 81, "returns": "int"},
-    {"id": "hero.isDoorOpen", "kind": "method", "owner": "hero", "label": "isDoorOpen(int n)", "detail": "n번째 문이 지금 열려 있으면 true (n: 문 번호, 1부터. 턴을 쓰지 않는다)", "snippet": "isDoorOpen(▮)", "since": 81, "params": [{"name": "n", "type": "int", "meaning": "문 번호(1부터)"}], "returns": "boolean"},
+    {"id": "hero.isDoorOpen", "kind": "method", "owner": "hero", "label": "isDoorOpen(int n)", "detail": "n번째 문이 지금 열려 있으면 true (n: 문 번호, 1부터 — 문이 하나뿐인 판은 1. 한 턴 뒤가 아니라 지금 열린 문만 본다. 턴을 쓰지 않는다)", "snippet": "isDoorOpen(▮)", "since": 81, "params": [{"name": "n", "type": "int", "meaning": "문 번호(1부터)"}], "returns": "boolean"},
     {"id": "hero.getShout", "kind": "method", "owner": "hero", "label": "getShout()", "detail": "5층 보스가 외친 수 (판마다 다르다. 턴을 쓰지 않는다)", "snippet": "getShout()▮", "since": 81, "returns": "int"},
     {"id": "Compass", "kind": "type", "label": "Compass", "detail": "바라보는 방향 (NORTH·EAST·SOUTH·WEST)", "snippet": "Compass", "since": 81, "package": "kr.sandcorp.dungeon"},
     {"id": "Compass.NORTH", "kind": "constant", "owner": "Compass", "label": "NORTH", "detail": "위쪽", "snippet": "NORTH▮", "since": 81, "free": true},

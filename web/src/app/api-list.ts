@@ -8,6 +8,8 @@ export interface ApiItem {
   text: string;
   /** 이 단계에서 새로 열린 것 */
   fresh: boolean;
+  /** 마우스를 올리면 보이는 설명(매개변수 뜻 포함: `n: 문 번호, 1부터`) */
+  detail: string;
 }
 
 export function apiItems(open: readonly string[], newApi: readonly string[]): ApiItem[] {
@@ -18,7 +20,7 @@ export function apiItems(open: readonly string[], newApi: readonly string[]): Ap
     if (!openSet.has(e.id) || e.free) continue;
     const text = e.owner ? `${e.owner}.${e.label}` : e.label;
     if (out.some((o) => o.text === text)) continue;
-    out.push({ id: e.id, text, fresh: fresh.has(e.id) });
+    out.push({ id: e.id, text, fresh: fresh.has(e.id), detail: e.detail });
   }
   return out;
 }
