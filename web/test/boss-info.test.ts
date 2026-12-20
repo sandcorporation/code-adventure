@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { apiItems } from "../src/app/api-list.ts";
+import { cellColumnNotes } from "../src/app/fail-note.ts";
 import { hintCards } from "../src/app/hints.ts";
 import type { LevelJson } from "../src/app/levels.ts";
 
@@ -53,4 +54,33 @@ test("10-20: 힌트가 문 이름·주문서 읽기(keySet·get·equals)·열 �
   assert.doesNotMatch(code, /String\[\]/);
   for (const g of level.gates ?? []) assert.ok(!code.includes(g.name), `뼈대에 문 이름 ${g.name} 이 있다`);
   assert.ok((code.match(/▮/g) ?? []).length >= 4, "기억할 자리·열 때·문 이름·늘리기가 빈칸이다");
+});
+
+// #202 2: 5-20 뼈대의 `getX() < ▮`·`getX() == ▮` 를 채울 가로 번호는 결과 카드가 말한다(지도에는 칸 번호가 없다). 뼈대에는 모범 답의 상수를 박지 않는다.
+test("5-20: 뼈대에 모범 답의 상수(문 앞 칸·출구 칸·주기·쉬는 턴)가 없다", () => {
+  const code = hintCards(levelOf(100), 3, null).find((c) => c.step === "skeleton")?.code ?? "";
+  const solution = file(100, ".solution.java");
+  for (const m of solution.matchAll(/getX\(\)\s*(?:<|==)\s*(\d+)|%\s*(\d+)|rest\((\d+)\)/g)) {
+    const v = m[1] ?? m[2] ?? m[3];
+    assert.doesNotMatch(code, new RegExp(String.raw`(?:getX\(\)\s*(?:<|==)|%|rest\()\s*${v}\b`), `뼈대에 모범 답의 상수 ${v} 가 있다`);
+  }
+  assert.doesNotMatch(code, /\b(10|16|11)\b/);
+  assert.doesNotMatch(code, /% *\d/);
+});
+
+test("5-20: 못 푼 판의 결과 카드가 문·출구 칸의 가로 번호를 말하고, 푼 판·getX 가 없는 단계에는 말하지 않는다", () => {
+  const level = levelOf(100) as LevelJson & { map: string[]; doors: { x: number }[] };
+  const solution = file(100, ".solution.java");
+  const door = /getX\(\) == (\d+)/.exec(solution)![1];
+  const exit = /getX\(\) < (\d+)/.exec(solution)![1];
+  for (const reason of ["failed", "timeout"]) {
+    const said = cellColumnNotes(level, reason).join("\n");
+    assert.match(said, new RegExp(`문은 ${level.doors[0].x}번 칸`));
+    assert.match(said, new RegExp(`출구는 ${exit}번 칸`));
+    assert.equal(Number(door) + 1, level.doors[0].x, "모범 답의 문 앞 칸은 문 바로 앞이다 — 학생이 번호에서 한 칸 앞을 셈한다");
+  }
+  assert.deepEqual(cellColumnNotes(level, "escaped"), []);
+  assert.equal(cellColumnNotes(level, "escaped", true).length, 1);
+  assert.deepEqual(cellColumnNotes(level, "exception"), []);
+  assert.deepEqual(cellColumnNotes({ ...level, api: ["hero.step()"] }, "failed"), []);
 });

@@ -904,3 +904,18 @@ export function easyNotes(notes: string[], levelId: string): string[] {
   const advice = easy.find((n) => /보세요|해 보세요$/.test(n)) ?? easy[easy.length - 1];
   return easy[0] === advice ? [advice] : [easy[0], advice];
 }
+
+/**
+ * 가로 번호로 문·출구 칸을 말하는 한 줄(#202 2). `hero.getX()` 와 견줄 값을 학생이 화면에서 알 길이다:
+ * 지도에는 칸 번호가 없어 3D 장면을 눈으로 세야 했다. 못 푼 판(실패·시간 초과·기본 판만 탈출한 보스방)에서만 붙고,
+ * 명령 목록에 `hero.getX()` 가 있는 단계에서 문이나 출구가 있을 때만 말한다. 모범 답의 식은 말하지 않고 칸의 번호만 말한다.
+ */
+export function cellColumnNotes(level: { api: string[]; map?: string[]; doors?: { x: number }[] }, reason: string, escapeMissed = false): string[] {
+  if (!level.api.includes("hero.getX")) return [];
+  if (reason !== "failed" && reason !== "timeout" && !(reason === "escaped" && escapeMissed)) return [];
+  const doors = [...new Set((level.doors ?? []).map((d) => d.x))].sort((a, b) => a - b);
+  const exit = (level.map ?? []).map((row) => row.indexOf("E")).find((x) => x >= 0);
+  const parts = [...(doors.length ? [`문은 ${doors.join("·")}번 칸`] : []), ...(exit !== undefined ? [`출구는 ${exit}번 칸`] : [])];
+  if (parts.length === 0) return [];
+  return [`칸의 가로 번호(왼쪽이 0, hero.getX() 가 돌려주는 값)로 ${parts.join(", ")}이에요`];
+}

@@ -20,7 +20,7 @@ import { chapterOf, CHAPTERS, levelLabel, levelNumber, levelNumberId, type Level
 import { playOnce } from "./play.ts";
 import { previewTrace, toLevelData } from "./preview.ts";
 import { judgedTrace } from "./verdict.ts";
-import { easyNotes, failNotes, runErrorSentence } from "./fail-note.ts";
+import { cellColumnNotes, easyNotes, failNotes, runErrorSentence } from "./fail-note.ts";
 import { missedWorldClues, missedWorldNames, worldLevel, worldNotes, worldRunOf } from "./world-notes.ts";
 import { apiItems } from "./api-list.ts";
 import { buildResult, goalLines, type ResultModel } from "./result.ts";
@@ -520,7 +520,7 @@ export class LevelScreen implements Screen {
     const shown = this.editor.shownRange();
     this.lastSource = this.editor.source();
     this.pointed = pointLine(trace.turns, this.lastSource, shown.start, shown.end, this.level);
-    this.runNotes = easyNotes(failNotes({ ...trace.end, turnList: trace.turns }, (line) => toEditorLine(line, this.lastSource, shown), this.level, this.lastSource), this.level.id);
+    this.runNotes = easyNotes([...failNotes({ ...trace.end, turnList: trace.turns }, (line) => toEditorLine(line, this.lastSource, shown), this.level, this.lastSource), ...cellColumnNotes(this.level, trace.end.reason, trace.stars.escape !== "earned")], this.level.id);
     this.aiText = null;
     let saveError = "";
     this.saveError = "";
@@ -766,7 +766,7 @@ export class LevelScreen implements Screen {
     this.lastTrace = trace;
     const progress = this.ctx.progress();
     const src = this.editor.source();
-    const failLines = this.runNotes ?? easyNotes(failNotes({ ...trace.end, turnList: trace.turns }, (line) => toEditorLine(line, src, this.editor.shownRange()), this.level, src), this.level.id);
+    const failLines = this.runNotes ?? easyNotes([...failNotes({ ...trace.end, turnList: trace.turns }, (line) => toEditorLine(line, src, this.editor.shownRange()), this.level, src), ...cellColumnNotes(this.level, trace.end.reason, trace.stars.escape !== "earned")], this.level.id);
     const worldClues = trace.end.reason === "escaped" ? missedWorldClues(trace, this.level, (line) => toEditorLine(line, src, this.editor.shownRange()), src) : [];
     const model = buildResult(this.level, trace, failLines, worldClues);
     const n = levelNumber(this.level.id);
