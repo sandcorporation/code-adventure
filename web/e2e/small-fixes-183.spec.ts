@@ -96,3 +96,23 @@ test("#203 3: 쓸 수 있는 명령은 키보드로 초점이 가고 설명이 �
   await door.click();
   await expect(detail).toContainText("isDoorOpen");
 });
+
+// #203 4: 지도(캔버스)는 낭독기가 읽을 수 있다 — 서 있는 칸·바라보는 쪽·턴이 이름이고, 한 턴씩 가면 바뀐 상태를 말한다.
+test("#203 4: 지도 캔버스의 이름이 모험가 상태이고 한 턴 뒤 바뀐 상태를 알린다", async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await page.goto("/#/level/level-001");
+  await expect(area(page)).toBeFocused();
+  await fastReplay(page);
+  const stage = page.locator("[data-role=stage]");
+  await expect(stage).toHaveAttribute("role", "img");
+  await expect(stage).toHaveAttribute("aria-label", /^모험가 가로 \d+ · 세로 \d+ · (동|서|남|북)쪽을 바라봄 · 턴 한도 \d+$/);
+  const before = await stage.getAttribute("aria-label");
+  await page.keyboard.press("F10");
+  const said = page.locator("[data-role=map-state]");
+  await expect(said).toHaveAttribute("aria-live", "polite");
+  await expect(said).toHaveText(/턴 1\/\d+/, { timeout: 20_000 });
+  expect(await stage.getAttribute("aria-label")).toBe(await said.textContent());
+  expect(await stage.getAttribute("aria-label")).not.toBe(before);
+  // 사용법 설명 문구는 없다: 값만
+  expect(await said.textContent()).not.toMatch(/누르|하세요/);
+});

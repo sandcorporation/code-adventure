@@ -5,6 +5,7 @@
 //  - 진행 규칙(#15): 열림·힌트 판정은 rules.ts, 이 화면은 힌트 화면(hint)과 결과 화면의 열림 소식·숨은 던전 들어가기만 붙인다.
 //  - 진도 저장(#17): ctx.record 한 곳. 이 화면은 저장소가 무엇인지 모른다.
 import { turnNote } from "./turn-note.ts";
+import { mapStateText } from "./map-state.ts";
 import { Editor, LEAVE_EVENT, RUN_EVENT, type RunDetail } from "../editor.ts";
 import { HINT_KEY_LABEL, isHintNextKey, isHintOpenKey } from "./keys.ts";
 import { prefersReducedMotion } from "../camera-glide.ts";
@@ -55,6 +56,9 @@ export class LevelScreen implements Screen {
   private readonly status = el("span", "status");
   /** 낭독기용 알림 영역: 힌트가 잠긴 까닭처럼 눌렀는데 아무 일도 안 일어난 때 그 까닭을 말한다(눈에는 안 보인다) */
   private readonly notice = el("div", "sr-only");
+  /** 지도(캔버스)의 지금 상태 글(#203 4): 캔버스 이름(aria-label)과 같은 글. 멈춰 있을 때(한 턴·되감기·끝) 바뀌면 낭독기가 한 번 말한다 — 연속 재생 중에는 턴마다 읽지 않는다 */
+  private readonly mapState = el("div", "sr-only");
+  private mapSaid = "";
   private readonly turnChip = el("div", "chip turnchip");
   private readonly noteChip = el("div", "chip notechip");
   /** 세 번째 힌트(선생님 부르기)를 열기 전 확인이 떠 있나. */
@@ -126,7 +130,11 @@ export class LevelScreen implements Screen {
     if (hasMap) this.stage = new Stage(this.view, toLevelData(level), this.player, ctx.look());
     this.turnChip.setAttribute("role", "group");
     this.turnChip.setAttribute("aria-label", "턴");
-    this.view.append(this.goalsChip(), this.turnChip, this.noteChip, this.scrubChip());
+    this.mapState.setAttribute("role", "status");
+    this.mapState.setAttribute("aria-live", "polite");
+    this.mapState.setAttribute("aria-atomic", "true");
+    this.mapState.dataset.role = "map-state";
+    this.view.append(this.goalsChip(), this.turnChip, this.noteChip, this.scrubChip(), this.mapState);
 
     // 오른쪽: 과제 · 파일 · 편집기 · 오류 · 열린 명령 · 실행 줄
     const side = el("div", "side");
@@ -287,6 +295,18 @@ export class LevelScreen implements Screen {
     title.id = "apis-title";
     const list = el("ul", "apis-list");
     list.setAttribute("aria-labelledby", "apis-title");
+    // 설명(#203 3): 마우스 올림 툴팁만으로는 키보드·터치 학생이 못 읽는다. 명령이 초점을 받으면(키보드: 목록에 Tab 한 번 뒤 ←→↑↓, 터치: 누르기) 설명 줄이 목록 바로 위에 뜬다(자리를 밀지 않고 겹쳐 뜬다).
+    const detail = el("div", "apis-detail");
+    detail.id = "apis-detail";
+    detail.dataset.role = "api-detail";
+    detail.hidden = true;
+    const items: HTMLElement[] = [];
+    let hovered: HTMLElement | null = null;
+    const show = () => {
+      const at = hovered ?? (items.find((c) => c === document.activeElement) ?? null);
+      detail.hidden = at === null;
+      if (at) detail.textContent = `${at.textContent} — ${at.dataset.detail ?? ""}`;
+    };
     for (const it of apiItems(this.level.api, this.level.newApi ?? [])) {
       const code = el("code", it.fresh ? "new" : "", it.text);
       code.dataset.api = it.id;
@@ -302,26 +322,6 @@ export class LevelScreen implements Screen {
       li.append(code);
       list.append(li);
     }
-    // 설명(#203 3): 마우스 올림 툴팁만으로는 키보드·터치 학생이 못 읽는다. 명령이 초점을 받으면(키보드: 목록에 Tab 한 번 뒤 ←→↑↓, 터치: 누르기) 설명 줄이 목록 바로 위에 뜬다(자리를 밀지 않고 겹쳐 뜬다).
-    const detail = el("div", "apis-detail");
-    detail.id = "apis-detail";
-    detail.dataset.role = "api-detail";
-    detail.hidden = true;
-    const items: HTMLElement[] = [];
-    let hovered: HTMLElement | null = null;
-    const show = () => {
-      const at = hovered ?? (items.find((c) => c === document.activeElement) ?? null);
-      detail.hidden = at === null;
-      if (at) detail.textContent = `${at.textContent} — ${at.dataset.detail ?? ""}`;
-    };
-    // 목록이 상자 높이를 넘으면 「전체 N개 보기」 단추가 나온다(넘지 않으면 단추도 없다)
-    const toggle = el("button", "apis-toggle");
-    toggle.type = "button";
-    toggle.dataset.role = "apis-toggle";
-    toggle.setAttribute("aria-expanded", "false");
-    toggle.hidden = true;
-    const count = list.children.length;
-    let open = false;
     // 목록은 Tab 한 번에 들어가고(명령이 마흔 개여도 걸음 하나) ←→↑↓ · Home · End 로 옮긴다
     list.addEventListener("keydown", (e) => {
       if (e.ctrlKey || e.altKey || e.metaKey) return;
@@ -340,6 +340,14 @@ export class LevelScreen implements Screen {
       if (at < 0) return;
       for (const c of items) c.tabIndex = c === e.target ? 0 : -1;
     });
+    // 목록이 상자 높이를 넘으면 「전체 N개 보기」 단추가 나온다(넘지 않으면 단추도 없다)
+    const toggle = el("button", "apis-toggle");
+    toggle.type = "button";
+    toggle.dataset.role = "apis-toggle";
+    toggle.setAttribute("aria-expanded", "false");
+    toggle.hidden = true;
+    const count = list.children.length;
+    let open = false;
     const sync = () => {
       box.dataset.open = String(open);
       toggle.setAttribute("aria-expanded", String(open));
@@ -834,6 +842,14 @@ export class LevelScreen implements Screen {
     this.noteChip.textContent = note?.text ?? "";
     if (note) this.noteChip.dataset.kind = note.kind;
     else delete this.noteChip.dataset.kind;
+    const text = this.stage ? mapStateText({ trace: this.player.trace, turn: s.turn, total: s.total, ran, hero: s.hero, turnLimit: this.level.turnLimit }) : "";
+    const canvas = this.view.querySelector("[data-role=stage]");
+    canvas?.setAttribute("role", "img");
+    canvas?.setAttribute("aria-label", text);
+    // 연속 재생 중에는 턴마다 읽지 않는다. 멈춰 있을 때 바뀐 상태만 말한다(처음 열 때는 말하지 않는다).
+    if (s.playing) this.mapState.textContent = "";
+    else if (text !== this.mapSaid && (ran || this.mapSaid !== "")) this.mapState.textContent = text;
+    if (!s.playing) this.mapSaid = text;
     this.seek.value = String(s.turn);
     this.root.dataset.turn = String(s.turn);
     this.root.dataset.total = String(s.total);
