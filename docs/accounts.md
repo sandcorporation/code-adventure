@@ -25,6 +25,7 @@
 | `POST /api/auth/login` `{username, password}` | 누구나 | 성공 시 계정(`id, academyId, username, displayName, role, active`), 실패는 401(아이디·비밀번호 어느 쪽이 틀렸는지 알리지 않는다), 잠긴 학생 계정은 429 |
 | `POST /api/auth/logout` | 로그인 | 204 |
 | `GET /api/me` · `GET /api/academy` | 로그인 | 자기 계정 · 자기 학원 |
+| `GET /api/session` | 누구나 | 로그인해 있으면 `/api/me` 와 같은 계정, 아니면 204. 첫 화면이 로그인 전을 콘솔 오류(`/api/me` 의 401) 없이 묻는 길 |
 | `GET /api/classrooms` | 로그인 | 관리자는 학원의 모든 반, 강사·학생은 자기가 속한 반 |
 | `GET /api/classrooms/{id}/members` | 관리자·강사(자기 반만) | 구성원 목록. 학생은 403 |
 | `GET /api/classrooms/{id}/progress` | 관리자·강사(자기 반만) | 반 진도: [teacher.md](teacher.md) |
