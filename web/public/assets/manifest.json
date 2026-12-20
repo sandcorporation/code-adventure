@@ -53,6 +53,54 @@
       ],
       "generator": "shape"
     },
+    "gear-bear-hat": {
+      "file": "models/gear-bear-hat.glb",
+      "kind": "gear",
+      "size": [
+        1.109,
+        0.988,
+        1.264
+      ],
+      "triangles": 1030,
+      "actions": [],
+      "generator": "kaykit"
+    },
+    "gear-wizard-hat": {
+      "file": "models/gear-wizard-hat.glb",
+      "kind": "gear",
+      "size": [
+        1.863,
+        1.346,
+        1.966
+      ],
+      "triangles": 396,
+      "actions": [],
+      "generator": "kaykit"
+    },
+    "gear-cape-mage": {
+      "file": "models/gear-cape-mage.glb",
+      "kind": "gear",
+      "size": [
+        0.971,
+        1.181,
+        0.343
+      ],
+      "triangles": 84,
+      "actions": [],
+      "generator": "kaykit"
+    },
+    "gear-cape-ranger": {
+      "file": "models/gear-cape-ranger.glb",
+      "kind": "gear",
+      "size": [
+        0.971,
+        1.142,
+        0.343
+      ],
+      "triangles": 84,
+      "actions": [],
+      "generator": "kaykit"
+    },
     "floor": {
       "file": "models/floor.glb",
       "kind": "tile",

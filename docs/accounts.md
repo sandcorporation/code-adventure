@@ -75,7 +75,7 @@
 
 ## 진도
 
-학생 진도(별·제출 횟수·힌트·마지막 코드)는 `/api/progress/**` 가 맡는다: [progress.md](progress.md).
+학생 진도(별·제출 횟수·힌트·마지막 코드)는 `/api/progress/**` 가 맡는다: [progress.md](progress.md). 모험가 꾸미기(`/api/look`)는 [look.md](look.md).
 
 ## 강사 화면
 

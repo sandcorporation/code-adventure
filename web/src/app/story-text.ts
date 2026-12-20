@@ -15,6 +15,8 @@ export interface StoryFile {
   intro: { lines: string[] };
   floors: Floor[];
   ending: { lines: string[]; foreshadow: string };
+  /** 모험가 꾸미기: 칸(투구·망토·색)마다 고를 값과 그것이 열리는 별 수. 서버도 같은 파일에서 읽는다. */
+  cosmetics: { slots: { id: string; name: string; options: { id: string; name: string; stars: number; asset?: string }[] }[] };
 }
 
 export const story = storyFile as unknown as StoryFile;

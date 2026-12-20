@@ -13,12 +13,13 @@ style:
     prop: [1.0, 0.9, 0.75]
     character: [0.95, 0.9, 1.0]
     monster: [0.8, 1.0, 0.85]
+    gear: [0.95, 0.9, 1.0]       # 장비는 주인공과 같은 색으로
   metallic: 0
   minRoughness: 0.85
 
 limits:
   # 검사 한도. 어기면 빌드가 실패한다.
-  maxTriangles: { tile: 4000, prop: 6000, character: 12000, monster: 12000 }
+  maxTriangles: { tile: 4000, prop: 6000, character: 12000, monster: 12000, gear: 2000 }
   maxHeight: { tile: 2.0, prop: 1.5, character: 1.2, monster: 1.2 }   # 칸 단위
   maxFootprint: 1.0                                                   # 칸 단위(x·z)
 
@@ -128,6 +129,24 @@ assets:
     actions: [idle, walk, attack, hit]
     size: { fit: footprint, value: 0.8 }
     generator: { type: shape, preset: bat }
+  # ── 모험가 꾸미기 장비(web/story.json 이 ID 로 부른다) ──
+  # 같은 뼈대(Rig_Medium)를 쓰는 다른 모험가의 부품 하나만 남긴 것이다. 화면이 주인공 뼈대에 붙인다. 별 문턱은 이야기 파일에 있다.
+  - id: gear-bear-hat
+    kind: gear
+    description: 꾸미기 투구. 곰 가죽 모자
+    generator: { type: kaykit, pack: kaykit-adventurers, file: Characters/gltf/Barbarian.glb, keep: [Barbarian_BearHat] }
+  - id: gear-wizard-hat
+    kind: gear
+    description: 꾸미기 투구. 마법사 모자
+    generator: { type: kaykit, pack: kaykit-adventurers, file: Characters/gltf/Mage.glb, keep: [Mage_Hat] }
+  - id: gear-cape-mage
+    kind: gear
+    description: 꾸미기 망토. 마법사 망토
+    generator: { type: kaykit, pack: kaykit-adventurers, file: Characters/gltf/Mage.glb, keep: [Mage_Cape] }
+  - id: gear-cape-ranger
+    kind: gear
+    description: 꾸미기 망토. 사냥꾼 망토
+    generator: { type: kaykit, pack: kaykit-adventurers, file: Characters/gltf/Ranger.glb, keep: [Ranger_Cape] }
   # ── 던전 칸 ──
   - id: floor
     kind: tile

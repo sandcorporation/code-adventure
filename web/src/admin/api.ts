@@ -108,7 +108,7 @@ async function call<T>(method: string, path: string, body?: unknown): Promise<T>
 
 export const api = {
   /** 모양을 정하지 않은 요청(게임 화면의 진도 저장이 쓴다). */
-  raw: (method: "GET" | "POST", path: string, body?: unknown) => call<unknown>(method, path, body),
+  raw: (method: "GET" | "POST" | "PUT", path: string, body?: unknown) => call<unknown>(method, path, body),
   login: (username: string, password: string) => call<Account>("POST", "/api/auth/login", { username, password }),
   logout: () => call<void>("POST", "/api/auth/logout"),
   me: () => call<Account>("GET", "/api/me"),
