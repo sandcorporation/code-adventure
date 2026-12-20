@@ -28,8 +28,23 @@ async function runWrong(page: Page) {
 
 const inside = (page: Page, sel: string) => page.evaluate((s) => !!document.activeElement?.closest(s), sel);
 
-test("힌트가 아직 안 열린 실패는 결과 창과 Alt+H 가 까닭(몇 번 더)을 말한다", async ({ page }) => {
+test("힌트가 아직 안 열린 실패는 결과 창과 Alt+H 가 까닭(몇 번 더)을 말하고, 잠긴 까닭은 알림 영역(role=status)으로 읽힌다(#167)", async ({ page }) => {
+  mkdirSync(SHOTS, { recursive: true });
+  // 시험 하나에서 이어서 본다: 처음엔 실패 0번이라 「3번 더」, 한 번 틀린 뒤엔 「2번 더」
   await open(page, "level-001");
+  await page.keyboard.press("Alt+h");
+  const live = page.getByRole("status").filter({ hasText: "힌트는 3번 더 틀리면 열려요" });
+  await expect(live).toHaveCount(1);
+  await expect(page.locator("[data-screen=hint]")).toHaveCount(0);
+  await page.screenshot({ path: `${SHOTS}/hint-locked-alt-h.png` });
+  // 같은 키를 또 누르면 같은 글이 다시 읽힌다(알림 영역의 내용이 새로 쓰인다)
+  await live.evaluate((n) => {
+    (window as unknown as { __liveWrites: number }).__liveWrites = 0;
+    new MutationObserver(() => void (window as unknown as { __liveWrites: number }).__liveWrites++).observe(n, { childList: true, characterData: true, subtree: true });
+  });
+  await page.keyboard.press("Alt+h");
+  await expect.poll(() => page.evaluate(() => (window as unknown as { __liveWrites: number }).__liveWrites)).toBeGreaterThan(0);
+
   await runWrong(page);
   await expect(page.locator("[data-screen=result]")).toContainText("힌트는 2번 더 틀리면 열려요");
   await page.keyboard.press("r");
@@ -132,24 +147,6 @@ test("결과 창 Esc 는 힌트 창처럼 창만 닫고 단계에 머문다 — 
   await page.keyboard.press("Control+Enter");
   await expect(page.locator("[data-screen=result]")).toBeVisible({ timeout: 0 });
   await expect(page).toHaveURL(/#\/level\/level-001/);
-});
-
-// #167
-test("힌트 잠김에서 Alt+H: 잠긴 까닭이 알림 영역(role=status)으로 읽힌다", async ({ page }) => {
-  mkdirSync(SHOTS, { recursive: true });
-  await open(page, "level-001");
-  await page.keyboard.press("Alt+h");
-  const live = page.getByRole("status").filter({ hasText: "힌트는 3번 더 틀리면 열려요" });
-  await expect(live).toHaveCount(1);
-  await expect(page.locator("[data-screen=hint]")).toHaveCount(0);
-  await page.screenshot({ path: `${SHOTS}/hint-locked-alt-h.png` });
-  // 같은 키를 또 누르면 같은 글이 다시 읽힌다(알림 영역의 내용이 새로 쓰인다)
-  await live.evaluate((n) => {
-    (window as unknown as { __liveWrites: number }).__liveWrites = 0;
-    new MutationObserver(() => void (window as unknown as { __liveWrites: number }).__liveWrites++).observe(n, { childList: true, characterData: true, subtree: true });
-  });
-  await page.keyboard.press("Alt+h");
-  await expect.poll(() => page.evaluate(() => (window as unknown as { __liveWrites: number }).__liveWrites)).toBeGreaterThan(0);
 });
 
 test("결과 창이 열리면 초점이 창 안 으뜸 동작 단추로 간다", async ({ page }) => {

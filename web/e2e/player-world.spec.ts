@@ -28,74 +28,65 @@ async function at(page: import("@playwright/test").Page, n: number) {
   return ents(page);
 }
 
-test.describe("순찰·문·함정 Trace", () => {
-  test.beforeEach(async ({ page }) => {
-    await page.goto("/?replay=world");
-    await page.waitForFunction(() => !!window.dungeon);
-    await page.evaluate(() => { window.dungeon.player.pause(); window.dungeon.player.goTo(0); });
-    await page.waitForFunction(() => window.dungeon.stage.entities().find((e) => e.id === "hero")?.action === "idle");
-  });
+// 한 화면(`?replay=world`)에서 차례로 본다 — 시험마다 3D 장면을 새로 열지 않는다. 처음 모습(모형·그리기 호출·가려진 벽) → 턴별 상태 → 걷기/멈춤 → 끝까지 재생.
+test("순찰·문·함정 Trace: 에셋 모형으로 합친 메시로 그리고, 벽이 가려도 반투명이며, 턴마다 움직이고, 걸을 때 walk·멈추면 idle, 끝까지 재생하면 탈출", async ({ page }) => {
+  test.setTimeout(60_000);
+  await page.goto("/?replay=world");
+  await page.waitForFunction(() => !!window.dungeon);
+  await page.evaluate(() => { window.dungeon.player.pause(); window.dungeon.player.goTo(0); });
+  await page.waitForFunction(() => window.dungeon.stage.entities().find((e) => e.id === "hero")?.action === "idle");
 
-  test("에셋 파일 모형으로 그린다", async ({ page }) => {
-    const list = await ents(page);
-    expect(list.map((e) => e.id).sort()).toEqual(["d1", "hero", "m1", "m2", "t1"]);
-    expect(list.every((e) => e.source === "glb")).toBe(true);
-    expect(find(list, "m1").asset).toBe("monster-skeleton");
-    expect(find(list, "m2").asset).toBe("monster-bat");
-  });
+  // 에셋 파일 모형으로 그린다
+  const list = await ents(page);
+  expect(list.map((e) => e.id).sort()).toEqual(["d1", "hero", "m1", "m2", "t1"]);
+  expect(list.every((e) => e.source === "glb")).toBe(true);
+  expect(find(list, "m1").asset).toBe("monster-skeleton");
+  expect(find(list, "m2").asset).toBe("monster-bat");
 
-  test("순찰 몬스터가 턴마다 움직이고 문·함정 상태가 바뀐다", async ({ page }) => {
-    let l = await at(page, 0);
-    expect(find(l, "m1")).toMatchObject({ x: 6, z: 2 });
-    expect(find(l, "d1").state).toBe("closed");
-    expect(find(l, "t1").state).toBe("on");
+  // 바닥·벽은 칸 수와 상관없이 합친 메시로 그린다(draw call 이 개체 수만큼만)
+  await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+  const { calls } = await page.evaluate(() => window.dungeon.stage.renderStats());
+  // 칸마다 메시를 따로 그리면 칸 수(여기 9×4 판은 36칸)에 개체 수를 더한 만큼 든다
+  // 고정으로 더해지는 것(처음 방향 화살표 2·길 가장자리 선 1 …)을 넉넉히 허용한다: 칸마다였다면 82 쯤이다
+  expect(calls).toBeLessThan(60);
 
-    l = await at(page, 2);
-    expect(find(l, "m1")).toMatchObject({ x: 4, z: 2 });
-    expect(find(l, "d1").state).toBe("open");
-    expect(find(l, "t1").state).toBe("off");
+  // 벽이 눈과 모험가·출구 사이를 가려도 모두 반투명이다: 낮은 눈높이(벽 높이 0.5 아래)로 남쪽 벽 너머를 본다
+  const hero = await page.evaluate(() => window.dungeon.stage.occluders({ x: 1, y: 1 }, { x: 1, y: 0.45, z: 6 }));
+  const exit = await page.evaluate(() => window.dungeon.stage.occluders({ x: 7, y: 1 }, { x: 7, y: 0.45, z: 6 }));
+  expect(hero.length).toBeGreaterThan(0);
+  expect(exit.length).toBeGreaterThan(0);
+  for (const w of [...hero, ...exit]) expect(w).toMatchObject({ opacity: 0.5, depthWrite: false });
+  const walls = await page.evaluate(() => window.dungeon.stage.wallInfo());
+  for (const w of walls) expect(w).toEqual({ opacity: 0.5, transparent: true, depthWrite: false, castShadow: false });
 
-    l = await at(page, 3);
-    expect(find(l, "m1")).toMatchObject({ x: 3, z: 2 });
-    expect(find(l, "d1").state).toBe("closed");
-    expect(find(l, "t1").state).toBe("on");
-  });
+  // 순찰 몬스터가 턴마다 움직이고 문·함정 상태가 바뀐다
+  let l = await at(page, 0);
+  expect(find(l, "m1")).toMatchObject({ x: 6, z: 2 });
+  expect(find(l, "d1").state).toBe("closed");
+  expect(find(l, "t1").state).toBe("on");
+  l = await at(page, 2);
+  expect(find(l, "m1")).toMatchObject({ x: 4, z: 2 });
+  expect(find(l, "d1").state).toBe("open");
+  expect(find(l, "t1").state).toBe("off");
+  l = await at(page, 3);
+  expect(find(l, "m1")).toMatchObject({ x: 3, z: 2 });
+  expect(find(l, "d1").state).toBe("closed");
+  expect(find(l, "t1").state).toBe("on");
 
-  test("바닥·벽은 칸 수와 상관없이 합친 메시로 그린다(draw call 이 개체 수만큼만)", async ({ page }) => {
-    await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
-    const { calls } = await page.evaluate(() => window.dungeon.stage.renderStats());
-    // 칸마다 메시를 따로 그리면 칸 수(여기 9×4 판은 36칸)에 개체 수를 더한 만큼 든다
-    // 고정으로 더해지는 것(처음 방향 화살표 2·길 가장자리 선 1 …)을 넉넉히 허용한다: 칸마다였다면 82 쯤이다
-    expect(calls).toBeLessThan(60);
-  });
+  // 걸을 때 walk, 멈추면 idle 동작
+  await at(page, 0);
+  await page.waitForFunction(() => window.dungeon.stage.entities().find((e) => e.id === "hero")?.action === "idle");
+  await page.evaluate(() => { window.dungeon.player.setSpeed(0.5); window.dungeon.player.goTo(0); window.dungeon.player.play(); });
+  await page.waitForFunction(() => window.dungeon.stage.entities().find((e) => e.id === "hero")?.action === "walk");
+  expect(find(await ents(page), "m1").action).toBe("walk");
+  await page.evaluate(() => window.dungeon.player.pause());
+  await page.evaluate(() => window.dungeon.player.goTo(3));
+  await page.waitForFunction(() => window.dungeon.stage.entities().find((e) => e.id === "hero")?.action === "idle");
 
-  test("걸을 때 walk, 멈추면 idle 동작", async ({ page }) => {
-    expect(find(await ents(page), "hero").action).toBe("idle");
-    await page.evaluate(() => { window.dungeon.player.setSpeed(0.5); window.dungeon.player.goTo(0); window.dungeon.player.play(); });
-    await page.waitForFunction(() => window.dungeon.stage.entities().find((e) => e.id === "hero")?.action === "walk");
-    const walking = await ents(page);
-    expect(find(walking, "m1").action).toBe("walk");
-    await page.evaluate(() => window.dungeon.player.pause());
-    await page.evaluate(() => window.dungeon.player.goTo(3));
-    await page.waitForFunction(() => window.dungeon.stage.entities().find((e) => e.id === "hero")?.action === "idle");
-  });
-
-  test("끝까지 재생하면 탈출", async ({ page }) => {
-    await page.evaluate(() => { window.dungeon.player.setSpeed(40); window.dungeon.player.goTo(0); window.dungeon.player.play(); });
-    await page.locator(".screen.game[data-finished=true]").waitFor();
-    expect(find(await ents(page), "hero")).toMatchObject({ x: 7, z: 1 });
-  });
-
-  test("벽이 눈과 모험가·출구 사이를 가려도 모두 반투명이다", async ({ page }) => {
-    // 낮은 눈높이(벽 높이 0.5 아래)로 남쪽 벽 너머를 본다: 모험가·출구 앞에 벽이 있다.
-    const hero = await page.evaluate(() => window.dungeon.stage.occluders({ x: 1, y: 1 }, { x: 1, y: 0.45, z: 6 }));
-    const exit = await page.evaluate(() => window.dungeon.stage.occluders({ x: 7, y: 1 }, { x: 7, y: 0.45, z: 6 }));
-    expect(hero.length).toBeGreaterThan(0);
-    expect(exit.length).toBeGreaterThan(0);
-    for (const w of [...hero, ...exit]) expect(w).toMatchObject({ opacity: 0.5, depthWrite: false });
-    const walls = await page.evaluate(() => window.dungeon.stage.wallInfo());
-    for (const w of walls) expect(w).toEqual({ opacity: 0.5, transparent: true, depthWrite: false, castShadow: false });
-  });
+  // 끝까지 재생하면 탈출
+  await page.evaluate(() => { window.dungeon.player.setSpeed(40); window.dungeon.player.goTo(0); window.dungeon.player.play(); });
+  await page.locator(".screen.game[data-finished=true]").waitFor();
+  expect(find(await ents(page), "hero")).toMatchObject({ x: 7, z: 1 });
 });
 
 test("보물 상자는 모험가가 밟을 때까지 있다가 집으면 사라진다", async ({ page }) => {

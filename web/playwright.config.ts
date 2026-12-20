@@ -1,7 +1,8 @@
 import { defineConfig } from "@playwright/test";
 
 // 화면 시험은 진짜 백엔드(빈 SQLite, 첫 관리자 하나)와 개발 서버를 함께 띄운다.
-const BACKEND_PORT = 18080;
+// 같은 기계에서 다른 스택이 이미 이 포트를 쓰면 E2E_BACKEND_PORT 로 바꾼다.
+const BACKEND_PORT = Number(process.env.E2E_BACKEND_PORT) || 18080;
 
 // 파일 단위로 워커 둘이 나란히 돈다(파일 안 시험은 차례대로). 파일끼리는 서로의 계정·반·원장 비밀번호를 건드리지 않아야 한다. PLAYWRIGHT_WORKERS(숫자)로 바꾼다 — 러너는 4코어다.
 const WORKERS = Number(process.env.PLAYWRIGHT_WORKERS) || 2;
@@ -25,6 +26,8 @@ export default defineConfig({
         DUNGEON_ADMIN_USERNAME: "owner",
         DUNGEON_ADMIN_PASSWORD: "owner-pass-1",
         DUNGEON_ADMIN_DISPLAY_NAME: "원장",
+        // 시험은 계정을 만들고 로그인하는 일이 많다. bcrypt 비용을 가장 낮게 해 4코어 러너에서 브라우저와 CPU 를 다투지 않게 한다(운영 기본값은 10).
+        DUNGEON_SECURITY_BCRYPT_STRENGTH: "4",
       },
       url: `http://localhost:${BACKEND_PORT}/api/me`,
       timeout: 180_000,

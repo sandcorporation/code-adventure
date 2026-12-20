@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { type Page } from "@playwright/test";
 import { expect, test } from "./support/compile-cache";
-import { SHOTS } from "./support/shots";
+import { EVIDENCE_SHOTS, SHOTS } from "./support/shots";
 
 // 모험가 꾸미기: 모은 별이 문턱을 넘은 값만 고를 수 있고, 키보드만으로 고른다. 이름·문턱은 story.json 에서 읽는다.
 const story = JSON.parse(readFileSync(new URL("../../story.json", import.meta.url), "utf8")) as {
@@ -56,7 +56,7 @@ test("별 60개: 키보드만으로 투구·망토·색을 고르고, 문턱 미
   await page.keyboard.press("ArrowRight");
   await page.keyboard.press("Enter");
   await expect(opt(page, "color", "ember")).toHaveAttribute("aria-checked", "true");
-  await page.waitForTimeout(500);
+  if (EVIDENCE_SHOTS) await page.waitForTimeout(500);
   await page.screenshot({ path: `${SHOTS}/look.png` });
 
   // Esc 로 처음 화면, 다시 열어도(새로 읽어도) 고른 것이 남는다
@@ -72,7 +72,7 @@ test("별 60개: 키보드만으로 투구·망토·색을 고르고, 문턱 미
   // 고른 모양으로 단계를 풀러 가도 화면이 멀쩡하다(주인공 모형에 입힌다)
   await page.goto("/#/level/level-001");
   await expect(page.locator(".editor-area")).toBeFocused();
-  await page.waitForTimeout(800);
+  if (EVIDENCE_SHOTS) await page.waitForTimeout(800);
   await page.screenshot({ path: `${SHOTS}/look-in-level.png` });
 });
 

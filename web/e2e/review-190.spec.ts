@@ -132,39 +132,34 @@ async function startSlow(page: Page): Promise<void> {
   await expect(page.locator(".screen.game")).toHaveAttribute("data-playing", "true", { timeout: 45_000 });
 }
 
-test("8: 재생이 시작되면 초점이 막대의 멈춤 단추로 가고, 막대는 이름 붙은 진짜 단추들이다", async ({ page }) => {
+// 느린 재생 한 판에서 막대를 차례로 본다(시험마다 단계를 열고 컴파일하고 재생을 시작하지 않는다): 단추들·초점 → 속도·Enter 안내 → 재생 중 Alt+H → Space 한 번.
+test("8·7·9: 재생이 시작되면 초점이 멈춤 단추로 가고 막대는 진짜 단추들이며, 속도 단추가 바뀌고, 재생 중 Alt+H 는 까닭을 말하고, 멈춤 단추에서 Space 한 번은 한 번만 멈춘다", async ({ page }) => {
   test.setTimeout(90_000);
   await startSlow(page);
   const bar = page.getByRole("group", { name: "재생 조종" });
   await expect(bar).toBeVisible();
   await expect(bar.getByRole("button", { name: /^멈춤/ })).toBeFocused();
   for (const n of [/^한 턴/, /^건너뛰기/, /^재생 속도/]) await expect(bar.getByRole("button", { name: n })).toBeVisible();
-});
 
-test("7: 막대는 Enter 가 건너뛰기라고 말하고, 속도 단추가 재생을 빠르게 한다", async ({ page }) => {
-  test.setTimeout(90_000);
-  await startSlow(page);
+  // 7: Enter 는 건너뛰기라고 말하고, 속도 단추가 속도를 바꾼다
   await expect(page.locator("[data-role=play-status]")).toContainText("Enter 건너뛰기");
   const speed = page.locator("[data-role=play-speed]");
   const first = await speed.textContent();
   await speed.click();
   expect(await speed.textContent(), "누르면 다른 속도로 바뀐다").not.toBe(first);
-});
+  await bar.getByRole("button", { name: /^멈춤/ }).focus();
 
-test("8: 초점이 멈춤 단추에 있어도 Space 한 번은 한 번만 멈춘다", async ({ page }) => {
-  test.setTimeout(90_000);
-  await startSlow(page);
-  await page.keyboard.press("Space");
-  await expect(page.locator(".filebar .status")).toContainText("멈춤");
-  await page.waitForTimeout(400);
-  await expect(page.locator(".filebar .status")).toContainText("멈춤");
-});
-
-test("9: 재생 중 Alt+H 는 말없이 사라지지 않고 힌트가 왜 안 열리는지 말한다", async ({ page }) => {
-  test.setTimeout(90_000);
-  await startSlow(page);
+  // 9: 재생 중 Alt+H 는 말없이 사라지지 않는다
   await page.keyboard.press("Alt+H");
   await expect(page.locator("[data-role=level-notice]")).not.toBeEmpty();
+
+  // 8: 초점이 멈춤 단추에 있어도 Space 한 번은 한 번만 멈춘다 — 프레임 두 번을 지나도 멈춘 채다
+  await expect(page.locator(".screen.game")).toHaveAttribute("data-playing", "true");
+  await page.keyboard.press("Space");
+  await expect(page.locator(".filebar .status")).toContainText("멈춤");
+  await page.evaluate(() => new Promise<void>((done) => requestAnimationFrame(() => requestAnimationFrame(() => done()))));
+  await expect(page.locator(".filebar .status")).toContainText("멈춤");
+  await expect(page.locator(".screen.game")).toHaveAttribute("data-playing", "false");
 });
 
 test("6·11: 놓친 판 칩이 설명 줄 머리에 서고 이름이 글로 되풀이되지 않으며, 결과 창 단추 글은 1280×800 에서도 한 줄이다", async ({ page }) => {

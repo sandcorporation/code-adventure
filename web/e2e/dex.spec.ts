@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
-import { expect, test } from "@playwright/test";
-import { SHOTS } from "./support/shots";
+import { expect, test } from "./support/compile-cache";
+import { EVIDENCE_SHOTS, SHOTS } from "./support/shots";
 
 // 도감: 키보드만으로 열고 카드를 넘긴다. 못 만난 카드는 가려지고, 만난 카드는 이름·한 줄이 보인다. 글은 story.json 에서 읽는다.
 // 로그인·컴파일 없이 이 브라우저의 진도(별)로 연다. 서버가 카드를 열고 저장하는 것은 백엔드 시험(DexApiTest)이 본다.
@@ -33,7 +33,7 @@ test("도감: D 로 열고 ←→↑↓ 로 넘기며, 못 만난 카드는 가�
   await expect(detail).toHaveAttribute("data-open", "false");
   await expect(detail).toContainText("???");
   await expect(detail).not.toContainText(card(cards[0].id).line);
-  await page.waitForTimeout(400);
+  if (EVIDENCE_SHOTS) await page.waitForTimeout(400);
   await page.screenshot({ path: `${SHOTS}/dex-empty-card.png` });
 
   // → → : 박쥐(가려짐), 1층 보스(열림)
@@ -45,7 +45,7 @@ test("도감: D 로 열고 ←→↑↓ 로 넘기며, 못 만난 카드는 가�
   await expect(detail).toHaveAttribute("data-open", "true");
   await expect(detail).toContainText(story.floors[0].boss);
   await expect(detail).toContainText(card("boss-1").line);
-  await page.waitForTimeout(600);
+  if (EVIDENCE_SHOTS) await page.waitForTimeout(600);
   await page.screenshot({ path: `${SHOTS}/dex-open-card.png` });
   // 못 만난 2층 보스는 이름이 화면에 없다
   await page.keyboard.press("ArrowRight");

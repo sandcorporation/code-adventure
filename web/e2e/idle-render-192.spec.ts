@@ -38,38 +38,35 @@ async function settled(page: Page): Promise<void> {
   }, { timeout: 10000 }).toBe(true);
 }
 
-test.describe("유휴 그리기(#192)", () => {
-  test.beforeEach(async ({ page }) => {
-    await page.goto("/?replay=level-001");
-    await page.waitForFunction(() => !!window.dungeon);
-    await page.evaluate(() => { window.dungeon.player.pause(); window.dungeon.player.goTo(0); });
-    await settled(page);
-  });
+// 한 페이지에서 차례로 본다(시험마다 3D 화면을 새로 열고 가라앉기를 기다리지 않는다): 유휴 → 재생 → 창 크기 → 효과.
+test("유휴 그리기(#192): 가만히 있으면 안 그리고, 재생·창 크기·효과가 있으면 그리고, 가라앉으면 다시 멎는다", async ({ page }) => {
+  test.setTimeout(60_000);
+  await page.goto("/?replay=level-001");
+  await page.waitForFunction(() => !!window.dungeon);
+  await page.evaluate(() => { window.dungeon.player.pause(); window.dungeon.player.goTo(0); });
+  await settled(page);
 
-  test("아무것도 바뀌지 않는 몇 초 동안 그리기 횟수가 늘지 않는다", async ({ page }) => {
-    const w = await watch(page, 3000);
-    expect(w.frames, "프레임은 돌았다").toBeGreaterThanOrEqual(3);
-    expect(w.drawn).toBe(0);
-  });
+  // 아무것도 바뀌지 않는 몇 초 동안 그리기 횟수가 늘지 않는다
+  const idle = await watch(page, 3000);
+  expect(idle.frames, "프레임은 돌았다").toBeGreaterThanOrEqual(3);
+  expect(idle.drawn).toBe(0);
 
-  test("재생하면 그리고, 끝나 가라앉으면 다시 멎는다", async ({ page }) => {
-    const before = await draws(page);
-    await page.evaluate(() => { window.dungeon.player.setSpeed(8); window.dungeon.player.goTo(0); window.dungeon.player.play(); });
-    await page.waitForFunction(() => { const s = window.dungeon.player.state(); return s.finished && !s.playing; });
-    expect(await draws(page)).toBeGreaterThan(before + 5);
-    await settled(page);
-  });
+  // 재생하면 그리고, 끝나 가라앉으면 다시 멎는다
+  let before = await draws(page);
+  await page.evaluate(() => { window.dungeon.player.setSpeed(8); window.dungeon.player.goTo(0); window.dungeon.player.play(); });
+  await page.waitForFunction(() => { const s = window.dungeon.player.state(); return s.finished && !s.playing; });
+  expect(await draws(page)).toBeGreaterThan(before + 5);
+  await settled(page);
 
-  test("창 크기를 바꾸면 다시 그린다", async ({ page }) => {
-    const before = await draws(page);
-    const size = page.viewportSize()!;
-    await page.setViewportSize({ width: size.width - 120, height: size.height - 60 });
-    await expect.poll(() => draws(page)).toBeGreaterThan(before);
-  });
+  // 창 크기를 바꾸면 다시 그린다
+  before = await draws(page);
+  const size = page.viewportSize()!;
+  await page.setViewportSize({ width: size.width - 120, height: size.height - 60 });
+  await expect.poll(() => draws(page)).toBeGreaterThan(before);
+  await settled(page);
 
-  test("효과(터진 점)가 도는 동안 그린다", async ({ page }) => {
-    const before = await draws(page);
-    await page.evaluate(() => window.dungeon.stage.burst("sparkle", 1, 1));
-    await expect.poll(() => draws(page)).toBeGreaterThan(before + 1);
-  });
+  // 효과(터진 점)가 도는 동안 그린다
+  before = await draws(page);
+  await page.evaluate(() => window.dungeon.stage.burst("sparkle", 1, 1));
+  await expect.poll(() => draws(page)).toBeGreaterThan(before + 1);
 });
