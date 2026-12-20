@@ -4,6 +4,8 @@
 
 **`npm run build` 가 팩 받기에서 429 를 만나면** 다시 돌리거나 같은 이름의 zip 을 `assets/vendor/kaykit/<팩>.zip` 에 직접 받아 둔다(`pipeline/fetch-kaykit.mjs` 머리와 같은 길).
 
+**같이 고칠 것: 설명 칸.** 모형을 바꾸면 `assets.yaml` 그 ID 의 `description`(예: 「1층 돌무더기」)도 새 모형에 맞게 고친다. `generator` 만 고치면 설명이 옛 모형을 말한 채 남는다. 시험은 `description` 이 비지 않았는지(`pipeline/catalog.mjs`)만 보고 말이 맞는지는 못 가리니, 사람이 이 칸을 본다.
+
 **모형을 다시 만들면 dev 서버를 다시 띄운다.** 켜 둔 서버와 열어 둔 화면은 옛 모형을 쥐고 있어, 바꾼 모형이 보이지 않는다.
 
 **이 문서의 표는 손으로 쓴 것이다.** `npm run build` 가 다시 만들지 않으니, `assets.yaml` 의 모형이나 `web/regions.json` 의 장소를 바꾸면 이 표(지금 모형·교체 후보)도 손으로 같이 고친다. 「지금 모형」 칸은 `cd assets && npm test`(`pipeline/replace-candidates.test.mjs`)가 `assets.yaml` 과 대조해 어긋나면 실패한다. 한 칸에 ID 여럿이면 모형을 같은 순서로 적는다. 교체 후보로 바꿔도 같은 길이다: `assets.yaml` 과 이 표의 「지금 모형」 칸을 함께 고치면 시험이 초록이고, 한쪽만 고치면 빨강이다(음성 대조는 지금 모형 값에 기대지 않아 따로 고칠 것이 없다).
