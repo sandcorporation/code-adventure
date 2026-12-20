@@ -207,7 +207,7 @@ test("세계 변형: 목표 줄에 「모든 판」, 결과에 놓친 판 이름
     end: { reason: "escaped", turns: 4, message: null },
   });
   assert.equal(plain.rows.find((x) => x.kind === "miss")?.worlds, undefined);
-  assert.equal(plain.rows.find((x) => x.kind === "miss")?.text, "보물을 밟고 출구에 닿으면 ★ 하나 더");
+  assert.equal(plain.rows.find((x) => x.kind === "miss")?.text, "보물을 밟고 출구에 닿으면 ★ 하나 더 · 보물은 지도 4열 2행에 있어요");
 });
 
 test("결과: 탈출 못 하면 별 0 과 끝난 이유", () => {
