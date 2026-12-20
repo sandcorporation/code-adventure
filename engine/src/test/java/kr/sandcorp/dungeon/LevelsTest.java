@@ -29,6 +29,38 @@ class LevelsTest {
         }
     }
 
+    /** 층(챕터) 수와 한 층의 단계 수. 같은 가정이 화면 규칙·서버 UnlockRules·곡선 시험에 걸려 있어 한 곳만 바꾸면 안 된다(docs/level-format.md). */
+    private static final int CHAPTERS = 10;
+    private static final int LEVELS_PER_CHAPTER = 20;
+
+    /** 허락된 단계 번호: 1..200(층 c 는 20(c-1)+1..20c), 숨은 던전 층마다 하나 900+c. */
+    private static boolean knownLevelNumber(int n) {
+        return (n >= 1 && n <= CHAPTERS * LEVELS_PER_CHAPTER) || (n > 900 && n <= 900 + CHAPTERS);
+    }
+
+    @Test
+    void levelFilesBelongToAFloorOrHiddenDungeon() throws IOException {
+        List<String> stray = new java.util.ArrayList<>();
+        java.util.Set<Integer> found = new java.util.TreeSet<>();
+        try (Stream<Path> files = Files.list(LEVELS)) {
+            for (String name : files.map(p -> p.getFileName().toString()).sorted().toList()) {
+                java.util.regex.Matcher m = java.util.regex.Pattern.compile("^level-(\\d+)\\.(json|solution\\.java|naive\\.java)$").matcher(name);
+                if (!m.matches()) {
+                    if (name.startsWith("level-")) stray.add(name + " (이름 꼴이 단계 파일이 아니다)");
+                    continue;
+                }
+                int n = Integer.parseInt(m.group(1));
+                if (m.group(1).length() != 3 || !knownLevelNumber(n)) stray.add(name + " (층 1–" + CHAPTERS + " 의 단계 1–" + CHAPTERS * LEVELS_PER_CHAPTER + " 도 숨은 던전 901–" + (900 + CHAPTERS) + " 도 아니다)");
+                else if (m.group(2).equals("json")) found.add(n);
+            }
+        }
+        assertTrue(stray.isEmpty(), "층·숨은 던전에 속하지 않는 단계 파일이 있다 — 단계를 더하는 길은 없다(docs/level-format.md): " + stray);
+        List<Integer> missing = new java.util.ArrayList<>();
+        for (int n = 1; n <= CHAPTERS * LEVELS_PER_CHAPTER; n++) if (!found.contains(n)) missing.add(n);
+        for (int c = 1; c <= CHAPTERS; c++) if (!found.contains(900 + c)) missing.add(900 + c);
+        assertTrue(missing.isEmpty(), "있어야 할 단계 파일이 없다: " + missing);
+    }
+
     private static Trace run(String id, String kind) throws Exception {
         Level level = Level.parse(Files.readString(LEVELS.resolve(id + ".json")));
         assertEquals(id, level.id, "파일 이름과 id 가 다르다");
