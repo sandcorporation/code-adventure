@@ -31,9 +31,9 @@ public final class Level {
     public final List<Level> variants;
     /** 변형 판의 이름(결과에 「놓친 판」으로 보인다). 기본 판은 null. */
     public final String variantName;
-    /** 5층 연금술사가 외친 수(`hero.getShout()`). 외치는 이가 없으면 null. 변형 판마다 다른 수를 적는다 — 실행마다 같은 고정값이다(난수 없음). */
+    /** 5층 보스가 외친 수(`hero.getShout()`). 외치는 이가 없으면 null. 변형 판마다 다른 수를 적는다 — 실행마다 같은 고정값이다(난수 없음). */
     public final Integer shout;
-    /** 7층 대장장이의 물음과 맞는 답(`hero.ask()`·`hero.answer(v)`). 없으면 null. 있으면 맞는 답을 하기 전까지 출구가 닫혀 있다. */
+    /** 7층 보스의 물음과 맞는 답(`hero.ask()`·`hero.answer(v)`). 없으면 null. 있으면 맞는 답을 하기 전까지 출구가 닫혀 있다. */
     public final Ask ask;
 
     /** 물음 {@code question} 에 맞는 답은 {@code answer}. 변형 판마다 다른 값을 적는다. */
@@ -45,7 +45,7 @@ public final class Level {
     public final List<Integer> keyOrder;
     /** 공방 문: 이름이 붙은 닫힌 문. 주문이 맞게 {@code hero.cast(주문)} 하면 열린다. 없으면 빈 목록. */
     public final List<Gate> gates;
-    /** 뮤텍스가 외친 주문 이름({@code hero.getSpell()}). 공방 문이 없으면 빈 글. */
+    /** 10층 보스가 외친 주문 이름({@code hero.getSpell()}). 공방 문이 없으면 빈 글. */
     public final String spell;
     /** 주문 이름 → 그 주문이 여는 공방 문 이름({@code hero.getSpellBook()}). 공방 문이 없으면 빈 Map. */
     public final Map<String, String> spellBook;

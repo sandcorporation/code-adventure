@@ -26,7 +26,7 @@ public final class Simulation {
     private Dir dir;
     private boolean over;
     private boolean gotTreasure;
-    /** 대장장이의 물음에 맞게 답했나(한 번 맞으면 그대로). */
+    /** 7층 보스의 물음에 맞게 답했나(한 번 맞으면 그대로). */
     private boolean answered;
     /** 주운 열쇠 수: {@link Level#keyOrder} 의 앞에서부터 이만큼을 주웠다. */
     private int keysTaken;
@@ -143,7 +143,7 @@ public final class Simulation {
         return level.ask == null ? 0 : level.ask.question();
     }
 
-    /** 답하기: 한 턴을 쓴다. 대장장이가 없으면 턴을 쓰기 전에 예외. */
+    /** 답하기: 한 턴을 쓴다. 물음이 없으면 턴을 쓰기 전에 예외. */
     void answer(int value, int[] lines) {
         if (over) throw new Stop();
         if (level.ask == null) throw new IllegalStateException("answer 에 답할 물음이 없다 — 이 판에는 묻는 이가 없다");

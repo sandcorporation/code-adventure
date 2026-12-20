@@ -44,11 +44,13 @@ test("이야기 글·이름은 story.json 한 파일에만 있다: web/src 와 i
   assert.deepEqual(hits, []);
 });
 
-test("이야기 이름은 단계 글·학생 API 글에도 없다: levels/ 와 student-api.json", () => {
+test("이야기 이름은 단계 글·학생 API 글·문서·엔진 소스에도 없다: levels/ · student-api.json · docs/ · engine/src", () => {
   const names = [story.school, story.book, story.villain.name, story.villain.latin, ...story.floors.flatMap((f) => [f.place, f.boss])].map(fill).filter((n) => n.length >= 2);
   const targets = [
     ...readdirSync(join(ROOT, "levels")).filter((n) => /^level-\d+\.(json|solution\.java|naive\.java)$/.test(n)).map((n) => join(ROOT, "levels", n)),
     join(ROOT, "engine", "src", "main", "resources", "kr", "sandcorp", "dungeon", "student-api.json"),
+    ...files(join(ROOT, "docs")).filter((f) => /\.md$/.test(f)),
+    ...files(join(ROOT, "engine", "src")).filter((f) => /\.java$/.test(f)),
   ];
   assert.ok(targets.length > 100, "검사할 파일이 모자라다");
   const hits: string[] = [];
