@@ -54,6 +54,10 @@ test("10-20: 힌트가 문 이름·주문서 읽기(keySet·get·equals)·열 �
   assert.doesNotMatch(code, /String\[\]/);
   for (const g of level.gates ?? []) assert.ok(!code.includes(g.name), `뼈대에 문 이름 ${g.name} 이 있다`);
   assert.ok((code.match(/▮/g) ?? []).length >= 4, "기억할 자리·열 때·문 이름·늘리기가 빈칸이다");
+  // #204 3: 시작 코드 주석·힌트·엔진이 문을 같은 이름("첫째 문")으로 부른다 — 「첫째, 둘째, 셋째」 줄임말은 학생이 한 번 틀린다. 뼈대 맨 위 빈칸은 다른 뼈대처럼 세미콜론 없이 줄마다
+  for (const g of level.gates ?? []) assert.ok(level.startCode.includes(`"${g.name}"`), `시작 코드에 "${g.name}" 이 없다`);
+  assert.doesNotMatch(level.startCode, /첫째,|둘째,/);
+  assert.match(code, /^▮\n▮\n\npublic void act/, "뼈대 맨 위는 세미콜론 없는 빈칸 줄");
 });
 
 // #202 2: 5-20 뼈대의 `getX() < ▮`·`getX() == ▮` 를 채울 가로 번호는 결과 카드가 말한다(지도에는 칸 번호가 없다). 뼈대에는 모범 답의 상수를 박지 않는다.
