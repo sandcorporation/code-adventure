@@ -102,6 +102,7 @@ select.btn { padding: 5px 8px; }
 .task { padding: 16px 18px; border-bottom: 1px solid var(--line); }
 .task .eyebrow { margin-bottom: 4px; }
 .task h2 { margin: 0; font-size: 16px; }
+.filebar .status { word-break: keep-all; } /* 한국어는 낱말 가운데서 줄바꿈하지 않는다(「되감 / 기」) */
 .filebar .btn.small { padding: 1px 8px; font-size: 12px; white-space: nowrap; }
 .filebar { padding: 8px 18px; font: 12px ui-monospace, monospace; color: var(--dim); border-bottom: 1px solid var(--line); display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .side .editor { min-height: 0; border: 0; border-bottom: 1px solid var(--line); }
