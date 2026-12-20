@@ -32,7 +32,7 @@ SERVER_PORT=9090 DUNGEON_ADMIN_USERNAME=owner ./gradlew :backend:bootRun
 DUNGEON_API=http://localhost:9090 npm run dev
 ```
 
-백엔드 없이 `npm run dev` 만 띄우면 콘솔에 `/api/config`·`/api/session` 404(또는 연결 거부)가 늘 난다 — 정상이다. 화면은 서버가 없으면 로그인 없이 브라우저 안 실행기·브라우저 저장으로 돈다.
+백엔드 없이 `npm run dev` 만 띄우면 콘솔에 `/api/config`·`/api/session` 500(개발 서버가 백엔드에 못 닿았다는 오류)이 늘 난다 — 정상이다. 화면은 서버가 없으면 로그인 없이 브라우저 안 실행기·브라우저 저장으로 돈다.
 
 시험 명령:
 
