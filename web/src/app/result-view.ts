@@ -133,7 +133,11 @@ export class ResultView {
     return worlds;
   }
 
-  /** 결과 카드가 화면에 오른 뒤 부른다: 별을 하나씩 채우고 소리를 낸다. 카드가 화면에서 빠지면 멈춘다. */
+  /**
+   * 결과 카드가 화면에 오른 뒤 부른다: 별을 하나씩 채우고 소리를 낸다. 카드가 화면에서 빠지면 멈춘다.
+   * 별 셋을 받는 결과도 카드가 선 뒤 1.1초(REVEAL_FIRST_MS + 2 × REVEAL_STEP_MS)쯤 지나야 ★★★ 가 된다: 그 사이에 읽으면 ★★☆ 와 「○ 11줄 이하」 로 보인다.
+   * 판정이 늦거나 옛 코드로 센 것이 아니다 — 실행은 Ctrl+Enter 를 누른 때의 칸 글(Editor.source())로 컴파일·판정하고, 접근성 이름(aria-label)은 처음부터 최종 결과다(#207 4).
+   */
   start(): void {
     this.stop();
     if (this.opts.world) return;
