@@ -181,7 +181,7 @@
 | 136 | 7-16 | 나선 복도 | 22×15 | 30 | 0 | 4 | 4 | 19 | 60 | for if method return variable while | 67.2 |
 | 137 | 7-17 | 정찰 | 20×14 | 29 | 0 | 4 | 4 | 23 | 50 | for if method return variable while | 65.6 |
 | 138 | 7-18 | 지그재그 | 22×14 | 33 | 0 | 5 | 5 | 19 | 60 | for method return variable while | 67.5 |
-| 139 | 7-19 | 함정과 문 | 25×15 | 33 | 0 | 4 | 4 | 24 | 65 | for if method return variable while | 68.0 |
+| 139 | 7-19 | 함정과 곁길 | 25×15 | 33 | 0 | 4 | 4 | 24 | 65 | for if method return variable while | 68.0 |
 | 140 | 7-20 | 보스방: 빗살 복도 | 19×8 | 33 | 0 | 5 | 5 | 22 | 89 | else for if method return variable while | 76.7 |
 | 141* | 8-1 | 열쇠 순서 | 13×9 | 59 | 6 | 3 | 0 | 10 | 54 | array for if method variable while | 63.3 |
 | 142 | 8-2 | 열쇠 줍기 표 | 13×9 | 49 | 5 | 2 | 0 | 10 | 54 | array for if method variable while | 60.3 |
