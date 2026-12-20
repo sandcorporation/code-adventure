@@ -15,7 +15,7 @@ import { MapScreen } from "./map-screen.ts";
 import { emptyProgress, type Progress, type ProgressStore, type RunRecord } from "./progress.ts";
 import { parseRoute, routeHref, sameRoute, type Route } from "./router.ts";
 import type { AppContext, Screen } from "./screen.ts";
-import { canEnter } from "./rules.ts";
+import { canEnter, enterDeniedNote } from "./rules.ts";
 import { LoginScreen } from "./login-screen.ts";
 import { StartScreen } from "./start-screen.ts";
 import { StoryScreen } from "./story-screen.ts";
@@ -63,6 +63,8 @@ export class App implements AppContext {
   private readonly who = el("div", "who");
   private current: Progress = emptyProgress();
   private screen: Screen | null = null;
+  /** 잠긴 단계 주소에서 지도로 돌려보낸 까닭(지도 화면이 한 번 말한다) */
+  private mapNote: string | null = null;
   private route: Route | null = null;
   /** 지금 안내 화면을 보이는 중인가(좁은 창·터치 전용 기기) */
   private notice = false;
@@ -261,6 +263,12 @@ export class App implements AppContext {
 
   recallTeacher: ProgressStore["recallTeacher"] = (levelId) => this.guarded(() => this.store.recallTeacher(levelId));
 
+  takeMapNote = (): string | null => {
+    const note = this.mapNote;
+    this.mapNote = null;
+    return note;
+  };
+
   setCrumb = (text: string): void => {
     this.crumb.textContent = text;
   };
@@ -383,6 +391,7 @@ export class App implements AppContext {
     // 잠긴 단계(앞 단계를 풀기 전·보스방 별 관문·숨은 던전 열쇠)는 학생에게 주소를 쳐서 들어오는 길도 막고, 그 단계가 든 층의 지도로 돌려보낸다
     if (route.name === "level" && !canEnter(this.catalog, this.current, route.id, this.me?.role)) {
       const n = levelNumber(route.id);
+      this.mapNote = enterDeniedNote(this.catalog, this.current, route.id);
       this.go({ name: "map", chapter: n === null ? undefined : (chapterOf(n) ?? undefined) });
       return;
     }

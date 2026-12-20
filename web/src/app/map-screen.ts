@@ -36,6 +36,14 @@ export class MapScreen implements Screen {
 
     const box = el("div", "listbox");
     box.append(el("h1", "", "단계 지도"));
+    // 잠긴 단계 주소로 들어왔다가 돌려보내졌으면 까닭 한 줄
+    const why = ctx.takeMapNote();
+    if (why) {
+      const note = el("div", "map-note", why);
+      note.setAttribute("role", "status");
+      note.dataset.role = "map-note";
+      box.append(note);
+    }
     this.tabs = el("div", "chtabs");
     this.tabs.setAttribute("role", "tablist");
     this.info = el("div", "chinfo");

@@ -60,6 +60,7 @@ select.btn { padding: 5px 8px; }
 .tab.on { background: var(--acc-soft); color: var(--acc); font-weight: 600; }
 .tab.lock { opacity: .5; }
 .chinfo { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 10px; }
+.map-note { margin: 8px 0 0; padding: 8px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); font-size: 13px; }
 .cellinfo { margin-top: 12px; min-height: 20px; font-size: 13px; color: var(--ink); }
 .guide { margin: 6px 0 0; font-size: 13px; color: var(--dim); line-height: 1.6; }
 .confirm { margin-top: 8px; padding: 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--muted); }
