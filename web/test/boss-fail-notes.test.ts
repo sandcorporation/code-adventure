@@ -118,3 +118,15 @@ test("5-20: 때를 읽는 반복 코드는 쉬는 값을 숫자로 말하지 않
 test("5-20: 때를 읽지 않는 곧은 코드는 말한 값 그대로 말한다(위 시험의 숫자는 이 줄의 코드와 다른 코드의 것이다)", () => {
   assert.match(notesOf("b5-rest4", true)[0], /3턴으로 줄이거나 5턴으로 늘리면/);
 });
+
+// 리뷰 17바퀴(#199 5): 10-20 에서 보스가 외친 주문만 외치면 둘째·셋째 문이 안 열린다. 카드가 그것과 주문 이름을 아는 길을 말한다.
+test("10-20: 문을 못 여는 주문을 외치면 「맞지 않는 주문」이라 말하고 주문서·getSpell 길을 알려 준다", () => {
+  const notes = notesOf("b10-cast-boss-spell", true);
+  const first = notes[0];
+  assert.match(first, /문 앞에서 맞지 않는 주문을 외웠어요/, notes.join(" / "));
+  assert.match(first, /마지막은 \d+번째 줄이에요/, first);
+  assert.match(first, /hero\.getSpellBook\(\)/, first);
+  assert.match(first, /hero\.getSpell\(\)/, first);
+  // 주문 이름을 직접 알려 주지는 않는다
+  assert.doesNotMatch(notes.join(" "), /얼음|안개|불꽃|번개/);
+});

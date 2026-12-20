@@ -689,6 +689,19 @@ export function runErrorSentence(raw: string, status?: number): string {
   return "코드를 실행하다 멈췄어요 · 코드를 고치고 다시 실행해 보세요";
 }
 
+/**
+ * 10층 공방 문 앞에서 외친 주문이 문을 못 연 일(#199 5): 몇 번인지와 마지막 줄, 주문 이름을 알 수 있는 길(주문서·보스가 외친 주문).
+ * 외친 주문이 하나도 없거나 모두 문을 열었으면 null.
+ */
+function spellNote(turns: FailSource["turnList"], world: WorldRules | undefined, where: (full: number) => string): string | null {
+  if (!world?.gates?.length) return null;
+  const wrong = turns.filter((t) => t.action === "cast" && !t.changes.some((c) => c.type === "gate" && (c as { state?: string }).state === "open"));
+  if (wrong.length === 0) return null;
+  const at = where(wrong[wrong.length - 1].line);
+  const times = wrong.length > 1 ? ` · 문이 안 열린 외침이 ${wrong.length}번이에요` : "";
+  return `문 앞에서 맞지 않는 주문을 외웠어요${at ? ` · 마지막은 ${at}이에요` : ""}${times} · 문마다 여는 주문이 달라요 · hero.getSpellBook() 에서 그 문 이름에 이어진 주문을 찾아 보세요(보스가 외친 주문은 hero.getSpell() 이에요)`;
+}
+
 /** `toLine`: 전체 소스 줄 → 편집기 줄(보이는 범위 밖이면 0 이하). `source`: 학생 파일 전체 글(코드 모양을 기록과 맞대어 본다). `sharedWithBase`: 같은 코드가 기본 판은 지나갔고 이 판(놓친 판)만 못 지났다. */
 export function failNotes(end: FailSource, toLine: (fullLine: number) => number, world?: WorldRules, source?: string, sharedWithBase = false): string[] {
   const where = (full: number): string => {
@@ -698,7 +711,10 @@ export function failNotes(end: FailSource, toLine: (fullLine: number) => number,
   if (end.reason === "timeout") {
     const msg = end.message ?? "";
     const limit = /턴 한도 (\d+)/.exec(msg)?.[1];
-    if (limit) return limitNotes(limit, end.turnList, where, world);
+    if (limit) {
+      const spell = spellNote(end.turnList, world, where);
+      return [...(spell ? [spell] : []), ...limitNotes(limit, end.turnList, where, world)];
+    }
     return ["코드가 끝나지 않았어요 · while (true) { } 처럼 끝나지 않는 반복이 있는지 보세요"];
   }
   if (end.reason === "exception") return exceptionNotes(end, where, source);
@@ -722,6 +738,8 @@ export function failNotes(end: FailSource, toLine: (fullLine: number) => number,
     out.push(...bumpNotes(turns, world, where, false));
     return out;
   }
+  const spell = spellNote(turns, world, where);
+  if (spell) out.push(spell);
   out.push(...bumpNotes(turns, world, where, true));
   out.push(...unrun);
   const passed = passedNote(turns, world);

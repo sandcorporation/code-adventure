@@ -9,6 +9,8 @@ export interface WorldRules {
   monsters?: { id?: string; path: [number, number][]; mode?: string }[];
   doors?: { id?: string; x: number; y: number; open: number; closed: number; phase?: number }[];
   traps?: { id?: string; x: number; y: number; on: number; off: number; phase?: number }[];
+  /** 10층 공방 문 */
+  gates?: { name: string; x: number; y: number }[];
 }
 
 /** Trace 의 한 턴(필요한 칸만). */
