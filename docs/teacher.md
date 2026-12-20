@@ -24,7 +24,7 @@
 | `hints` | 연 힌트 단계 총수 |
 | `current` | 마지막으로 손댄 단계 `{levelId, fails, attempts, hints[], stars, lastEnd, updatedAt}`(진도가 없으면 없음) |
 | `chapter` `chapterStars` `chapterStarsMax` | `current` 가 든 챕터(1–10)와 그 챕터에서 받은 별·최대(60). 챕터 밖 단계(숨은 던전 등)면 `chapter` 없고 최대 0 |
-| `stuck` | `current` 에서 3번 이상 실패(같은 코드를 다시 실행해도 돌릴 때마다 한 번씩 센다. 컴파일 오류로 끝난 실행도 한 번으로 센다 — 이때 `current.lastEnd` 는 `compile-error`)하고 출구에 못 닿았다. 모든 단계가 3번이다 — 힌트 열림 기준(일반 3번·보스방 2번)과는 보스방에서 한 번 다르다(보스방은 힌트가 막힘보다 먼저 열린다) |
+| `stuck` | `current` 에서 3번 이상 실패(같은 코드를 다시 실행해도 돌릴 때마다 한 번씩 센다. 컴파일 오류로 끝난 실행도 한 번으로 센다 — 이때 `current.lastEnd` 는 `compile-error`)하고 출구에 못 닿았다. 모든 단계가 3번이다 — 힌트 열림 기준(일반 3번·보스방 2번)과는 보스방에서 한 번 다르고(보스방은 힌트가 막힘보다 먼저 열린다), 컴파일 오류는 막힘에만 세고 힌트 셈에는 세지 않는다(#212) |
 | `call` | 열린 강사 호출 `{id, levelId, fails, calledAt, waitingSeconds}`(없으면 없음) |
 
 마지막 코드는 싣지 않는다.

@@ -2,6 +2,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { buildSource, restoredSource } from "../src/layout.ts";
 import { applyRun, emptyProgress, parseProgress } from "../src/app/progress.ts";
+import { BrowserProgressStore } from "../src/app/progress.ts";
+import { hintState } from "../src/app/rules.ts";
 import { fromServer, ServerProgressStore, type ServerLevelProgress, type Transport } from "../src/app/server-progress.ts";
 import { parseRoute, routeHref } from "../src/app/router.ts";
 
@@ -125,4 +127,36 @@ test("ServerProgressStore: 컴파일 오류 실행은 본문 없이 compile-erro
   assert.deepEqual(calls[1], { method: "POST", path: "/api/progress/levels/level-001/compile-errors", body: undefined });
   assert.equal(after.levels["level-001"].fails, 3);
   assert.equal(after.levels["level-001"].lastCode, undefined);
+});
+
+// #212 1: 컴파일 오류는 힌트 셈에 넣지 않는다 — 손님·로그인이 같은 행동에 같은 결과여야 한다.
+test("컴파일 오류 3번(보스방 2번)은 손님도 로그인 학생도 힌트를 열지 않는다(#212 1)", async () => {
+  for (const levelId of ["level-001", "level-010", "level-020"]) {
+    // 서버 흉내: 컴파일 오류 한 번이 attempts·fails·compileErrors 를 1씩 올린다(강사 셈의 fails 는 컴파일 오류를 포함한다)
+    let n = 0;
+    const send: Transport = async (method) => {
+      if (method === "GET") return [];
+      n += 1;
+      return row({ levelId, stars: { escape: false, treasure: false, code: false }, attempts: n, fails: n, compileErrors: n, hints: [], lastCode: null });
+    };
+    const login = new ServerProgressStore(send);
+    const guest = new BrowserProgressStore("test.compile");
+    let last = await login.load();
+    for (let i = 0; i < 4; i++) {
+      last = await login.recordCompileError(levelId);
+      await guest.recordCompileError();
+      const g = await guest.load();
+      assert.equal(hintState(last, levelId).available, hintState(g, levelId).available, `${levelId} ${i + 1}번째: 손님과 로그인이 같아야 한다`);
+      assert.equal(hintState(last, levelId).available, false, `${levelId} ${i + 1}번째: 컴파일 오류만으로 힌트가 열리면 안 된다`);
+      assert.equal(hintState(last, levelId).fails, 0);
+    }
+  }
+});
+
+test("서버 진도의 fails 에서 compileErrors 를 뺀 것이 화면의 틀린 횟수다(제출로 틀린 것은 그대로 센다)(#212 1)", () => {
+  const p = fromServer([row({ attempts: 6, fails: 5, compileErrors: 3 })]);
+  assert.equal(p.levels["level-003"].fails, 2);
+  assert.equal(p.levels["level-003"].tries, 6);
+  // 옛 서버(compileErrors 가 없는 응답)는 그대로 읽는다
+  assert.equal(fromServer([row({ fails: 4 })]).levels["level-003"].fails, 4);
 });

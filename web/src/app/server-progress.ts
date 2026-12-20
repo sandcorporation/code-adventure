@@ -8,7 +8,10 @@ export interface ServerLevelProgress {
   levelId: string;
   stars: { escape: boolean; treasure: boolean; code: boolean };
   attempts: number;
+  /** 출구에 닿지 못한 제출 + 컴파일 오류 실행(강사 화면의 셈). 화면의 힌트 셈은 여기서 `compileErrors` 를 뺀 것이다 */
   fails: number;
+  /** 그중 컴파일 오류로 끝난 실행 수(옛 서버 응답엔 없다) */
+  compileErrors?: number;
   /** 연 힌트 단계 이름들(`HINT_STEPS` 의 이름) */
   hints: string[];
   lastCode: string | null;
@@ -48,7 +51,7 @@ export function fromServer(list: ServerLevelProgress[]): Progress {
 export function levelFromServer(s: ServerLevelProgress): LevelProgress {
   const stars = emptyStars();
   for (const k of STAR_KINDS) stars[k] = s.stars?.[k] === true;
-  const level: LevelProgress = { stars, tries: s.attempts ?? 0, fails: s.fails ?? 0, hints: (s.hints ?? []).length };
+  const level: LevelProgress = { stars, tries: s.attempts ?? 0, fails: Math.max(0, (s.fails ?? 0) - (s.compileErrors ?? 0)), hints: (s.hints ?? []).length };
   if (typeof s.lastCode === "string") level.lastCode = s.lastCode;
   return level;
 }

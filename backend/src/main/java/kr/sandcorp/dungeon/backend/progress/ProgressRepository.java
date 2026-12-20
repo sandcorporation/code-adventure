@@ -15,8 +15,10 @@ public class ProgressRepository {
             String levelId,
             Stars stars,
             int attempts,
-            /** 그중 출구에 닿지 못한 제출 수(힌트가 열리는 기준) */
+            /** 출구에 닿지 못한 제출 수에 컴파일 오류 실행 수를 더한 것(강사 화면의 실패·막힘 셈) */
             int fails,
+            /** 그중 컴파일 오류로 끝난 실행 수. 화면의 힌트 열림 셈은 {@code fails - compileErrors} 다(#212) */
+            int compileErrors,
             /** 연 힌트 단계들(연 순서) */
             List<String> hints,
             String lastCode,
@@ -75,6 +77,7 @@ public class ProgressRepository {
                 new Stars(rs.getInt("star_escape") == 1, rs.getInt("star_treasure") == 1, rs.getInt("star_code") == 1),
                 rs.getInt("attempts"),
                 rs.getInt("fails"),
+                rs.getInt("compile_errors"),
                 hints,
                 rs.getString("last_code"),
                 rs.getString("last_end"),
@@ -109,16 +112,17 @@ public class ProgressRepository {
     }
 
     /**
-     * 컴파일 오류로 끝난 실행 한 번을 시도·실패로 센다(#211 2). 별은 그대로 두고, 코드는 받지 않으며 마지막 코드도 건드리지 않는다.
+     * 컴파일 오류로 끝난 실행 한 번을 시도·실패(강사 셈)로 세고 {@code compile_errors} 도 올린다(#211 2·#212 1). 별은 그대로 두고, 코드는 받지 않으며 마지막 코드도 건드리지 않는다.
      * 끝난 이유는 {@code compile-error}.
      */
     public void recordCompileError(long userId, String levelId) {
         jdbc.sql("""
-                        INSERT INTO level_progress (user_id, level_id, attempts, fails, last_end, updated_at)
-                        VALUES (:u, :l, 1, 1, 'compile-error', :now)
+                        INSERT INTO level_progress (user_id, level_id, attempts, fails, compile_errors, last_end, updated_at)
+                        VALUES (:u, :l, 1, 1, 1, 'compile-error', :now)
                         ON CONFLICT (user_id, level_id) DO UPDATE SET
                             attempts = attempts + 1,
                             fails = fails + 1,
+                            compile_errors = compile_errors + 1,
                             last_end = 'compile-error',
                             updated_at = excluded.updated_at
                         """)

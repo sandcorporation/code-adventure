@@ -97,6 +97,7 @@ class ProgressApiTest extends ApiTestBase {
             submit(me, LEVEL, lazy, null)
                     .andExpect(status().isOk())
                     .andExpect(jsonPath("$.progress.fails").value(i))
+                    .andExpect(jsonPath("$.progress.compileErrors").value(0))
                     .andExpect(jsonPath("$.progress.attempts").value(i));
         }
     }
@@ -163,6 +164,7 @@ class ProgressApiTest extends ApiTestBase {
                     .andExpect(status().isOk())
                     .andExpect(jsonPath("$.attempts").value(i))
                     .andExpect(jsonPath("$.fails").value(i))
+                    .andExpect(jsonPath("$.compileErrors").value(i))
                     .andExpect(jsonPath("$.lastEnd").value("compile-error"))
                     .andExpect(jsonPath("$.lastCode").doesNotExist())
                     .andExpect(jsonPath("$.stars.escape").value(false));
@@ -171,6 +173,7 @@ class ProgressApiTest extends ApiTestBase {
         submit(me, LEVEL, levelFile(".solution.java"), null).andExpect(status().isOk());
         mvc.perform(post("/api/progress/levels/" + LEVEL + "/compile-errors").session(me).with(xsrf()))
                 .andExpect(jsonPath("$.attempts").value(5))
+                .andExpect(jsonPath("$.compileErrors").value(4))
                 .andExpect(jsonPath("$.stars.escape").value(true))
                 .andExpect(jsonPath("$.lastCode").value(containsString("hero.")));
     }

@@ -25,10 +25,10 @@ sequenceDiagram
 |---|---|
 | `GET /api/progress` | 내 단계별 진도 목록 |
 | `POST /api/progress/levels/{levelId}/submissions` | 본문 `{code, claimedStars?}`. 다시 판정해 저장하고 `{result, end, message, turns, stars, missed, diagnostics, forbidden, corrected, progress}` 를 돌려준다 |
-| `POST /api/progress/levels/{levelId}/compile-errors` | 본문 없음. 컴파일 오류로 끝난 실행 한 번을 `attempts`·`fails` 에 +1, `lastEnd` 를 `compile-error` 로 적고 단계 진도를 돌려준다. 별·마지막 코드는 그대로고 코드는 싣지 않는다. 서버가 컴파일하지 않으므로 화면이 컴파일 오류를 낸 뒤 부른다(잠긴 단계는 403·없는 단계는 404, 제출과 같다) |
+| `POST /api/progress/levels/{levelId}/compile-errors` | 본문 없음. 컴파일 오류로 끝난 실행 한 번을 `attempts`·`fails`·`compileErrors` 에 +1, `lastEnd` 를 `compile-error` 로 적고 단계 진도를 돌려준다. 별·마지막 코드는 그대로고 코드는 싣지 않는다. 서버가 컴파일하지 않으므로 화면이 컴파일 오류를 낸 뒤 부른다(잠긴 단계는 403·없는 단계는 404, 제출과 같다) |
 | `POST /api/progress/levels/{levelId}/hints` | 본문 `{stage}`. 힌트 단계를 처음 연 때만 적고 단계 진도를 돌려준다 |
 
-단계 진도 한 개: `{levelId, stars:{escape,treasure,code}, attempts, fails, hints:[…], lastCode, lastEnd, updatedAt}`.
+단계 진도 한 개: `{levelId, stars:{escape,treasure,code}, attempts, fails, compileErrors, hints:[…], lastCode, lastEnd, updatedAt}`.
 
 | 상태 | 까닭 |
 |---|---|
@@ -59,7 +59,7 @@ sequenceDiagram
 
 ## 별 규칙
 
-한 번 받은 별은 다시 풀어 놓쳐도 남는다(단계별로 `MAX`). 제출 횟수(`attempts`)는 판정까지 간 제출에 컴파일 오류 실행(`compile-errors`)을 더해 센다. `fails` 는 그중 출구에 닿지 못한 제출과 컴파일 오류 실행의 수로, 화면이 힌트를 여는 기준(진행 규칙의 「실패 3번」, 보스방은 2번 — `hintAfterFails`)이고 강사 화면의 「막힘」 기준이다. 컴파일 오류만 되풀이하는 학생도 입문반에서 가장 흔한 막힘으로 강사 표에 올라오게 한 것이다(#211). 마지막 코드는 가장 최근에 컴파일된 제출이다(컴파일 오류 실행은 코드를 남기지 않는다).
+한 번 받은 별은 다시 풀어 놓쳐도 남는다(단계별로 `MAX`). 제출 횟수(`attempts`)는 판정까지 간 제출에 컴파일 오류 실행(`compile-errors`)을 더해 센다. `fails` 는 그중 출구에 닿지 못한 제출과 컴파일 오류 실행의 수로 강사 화면의 「막힘」 기준이다. 컴파일 오류만 되풀이하는 학생도 입문반에서 가장 흔한 막힘으로 강사 표에 올라오게 한 것이다(#211). `compileErrors` 는 그중 컴파일 오류 실행의 수다. **컴파일 오류는 힌트 셈에 넣지 않는다**(#212): 화면이 힌트를 여는 기준(진행 규칙의 「실패 3번」, 보스방은 2번 — `hintAfterFails`)은 `fails - compileErrors` 이고, 손님(서버 진도 없음)은 컴파일 오류를 세지 않으므로 같은 행동에 손님·로그인이 같게 열린다. 마지막 코드는 가장 최근에 컴파일된 제출이다(컴파일 오류 실행은 코드를 남기지 않는다).
 
 ## 힌트 단계
 
@@ -69,7 +69,7 @@ sequenceDiagram
 
 | 표 | 칸 |
 |---|---|
-| `level_progress` | `user_id`, `level_id`, `star_escape`·`star_treasure`·`star_code`(0/1), `attempts`, `fails`, `last_code`, `last_end`, `updated_at` — 기본키 `(user_id, level_id)` |
+| `level_progress` | `user_id`, `level_id`, `star_escape`·`star_treasure`·`star_code`(0/1), `attempts`, `fails`, `compile_errors`, `last_code`, `last_end`, `updated_at` — 기본키 `(user_id, level_id)` |
 | `hint_use` | `user_id`, `level_id`, `stage`, `used_at` — 기본키 `(user_id, level_id, stage)` |
 
 두 표 모두 계정이 지워지면 함께 지워진다(`ON DELETE CASCADE`).

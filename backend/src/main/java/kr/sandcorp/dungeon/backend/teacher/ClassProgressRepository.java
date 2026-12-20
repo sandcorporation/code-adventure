@@ -31,7 +31,7 @@ class ClassProgressRepository {
                     return 0;
                 })
                 .list();
-        jdbc.sql("SELECT user_id, level_id, star_escape, star_treasure, star_code, attempts, fails, last_end, updated_at FROM level_progress WHERE user_id IN (:ids) ORDER BY level_id")
+        jdbc.sql("SELECT user_id, level_id, star_escape, star_treasure, star_code, attempts, fails, compile_errors, last_end, updated_at FROM level_progress WHERE user_id IN (:ids) ORDER BY level_id")
                 .param("ids", userIds)
                 .query((rs, n) -> {
                     long user = rs.getLong("user_id");
@@ -42,6 +42,7 @@ class ClassProgressRepository {
                                     new Stars(rs.getInt("star_escape") == 1, rs.getInt("star_treasure") == 1, rs.getInt("star_code") == 1),
                                     rs.getInt("attempts"),
                                     rs.getInt("fails"),
+                                    rs.getInt("compile_errors"),
                                     hints.getOrDefault(user + "/" + level, List.of()),
                                     null,
                                     rs.getString("last_end"),
