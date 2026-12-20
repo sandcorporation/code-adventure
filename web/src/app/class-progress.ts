@@ -1,6 +1,6 @@
 // 강사 화면의 계산: 서버가 준 반 진도에서 위쪽 숫자·행 글을 뽑는다(순수 함수, 화면 없음). 순위는 만들지 않는다.
 import type { ClassCall, ClassProgress, ClassSettings, ClassStudent, Classroom } from "../admin/api.ts";
-import { levelLabel, levelNumber, type Catalog } from "./levels.ts";
+import { levelHeading, levelLabel, levelNumber, type Catalog } from "./levels.ts";
 
 /** 강사 화면이 서버에 묻고 요청하는 것(main.ts 가 `api` 를 넘기고, 시험은 가짜를 넘긴다). */
 export interface ClassPort {
@@ -55,7 +55,7 @@ export function callLabel(call: ClassCall): string {
 export function currentLabel(s: ClassStudent, catalog: Catalog): string {
   if (!s.current) return "—";
   const title = catalog.get(s.current.levelId)?.title;
-  return title ? `${levelLabel(s.current.levelId)} ${title}` : levelLabel(s.current.levelId);
+  return levelHeading(s.current.levelId, title);
 }
 
 /** 표 머리글. 실패·힌트는 지금 단계만의 값이라 머리글이 그렇게 말한다. */

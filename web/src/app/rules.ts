@@ -1,6 +1,6 @@
 // 진행 규칙: 진도 → 열림 상태. DOM·저장소·브라우저 API 를 모르는 순수 함수만 둔다.
 // 서버(#17)가 진도를 다시 판정할 때도 같은 함수를 쓴다 — 입력은 Progress(JSON)와 단계 목록뿐이다.
-import { CHAPTER_COUNT, Catalog, LEVELS_PER_CHAPTER, STAR_KINDS, bossGateStars, chapterOf, isBossNumber, levelLabel, levelNumber, levelNumberId } from "./levels.ts";
+import { CHAPTER_COUNT, Catalog, LEVELS_PER_CHAPTER, STAR_KINDS, bossGateStars, chapterOf, hiddenChapterOf, isBossNumber, levelLabel, levelNumber, levelNumberId } from "./levels.ts";
 import { eulReul, eunNeun } from "./josa.ts";
 import { starsOf, type Progress } from "./progress.ts";
 
@@ -75,10 +75,7 @@ export function hiddenLevelId(c: number): string {
   return levelNumberId(900 + c);
 }
 
-/** 단계 번호가 숨은 던전(901–910)이면 그 챕터, 아니면 null. */
-export function hiddenChapterOf(n: number): number | null {
-  return n > 900 && n <= 900 + CHAPTER_COUNT ? n - 900 : null;
-}
+export { hiddenChapterOf };
 
 /** 챕터의 20단계가 모두 있고 전부 3별로 끝났는가. 이것이 완주 배지이자 숨은 던전의 열쇠다. */
 export function chapterComplete(catalog: Catalog, p: Progress, c: number): boolean {

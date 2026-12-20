@@ -45,7 +45,9 @@ test("챕터를 3별로 끝내면 숨은 던전에 들어갈 수 있다", async 
   for (let n = 1; n <= 20; n++) levels[`level-${String(n).padStart(3, "0")}`] = { stars: star3, tries: 1, fails: 0, hints: 0 };
   await seed(page, levels);
   await page.goto("/#/level/level-901");
-  await expect(page.locator("[data-role=level-title]")).toContainText("level-901");
+  await expect(page.locator("[data-role=level-title]")).toContainText("숨은 던전");
+  // 학생 화면에 단계 id·「시험용」이 나오지 않는다(#205 2)
+  await expect(page.locator(".task")).not.toContainText(/level-\d+|시험용/);
 });
 
 // 잠긴 일반 단계도 주소로는 못 들어간다(#161): 지도가 「잠김」으로 보이는 단계는 지도로 돌려보낸다. 단계를 바로 여는 다른 시험은 앞 단계를 채워 둔다(support/compile-cache)

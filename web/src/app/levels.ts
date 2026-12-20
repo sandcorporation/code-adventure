@@ -83,11 +83,24 @@ export function indexInChapter(n: number): number {
   return ((n - 1) % LEVELS_PER_CHAPTER) + 1;
 }
 
-/** 화면에 쓰는 단계 이름표: 27 → `2-7`. 챕터 밖이면 id. */
+/** 단계 번호가 숨은 던전(901–910)이면 그 챕터, 아니면 null. */
+export function hiddenChapterOf(n: number): number | null {
+  return n > 900 && n <= 900 + CHAPTER_COUNT ? n - 900 : null;
+}
+
+/** 화면에 쓰는 단계 이름표: 27 → `2-7`, 숨은 던전 → `숨은 던전`. 단계 id(`level-910`)는 학생 화면에 내지 않는다. 그 밖(시험용 번호)만 id. */
 export function levelLabel(id: string): string {
   const n = levelNumber(id);
   const c = n === null ? null : chapterOf(n);
-  return n !== null && c !== null ? `${c}-${indexInChapter(n)}` : id;
+  if (n !== null && c !== null) return `${c}-${indexInChapter(n)}`;
+  return n !== null && hiddenChapterOf(n) !== null ? "숨은 던전" : id;
+}
+
+/** 이름표 + 제목: 「2-7 긴 복도」. 숨은 던전 제목은 이미 「숨은 던전: …」 꼴이라 이름표를 또 붙이지 않는다. */
+export function levelHeading(id: string, title: string | undefined): string {
+  const label = levelLabel(id);
+  if (!title) return label;
+  return title.startsWith(label) ? title : `${label} ${title}`;
 }
 
 export function isBossNumber(n: number): boolean {

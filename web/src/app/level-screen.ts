@@ -16,7 +16,7 @@ import { toEditorLine } from "../diagnostics-ko.ts";
 import { startPose, type Trace as ViewTrace } from "../trace.ts";
 import type { Trace } from "../runner/types.ts";
 import { el, keyHint } from "./dom.ts";
-import { chapterOf, CHAPTERS, levelLabel, levelNumber, levelNumberId, type LevelJson, type StarKind } from "./levels.ts";
+import { chapterOf, CHAPTERS, levelHeading, levelLabel, levelNumber, levelNumberId, type LevelJson, type StarKind } from "./levels.ts";
 import { playOnce } from "./play.ts";
 import { previewTrace, toLevelData } from "./preview.ts";
 import { judgedTrace } from "./verdict.ts";
@@ -150,7 +150,8 @@ export class LevelScreen implements Screen {
 
     const n = levelNumber(level.id);
     const c = n === null ? null : chapterOf(n);
-    ctx.setCrumb(`단계 ${levelLabel(level.id)}${c ? ` · ${CHAPTERS[c - 1].name}` : ""}`);
+    const hc = n === null ? null : hiddenChapterOf(n);
+    ctx.setCrumb(hc ? `숨은 던전 · ${CHAPTERS[hc - 1].name}` : `단계 ${levelLabel(level.id)}${c ? ` · ${CHAPTERS[c - 1].name}` : ""}`);
 
     this.editor.root.addEventListener(RUN_EVENT, (e) => {
       const detail = (e as CustomEvent<RunDetail>).detail;
@@ -262,8 +263,9 @@ export class LevelScreen implements Screen {
     const n = levelNumber(this.level.id);
     const c = n === null ? null : chapterOf(n);
     const task = el("div", "task");
-    task.append(el("div", "eyebrow", c ? `${CHAPTERS[c - 1].name} · ${CHAPTERS[c - 1].concept}` : "시험용 단계"));
-    const h = el("h2", "", `${levelLabel(this.level.id)} ${this.level.title}`);
+    const hc = n === null ? null : hiddenChapterOf(n);
+    task.append(el("div", "eyebrow", c ? `${CHAPTERS[c - 1].name} · ${CHAPTERS[c - 1].concept}` : hc ? `${CHAPTERS[hc - 1].name} · ${CHAPTERS[hc - 1].concept}` : "시험용 단계"));
+    const h = el("h2", "", levelHeading(this.level.id, this.level.title));
     h.dataset.role = "level-title";
     task.append(h);
     if (this.level.guide) {

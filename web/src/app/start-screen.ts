@@ -1,6 +1,6 @@
 // 첫 화면: 이어서 풀기(Enter) · 단계 지도(M).
 import { el, keyHint } from "./dom.ts";
-import { chapterOf, CHAPTERS, levelLabel, levelNumber } from "./levels.ts";
+import { chapterOf, CHAPTERS, levelHeading, levelNumber } from "./levels.ts";
 import { starCount } from "./progress.ts";
 import { nextToPlay } from "./unlock.ts";
 import type { AppContext, Screen } from "./screen.ts";
@@ -26,7 +26,7 @@ export class StartScreen implements Screen {
       const c = n === null ? null : chapterOf(n);
       const where = c === null ? "" : `${CHAPTERS[c - 1].name} · `;
       const info = el("div", "startinfo");
-      info.append(el("span", "eyebrow", started ? "이어서" : "처음"), el("b", "", `${levelLabel(this.target.id)} ${this.target.title}`), el("span", "dim", `${where}★ ${total}`));
+      info.append(el("span", "eyebrow", started ? "이어서" : "처음"), el("b", "", levelHeading(this.target.id, this.target.title)), el("span", "dim", `${where}★ ${total}`));
       info.dataset.role = "next-level";
       box.append(info);
     }
