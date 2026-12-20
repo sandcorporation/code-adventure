@@ -50,6 +50,7 @@ export class ResultView {
     this.opts = opts;
     this.root.dataset.screen = opts.world ? "world" : "result";
     this.root.setAttribute("role", "dialog");
+    this.root.setAttribute("aria-modal", "true");
     this.root.setAttribute("aria-label", opts.world ? "놓친 판" : "결과");
     this.root.tabIndex = -1;
 
