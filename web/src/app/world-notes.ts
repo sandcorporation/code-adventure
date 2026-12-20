@@ -16,6 +16,11 @@ export function worldLevel(level: LevelJson, name: string): LevelJson | null {
   return merged as unknown as LevelJson;
 }
 
+/** 놓친 판 이름들: 출구에 못 닿은 판(`missedEscapeWorlds`) 다음 보물을 놓친 판(`missedWorlds`), 같은 판은 한 번. */
+export function missedWorldNames(trace: Pick<Trace, "missedWorlds" | "missedEscapeWorlds">): string[] {
+  return [...new Set([...(trace.missedEscapeWorlds ?? []), ...(trace.missedWorlds ?? [])])];
+}
+
 /** 놓친 판 `name` 에서 돌린 기록. 없으면 null. */
 export function worldRunOf(trace: Pick<Trace, "missedWorlds" | "worldRuns">, name: string): WorldRun | null {
   return trace.worldRuns?.find((w) => w.name === name) ?? null;
@@ -83,9 +88,9 @@ export function worldNotes(run: WorldRun, toLine: (fullLine: number) => number, 
  * 결과 카드에 판 이름과 함께 실을 한 줄: 놓친 판마다 그 판에서 코드가 어디서 틀렸는지(첫 실마리 문장).
  * 이름 칩을 눌러 재생해야만 알 수 있던 것을, 칩 옆에서 바로 읽게 한다. 기록이 없는 판은 뺀다.
  */
-export function missedWorldClues(trace: Pick<Trace, "missedWorlds" | "worldRuns" | "turns">, level: LevelJson, toLine: (fullLine: number) => number, source: string): { name: string; text: string }[] {
+export function missedWorldClues(trace: Pick<Trace, "missedWorlds" | "missedEscapeWorlds" | "worldRuns" | "turns">, level: LevelJson, toLine: (fullLine: number) => number, source: string): { name: string; text: string }[] {
   const out: { name: string; text: string }[] = [];
-  for (const name of trace.missedWorlds ?? []) {
+  for (const name of missedWorldNames(trace)) {
     const run = worldRunOf(trace, name);
     const world = worldLevel(level, name);
     if (!run || !world) continue;

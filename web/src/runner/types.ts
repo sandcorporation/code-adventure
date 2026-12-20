@@ -42,7 +42,9 @@ export interface Trace {
   missed?: Record<string, string>;
   /** 보물을 못 주운 세계 변형 판의 이름. 없으면 칸이 없다 */
   missedWorlds?: string[];
-  /** `missedWorlds` 의 판마다 그 판에서 돌린 기록(같은 차례). 지도·장치는 단계 파일의 변형 칸이 정본이다 */
+  /** 보스방에서 출구에 못 닿은 세계 변형 판의 이름(있으면 탈출 별을 놓쳤다). 없으면 칸이 없다 */
+  missedEscapeWorlds?: string[];
+  /** `missedWorlds`·`missedEscapeWorlds` 의 판마다 그 판에서 돌린 기록(판마다 한 번). 지도·장치는 단계 파일의 변형 칸이 정본이다 */
   worldRuns?: WorldRun[];
   /** 순서대로 줍지 못한 열쇠 번호. 없으면 칸이 없다 */
   missedKeys?: number[];
