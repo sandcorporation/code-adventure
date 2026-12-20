@@ -1,5 +1,5 @@
 // 강사 화면: 한 반의 진도·별·힌트·지금 단계와 손든 학생. 서버에 몇 초마다 다시 묻는다(새로고침 없이 갱신).
-import type { ClassProgress, ClassStudent, Classroom } from "../admin/api.ts";
+import type { ClassProgress, ClassSettings, ClassStudent, Classroom } from "../admin/api.ts";
 import { CLASS_HEADS, callLevelLabel, chapterPercent, currentLabel, gaugeLabel, hintLabel, statusOf, summarize, type ClassPort } from "./class-progress.ts";
 import { el, isTyping, keyHint } from "./dom.ts";
 import type { AppContext, Screen } from "./screen.ts";
@@ -21,6 +21,9 @@ export class ClassScreen implements Screen {
   private readonly live = el("div", "sr-only");
   private readonly empty = el("div", "dim");
   private readonly picker = el("select", "btn");
+  /** 이 반의 소리 켜고 끄기(반 설정). 설정을 읽은 뒤에야 보인다 */
+  private readonly soundBtn = el("button", "btn");
+  private soundOn = true;
   private readonly onKey = (e: KeyboardEvent) => this.key(e);
   private classrooms: Classroom[] = [];
   private classroom: Classroom | null = null;
@@ -50,6 +53,10 @@ export class ClassScreen implements Screen {
     this.picker.setAttribute("aria-label", "반");
     this.picker.hidden = true;
     this.picker.onchange = () => this.ctx.go({ name: "class", id: Number(this.picker.value) });
+    this.soundBtn.type = "button";
+    this.soundBtn.hidden = true;
+    this.soundBtn.dataset.role = "class-sound";
+        this.soundBtn.onclick = () => void this.toggleSound();
 
     const table = el("table");
     // 행을 고르면(aria-selected) 낭독기가 「선택됨」으로 읽도록 격자로 둔다
@@ -60,7 +67,7 @@ export class ClassScreen implements Screen {
     const thead = el("thead");
     thead.append(heads);
     table.append(thead, this.body);
-    this.head.append(this.eyebrow, el("h1", "", "오늘 수업"), this.picker);
+    this.head.append(this.eyebrow, el("h1", "", "오늘 수업"), this.picker, this.soundBtn);
     this.box.append(this.head, this.kpis, this.error, this.live, table, this.empty, this.footer());
     this.root.append(this.box);
     ctx.setCrumb("반 진도");
@@ -92,7 +99,39 @@ export class ClassScreen implements Screen {
       this.picker.value = String(this.classroom.id);
       this.picker.hidden = false;
     }
+    void this.loadSettings(this.classroom.id);
     await this.refresh();
+  }
+
+  private paintSound(): void {
+    this.soundBtn.textContent = this.soundOn ? "반 소리 켬" : "반 소리 끔";
+    this.soundBtn.setAttribute("aria-pressed", String(this.soundOn));
+    this.soundBtn.hidden = false;
+  }
+
+  private async loadSettings(id: number): Promise<void> {
+    try {
+      const s = await this.port.settings(id);
+      if (this.disposed || this.classroom?.id !== id) return;
+      this.soundOn = s.sound;
+      this.paintSound();
+    } catch (e) {
+      this.fail(e);
+    }
+  }
+
+  /** 이 반의 소리를 켜거나 끈다. 서버가 받아야 단추가 바뀐다 */
+  private async toggleSound(): Promise<void> {
+    if (!this.classroom || this.ended) return;
+    try {
+      const s: ClassSettings = await this.port.setSettings(this.classroom.id, { sound: !this.soundOn });
+      if (this.disposed) return;
+      this.error.textContent = "";
+      this.soundOn = s.sound;
+      this.paintSound();
+    } catch (e) {
+      this.fail(e);
+    }
   }
 
   /** 반 진도를 다시 읽어 그리고 다음 읽기를 건다. */
