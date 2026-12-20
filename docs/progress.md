@@ -15,6 +15,11 @@ sequenceDiagram
     J-->>S: Trace(별) · 컴파일 오류 · 금지 클래스
     S->>S: 별은 늘기만 한다 · 횟수 +1 · 마지막 코드 저장
     S-->>W: 판정 별 · corrected · 저장된 진도
+    Note over W,S: 컴파일 오류 길 — 서버가 컴파일하지 않아 화면(브라우저 컴파일러)이 오류를 낸 뒤 따로 센다
+    W->>W: 컴파일 오류 · 쓸 수 없는 클래스 · 입구 거절 문장을 보인다(실행·제출 없음)
+    W->>S: POST /api/progress/levels/{id}/compile-errors (본문 없음)
+    S->>S: 횟수 +1 · fails +1 · compileErrors +1 · 별·마지막 코드는 그대로
+    S-->>W: 저장된 진도(힌트 셈 = fails - compileErrors)
 ```
 
 ## API
