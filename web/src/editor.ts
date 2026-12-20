@@ -290,7 +290,7 @@ export class Editor {
   private rejectInput(old: string): void {
     this.dropped++;
     this.typingNow = false;
-    this.say(`잠긴 줄은 고칠 수 없어요. ${describeLines(lineKinds(old, this.editable))}`);
+    this.say(`잠긴 줄은 고칠 수 없어요. ${describeLines(lineKinds(old, this.editable))}`, false, "warn");
     this.area.value = old;
     const b = this.selBefore;
     this.area.setSelectionRange(Math.min(b.start, old.length), Math.min(b.end, old.length), b.dir);
@@ -377,9 +377,13 @@ export class Editor {
     this.area.setAttribute("aria-label", `코드 — ${describeLines(lineKinds(v, this.editable))}${this.cellCount() > 1 ? " · Alt+위아래 화살표로 고칠 칸 사이를 옮겨요" : ""}`);
   }
 
-  /** 알림을 잠깐 보인다(낭독기도 읽는다). 코드 칸 밖(Alt+H 처럼 칸이 하는 일이 아닌 안내)도 쓴다. */
-  say(text: string, visualOnly = false): void {
+  /**
+   * 알림을 잠깐 보인다(낭독기도 읽는다). 코드 칸 밖(Alt+H 처럼 칸이 하는 일이 아닌 안내)도 쓴다.
+   * `tone`: 안내(기본, 강조색)와 거부(`warn`, 붉은색). 받은 입력을 물리쳤을 때만 붉게 한다 — Ctrl+A 미리 안내·칸 옮김 같은 안내가 오류로 읽히지 않게(#215 3).
+   */
+  say(text: string, visualOnly = false, tone: "info" | "warn" = "info"): void {
     this.keepNoteUp = text === LOCKED_KEEP_NOTE;
+    this.notice.dataset.tone = tone;
     // 낭독기에는 이미 다른 알림 영역이 같은 글을 읽어 준다면 두 번 읽히지 않게 눈으로만 보인다
     if (visualOnly) this.notice.setAttribute("aria-hidden", "true");
     else this.notice.removeAttribute("aria-hidden");
@@ -614,7 +618,7 @@ export class Editor {
 
   private onKey(e: KeyboardEvent): void {
     // 읽기 전용(실행 중)에는 입력 사건이 없어서 글자 키를 여기서 알린다.
-    if (this.locked && e.key.length === 1 && !e.ctrlKey && !e.altKey && !e.metaKey) this.say("실행하는 동안에는 코드를 고칠 수 없어요.");
+    if (this.locked && e.key.length === 1 && !e.ctrlKey && !e.altKey && !e.metaKey) this.say("실행하는 동안에는 코드를 고칠 수 없어요.", false, "warn");
     if (e.key === "Enter" && e.ctrlKey) {
       e.preventDefault();
       this.root.dispatchEvent(

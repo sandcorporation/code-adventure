@@ -52,6 +52,30 @@ test("#207 3: Ctrl+A 뒤 글자를 치면 칸에 들어가고 「지울 수 없�
   await expect(notice).not.toContainText("지울 수 없어요");
 });
 
+// #215 3: Ctrl+A 를 누르자마자 아무것도 지우지 않았는데 붉은 「지울 수 없어요」 가 떠 오류로 읽혔다. 안내는 강조색, 입력을 물리쳤을 때만 붉다.
+test("#215 3: Ctrl+A 미리 안내는 오류색이 아니고, 잠긴 줄을 건드려 거부당했을 때만 붉다", async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await page.goto("/#/level/level-101");
+  await expect(area(page)).toBeFocused();
+  const notice = page.locator("[data-role=editor-notice]");
+  const tone = () => notice.evaluate((n) => ({ tone: (n as HTMLElement).dataset.tone, border: getComputedStyle(n).borderTopColor, bg: getComputedStyle(n).backgroundColor }));
+  await page.keyboard.press("Control+A");
+  await expect(notice).toHaveText("잠긴 줄(틀)은 지울 수 없어요 — 빈 칸에 채워 쓰세요");
+  const info = await tone();
+  expect(info.tone).toBe("info");
+  mkdirSync(SHOTS, { recursive: true });
+  await page.screenshot({ path: `${SHOTS}/215-3-ctrl-a-info.png` });
+  // 한 번 더 누르면 글 전체: 잠긴 줄까지 골라 친 글자는 거부된다
+  await page.keyboard.press("Control+A");
+  await page.keyboard.type("Z");
+  await expect(notice).toContainText("잠긴 줄은 고칠 수 없어요");
+  const warn = await tone();
+  expect(warn.tone).toBe("warn");
+  expect(warn.border, "거부는 안내와 다른(붉은) 색").not.toBe(info.border);
+  expect(warn.bg).not.toBe(info.bg);
+  await page.screenshot({ path: `${SHOTS}/215-3-reject-warn.png` });
+});
+
 // #209 1: 앞뒤 공통 글자를 깎은 값(칸 첫 글자와 같은 공백·끝 줄바꿈과 같은 Enter)이 0 이라 받아들인 입력인데도 안내가 남았다.
 test("#209 1: Ctrl+A 뒤 공백·Enter 를 쳐도 칸에 들어가고 「지울 수 없어요」 안내는 거둔다", async ({ page }) => {
   await page.setViewportSize({ width: 1366, height: 768 });
