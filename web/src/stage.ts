@@ -89,6 +89,7 @@ export class Stage {
   private glideOnResize = false;
   /** 오른쪽에서 비워 두는 폭(px): 결과 카드가 서는 자리. 판은 그 왼쪽 안에 통째로 들어온다. */
   private inset = 0;
+  private insetBottom = 0;
   /** 움직임 줄이기에서 setOverview 뒤 다음 프레임이 새 크기로 카메라를 바로 놓아야 한다(ResizeObserver 는 그 프레임 뒤에 온다). */
   private snapNextFrame = false;
   /** 소프트웨어 GL(GPU 없이 CPU 가 그림)인가: 접은 판의 픽셀 수를 줄여야 한다. */
@@ -410,19 +411,38 @@ export class Stage {
     placeCamera(this.camera, this.level.map[0].length, this.level.map.length, this.cam.dist, this.cam.mix);
   }
 
-  /** 오른쪽 `px` 만큼을 비우고 판을 그 왼쪽에 맞춘다(0 이면 원래대로). 카메라는 바로 옮긴다. */
+  /** 오른쪽 `px` 만큼을 비우고 판을 그 왼쪽에 맞춘다(0 이면 원래대로). 카메라는 바로 옮긴다. 아래를 비우는 것은 {@link setInsets}. */
   setSideInset(px: number): void {
-    const next = Math.max(0, Math.round(px));
-    if (next === this.inset) return;
-    this.inset = next;
+    this.setInsets(px, 0);
+  }
+
+  /** 오른쪽 `right`px · 아래 `bottom`px 를 비우고 판을 그 남은 자리(왼쪽 위)에 맞춘다. 둘 다 0 이면 원래대로. 카메라는 바로 옮긴다. */
+  setInsets(right: number, bottom: number): void {
+    const r = Math.max(0, Math.round(right));
+    const b = Math.max(0, Math.round(bottom));
+    if (r === this.inset && b === this.insetBottom) return;
+    this.inset = r;
+    this.insetBottom = b;
     this.glideOnResize = false;
     this.resize();
+  }
+
+  /** 오른쪽 `right`px · 아래 `bottom`px 를 비웠을 때 판이 통째로 들어오는 카메라 거리(작을수록 판이 크게 보인다). 아무것도 바꾸지 않는다. */
+  fitDistanceFor(right: number, bottom: number): number {
+    const w = Math.max(1, this.host.clientWidth);
+    const h = Math.max(1, this.host.clientHeight);
+    const cam = this.camera.clone();
+    cam.clearViewOffset();
+    cam.aspect = Math.max(1, w - Math.min(Math.max(0, right), Math.floor(w * 0.6))) / h;
+    cam.updateProjectionMatrix();
+    return fitDistance(cam, this.level.map[0].length, this.level.map.length, this.overview ? 1 : 0, 1 - Math.min(Math.max(0, bottom), Math.floor(h * 0.6)) / h);
   }
 
   private resize(): void {
     const w = Math.max(1, this.host.clientWidth);
     const h = Math.max(1, this.host.clientHeight);
     const inset = Math.min(this.inset, Math.floor(w * 0.6));
+    const insetBottom = Math.min(this.insetBottom, Math.floor(h * 0.6));
     const ratio = pixelRatioFor(window.devicePixelRatio, w, h, this.overview, this.software);
     if (ratio !== this.renderer.getPixelRatio()) this.renderer.setPixelRatio(ratio);
     this.renderer.setSize(w, h);
@@ -431,10 +451,10 @@ export class Stage {
     this.camera.aspect = (w - inset) / h;
     this.camera.updateProjectionMatrix();
     const mix = this.overview ? 1 : 0;
-    this.camTarget = { dist: fitDistance(this.camera, this.level.map[0].length, this.level.map.length, mix), mix };
+    this.camTarget = { dist: fitDistance(this.camera, this.level.map[0].length, this.level.map.length, mix, 1 - insetBottom / h), mix };
     // 그려지는 화면은 전체 폭이고, 판은 비운 폭의 절반만큼 왼쪽으로 민다
     this.camera.aspect = w / h;
-    if (inset > 0) this.camera.setViewOffset(w, h, inset / 2, 0, w, h);
+    if (inset > 0 || insetBottom > 0) this.camera.setViewOffset(w, h, inset / 2, insetBottom / 2, w, h);
     this.camera.updateProjectionMatrix();
     if (!this.glideOnResize || prefersReducedMotion()) this.cam = { ...this.camTarget };
     this.glideOnResize = false;

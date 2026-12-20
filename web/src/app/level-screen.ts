@@ -50,6 +50,9 @@ export interface ReplayOptions {
 /** 컴파일 오류가 떠 있을 때 Alt+H 가 안 열리는 까닭에 붙는 말: 오류는 틀린 횟수에 안 세어져 힌트가 영영 안 열린 채로 보였다(#194 7). */
 const COMPILE_NOT_COUNTED = " · 컴파일 오류는 틀린 횟수에 안 세요. 코드를 실행되게 고쳐서 돌려 보세요";
 
+/** 카드를 판 아래에 눕히려면 단계 화면 왼쪽(판) 폭이 이만큼은 있어야 한다(px). */
+const DOCK_MIN_WIDTH = 640;
+
 export class LevelScreen implements Screen {
   readonly root = el("section", "screen game");
   readonly editor: Editor;
@@ -658,13 +661,14 @@ export class LevelScreen implements Screen {
   private dropResult(): void {
     this.result?.root.remove();
     this.result = null;
-    this.stage?.setSideInset(0);
+    this.stage?.setInsets(0, 0);
     this.view.style.removeProperty("--room");
   }
 
   /**
-   * 결과 카드는 판 오른쪽 위에 선다. 카드가 길(걸을 수 있는 칸)을 덮을 판은 카드가 선 만큼 판을 왼쪽으로 줄여 놓는다(보스방은 늘, #194 3 · 1-20 처럼 길이 가로로 긴 판 #213).
+   * 결과 카드는 판 오른쪽 위에 선다. 카드가 길(걸을 수 있는 칸)을 덮을 판은 판을 비켜 놓는다(보스방은 늘, #194 3 · 1-20 처럼 길이 가로로 긴 판 #213).
    * 길이 카드 밖에 드는 작은 판은 그대로 둔다. 카드가 걷히면 {@link dropResult} 가 되돌린다.
+   * 비키는 길은 둘이다: 카드가 선 만큼 판을 왼쪽으로 줄이거나, 판이 옆에서 너무 작아지면 카드를 판 아래에 눕혀 판을 위쪽에 크게 남긴다({@link dockCardBelow}).
    */
   private makeRoomForCard(): void {
     const card = this.result?.root.querySelector<HTMLElement>(".card");
@@ -672,10 +676,33 @@ export class LevelScreen implements Screen {
     const map = this.sceneLevel.map;
     if (!this.stage || !card || !map) return;
     if (!this.level.boss && !this.cardCoversRoad(card, map, this.stage)) return;
+    if (this.dockCardBelow(card)) return;
     const room = card.getBoundingClientRect().width + 14 + 10;
-    this.stage.setSideInset(room);
+    this.stage.setInsets(room, 0);
     // 턴·알림 칩도 카드 왼쪽 판 위에 선다
     this.view.style.setProperty("--room", `${room}px`);
+  }
+
+  /**
+   * 카드를 판 아래에 가로로 눕히면 옆에 세워 판을 줄일 때보다 판이 눈에 띄게 크게(1.2배 이상) 남으면 그렇게 하고 참을 낸다.
+   * 1366×768 에서 1-20 은 옆에 세우면 판이 0.64배로 줄지만 아래에 눕히면 줄지 않는다(#215 1). 카드가 판의 절반 높이를 넘게 길거나 화면이 좁으면 하지 않는다.
+   */
+  private dockCardBelow(card: HTMLElement): boolean {
+    const root = this.result?.root;
+    const stage = this.stage;
+    const area = this.view.getBoundingClientRect();
+    if (!root || !stage || area.width < DOCK_MIN_WIDTH) return false;
+    const full = stage.fitDistanceFor(0, 0);
+    const side = full / stage.fitDistanceFor(card.getBoundingClientRect().width + 24, 0);
+    root.dataset.pos = "bd";
+    const box = card.getBoundingClientRect();
+    const dock = full / stage.fitDistanceFor(0, area.bottom - box.top + 8);
+    if (box.height <= area.height * 0.45 && dock >= side * 1.2) {
+      stage.setInsets(0, area.bottom - box.top + 8);
+      return true;
+    }
+    delete root.dataset.pos;
+    return false;
   }
 
   /** 카드 자리(칸 반 개쯤의 여유 포함)에 길 칸의 중심이 하나라도 드는가. 카메라가 자리를 잡은 뒤의 그림을 본다. */
@@ -701,7 +728,7 @@ export class LevelScreen implements Screen {
   private keepFailSpotVisible(trace: Trace): void {
     const last = trace.turns[trace.turns.length - 1];
     const result = this.result;
-    if (!this.stage || !last || !result) return;
+    if (!this.stage || !last || !result || result.root.dataset.pos === "bd") return;
     const area = this.view.getBoundingClientRect();
     const card = result.root.querySelector<HTMLElement>(".card");
     if (!card || area.width === 0) return;

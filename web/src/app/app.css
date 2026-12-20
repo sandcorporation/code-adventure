@@ -170,6 +170,14 @@ select.btn { padding: 5px 8px; }
 /* 카드가 길어 스크롤되어도 단추는 늘 보인다 */
 .overlay:is([data-screen=result], [data-screen=world]) .card .act { position: sticky; bottom: -16px; margin: 12px -20px -16px; padding: 10px 20px 16px; background: var(--surface); border-top: 1px solid var(--line); }
 .overlay:is([data-screen=result], [data-screen=world]) .act .btn.primary { padding: 9px 18px; }
+/* 판 아래에 눕힌 카드(bd): 옆에 세우면 판이 너무 작아지는 가로로 긴 판에서 카드를 판 아래 가로 한 줄로 편다. 왼쪽 제목·별, 가운데 줄들, 오른쪽 단추 */
+.overlay:is([data-screen=result], [data-screen=world])[data-pos=bd] { align-items: flex-end; justify-content: stretch; }
+.overlay:is([data-screen=result], [data-screen=world])[data-pos=bd] .card { width: 100%; display: grid; grid-template-columns: minmax(150px, 210px) minmax(0, 1fr) auto; grid-template-rows: auto auto auto 1fr; column-gap: 24px; align-items: start; }
+.overlay:is([data-screen=result], [data-screen=world])[data-pos=bd] .card h3 { grid-column: 1; grid-row: 1; margin-bottom: 6px; }
+.overlay:is([data-screen=result], [data-screen=world])[data-pos=bd] .card .this-run { grid-column: 1; grid-row: 2; }
+.overlay:is([data-screen=result], [data-screen=world])[data-pos=bd] .card .best-run { grid-column: 1; grid-row: 3; margin: 0; }
+.overlay:is([data-screen=result], [data-screen=world])[data-pos=bd] .card .rows { grid-column: 2; grid-row: 1 / -1; }
+.overlay:is([data-screen=result], [data-screen=world])[data-pos=bd] .card .act { grid-column: 3; grid-row: 1 / -1; flex-direction: column; flex-wrap: nowrap; justify-content: flex-end; align-self: stretch; position: static; margin: 0; padding: 0; border: 0; background: none; }
 
 /* 힌트 */
 .hintcard { width: 420px; }

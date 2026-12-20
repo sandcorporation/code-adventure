@@ -87,18 +87,27 @@ async function openFloorBoss(page: Page, chapter: number, size = { width: 1366, 
   await fastReplay(page);
 }
 
-/** 판의 오른쪽 끝 칸(맨 윗줄·맨 아랫줄)이 화면 어디에 그려지는지(px)와 결과 카드의 왼쪽 끝. */
-async function boardRightVsCard(page: Page, cols: number, rows: number) {
-  return page.evaluate(([c, r]) => {
+/** 길 칸(벽 `#`·모험가 시작 `P` 아닌 칸)의 중심 가운데 결과 카드 안에 든 것의 수. 길 칸이 하나도 화면에 없으면(판이 아직 안 섰다) -1. */
+const roadsUnderCard = (page: Page, map: string[]) =>
+  page.evaluate((mp) => {
     const d = (window as unknown as { dungeon: { stage: { cellScreen(c: { x: number; y: number }): { x: number; y: number } } } }).dungeon;
     const view = document.querySelector("[data-screen=result]")!.parentElement!.getBoundingClientRect();
-    const xs = [0, (r as number) - 1].map((y) => view.left + d.stage.cellScreen({ x: (c as number) - 1, y }).x * view.width);
-    return { boardRight: Math.max(...xs), cardLeft: document.querySelector("[data-screen=result] .card")!.getBoundingClientRect().left };
-  }, [cols, rows]);
-}
+    const card = document.querySelector("[data-screen=result] .card")!.getBoundingClientRect();
+    let n = 0;
+    let seen = 0;
+    mp.forEach((row, y) => [...row].forEach((ch, x) => {
+      if (ch === "#" || ch === "P") return;
+      const p = d.stage.cellScreen({ x, y });
+      if (p.x > 0 && p.x < 1 && p.y > 0 && p.y < 1) seen++;
+      const px = view.left + p.x * view.width;
+      const py = view.top + p.y * view.height;
+      if (px >= card.left && px <= card.right && py >= card.top && py <= card.bottom) n++;
+    }));
+    return seen === 0 ? -1 : n;
+  }, map);
 
 for (const chapter of [4, 5]) {
-  test(`3: ${chapter}-20 결과 카드가 판 오른쪽을 덮지 않는다(1366×768)`, async ({ page }) => {
+  test(`3: ${chapter}-20 결과 카드가 길을 덮지 않는다(1366×768)`, async ({ page }) => {
     test.setTimeout(90_000);
     mkdirSync(SHOTS, { recursive: true });
     const lv = JSON.parse(readFileSync(new URL(`../../levels/level-${String(chapter * 20).padStart(3, "0")}.json`, import.meta.url), "utf8")) as { map: string[] };
@@ -109,11 +118,12 @@ for (const chapter of [4, 5]) {
     await page.keyboard.press("Control+Enter");
     await expect(page.locator("[data-screen=result]")).toBeVisible({ timeout: 45_000 });
     // 카메라가 카드 자리를 비운 다음 프레임이 그려지길 사건으로 기다린다
-    await expect.poll(async () => { const g = await boardRightVsCard(page, lv.map[0].length, lv.map.length); return g.cardLeft - g.boardRight; }).toBeGreaterThan(0);
+    // 판이 카드 옆으로 줄든 카드가 판 아래에 눕든(#215 1), 길 칸의 중심이 카드 안에 들지 않는다
+    await expect.poll(() => roadsUnderCard(page, lv.map)).toBe(0);
     await page.waitForTimeout(EVIDENCE_SHOTS ? 300 : 0);
     await page.screenshot({ path: `${SHOTS}/3-${chapter}-20-card.png` });
     // 카드를 닫으면 판은 원래 폭으로 돌아온다
-    expect(await dist()).toBeGreaterThan(full);
+    expect(await dist()).toBeGreaterThanOrEqual(full);
     await page.keyboard.press("Escape");
     await expect(page.locator("[data-screen=result]")).toHaveCount(0);
     await expect.poll(dist).toBeCloseTo(full, 3);
@@ -127,6 +137,14 @@ for (const size of [{ width: 1366, height: 768 }, { width: 1280, height: 800 }])
     mkdirSync(SHOTS, { recursive: true });
     const lv = JSON.parse(readFileSync(new URL("../../levels/level-020.json", import.meta.url), "utf8")) as { map: string[] };
     await openFloorBoss(page, 1, size);
+    // 판의 네 모서리 칸이 화면에 이루는 가로 폭(화면 폭 몫): 카드가 열려도 판이 읽히는 크기로 남는지 잰다(#215 1)
+    const span = () =>
+      page.evaluate(([c, r]) => {
+        const d = (window as unknown as { dungeon: { stage: { cellScreen(c: { x: number; y: number }): { x: number; y: number } } } }).dungeon;
+        const xs = [0, (c as number) - 1].flatMap((x) => [0, (r as number) - 1].map((y) => d.stage.cellScreen({ x, y }).x));
+        return Math.max(...xs) - Math.min(...xs);
+      }, [lv.map[0].length, lv.map.length] as const);
+    const before = await span();
     await area(page).fill("    hero.step(2);");
     await page.keyboard.press("Control+Enter");
     await expect(page.locator("[data-screen=result]")).toBeVisible({ timeout: 45_000 });
@@ -147,6 +165,8 @@ for (const size of [{ width: 1366, height: 768 }, { width: 1280, height: 800 }])
         return n;
       }, lv.map);
     await expect.poll(covered).toBe(0);
+    // 카드가 판 옆에 서서 판을 0.64배로 줄이지 않고 판 아래에 눕는다: 판의 폭이 카드가 없을 때의 0.85배 넘게 남는다
+    expect(await span()).toBeGreaterThan(before * 0.85);
     await page.screenshot({ path: `${SHOTS}/213-1-20-card-${size.width}.png` });
   });
 }

@@ -19,13 +19,13 @@ function boardCorners(cols: number, rows: number): THREE.Vector3[] {
   return out;
 }
 
-/** 카메라를 지금 위치에서 판 모서리가 모두 화면 안에 드는지. */
-export function boardFits(camera: THREE.PerspectiveCamera, cols: number, rows: number): boolean {
+/** 카메라를 지금 위치에서 판 모서리가 모두 화면 안에 드는지. `yScale`(0~1)은 아래를 비웠을 때 판이 쓸 수 있는 세로 몫이다(#215 1). */
+export function boardFits(camera: THREE.PerspectiveCamera, cols: number, rows: number, yScale = 1): boolean {
   camera.updateMatrixWorld(true);
   return boardCorners(cols, rows).every((c) => {
     const p = c.clone().project(camera);
     // p.z > 1 은 카메라 뒤(또는 먼 평면 밖)다
-    return Math.abs(p.x) <= MARGIN_X && Math.abs(p.y) <= MARGIN_Y && p.z < 1;
+    return Math.abs(p.x) <= MARGIN_X && Math.abs(p.y) <= MARGIN_Y * yScale && p.z < 1;
   });
 }
 
@@ -45,13 +45,13 @@ export function placeCamera(camera: THREE.PerspectiveCamera, cols: number, rows:
  * `mix` 방향에서 판 전체(벽 높이 포함)가 화면 비율에 맞게 들어오는 가장 가까운 거리(가장 짧은 거리 규칙 포함).
  * `camera.aspect` 가 이미 화면 비율이어야 한다.
  */
-export function fitDistance(camera: THREE.PerspectiveCamera, cols: number, rows: number, mix = 0): number {
+export function fitDistance(camera: THREE.PerspectiveCamera, cols: number, rows: number, mix = 0, yScale = 1): number {
   let lo = 0.5;
   let hi = 150;
   for (let i = 0; i < 40; i++) {
     const mid = (lo + hi) / 2;
     placeCamera(camera, cols, rows, mid, mix);
-    if (boardFits(camera, cols, rows)) hi = mid;
+    if (boardFits(camera, cols, rows, yScale)) hi = mid;
     else lo = mid;
   }
   return Math.max(MIN_DISTANCE, hi);
