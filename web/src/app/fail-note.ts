@@ -223,12 +223,45 @@ function wallCause(turns: FailSource["turnList"], first: number, world: WorldRul
   return { kind: "turn", turnLine, more: 0 };
 }
 
+const doorCellOf = (world: WorldRules | undefined) => (t: Turn): boolean => {
+  const to = t.changes.find((c) => c.type === "blocked")?.to as Cell | undefined;
+  return !!to && !!world?.doors?.some((d) => d.x === to.x && d.y === to.y);
+};
+
+/**
+ * 멈춰 선 자리(`first`)와 까닭으로 짚을 걸음(`root`): 앞줄이 모자라 뒷줄이 벽에 닿는 연쇄(3칸만 걷고 꺾어 벽에 닿고, 다음 줄도 벽에 닿는 꼴)면
+ * 마지막에 멈춰 선 줄은 결과일 뿐이라 길을 처음 벗어난 줄(처음 벽에 막힌 걸음)이 root 다. 처음 막힌 걸음이 앞줄의 칸 수 모자람 탓일 때만 그렇게 한다(#199 2).
+ * 막힌 일이 없으면 null. 실패 안내(`bumpNotes`)와 힌트 1단(`faultLine`)이 같은 줄을 말하도록 한 곳에서 정한다.
+ */
+function wallRoot(turns: FailSource["turnList"], world: WorldRules | undefined): { first: number; root: number; chain: boolean; stuckOnDoor: boolean } | null {
+  const first = stuckStart(turns);
+  if (first < 0) return null;
+  const isDoorCell = doorCellOf(world);
+  const stuckOnDoor = isDoorCell(turns[first]);
+  const firstWall = stuckOnDoor ? -1 : turns.findIndex((t) => isBlocked(t) && !isDoorCell(t));
+  const chain = firstWall >= 0 && firstWall < first && wallCause(turns, firstWall, world)?.kind === "short";
+  return { first, root: chain ? firstWall : first, chain, stuckOnDoor };
+}
+
+/**
+ * 벽에 막혀 끝난 판에서 학생이 고칠 줄(실패 안내가 「이 줄을 보세요」 하는 줄)의 `turns[].line`. 문에 막혔거나 막힌 일이 없으면 null.
+ * 걷다 막힌 줄이 앞줄의 칸 수 모자람 탓이면 그 앞줄, 몸을 돌린 방향 탓이면 돌린 줄, 그 밖에는 막힌 줄 자신.
+ */
+export function faultLine(turns: FailSource["turnList"], world: WorldRules | undefined): number | null {
+  const r = wallRoot(turns, world);
+  if (!r || r.stuckOnDoor) return null;
+  const at = turns[r.root].line;
+  const walked = turns.slice(0, r.root).reverse().find((t) => t.changes.some((c) => c.type === "move"));
+  if (!walked || walked.line === at) return at;
+  const cause = wallCause(turns, r.root, world);
+  if (cause?.kind === "short") return walked.line;
+  if (cause?.kind === "turn") return cause.turnLine ?? at;
+  return walked.line;
+}
+
 /** 벽·닫힌 문에 막힌 걸음을 센다. 끝낸 원인이 따로 있으면(`lead` 가 거짓) 지나간 일로만 말한다. */
 function bumpNotes(turns: FailSource["turnList"], world: WorldRules | undefined, where: (full: number) => string, lead: boolean): string[] {
-  const isDoorCell = (t: Turn): boolean => {
-    const to = t.changes.find((c) => c.type === "blocked")?.to as Cell | undefined;
-    return !!to && !!world?.doors?.some((d) => d.x === to.x && d.y === to.y);
-  };
+  const isDoorCell = doorCellOf(world);
   const bumps = turns.filter(isBlocked);
   if (bumps.length === 0) return [];
   const walls = bumps.filter((t) => !isDoorCell(t)).length;
@@ -237,14 +270,8 @@ function bumpNotes(turns: FailSource["turnList"], world: WorldRules | undefined,
     return [walls > 0 ? `그 전에 벽에 ${walls}번 막히기도 했어요` : "", doors > 0 ? `그 전에 닫힌 문에 ${doors}번 막히기도 했어요` : ""].filter(Boolean);
   }
   // 멈춰 선 자리: 같은 자리에서 되풀이한 막힘은 하나로 보고, 처음 막힌 걸음의 줄을 짚는다(뒤 줄들은 같은 벽을 또 민 것뿐이다)
-  const first = stuckStart(turns);
+  const { first, root, chain, stuckOnDoor } = wallRoot(turns, world) as NonNullable<ReturnType<typeof wallRoot>>;
   const stuck = turns[first];
-  const stuckOnDoor = isDoorCell(stuck);
-  // 앞줄이 모자라 뒷줄이 벽에 닿는 연쇄(3칸만 걷고 꺾어 벽에 닿고, 다음 줄도 벽에 닿는 꼴): 마지막에 멈춰 선 줄은 결과일 뿐이라
-  // 길을 처음 벗어난 줄(처음 벽에 막힌 걸음)을 까닭으로 짚는다. 처음 막힌 걸음이 앞줄의 칸 수 모자람 탓일 때만 그렇게 한다(#199 2).
-  const firstWall = stuckOnDoor ? -1 : turns.findIndex((t) => isBlocked(t) && !isDoorCell(t));
-  const chain = firstWall >= 0 && firstWall < first && wallCause(turns, firstWall, world)?.kind === "short";
-  const root = chain ? firstWall : first;
   const out: string[] = [];
   // 멈춰 선 쪽을 먼저, 다른 쪽은 처음 막힌 줄만 짚는다
   const kinds = [

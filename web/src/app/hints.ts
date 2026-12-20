@@ -1,6 +1,6 @@
 // 힌트 내용. 언제 열리는가는 rules.ts, 여기는 열린 단계에 무엇을 보일지(순수 함수)와 AI 힌트 제공자 자리.
 import type { LevelJson } from "./levels.ts";
-import { stuckStart } from "./fail-note.ts";
+import { faultLine, stuckStart, type WorldRules } from "./fail-note.ts";
 import { HINT_STEPS, type HintStep } from "./rules.ts";
 
 /** 강사 호출이 내는 사건 이름(document). detail = TeacherCall. 로그인한 학생의 호출은 힌트 단계를 서버에 적을 때 서버가 함께 열어 강사 화면에 뜬다. */
@@ -43,22 +43,34 @@ export interface PointedLine {
 /**
  * 마지막 실행에서 막히거나 부딪힌 걸음(벽 막힘·몬스터·함정·문)이 있으면 그 걸음의, 없으면 마지막 턴의 줄(`turns[].line`, 학생 파일 전체 기준)을 편집기에 보이는 줄로 바꿔 짚는다.
  * 부딪혀 끝났으면 부딪힌 턴, 벽에만 막혔으면 끝에서 같은 자리를 되풀이해 민 걸음들의 첫 턴(영웅이 멈춰 선 때)을 짚는다.
+ * 벽에만 막혀 끝난 판은 막힌 줄이 아니라 실패 안내가 고치라고 하는 줄을 짚는다(앞줄 칸 수 모자람이면 그 앞줄, 몸 돌린 방향이 틀렸으면 돌린 줄, #201 1). 그러려면 `world`(단계 JSON)와 턴의 `hero` 가 있어야 한다.
  * `shownEnd` 를 주면 보이는 구간 밖의 글(숨은 닫는 괄호 등)은 줄 글에서 뺀다. 보이는 범위 밖이거나 줄을 모르면 null.
  */
-export function pointLine(turns: { line: number; changes?: { type?: unknown }[] }[], source: string, shownStart: number, shownEnd = source.length): PointedLine | null {
+export function pointLine(
+  turns: { line: number; hero?: { x: number; y: number; dir?: string }; changes?: { type?: unknown }[] }[],
+  source: string,
+  shownStart: number,
+  shownEnd = source.length,
+  world?: WorldRules,
+): PointedLine | null {
   const real = turns.filter((t) => t.line > 0);
   let hitAt = real.length - 1;
   while (hitAt >= 0 && !real[hitAt].changes?.some((c) => c.type === "collision")) hitAt--;
-  const stuck = hitAt >= 0 ? hitAt : stuckStart(real.map((t) => ({ changes: t.changes ?? [] })));
+  const rec = real.map((t) => ({ line: t.line, hero: t.hero, changes: t.changes ?? [] }));
+  const stuck = hitAt >= 0 ? hitAt : stuckStart(rec);
   const last = real[stuck >= 0 ? stuck : real.length - 1];
   if (!last) return null;
-  const all = source.split("\n");
-  const prefixLines = source.slice(0, shownStart).split("\n").length - 1;
-  const line = last.line - prefixLines;
-  const lineStart = all.slice(0, last.line - 1).reduce((n, l) => n + l.length + 1, 0);
-  const full = all[last.line - 1] ?? "";
-  const text = source.slice(Math.max(lineStart, shownStart), Math.min(lineStart + full.length, shownEnd)).trim();
-  return line >= 1 && text ? { line, text } : null;
+  const fault = hitAt < 0 && stuck >= 0 && world ? faultLine(rec, world) : null;
+  const at = (fullLine: number): PointedLine | null => {
+    const all = source.split("\n");
+    const prefixLines = source.slice(0, shownStart).split("\n").length - 1;
+    const line = fullLine - prefixLines;
+    const lineStart = all.slice(0, fullLine - 1).reduce((n, l) => n + l.length + 1, 0);
+    const full = all[fullLine - 1] ?? "";
+    const text = source.slice(Math.max(lineStart, shownStart), Math.min(lineStart + full.length, shownEnd)).trim();
+    return line >= 1 && text ? { line, text } : null;
+  };
+  return (fault !== null ? at(fault) : null) ?? at(last.line);
 }
 
 export interface HintCard {

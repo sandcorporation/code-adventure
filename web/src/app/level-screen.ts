@@ -472,7 +472,7 @@ export class LevelScreen implements Screen {
     this.droppedText = this.editor.takeDroppedNote();
     const shown = this.editor.shownRange();
     this.lastSource = this.editor.source();
-    this.pointed = pointLine(trace.turns, this.lastSource, shown.start, shown.end);
+    this.pointed = pointLine(trace.turns, this.lastSource, shown.start, shown.end, this.level);
     this.runNotes = easyNotes(failNotes({ ...trace.end, turnList: trace.turns }, (line) => toEditorLine(line, this.lastSource, shown), this.level, this.lastSource), this.level.id);
     this.aiText = null;
     let saveError = "";
