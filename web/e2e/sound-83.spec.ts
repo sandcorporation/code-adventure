@@ -97,8 +97,13 @@ test("결과 카드의 별은 하나씩 채워진다", async ({ page }) => {
   await page.evaluate(() => {
     const seen: number[] = [];
     (window as unknown as { __fills: number[] }).__fills = seen;
+    // #203 2: 받은 별 줄의 ✓ 는 별이 채워지는 만큼만 켜진다(별 ★☆☆ 아래 ✓ 세 줄이 되지 않게)
+    const marks: string[] = [];
+    (window as unknown as { __marks: string[] }).__marks = marks;
     new MutationObserver(() => {
       const n = document.querySelectorAll(".bigstars .on[data-fill=filled]").length;
+      const ticks = Array.from(document.querySelectorAll(".row.ok .mark")).filter((m) => m.textContent === "✓").length;
+      if (ticks !== n) marks.push(`별 ${n} · ✓ ${ticks}`);
       if (seen[seen.length - 1] !== n) seen.push(n);
     }).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ["data-fill"] });
   });
@@ -110,6 +115,8 @@ test("결과 카드의 별은 하나씩 채워진다", async ({ page }) => {
   await expect(card(page).locator(".bigstars .on[data-fill=filled]")).toHaveCount(3, { timeout: 5000 });
   const seen = await page.evaluate(() => (window as unknown as { __fills: number[] }).__fills);
   expect(seen.filter((n) => n > 0)).toEqual([1, 2, 3]);
+  expect(await page.evaluate(() => (window as unknown as { __marks: string[] }).__marks), "✓ 줄은 채워진 별 수와 같다").toEqual([]);
+  await expect(card(page).locator(".row.ok .mark")).toHaveText(["✓", "✓", "✓"]);
   await page.screenshot({ path: `${SHOTS}/result-stars-done.png` });
 });
 

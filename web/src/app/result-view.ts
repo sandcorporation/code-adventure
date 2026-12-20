@@ -85,7 +85,11 @@ export class ResultView {
       const row = el("div", `row ${r.kind}`);
       row.dataset.kind = r.kind;
       if (r.star) row.dataset.star = r.star;
-      if (r.kind === "ok") row.append(el("span", "mark", "✓"));
+      if (r.kind === "ok") {
+        // 받은 별의 ✓ 는 그 별이 채워질 때 켜진다(#203 2): 별이 채워지는 동안 ✓ 줄이 먼저 다 켜져 있으면 「이번 ★☆☆」 아래 ✓ 세 줄이 되어 최고 기록과 헷갈린다
+        row.append(el("span", "mark", opts.world ? "✓" : "○"));
+        if (!opts.world) row.dataset.fill = "pending";
+      }
       if (r.clue) {
         // 판 이름은 칩 하나로만: 이름을 칩으로 쓰고 설명은 이름 없이 그 뒤에 붙인다(칩 뒤에 같은 이름이 글로 되풀이되지 않게)
         row.append(this.worldChips(r.clue.names), ` · ${r.clue.text}`);
@@ -158,6 +162,12 @@ export class ResultView {
     if (!star) return;
     star.setAttribute("data-fill", "filled");
     star.textContent = starGlyph(true);
+    const row = this.root.querySelector<HTMLElement>(`.row.ok[data-star="${kind}"][data-fill]`);
+    if (row) {
+      row.dataset.fill = "filled";
+      const mark = row.querySelector(".mark");
+      if (mark) mark.textContent = "✓";
+    }
   }
 
   /** 초점을 창 안으로: 으뜸 동작 단추(Enter 가 누르는 것)에, 없으면 첫 단추에, 단추가 없으면 창에. 이미 창 안에 있으면 그대로 둔다. */
