@@ -146,10 +146,15 @@ export function canEdit(editable: Range[], p: number, del: number): boolean {
 /**
  * 전체 선택(Ctrl/⌘+A)이 고르는 곳(#190). 고칠 수 있는 줄이 있으면 그 줄들만 고른다(잠긴 줄까지 고르면 지우기·덮어쓰기가 통째로 막힌다).
  * 구간이 여럿이면 커서가 든(없으면 커서 뒤 첫, 그것도 없으면 마지막) 구간. 이미 그 구간이 골라져 있으면 한 번 더 눌러 글 전체.
+ * 커서가 방금 비운 빈 칸 안이면 아무것도 고르지 않고 그 칸에 머문다(이어 한 번 더 누르면 글 전체).
  * 고칠 수 있는 줄이 없으면 글 전체.
  */
-export function selectAllTarget(editable: Range[], start: number, end: number, length: number): Range {
+export function selectAllTarget(editable: Range[], start: number, end: number, length: number, again = false): Range {
   const all = { start: 0, end: length };
+  // 커서가 비운 칸(길이 0) 안에 있으면 그 칸을 떠나지 않는다: 건너뛰면 다음 칸(run() 본문)이 골라져 지우면 그 본문이 날아가고 커서도 run() 안으로 간다(#209 2).
+  // 글 맨 끝의 빈 쓸 자리는 칸으로 치지 않는다(끝에서 누르면 마지막 칸).
+  // `again` 은 그렇게 머문 채 바로 한 번 더 누른 것: 그때는 글 전체.
+  if (start === end && start < length && editable.some((r) => r.start === r.end && r.start === start)) return again ? all : { start, end };
   const open = editable.filter((r) => r.end > r.start);
   if (open.length === 0) return all;
   const pick = open.find((r) => r.start <= start && start <= r.end) ?? open.find((r) => r.start >= start) ?? open[open.length - 1];

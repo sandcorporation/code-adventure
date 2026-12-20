@@ -27,6 +27,16 @@ test("고칠 줄이 하나도 없으면 글 전체", () => {
   assert.deepEqual(selectAllTarget([{ start: 5, end: 5 }], 0, 0, 40), { start: 0, end: 40 });
 });
 
+// #209 2: Ctrl+A+Delete 로 비운 칸에 커서가 있는 채 Ctrl+A 를 다시 누르면 빈 칸을 건너뛰어 run() 본문을 골랐다(지우면 그 본문이 날아가고 커서도 run() 안으로).
+test("커서가 빈 칸 안에 있으면 Ctrl+A 는 그 칸을 떠나지 않는다(다음 칸을 고르지 않는다)", () => {
+  const cells = [{ start: 10, end: 10 }, { start: 50, end: 70 }];
+  assert.deepEqual(selectAllTarget(cells, 10, 10, 90), { start: 10, end: 10 });
+  // 그렇게 머문 채 바로 한 번 더 누르면 글 전체
+  assert.deepEqual(selectAllTarget(cells, 10, 10, 90, true), { start: 0, end: 90 });
+  // 글 맨 끝의 빈 쓸 자리는 칸으로 치지 않는다: 끝에서 누르면 예전처럼 마지막 칸
+  assert.deepEqual(selectAllTarget([{ start: 50, end: 70 }, { start: 90, end: 90 }], 90, 90, 90), { start: 50, end: 70 });
+});
+
 // 클래스가 보이는 단계(이벤트 메서드를 더하는 9층~)에서 Ctrl+A 뒤 지우기가 run() 의 닫는 `}` 줄까지 지우던 것(#194 5)
 const shownLayout = (start: string, visible: "class" | "method") => {
   const lay = computeLayout(buildSource(start), visible);

@@ -47,6 +47,8 @@ export class Editor {
   private editable: Range[];
   private prev = "";
   private selHint = 0;
+  /** Ctrl+A 가 빈 칸에 머물렀던 커서 자리(그 뒤 입력이 없을 때만 유효, 없으면 -1). 이어 누르면 글 전체(#209 2) */
+  private heldAt = -1;
   /** 입력 직전에 고른 곳: 잠긴 줄을 건드려 막힌 입력은 이 선택을 그대로 되돌려 놓는다(커서만 글 앞으로 가지 않게). */
   private selFresh = false;
   private selBefore: { start: number; end: number; dir: "forward" | "backward" | "none" } = { start: 0, end: 0, dir: "none" };
@@ -238,6 +240,7 @@ export class Editor {
 
   private onInput(): void {
     this.goal = null;
+    this.heldAt = -1;
     const old = this.prev;
     const cur = this.area.value;
     const sel = this.area.selectionStart;
@@ -649,10 +652,12 @@ export class Editor {
       // Ctrl/⌘+A: 고칠 수 있는 줄 전체(맥의 Ctrl+A 는 원래 줄 처음이라 아무것도 안 골라진다). 한 번 더 누르면 글 전체
       e.preventDefault();
       this.closePopup();
-      const t = selectAllTarget(selectCells(this.area.value, this.editable), this.area.selectionStart, this.area.selectionEnd, this.area.value.length);
+      const at = this.area.selectionStart;
+      const t = selectAllTarget(selectCells(this.area.value, this.editable), at, this.area.selectionEnd, this.area.value.length, this.heldAt === at);
+      this.heldAt = t.start === t.end && t.start === at && t.end < this.area.value.length ? at : -1;
       this.area.setSelectionRange(t.start, t.end, "forward");
-      // 고른 것이 글 전체가 아니면 잠긴 줄(틀)이 남는다: 지워도 안 지워지는 까닭을 미리 말한다(#199 1)
-      if (t.start > 0 || t.end < this.area.value.length) this.say(LOCKED_KEEP_NOTE);
+      // 고른 것이 글 전체가 아니면 잠긴 줄(틀)이 남는다: 지워도 안 지워지는 까닭을 미리 말한다(#199 1). 빈 칸에 커서만 있으면 고른 것이 없어 말하지 않는다.
+      if (t.end > t.start && (t.start > 0 || t.end < this.area.value.length)) this.say(LOCKED_KEEP_NOTE);
       return;
     }
     if (e.key === "Escape" && !e.ctrlKey && !e.altKey && !e.metaKey && !e.shiftKey) {

@@ -70,6 +70,30 @@ test("#209 1: Ctrl+A 뒤 공백·Enter 를 쳐도 칸에 들어가고 「지울 
   }
 });
 
+// #209 2: 비운 칸에서 Ctrl+A+Delete 를 또 하면 빈 칸을 건너뛰어 run() 본문을 지우고 커서가 run() 안으로 가서, 이어 친 메서드가 엉뚱한 곳에 들어갔다.
+test("#209 2: Ctrl+A → Delete 로 비운 칸에 커서가 남고, 다시 Ctrl+A → Delete 해도 run() 본문은 그대로, 이어 친 메서드는 그 칸에 들어간다", async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 768 });
+  const caret = () => page.evaluate(() => { const a = document.querySelector(".editor-area") as HTMLTextAreaElement; return [a.selectionStart, a.selectionEnd]; });
+  for (const id of ["level-120", "level-180"]) {
+    await page.goto(`/#/level/${id}`);
+    await page.reload();
+    await expect(area(page)).toBeFocused();
+    const before = await area(page).inputValue();
+    await page.keyboard.press("Control+A");
+    const [from, to] = await caret();
+    await page.keyboard.press("Delete");
+    const emptied = before.slice(0, from) + before.slice(to);
+    await expect(area(page)).toHaveValue(emptied);
+    expect(await caret(), `${id}: 지운 칸에 커서`).toEqual([from, from]);
+    await page.keyboard.press("Control+A");
+    await page.keyboard.press("Delete");
+    await expect(area(page), `${id}: run() 본문`).toHaveValue(emptied);
+    expect(await caret(), `${id}: 커서는 그 칸에`).toEqual([from, from]);
+    await page.keyboard.type("void a() {}");
+    await expect(area(page)).toHaveValue(before.slice(0, from) + "void a() {}\n" + before.slice(to));
+  }
+});
+
 test("3: 1-1 에서 Ctrl+A → Delete 는 코드 전체를 지운다(맨 끝 줄바꿈 하나만이 아니라)", async ({ page }) => {
   await page.goto("/#/level/level-001");
   await expect(area(page)).toBeFocused();
