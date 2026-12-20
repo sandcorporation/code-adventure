@@ -298,3 +298,21 @@ test("괄호 짝 판정(남는 ): 문자열 안 괄호·주석·이어지는 줄
   assert.equal(at("hero.step(5);\nhero.step(4));", 2), "extra");
   assert.equal(at("if (a) {\n    hero.step(4);\n}", 2), undefined);
 });
+
+// 4. 같은 줄의 열린 괄호
+test("같은 줄에 닫히지 않은 ( 가 있으면 「앞줄을 보세요」 대신 그 괄호를 말한다", () => {
+  assert.deepEqual(explainRecorded("paren-open-semicolon", true), ["1번째 줄: 여는 ( 에 짝이 되는 닫는 ) 가 빠졌어요. ( 와 ) 의 짝을 맞춰 보세요"]);
+  // 괄호가 맞는 줄·앞줄 문제는 옛 문장 그대로
+  const prev = explainRecorded("plain-prev-line-brace");
+  assert.match(prev[0], /^3번째 줄: /);
+  assert.ok(!prev.some((t) => /짝이 되는|하나 더/.test(t)), prev.join(" / "));
+  assert.equal(friendlyMessage("illegal start of expression"), "여기에는 이 코드를 쓸 수 없어요. 앞줄의 ; 나 } 를 확인해 보세요");
+});
+
+test("괄호 짝 판정(안 닫힌 (): 문자열·주석·앞줄 문제를 이 줄에 씌우지 않는다", () => {
+  const at = (code: string, line: number) => parenState(code, line);
+  assert.equal(at("hero.turnLeft(;", 1), "missing");
+  assert.equal(at('hero.cast("(");', 1), undefined);
+  assert.equal(at("hero.step(5); // (", 1), undefined);
+  assert.equal(at("hero.step(5;\nhero.step(4);", 2), undefined);
+});

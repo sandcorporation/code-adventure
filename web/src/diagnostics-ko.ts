@@ -21,8 +21,8 @@ export interface FriendlyDiagnostic {
 export interface MessageContext {
   /** 1층(쉬운 안내 단계): 형 이름 대신 「글자가 아니라 숫자를 넣어요」 꼴의 쉬운 말로 */
   easy?: boolean;
-  /** 오류가 난 줄의 괄호 짝: `extra` = 닫는 ) 가 남는다 */
-  parens?: "extra";
+  /** 오류가 난 줄의 괄호 짝: `extra` = 닫는 ) 가 남는다, `missing` = 여는 ( 에 짝이 없다 */
+  parens?: "extra" | "missing";
 }
 
 const T = "[A-Za-z_][\\w.<>\\[\\],? ]*";
@@ -173,11 +173,11 @@ function easyConvert(head: string): string | null {
   return m ? (EASY_CONVERT[`${m[1] ?? m[3]}>${m[2] ?? m[4]}`] ?? null) : null;
 }
 
-/** 괄호 짝이 틀렸는데 javac 는 다른 말을 하는 오류(남는 `)` 뒤에서 `';' expected`). 괄호를 먼저 말한다(#206 3). */
-const PAREN_MASKED = /^'?;'? expected/i;
+/** 괄호 짝이 틀렸는데 javac 는 다른 말을 하는 오류들(`';' expected`: 남는 `)` 뒤에서, `illegal start of expression`: 열린 `(` 뒤에서). 괄호를 먼저 말한다(#206 3·4). */
+const PAREN_MASKED = /^(?:'?;'? expected|illegal start of (?:expression|statement)|not a statement|<identifier> expected)/i;
 
-function parenSentence(_kind: "extra"): string {
-  return "닫는 ) 가 하나 더 있어요. ( 와 ) 의 짝을 맞춰 보세요";
+function parenSentence(kind: "extra" | "missing"): string {
+  return kind === "extra" ? "닫는 ) 가 하나 더 있어요. ( 와 ) 의 짝을 맞춰 보세요" : "여는 ( 에 짝이 되는 닫는 ) 가 빠졌어요. ( 와 ) 의 짝을 맞춰 보세요";
 }
 
 /** 영어 원문 대신 보이는 한 줄(원문은 FriendlyDiagnostic.raw 에 남는다). */
@@ -253,7 +253,7 @@ const parenDelta = (code: string) => (code.match(/\(/g)?.length ?? 0) - (code.ma
 
 /**
  * 파일 전체 기준 줄 `fullLine` 의 괄호 짝. 앞줄에서 열고 안 닫은 `(` 는 문장이 이어지는 동안(앞줄이 `;` `{` `}` 로 안 끝날 때)만 센다.
- * 이 줄 끝에서 `)` 가 남으면 `extra`, 짝이 맞으면 undefined.
+ * 이 줄 끝에서 `)` 가 남으면 `extra`, 이 줄이 `(` 를 더 열었는데 끝까지 안 닫으면 `missing`, 짝이 맞으면 undefined.
  */
 export function parenState(full: string, fullLine: number): MessageContext["parens"] {
   const lines = full.split("\n");
@@ -265,7 +265,8 @@ export function parenState(full: string, fullLine: number): MessageContext["pare
     if (/[;{}]\s*$/.test(code) || code.trim() === "") depth = 0;
   }
   const here = parenDelta(codeOnly(lines[fullLine - 1]));
-  return depth + here < 0 ? "extra" : undefined;
+  if (depth + here < 0) return "extra";
+  return depth + here > 0 && here > 0 ? "missing" : undefined;
 }
 
 const NESTED_METHOD = "메서드 안에는 메서드를 만들 수 없어요 — 틀의 빈 칸에 쓰세요";
