@@ -67,7 +67,7 @@
     {"id": "interface", "kind": "syntax", "label": "interface", "detail": "인터페이스를 만들거나 implements 로 구현한다", "snippet": "implements ▮", "since": 181},
     {"id": "string", "kind": "syntax", "label": "문자열", "detail": "\"글\" 과 String 으로 글자를 다룬다", "snippet": null, "since": 181},
     {"id": "hero.scanMap", "kind": "method", "owner": "hero", "label": "scanMap()", "detail": "시야 안 몬스터를 id → Enemy 의 Map<String, Enemy> 로 (가까운 순)", "snippet": "scanMap()▮", "since": 181, "returns": "Map<String, Enemy>"},
-    {"id": "hero.getSpell", "kind": "method", "owner": "hero", "label": "getSpell()", "detail": "10층 보스가 외친 주문 이름 (판마다 다르다)", "snippet": "getSpell()▮", "since": 181, "returns": "String"},
+    {"id": "hero.getSpell", "kind": "method", "owner": "hero", "label": "getSpell()", "detail": "10층 보스가 외친 주문의 이름 — 문 이름이 아니다 (판마다 다르다)", "snippet": "getSpell()▮", "since": 181, "returns": "String"},
     {"id": "hero.getSpellBook", "kind": "method", "owner": "hero", "label": "getSpellBook()", "detail": "주문서: 주문 이름 → 그 주문이 여는 공방 문 이름의 Map<String, String> (판마다 다르다)", "snippet": "getSpellBook()▮", "since": 181, "returns": "Map<String, String>"},
     {"id": "hero.cast", "kind": "method", "owner": "hero", "label": "cast(String spell)", "detail": "앞 칸의 닫힌 공방 문에 주문을 외친다 (spell: 주문 이름, 한 턴). 그 문을 여는 주문이면 문이 열린다", "snippet": "cast(▮);", "since": 181, "params": [{"name": "spell", "type": "String", "meaning": "주문 이름"}], "returns": "void"},
     {"id": "Enemy.getId", "kind": "method", "owner": "Enemy", "label": "getId()", "detail": "몬스터 이름표 (예: \"m1\")", "snippet": "getId()▮", "since": 181, "returns": "String"},

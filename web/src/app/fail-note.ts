@@ -784,11 +784,11 @@ function spellNote(turns: FailSource["turnList"], world: WorldRules | undefined,
   });
   if (wrong.length === 0) {
     if (!faced || opened.size >= world.gates.length) return null;
-    return "닫힌 공방 문 앞까지 갔지만 그 문 앞에서 주문을 외친 적이 없어요 · 공방 문은 hero.cast(주문) 으로 열어요 · 어느 주문이 어느 문을 여는지는 hero.getSpellBook() 에 있어요(보스가 외친 주문은 hero.getSpell() 이에요)";
+    return "닫힌 공방 문 앞까지 갔지만 그 문 앞에서 주문을 외친 적이 없어요 · 공방 문은 hero.cast(주문) 으로 열어요 · 어느 주문이 어느 문을 여는지는 hero.getSpellBook() 에 있어요(hero.getSpell() 은 보스가 외친 주문의 이름이고 문 이름이 아니에요)";
   }
   const at = where(wrong[wrong.length - 1].line);
   const times = wrong.length > 1 ? ` · 문이 안 열린 외침이 ${wrong.length}번이에요` : "";
-  return `문 앞에서 맞지 않는 주문을 외웠어요${at ? ` · 마지막은 ${at}이에요` : ""}${times} · 문마다 여는 주문이 달라요 · hero.getSpellBook() 에서 그 문 이름에 이어진 주문을 찾아 보세요(보스가 외친 주문은 hero.getSpell() 이에요)`;
+  return `문 앞에서 맞지 않는 주문을 외웠어요${at ? ` · 마지막은 ${at}이에요` : ""}${times} · 문마다 여는 주문이 달라요 · hero.getSpellBook() 에서 그 문 이름에 이어진 주문을 찾아 보세요(hero.getSpell() 은 보스가 외친 주문의 이름이고 문 이름이 아니에요)`;
 }
 
 /** `toLine`: 전체 소스 줄 → 편집기 줄(보이는 범위 밖이면 0 이하). `source`: 학생 파일 전체 글(코드 모양을 기록과 맞대어 본다). `sharedWithBase`: 같은 코드가 기본 판은 지나갔고 이 판(놓친 판)만 못 지났다. */

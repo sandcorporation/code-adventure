@@ -127,6 +127,8 @@ test("10-20: 문을 못 여는 주문을 외치면 「맞지 않는 주문」이
   assert.match(first, /마지막은 \d+번째 줄이에요/, first);
   assert.match(first, /hero\.getSpellBook\(\)/, first);
   assert.match(first, /hero\.getSpell\(\)/, first);
+  // #204 2: 주문 이름과 문 이름을 헷갈리지 않게 getSpell 이 돌려주는 것을 한 줄에 말한다
+  assert.match(first, /hero\.getSpell\(\) 은 보스가 외친 주문의 이름이고 문 이름이 아니에요/, first);
   // 주문 이름을 직접 알려 주지는 않는다
   assert.doesNotMatch(notes.join(" "), /얼음|안개|불꽃|번개/);
 });

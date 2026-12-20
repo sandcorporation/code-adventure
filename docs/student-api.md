@@ -202,7 +202,7 @@
 | syntax | `interface` | `interface` | 181 | 인터페이스를 만들거나 implements 로 구현한다 |
 | syntax | `string` | `문자열` | 181 | "글" 과 String 으로 글자를 다룬다 |
 | method | `hero.scanMap` | `hero.scanMap()` | 181 | 시야 안 몬스터를 id → Enemy 의 Map<String, Enemy> 로 (가까운 순) |
-| method | `hero.getSpell` | `hero.getSpell()` | 181 | 10층 보스가 외친 주문 이름 (판마다 다르다) |
+| method | `hero.getSpell` | `hero.getSpell()` | 181 | 10층 보스가 외친 주문의 이름 — 문 이름이 아니다 (판마다 다르다) |
 | method | `hero.getSpellBook` | `hero.getSpellBook()` | 181 | 주문서: 주문 이름 → 그 주문이 여는 공방 문 이름의 Map<String, String> (판마다 다르다) |
 | method | `hero.cast` | `hero.cast(String spell)` | 181 | 앞 칸의 닫힌 공방 문에 주문을 외친다 (spell: 주문 이름, 한 턴). 그 문을 여는 주문이면 문이 열린다 |
 | method | `Enemy.getId` | `Enemy.getId()` | 181 | 몬스터 이름표 (예: "m1") |
