@@ -144,9 +144,10 @@ select.btn { padding: 5px 8px; }
 .row .mark { color: var(--ok); margin-right: 6px; }
 .row.miss { color: var(--acc); font-weight: 600; }
 .row.note { color: var(--dim); }
-.row .worlds { display: inline-flex; flex-wrap: wrap; gap: 4px; margin-left: 6px; }
+.row .worlds { display: inline-flex; flex-wrap: wrap; gap: 4px; margin-left: 6px; max-width: 100%; vertical-align: top; }
 .row.note .worlds:first-child { margin-left: 0; }
-.row .world { border: 1px solid var(--acc); border-radius: 10px; padding: 0 8px; font-size: 12px; line-height: 1.6; }
+/* 놓친 판 이름: 35자까지 가는 이름도 카드 폭 안에서 줄바꿈되어 통째로 읽힌다 */
+.row .world { border: 1px solid var(--acc); border-radius: 9px; padding: 1px 9px; font-size: 13px; line-height: 1.45; max-width: 100%; text-align: left; overflow-wrap: anywhere; }
 .row button.world { background: none; color: inherit; font-family: inherit; font-weight: inherit; cursor: pointer; }
 .row button.world:hover { background: var(--acc-soft); }
 .row button.world:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }

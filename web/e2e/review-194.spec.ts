@@ -109,3 +109,66 @@ for (const chapter of [4, 5]) {
     await expect.poll(dist).toBeCloseTo(full, 3);
   });
 }
+
+/** 긴 이름(최대 35자)의 놓친 판 칩을 실제 결과 카드 컴포넌트로 세워 본다. */
+async function mountWorldCard(page: Page, names: string[]) {
+  await page.evaluate(async (ns) => {
+    const { ResultView } = await import("/src/app/result-view.ts");
+    const { el } = await import("/src/app/dom.ts");
+    void el;
+    const model = {
+      stars: { escape: true, treasure: false, code: true },
+      earned: 2,
+      escaped: true,
+      turns: 40,
+      rows: [
+        { kind: "ok", star: "escape", text: "출구 도착" },
+        { kind: "miss", star: "treasure", text: "모든 판에서 보물을 줍고 출구에 닿으면 ★ 하나 더 · 놓친 판", worlds: ns },
+        { kind: "note", text: `${ns[0]} · 12번째 줄 · 쉬는 줄이 이 판에서만 모자라요`, clue: { names: [ns[0]], text: "12번째 줄 · 쉬는 줄이 이 판에서만 모자라요" } },
+      ],
+    };
+    const view = document.querySelector(".screen.game .view") as HTMLElement;
+    const rv = new ResultView({ title: "9-15 · 두 번째 순찰은 더 오래", model: model as never, actions: [{ keys: ["Escape"], kbd: "Esc", label: "닫기", run: () => {} }], onWorld: () => {}, instant: true });
+    view.append(rv.root);
+  }, names);
+}
+
+test("4: 놓친 판 이름 칩은 긴 이름도 글자가 잘리거나 깨지지 않고 읽힌다(1366×768)", async ({ page }) => {
+  mkdirSync(SHOTS, { recursive: true });
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await page.goto("/#/level/level-001");
+  await expect(area(page)).toBeFocused();
+  const longName = "8칸 더 긴 길, 순찰이 다른 때 시작, 보물이 다른 곳 (2)";
+  await mountWorldCard(page, ["큰 나선 판 (3)", longName]);
+  const chips = page.locator("[data-screen=result] .row .world");
+  await expect(chips).toHaveCount(3);
+  const m = await chips.evaluateAll((els) => els.map((e) => { const r = e.getBoundingClientRect(); const card = e.closest(".card")!.getBoundingClientRect(); const cs = getComputedStyle(e); return { text: e.textContent, w: r.width, h: r.height, line: parseFloat(cs.lineHeight), fs: parseFloat(cs.fontSize), clipped: e.scrollWidth > e.clientWidth + 1, outside: r.right > card.right - 8 || r.left < card.left }; }));
+  for (const c of m) {
+    expect(c.clipped, `${c.text} 이 잘린다`).toBe(false);
+    expect(c.outside, `${c.text} 이 카드 밖으로 나간다`).toBe(false);
+    // 줄 높이가 글자 크기의 1.4 배 이상이고 글자 크기는 13px 이상(작아 읽기 힘들지 않게)
+    expect(c.fs, `${c.text} 글자 크기`).toBeGreaterThanOrEqual(13);
+    expect(c.line / c.fs, `${c.text} 줄 높이`).toBeGreaterThanOrEqual(1.4);
+  }
+  await page.screenshot({ path: `${SHOTS}/4-world-chip.png` });
+});
+
+for (const width of [1280, 1366]) {
+  test(`6: 편집기 머리 안내 「되감기」가 ${width} 폭에서 낱말 가운데서 줄바꿈되지 않는다`, async ({ page }) => {
+    mkdirSync(SHOTS, { recursive: true });
+    await page.setViewportSize({ width, height: 768 });
+    await page.goto("/#/level/level-001");
+    await expect(area(page)).toBeFocused();
+    await fastReplay(page);
+    await page.keyboard.press("F10");
+    await expect(page.locator(".filebar .status")).toContainText("F9 되감기");
+    // 「되감기」 세 글자가 한 줄에 있다(글자마다 위쪽 좌표가 같다)
+    const tops = await page.locator(".filebar .status").evaluate((s) => {
+      const n = s.firstChild as Text;
+      const at = n.textContent!.indexOf("되감기");
+      return [0, 1, 2].map((k) => { const r = document.createRange(); r.setStart(n, at + k); r.setEnd(n, at + k + 1); return Math.round(r.getBoundingClientRect().top); });
+    });
+    expect(new Set(tops).size, `「되감기」 글자 위치 ${tops}`).toBe(1);
+    await page.screenshot({ path: `${SHOTS}/6-rewind-${width}.png` });
+  });
+}
