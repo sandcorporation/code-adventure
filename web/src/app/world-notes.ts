@@ -90,7 +90,24 @@ export function worldNotes(run: WorldRun, toLine: (fullLine: number) => number, 
 }
 
 /**
- * 결과 카드에 판 이름과 함께 실을 한 줄: 놓친 판마다 그 판에서 코드가 어디서 틀렸는지(첫 실마리 문장).
+ * 이 판이 무엇 때문에 끝났는지 한마디(함정에 걸림·문이 닫힘·몬스터와 부딪힘·턴을 다 씀). 어느 줄이 틀렸는지는 그 뒤 실마리가 말한다.
+ * 끝낸 원인을 모르거나(예외·시간 초과·탈출했으나 보물을 놓침) 짚을 게 없으면 null.
+ */
+export function worldCause(run: WorldRun, world: LevelJson): string | null {
+  if (run.end.reason === "timeout") return /턴 한도 \d+/.test(run.end.message ?? "") ? "턴을 다 써서 끝났어요" : null;
+  if (run.end.reason !== "failed") return null;
+  const hit = run.turns[run.turns.length - 1]?.changes.find((c) => c.type === "collision") as { id?: string } | undefined;
+  if (!hit) return null;
+  // 단계 파일에 id 를 안 적은 장치는 엔진이 순서대로 d1·t1·m1 로 부른다
+  const has = (list: { id?: string }[] | undefined, prefix: string) => list?.some((x, i) => (x.id ?? `${prefix}${i + 1}`) === hit.id);
+  if (has(world.traps, "t")) return "함정에 걸려서 끝났어요";
+  if (has(world.doors, "d")) return "문이 닫혀서 끝났어요";
+  if (has(world.monsters, "m")) return "몬스터와 부딪혀서 끝났어요";
+  return null;
+}
+
+/**
+ * 결과 카드에 판 이름과 함께 실을 한 줄: 놓친 판마다 무엇 때문에 졌는지와 그 판에서 코드가 어디서 틀렸는지(첫 실마리 문장).
  * 이름 칩을 눌러 재생해야만 알 수 있던 것을, 칩 옆에서 바로 읽게 한다. 기록이 없는 판은 뺀다.
  */
 export function missedWorldClues(trace: Pick<Trace, "missedWorlds" | "missedEscapeWorlds" | "worldRuns" | "turns">, level: LevelJson, toLine: (fullLine: number) => number, source: string): { name: string; text: string }[] {
@@ -99,7 +116,10 @@ export function missedWorldClues(trace: Pick<Trace, "missedWorlds" | "missedEsca
     const run = worldRunOf(trace, name);
     const world = worldLevel(level, name);
     if (!run || !world) continue;
-    const text = worldNotes(run, toLine, world, source, trace.turns)[0];
+    const note = worldNotes(run, toLine, world, source, trace.turns)[0];
+    // 판마다 진 까닭(함정·문·몬스터·턴)을 먼저 말하고, 어느 줄이 틀렸는지가 뒤따른다(#197 3)
+    const cause = worldCause(run, world);
+    const text = [cause, note].filter(Boolean).join(" · ");
     if (text) out.push({ name, text });
   }
   return out;
