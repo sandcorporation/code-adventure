@@ -198,15 +198,7 @@ class BossConceptBypassTest {
 
     // ───────── 모범 답과 같은 층의 쓰임은 그대로 받는다 ─────────
 
-    /** 개념이 걸음에 쓰인 모범 답은 받는다(모든 3–10층 보스는 LevelsTest·계약 시험도 같이 본다). */
-    @Test
-    void realUseStillEarnsTheEscapeStar() throws Exception {
-        for (int floor = 3; floor <= 10; floor++) {
-            String id = String.format("level-%03d", floor * 20);
-            Trace t = run(id, solution(id));
-            assertEquals(Trace.StarState.EARNED, t.star(Trace.Star.ESCAPE), id + ": " + t.starReason(Trace.Star.ESCAPE));
-        }
-    }
+    // 3–10층 모범 답이 모든 판에서 탈출 별을 받는지, 그 층까지 배운 개념만 쓰는지는 BossModelAnswerScopeTest 가 본다.
 
     /** 7층: 답하기 인자 안에서 걷는 풀이도 반환값을 쓴 것이다(#193 3). 브라우저 실행기와 같은 판정은 web 의 실행기 계약 시험이 본다. */
     @Test
