@@ -34,11 +34,17 @@ val bundleNotice = tasks.register<Sync>("bundleNotice") {
     from(rootProject.file("brand.json"))
     into(layout.buildDirectory.dir("generated/notice/notice"))
 }
+// 이야기 파일(story.json): 서버는 꾸미기 문턱(별 수)만 읽는다(LookController).
+val bundleStory = tasks.register<Sync>("bundleStory") {
+    from(rootProject.file("story.json"))
+    into(layout.buildDirectory.dir("generated/story/story"))
+}
 sourceSets.main {
     resources.srcDir(layout.buildDirectory.dir("generated/levels"))
     resources.srcDir(layout.buildDirectory.dir("generated/notice"))
+    resources.srcDir(layout.buildDirectory.dir("generated/story"))
 }
-tasks.processResources { dependsOn(bundleLevels, bundleNotice) }
+tasks.processResources { dependsOn(bundleLevels, bundleNotice, bundleStory) }
 
 tasks.test {
     useJUnitPlatform()

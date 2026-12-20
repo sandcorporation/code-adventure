@@ -110,7 +110,7 @@ export class LevelScreen implements Screen {
     this.hintButton.hidden = true;
 
     // 3D 장면
-    if (hasMap) this.stage = new Stage(this.view, toLevelData(level), this.player);
+    if (hasMap) this.stage = new Stage(this.view, toLevelData(level), this.player, ctx.look());
     this.turnChip.setAttribute("role", "group");
     this.turnChip.setAttribute("aria-label", "턴");
     this.view.append(this.goalsChip(), this.turnChip, this.noteChip, this.scrubChip());
@@ -489,7 +489,7 @@ export class LevelScreen implements Screen {
     if (scene === this.sceneLevel) return;
     this.stage?.dispose();
     this.sceneLevel = scene;
-    this.stage = scene.map && scene.map.length > 0 ? new Stage(this.view, toLevelData(scene), this.player) : null;
+    this.stage = scene.map && scene.map.length > 0 ? new Stage(this.view, toLevelData(scene), this.player, this.ctx.look()) : null;
     this.stage?.setOverview(this.folded);
   }
 

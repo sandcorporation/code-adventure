@@ -6,6 +6,7 @@ import { AdminView } from "./admin/view";
 import { App, type AuthPort } from "./app/app";
 import { api } from "./admin/api";
 import { ServerProgressStore } from "./app/server-progress";
+import { ServerLookStore } from "./app/look-store";
 import { loadCatalog } from "./app/catalog";
 import { BrowserProgressStore } from "./app/progress";
 import { loadAssets } from "./assets";
@@ -45,6 +46,7 @@ if (app && location.pathname.replace(/\/$/, "") === "/admin") {
     login: (username, password) => api.login(username, password),
     logout: () => api.logout(),
     store: () => new ServerProgressStore(api.raw),
+    lookStore: () => new ServerLookStore(api.raw),
     classes: { classrooms: api.classrooms, progress: api.classProgress, endCall: api.endCall, settings: api.classSettings, setSettings: api.setClassSettings },
     settings: () => api.mySettings().catch(() => null),
   };

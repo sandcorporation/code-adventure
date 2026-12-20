@@ -6,7 +6,7 @@ import YAML from 'yaml';
 
 export const ASSETS_DIR = join(dirname(fileURLToPath(import.meta.url)), '..');
 export const VENDOR_DIR = join(ASSETS_DIR, 'vendor');
-export const KINDS = ['tile', 'prop', 'character', 'monster'];
+export const KINDS = ['tile', 'prop', 'character', 'monster', 'gear'];
 export const CHARACTER_KINDS = new Set(['character', 'monster']);
 
 export function parseCatalog(text, baseDir = ASSETS_DIR) {
@@ -25,7 +25,10 @@ export function parseCatalog(text, baseDir = ASSETS_DIR) {
     if (!KINDS.includes(a.kind)) fail(`${a.id}: kind 는 ${KINDS.join('·')} 중 하나`);
     if (!a.description) fail(`${a.id}: description 이 없다`);
     if (!a.generator?.type) fail(`${a.id}: generator.type 이 없다`);
-    if (!['height', 'footprint'].includes(a.size?.fit) || !(a.size?.value > 0)) fail(`${a.id}: size {fit: height|footprint, value} 가 필요하다`);
+    // 장비(gear)는 주인공 뼈대에 붙는 부품이라 크기를 정하지 않는다: 원본 크기 그대로, 주인공과 같은 뼈대(rig)를 쓴다.
+    if (a.kind === 'gear') {
+      if (!(a.generator.keep?.length > 0)) fail(`${a.id}: 장비는 generator.keep(남길 부품 이름들)이 필요하다`);
+    } else if (!['height', 'footprint'].includes(a.size?.fit) || !(a.size?.value > 0)) fail(`${a.id}: size {fit: height|footprint, value} 가 필요하다`);
     const isChar = CHARACTER_KINDS.has(a.kind);
     if (isChar && JSON.stringify([...(a.actions ?? [])].sort()) !== JSON.stringify([...c.actions].sort())) fail(`${a.id}: actions 는 ${c.actions.join(',')} 전부여야 한다`);
     if (!isChar && (a.actions ?? []).length) fail(`${a.id}: 캐릭터가 아니면 actions 를 두지 않는다`);

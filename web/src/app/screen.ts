@@ -6,6 +6,7 @@ import type { Progress, ProgressStore, RunRecord } from "./progress.ts";
 import type { Route } from "./router.ts";
 import type { Runner } from "../runner/types.ts";
 import type { SoundService } from "../sound.ts";
+import type { Look } from "../look.ts";
 
 /** 화면이 앱에서 받는 것. 진도·실행기·이동은 모두 여기로만 들어온다. */
 export interface AppContext {
@@ -45,6 +46,10 @@ export interface AppContext {
   takeMapNote(): string | null;
   /** 효과음(학생 설정·반 설정·첫 키 입력 전 무음) */
   sound: SoundService;
+  /** 고른 모양(투구·망토·색). 장면이 주인공을 만들 때 쓴다 */
+  look(): Look;
+  /** 고른 모양을 저장한다. 별이 모자라 잠긴 값이면 서버가 거절해 오류를 던진다 */
+  pickLook(look: Look): Promise<void>;
   /** 위 막대의 경로 글 */
   setCrumb(text: string): void;
 }

@@ -1,7 +1,10 @@
 {
   "school": "왕국 마법 학교",
   "book": "코드의 서",
-  "villain": { "name": "뮤텍스", "latin": "Mutex" },
+  "villain": {
+    "name": "뮤텍스",
+    "latin": "Mutex"
+  },
   "intro": {
     "lines": [
       "{school}의 가장 귀한 보물 「{book}」{book:이/가} 사라졌다.",
@@ -106,5 +109,37 @@
       "{school}의 보물을 되찾았다."
     ],
     "foreshadow": "{villain}{villain:이/가} 책 뒷부분을 자물쇠로 잠가 두었다"
+  },
+  "cosmetics": {
+    "slots": [
+      {
+        "id": "helmet",
+        "name": "투구",
+        "options": [
+          {"id": "knight", "name": "기사 투구", "stars": 0},
+          {"id": "bear", "name": "곰 모자", "stars": 30, "asset": "gear-bear-hat"},
+          {"id": "wizard", "name": "마법사 모자", "stars": 100, "asset": "gear-wizard-hat"}
+        ]
+      },
+      {
+        "id": "cape",
+        "name": "망토",
+        "options": [
+          {"id": "knight", "name": "기사 망토", "stars": 0},
+          {"id": "mage", "name": "마법사 망토", "stars": 60, "asset": "gear-cape-mage"},
+          {"id": "ranger", "name": "사냥꾼 망토", "stars": 150, "asset": "gear-cape-ranger"}
+        ]
+      },
+      {
+        "id": "color",
+        "name": "색",
+        "options": [
+          {"id": "default", "name": "기본", "stars": 0},
+          {"id": "ember", "name": "불꽃", "stars": 60},
+          {"id": "violet", "name": "보라", "stars": 100},
+          {"id": "gold", "name": "금빛", "stars": 150}
+        ]
+      }
+    ]
   }
 }

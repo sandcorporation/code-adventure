@@ -2,6 +2,8 @@ import * as THREE from "three";
 import { GLTFLoader, type GLTF } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { clone as cloneSkinned } from "three/examples/jsm/utils/SkeletonUtils.js";
 import { addOutline, inkFor } from "./outline.ts";
+import { applyLook, GEAR_FLAG } from "./hero-look.ts";
+import { heroColor, type Look } from "./look.ts";
 import type { Palette } from "./theme";
 
 /**
@@ -152,10 +154,11 @@ export function assetsReady(ids: readonly AssetId[], base = `${import.meta.env.B
 /** 기본 장소(`dungeon`)가 쓰는 처음의 바닥·벽: 자리를 말하지 않아도 이 자리로 부른다. */
 const DEFAULT_REGION_ROLES: Record<string, Role> = { floor: "floor", wall: "wall" };
 
-export function createModel(id: AssetId, role: Role | undefined = FIXED_ROLES[id] ?? DEFAULT_REGION_ROLES[id]): Model {
+/** `look` 은 주인공 모형에만 듣는다: 고른 투구·망토·색. 없으면 모형 그대로. */
+export function createModel(id: AssetId, role: Role | undefined = FIXED_ROLES[id] ?? DEFAULT_REGION_ROLES[id], look?: Look): Model {
   if (!role) throw new Error(`자리를 모르는 모형: ${id}`);
   const gltf = loaded.get(id);
-  if (gltf) return fromGlb(id, role, gltf);
+  if (gltf) return fromGlb(id, role, gltf, role === "hero" ? look : undefined);
   if (!warned.has(id)) {
     warned.add(id);
     console.warn(`에셋 없음, 코드 도형으로 대신 그림: ${id}`);
@@ -210,7 +213,7 @@ function wallMaterial(m: THREE.Material): void {
 
 // ── 에셋 파일(glb) ─────────────────────────────────────────────
 
-function fromGlb(id: AssetId, role: Role, gltf: GLTF): Model {
+function fromGlb(id: AssetId, role: Role, gltf: GLTF, look?: Look): Model {
   const root = cloneSkinned(gltf.scene);
   const isWall = role === "wall" || role === "door";
   root.traverse((o) => {
@@ -263,14 +266,17 @@ function fromGlb(id: AssetId, role: Role, gltf: GLTF): Model {
 
   const m = base(id, "glb", outer);
   if (role === "key") spinKey(m, outer);
+  if (look) applyLook(root, look, (asset) => loaded.get(asset));
+  const color = look ? heroColor(look) : null;
   const token = TINT[role];
   if (token) {
     const mats: THREE.MeshStandardMaterial[] = [];
     root.traverse((o) => {
       const mesh = o as THREE.Mesh;
-      if (mesh.isMesh && !isUnder(mesh, "wall_doorway_door")) mats.push(...([mesh.material].flat() as THREE.MeshStandardMaterial[]));
+      if (mesh.isMesh && !mesh.userData[GEAR_FLAG] && !isUnder(mesh, "wall_doorway_door")) mats.push(...([mesh.material].flat() as THREE.MeshStandardMaterial[]));
     });
-    m.paint = (p) => mats.forEach((x) => x.color.set(p[token]));
+    // 색 칸에서 고른 색이 있으면 테마의 주인공 색 대신 그것을 몸에 칠한다(장비는 자기 색 그대로)
+    m.paint = (p) => mats.forEach((x) => x.color.set(color ?? p[token]));
     m.color = () => mats[0]?.color.getHexString() ?? "";
   }
 

@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { assetInfo, createModel, type Action, type AssetId, type Model, type Role } from "./assets";
+import type { Look } from "./look.ts";
 import { fitDistance, placeCamera } from "./camera-fit";
 import { glideStep, prefersReducedMotion, sameState, type CamState } from "./camera-glide";
 import { stumble, stumblesAt, type BurstKind } from "./effects.ts";
@@ -90,7 +91,7 @@ export class Stage {
   /** 소프트웨어 GL(GPU 없이 CPU 가 그림)인가: 접은 판의 픽셀 수를 줄여야 한다. */
   private readonly software = SOFTWARE_GL;
 
-  constructor(private readonly host: HTMLElement, private readonly level: LevelData, private player: Player) {
+  constructor(private readonly host: HTMLElement, private readonly level: LevelData, private player: Player, look?: Look) {
     this.world = new World(player.trace, { exitLocked: level.exitLocked });
     this.region = regionOf(level.id);
     // 그림자는 어디서도 쓰지 않는다(벽이 그림자를 드리우지 않는다).
@@ -161,7 +162,7 @@ export class Stage {
       this.models.push(mover.model);
       this.scene.add(mover.model.object);
     }
-    this.hero = { model: createModel("hero"), kind: "hero", id: "hero", facing: 0 };
+    this.hero = { model: createModel("hero", undefined, look), kind: "hero", id: "hero", facing: 0 };
     this.models.push(this.hero.model);
     this.scene.add(this.hero.model.object);
     this.tracked.hero = this.hero.model;

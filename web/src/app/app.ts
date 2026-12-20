@@ -20,6 +20,9 @@ import { documentTitle } from "./titles.ts";
 import { LoginScreen } from "./login-screen.ts";
 import { StartScreen } from "./start-screen.ts";
 import { StoryScreen } from "./story-screen.ts";
+import { LookScreen } from "./look-screen.ts";
+import { BrowserLookStore, type LookStore } from "./look-store.ts";
+import { allGearAssetIds, DEFAULT_LOOK, gearAssetIds, totalStars, type Look } from "../look.ts";
 import { DesktopNotice } from "./desktop-notice.ts";
 import { assetsReady, loadAssets } from "../assets.ts";
 import { regionAssetIds, regionOf } from "../regions.ts";
@@ -36,6 +39,8 @@ export interface AuthPort {
   store(): ProgressStore;
   /** 강사 화면이 반 진도를 읽는 통로(없으면 강사 화면이 없다) */
   classes?: ClassPort;
+  /** 로그인한 사람의 모험가 꾸미기 서버 저장소(없으면 이 브라우저에 둔다) */
+  lookStore?(): LookStore;
   /** 로그인한 사람에게 적용되는 반 설정(받지 못하면 null: 기본값을 쓴다) */
   settings?(): Promise<{ sound: boolean } | null>;
 }
@@ -63,6 +68,9 @@ export class App implements AppContext {
   private readonly guest: ProgressStore;
   private readonly auth: AuthPort | undefined;
   private me: Account | null = null;
+  private readonly guestLook: LookStore = new BrowserLookStore(() => totalStars(this.current));
+  private lookStore: LookStore = this.guestLook;
+  private lookNow: Look = { ...DEFAULT_LOOK };
   private readonly who = el("div", "who");
   private current: Progress = emptyProgress();
   private screen: Screen | null = null;
@@ -152,6 +160,8 @@ export class App implements AppContext {
       this.ended = { userId: this.me.id, pending: [], back: this.route };
       this.me = null;
       this.store = this.guest;
+      this.lookStore = this.guestLook;
+      this.lookNow = { ...DEFAULT_LOOK };
       this.renderWho();
     }
     if (run && this.ended) this.ended.pending.push(run);
@@ -195,8 +205,27 @@ export class App implements AppContext {
   private async useStore(store: ProgressStore): Promise<void> {
     this.store = store;
     this.current = await store.load();
+    await this.loadLook();
     this.renderWho();
   }
+
+  /** 고른 모양(투구·망토·색)을 읽는다. 읽지 못하면 기본 모양 — 게임은 그대로 돈다. */
+  private async loadLook(): Promise<void> {
+    this.lookStore = this.me && this.auth?.lookStore ? this.auth.lookStore() : this.guestLook;
+    try {
+      this.lookNow = (await this.lookStore.load()).look;
+    } catch {
+      this.lookNow = { ...DEFAULT_LOOK };
+    }
+    void loadAssets(undefined, gearAssetIds(this.lookNow));
+  }
+
+  look = (): Look => this.lookNow;
+
+  /** 고른 모양을 저장한다(서버가 별 문턱을 다시 세어 잠긴 것은 거절한다). 세션이 끊겼으면 끊긴 알림이 먼저 뜬다. */
+  pickLook = async (look: Look): Promise<void> => {
+    this.lookNow = (await this.guarded(() => this.lookStore.save(look))).look;
+  };
 
   /** 로그인해 있으면 서버 저장소를, 아니거나 서버에 닿지 않으면 이 브라우저 저장소를 쓴다. */
   private async startSession(): Promise<void> {
@@ -218,6 +247,7 @@ export class App implements AppContext {
       }
     }
     this.current = await this.guest.load();
+    await this.loadLook();
   }
 
   /** 반 설정이 소리를 허락하는가(학생 자신의 끄기와는 따로 곱해진다). 로그아웃·읽기 실패는 기본(켬). */
@@ -416,7 +446,7 @@ export class App implements AppContext {
     if (route.name === "class" && classes) screen = new ClassScreen(this, classes, route.id);
     else if (route.name === "level" && level) {
       // 장소 모형이 아직 오는 중이면(첫 화면 뒤 배경 받기) 이 층 장소의 것이 올 때까지 빈 화면을 두고 기다린다
-      const ids = regionAssetIds(regionOf(level.id));
+      const ids = [...regionAssetIds(regionOf(level.id)), ...gearAssetIds(this.lookNow)];
       if (!assetsReady(ids)) {
         this.mount(waitingScreen());
         void loadAssets(undefined, ids).then(() => {
@@ -429,6 +459,18 @@ export class App implements AppContext {
     else if (route.name === "map" || route.name === "level") screen = new MapScreen(this, route.name === "map" ? route.chapter : undefined, route.name === "level" ? route.id : undefined);
     else if (route.name === "login") screen = new LoginScreen(this);
     else if (route.name === "story") screen = new StoryScreen(this, route.scene);
+    else if (route.name === "look") {
+      // 꾸미기 화면은 모든 장비를 입혀 볼 수 있어야 해서 장비 모형을 다 받은 뒤에 연다
+      const ids = allGearAssetIds();
+      if (!assetsReady(ids)) {
+        this.mount(waitingScreen());
+        void loadAssets(undefined, ids).then(() => {
+          if (this.route === route) this.show(route, true);
+        });
+        return;
+      }
+      screen = new LookScreen(this);
+    }
     else screen = new StartScreen(this);
     this.mount(screen);
   }

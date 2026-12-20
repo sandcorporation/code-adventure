@@ -5,6 +5,7 @@ import { CHARACTER_KINDS } from './catalog.mjs';
 const ROT_Y_90 = [0, Math.SQRT1_2, 0, Math.SQRT1_2]; // +Z 를 +X 로 돌린다
 
 export function normalize(doc, entry, catalog, facing) {
+  if (entry.kind === 'gear') return normalizeGear(doc, entry, catalog);
   const root = doc.getRoot();
   const keep = CHARACTER_KINDS.has(entry.kind) ? new Set(catalog.actions) : new Set();
   for (const a of root.listAnimations()) if (!keep.has(a.getName())) a.dispose();
@@ -31,6 +32,15 @@ export function normalize(doc, entry, catalog, facing) {
 
   restyle(doc, entry, catalog);
   root.setExtras({ asset: { id: entry.id, kind: entry.kind, facing: '+X', cell: catalog.cell, generator: entry.generator.type, styled: true } });
+  return doc;
+}
+
+/** 장비: 크기·방향을 건드리지 않는다(주인공 모형 안에서 주인공과 같은 변환을 받는다). 색·재질만 공통 스타일을 입힌다. */
+function normalizeGear(doc, entry, catalog) {
+  const root = doc.getRoot();
+  for (const a of root.listAnimations()) a.dispose();
+  restyle(doc, entry, catalog);
+  root.setExtras({ asset: { id: entry.id, kind: entry.kind, facing: 'native', cell: catalog.cell, generator: entry.generator.type, styled: true } });
   return doc;
 }
 

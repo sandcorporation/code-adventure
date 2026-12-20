@@ -82,5 +82,10 @@
       "hero": "#4f86e8",
       "outline": "#f6f8fc"
     }
+  },
+  "heroColors": {
+    "ember": "#b8481c",
+    "violet": "#7a4bc4",
+    "gold": "#c9971c"
   }
 }

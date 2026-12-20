@@ -12,15 +12,17 @@ export function checkDocument(doc, entry, catalog) {
   const p = [];
   const fail = (m) => p.push(`${entry.id}: ${m}`);
   const meta = doc.getRoot().getExtras()?.asset;
+  const gear = entry.kind === 'gear';
   if (meta?.id !== entry.id) fail('정규화 표식이 없거나 ID 가 다르다');
   else {
-    if (meta.facing !== '+X') fail(`방향이 +X 가 아니다(${meta.facing})`);
+    if (meta.facing !== (gear ? 'native' : '+X')) fail(`방향이 ${gear ? '원본 그대로' : '+X'} 가 아니다(${meta.facing})`);
     if (meta.cell !== catalog.cell) fail(`칸 크기가 목록과 다르다(${meta.cell} ≠ ${catalog.cell})`);
     if (!meta.styled) fail('공통 스타일이 적용되지 않았다');
   }
   const scene = doc.getRoot().listScenes()[0];
   if (!scene || doc.getRoot().listMeshes().length === 0) return [...p, `${entry.id}: 모형이 비어 있다`];
 
+  if (gear) return [...p, ...checkGear(doc, entry, catalog)];
   const b = bounds(doc);
   const size = [0, 1, 2].map((i) => b.max[i] - b.min[i]);
   const maxH = catalog.limits.maxHeight[entry.kind] * catalog.cell;
@@ -44,6 +46,19 @@ export function checkDocument(doc, entry, catalog) {
       if (ch.length === 0 || Math.max(0, ...ends) <= 0) fail(`동작 ${a.getName()} 이(가) 비어 있다`);
     }
   } else if (anims.length) fail(`캐릭터가 아닌데 동작이 있다: ${anims.join(',')}`);
+  return p;
+}
+
+/** 장비 검사: 부품이 있고 뼈대에 묶여 있으며 폴리곤 한도 안이다. 동작은 없다. */
+function checkGear(doc, entry, catalog) {
+  const p = [];
+  const fail = (m) => p.push(`${entry.id}: ${m}`);
+  const tris = triangleCount(doc);
+  const maxT = catalog.limits.maxTriangles.gear;
+  if (tris > maxT) fail(`폴리곤이 너무 많다: ${tris} > ${maxT}`);
+  const skinned = doc.getRoot().listNodes().filter((n) => n.getMesh() && n.getSkin());
+  if (skinned.length === 0) fail('뼈대에 묶인 부품이 없다(주인공 뼈대에 붙일 수 없다)');
+  if (animationNames(doc).length) fail('장비에는 동작이 없어야 한다');
   return p;
 }
 
