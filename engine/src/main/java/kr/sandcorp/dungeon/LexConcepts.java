@@ -82,7 +82,18 @@ public final class LexConcepts {
 
     // ───────── 낱말 나누기 ─────────
 
-    static List<Tok> lex(String s) {
+    /**
+     * 낱말 나누기. javac 가 보는 대로 읽는다: 글 어디서든(주석·글 안 포함) {@code \\uXXXX} 를 먼저 푼다(JLS §3.3).
+     * 안 그러면 {@code /*\\u002a/ hero.turnLeft(); /**&#47;} 처럼 풀리고 나서야 주석이 닫히는 줄을 주석으로만 읽어 판정이 속는다.
+     * 줄 번호는 javac 처럼 원문 기준이다: 풀려서 생긴 줄바꿈은 줄을 세지 않는다(그래도 {@code //} 주석은 거기서 끝난다).
+     */
+    static List<Tok> lex(String raw) {
+        boolean[] fake = null;
+        String s = raw;
+        if (raw.indexOf("\\u") >= 0) {
+            fake = new boolean[raw.length()];
+            s = unescapeUnicode(raw, fake);
+        }
         List<Tok> out = new ArrayList<>();
         int n = s.length();
         int line = 1;
@@ -90,10 +101,10 @@ public final class LexConcepts {
         while (i < n) {
             char c = s.charAt(i);
             if (c == '\n') {
-                line++;
+                line += nl(fake, i);
                 i++;
             } else if (c == '\r') {
-                line++;
+                line += nl(fake, i);
                 i += (i + 1 < n && s.charAt(i + 1) == '\n') ? 2 : 1;
             } else if (c == ' ' || c == '\t' || c == '\f' || Character.isWhitespace(c)) {
                 i++;
@@ -103,9 +114,9 @@ public final class LexConcepts {
                 i += 2;
                 while (i < n && !(s.charAt(i) == '*' && i + 1 < n && s.charAt(i + 1) == '/')) {
                     char d = s.charAt(i);
-                    if (d == '\n') line++;
+                    if (d == '\n') line += nl(fake, i);
                     else if (d == '\r') {
-                        line++;
+                        line += nl(fake, i);
                         if (i + 1 < n && s.charAt(i + 1) == '\n') i++;
                     }
                     i++;
@@ -120,12 +131,12 @@ public final class LexConcepts {
                         if (d == '\\') {
                             i++;
                             if (i < n && s.charAt(i) == '\r') {
-                                line++;
+                                line += nl(fake, i);
                                 if (i + 1 < n && s.charAt(i + 1) == '\n') i++;
-                            } else if (i < n && s.charAt(i) == '\n') line++;
-                        } else if (d == '\n') line++;
+                            } else if (i < n && s.charAt(i) == '\n') line += nl(fake, i);
+                        } else if (d == '\n') line += nl(fake, i);
                         else if (d == '\r') {
-                            line++;
+                            line += nl(fake, i);
                             if (i + 1 < n && s.charAt(i + 1) == '\n') i++;
                         }
                         i++;
@@ -178,6 +189,48 @@ public final class LexConcepts {
             }
         }
         return out;
+    }
+
+    private static int nl(boolean[] fake, int i) {
+        return fake != null && fake[i] ? 0 : 1;
+    }
+
+    /** JLS §3.3: {@code \\} 앞의 {@code \\} 가 짝수 개일 때만 {@code \\u+XXXX} 가 글자 하나가 된다. 풀려서 줄바꿈이 된 자리는 fake 에 표시한다. */
+    private static String unescapeUnicode(String s, boolean[] fake) {
+        StringBuilder b = new StringBuilder(s.length());
+        int n = s.length();
+        int backslashes = 0;
+        int i = 0;
+        while (i < n) {
+            char c = s.charAt(i);
+            if (c == '\\' && backslashes % 2 == 0 && i + 1 < n && s.charAt(i + 1) == 'u') {
+                int j = i + 1;
+                while (j < n && s.charAt(j) == 'u') j++;
+                int v = j + 4 <= n ? hex4(s, j) : -1;
+                if (v >= 0) {
+                    char u = (char) v;
+                    if (u == '\n' || u == '\r') fake[b.length()] = true;
+                    b.append(u);
+                    backslashes = u == '\\' ? backslashes + 1 : 0;
+                    i = j + 4;
+                    continue;
+                }
+            }
+            backslashes = c == '\\' ? backslashes + 1 : 0;
+            b.append(c);
+            i++;
+        }
+        return b.toString();
+    }
+
+    private static int hex4(String s, int from) {
+        int v = 0;
+        for (int k = from; k < from + 4; k++) {
+            int d = Character.digit(s.charAt(k), 16);
+            if (d < 0) return -1;
+            v = v * 16 + d;
+        }
+        return v;
     }
 
     // ───────── 읽기 ─────────

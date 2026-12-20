@@ -89,6 +89,31 @@ class BossConceptBypassTest {
         assertNoEscapeStar("level-120", s, "메서드");
     }
 
+    // ───────── 판정기를 속이는 글 꼴 ─────────
+
+    /**
+     * 4층: 유니코드 이스케이프로 판정기가 보는 글과 javac 가 보는 글을 다르게 만든다(#193 1).
+     * {@code /*\\u002a/} 는 풀리면 빈 주석 {@code /**&#47;} 라 곧바로 닫힌다 — 그 뒤의 {@code hero.turnLeft(); hero.turnRight();} 는 진짜 코드인데
+     * 낱말 나누기가 풀지 않으면 주석으로만 읽혀, 줄에 남은 {@code while} 몸의 {@code hero.step()} 만 걸음으로 보인다.
+     */
+    @Test
+    void floor4_unicodeEscapedCommentCloseHidesRealSteps() throws Exception {
+        String s = solution("level-060").replace("i < 120", "i < 300");
+        String hide = "        while (hero.getTurn() < 0) { hero.step(); } /*\\u002a/ hero.turnLeft(); hero.turnRight(); /**/\n";
+        s = s.replace("        for (int i", hide + "        for (int i");
+        assertTrue(s.contains("\\u002a/"));
+        assertNoEscapeStar("level-080", s, "while");
+    }
+
+    /** 이스케이프로 쓴 글자도 javac 와 같이 읽는다: {@code wh\\u0069le} 은 while 이다(풀이가 진짜 while 을 쓴 것). */
+    @Test
+    void escapedKeywordCountsAsTheKeyword() throws Exception {
+        String s = solution("level-080").replace("while (", "wh\\u0069le (");
+        assertTrue(s.contains("wh\\u0069le"));
+        Trace t = run("level-080", s);
+        assertEquals(Trace.StarState.EARNED, t.star(Trace.Star.ESCAPE), String.valueOf(t.starReason(Trace.Star.ESCAPE)));
+    }
+
     // ───────── 모범 답과 같은 층의 쓰임은 그대로 받는다 ─────────
 
     /** 개념이 걸음에 쓰인 모범 답은 받는다(모든 3–10층 보스는 LevelsTest·계약 시험도 같이 본다). */
