@@ -6,7 +6,7 @@ import { cellColumnNotes } from "../src/app/fail-note.ts";
 import { hintCards } from "../src/app/hints.ts";
 import type { LevelJson } from "../src/app/levels.ts";
 
-// 리뷰 18바퀴(#200 1·2): 5-20·10-20 은 모범 답이 쓰는 명령·값을 화면(명령 목록·힌트·카드)에서 배울 길이 없어 힌트만 따라 푼 리뷰어가 막혔다.
+// #200 1·2: 5-20·10-20 은 모범 답이 쓰는 명령·값을 화면(명령 목록·힌트·카드)에서 배울 길이 없어 힌트만 따라 푼 리뷰어가 막혔다.
 // 모범 답의 `hero.` 명령은 모두 명령 목록에 있고, 목록에 안 뜨는 형(Map·String)의 메서드는 힌트 뼈대나 시작 코드가 보여 준다.
 const file = (n: number, suffix: string) => readFileSync(new URL(`../../levels/level-${n}${suffix}`, import.meta.url), "utf8");
 const levelOf = (n: number) => JSON.parse(file(n, ".json")) as LevelJson & { gates?: { name: string }[]; doors?: unknown[]; startCode: string };

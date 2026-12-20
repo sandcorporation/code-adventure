@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { buildSource, computeLayout, restoredSource } from "../src/layout.ts";
 
-// 리뷰 6바퀴(#157): 깬 단계를 다시 열면 늘 마지막으로 실행한 내 코드가 나온다 — 줄만 바꾼 것도, 다 지우고 새로 친 것도, 공백뿐인 제출만 뺀다.
+// #157: 깬 단계를 다시 열면 늘 마지막으로 실행한 내 코드가 나온다 — 줄만 바꾼 것도, 다 지우고 새로 친 것도, 공백뿐인 제출만 뺀다.
 const levelOf = (id: string): { startCode: string; visible: "run" | "method" | "class" | "file" } =>
   JSON.parse(readFileSync(new URL(`../../levels/${id}.json`, import.meta.url), "utf8"));
 
@@ -48,7 +48,7 @@ test("잠긴 앞뒤가 다르면(단계가 고쳐진 뒤) 열지 않는다", () 
   assert.equal(restoredSource(start, level.visible, start.replace("public class Solution", "public class Other")), null);
 });
 
-// 리뷰 7바퀴(#160): method 단계(level-101 부터)에서도 끝 줄바꿈 없이 새로 친 코드가 다시 열 때 남는다.
+// #160: method 단계(level-101 부터)에서도 끝 줄바꿈 없이 새로 친 코드가 다시 열 때 남는다.
 test("method 단계(2-1 걷기 도우미): 끝 줄바꿈 없이 새로 친 코드도 그대로 남고 닫는 중괄호는 아래 새 줄로 보인다", () => {
   const { level, start, ran } = setup("level-101");
   const lay = computeLayout(start, level.visible);

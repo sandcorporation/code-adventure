@@ -5,7 +5,7 @@ import { failNotes } from "../src/app/fail-note.ts";
 import { toEditorLine } from "../src/diagnostics-ko.ts";
 import type { LevelJson } from "../src/app/levels.ts";
 
-// 리뷰 7바퀴(#160): 예외 줄 짐작이 `.get(…).` 꼴만 잡았다 — 넣지 않은 필드·null 로 둔 값·나눗셈·배열 칸·숫자로 못 바꾸는 글을 짚고,
+// #160: 예외 줄 짐작이 `.get(…).` 꼴만 잡았다 — 넣지 않은 필드·null 로 둔 값·나눗셈·배열 칸·숫자로 못 바꾸는 글을 짚고,
 // 못 짚을 땐 마지막으로 실행한 줄(없으면 첫 명령 줄)을 말한다. 기록은 실제 엔진(JVM)이 낸 것(scripts/record-fail.ts).
 // 브라우저(TeaVM) 실행기는 예외 이름만 주므로 시험은 두 꼴(JVM 자세한 글 · 이름만)을 모두 본다.
 interface Fixture {

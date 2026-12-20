@@ -6,7 +6,7 @@ import { toEditorLine } from "../src/diagnostics-ko.ts";
 import type { LevelJson } from "../src/app/levels.ts";
 import type { Trace } from "../src/runner/types.ts";
 
-// 리뷰 10바퀴(#172): 되풀이 세기 회귀(바깥 11턴 되풀이가 끝의 짧은 되풀이에 가려짐) · 칸 수 문장 · 1-1 첫 실패 문장 길이.
+// #172: 되풀이 세기 회귀(바깥 11턴 되풀이가 끝의 짧은 되풀이에 가려짐) · 칸 수 문장 · 1-1 첫 실패 문장 길이.
 // 기록(web/fixtures/clue-172/*.json)은 실제 엔진(JVM)이 낸 것: `cd web && node --experimental-strip-types scripts/record-fail.ts <단계> <이름> <코드 파일> fixtures/clue-172`
 interface Fixture {
   level: string;

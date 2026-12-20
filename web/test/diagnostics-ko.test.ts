@@ -49,7 +49,7 @@ for (const [raw, want] of TABLE) {
   test(`문구: ${raw.split("\n")[0]}`, () => assert.equal(friendlyMessage(raw), want));
 }
 
-// 리뷰 17바퀴(#199 3): 영어 원문이 학생 화면에 그대로 나오지 않는다
+// #199 3: 영어 원문이 학생 화면에 그대로 나오지 않는다
 const hangul = /[가-힣]/;
 
 test("짝으로 오는 기호 오류(')' or ',' expected)는 어느 기호가 필요한지 한국어로 말한다", () => {
@@ -151,7 +151,7 @@ test("두 번 만든 메서드: 두 줄 모두 한국어 문장과 줄 번호로
   for (const d of ds) assert.match(d.text, /^\d+번째 줄: onBlocked 이름의 메서드를 이미 만들었어요/);
 });
 
-// 리뷰 17바퀴(#199 1b): 잠긴 틀 안에 메서드 전체를 다시 쳐서 run() 안에 메서드가 들어간 경우를 알아본다
+// #199 1b: 잠긴 틀 안에 메서드 전체를 다시 쳐서 run() 안에 메서드가 들어간 경우를 알아본다
 test("메서드 안에 메서드를 쓴 줄은 javac 가 뭐라 하든 그 까닭으로 말한다", () => {
   const nested = (header: string, raw: string) => {
     const full = buildSource(`void walk() {\n    hero.step();\n}\n\npublic void run() {\n    ${header} {\n        hero.step();\n    }\n    walk();\n}`);

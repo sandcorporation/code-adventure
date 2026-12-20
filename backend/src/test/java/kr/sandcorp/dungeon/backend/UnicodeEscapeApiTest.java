@@ -16,14 +16,14 @@ import org.springframework.test.web.servlet.ResultActions;
 
 /**
  * 원문에 역슬래시 + u 가 한 번이라도 있으면 제출·서버 실행 모두 422 로 거절한다(#198). javac 의 글자 풀기(JLS §3.3)를 손으로 흉내 내다
- * 15·16·17바퀴 내리 판정기와 javac 가 갈렸으므로 흉내를 그만뒀다 — 별도 제출 횟수도 남기지 않는다.
+ * 역슬래시 + u 꼴마다 판정기와 javac 가 갈렸으므로 흉내를 그만뒀다 — 별도 제출 횟수도 남기지 않는다.
  */
 class UnicodeEscapeApiTest extends ApiTestBase {
     private static String solution(String level) throws Exception {
         return Files.readString(Path.of(System.getProperty("levels.dir"), level + ".solution.java"));
     }
 
-    /** 17·16·15바퀴 꼴과 글 안의 보통 이스케이프. 테스트 소스에서 역슬래시를 두 번 써서 값에 한 번만 들어가게 한다. */
+    /** 역슬래시 + u 꼴과 글 안의 보통 이스케이프. 테스트 소스에서 역슬래시를 두 번 써서 값에 한 번만 들어가게 한다. */
     private static final List<String> SHAPES = List.of(
             "        // \\u005c\\\\\\u000a while (true) { hero.step(); }\n",
             "        /*\\u005c\\u002a/ hero.turnLeft(); /**/\n",

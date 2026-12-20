@@ -3,7 +3,7 @@ import { asOwner, newContextAs } from "./support/api";
 import { expect, test, installCompileCache } from "./support/compile-cache";
 import { fastReplay } from "./support/fast-replay";
 
-// 리뷰 6바퀴(#157): 첫 F10 이 눌렸다는 표시 · 저장 중 누른 F10 · 깬 단계 코드 보존(+처음 코드로).
+// #157: 첫 F10 이 눌렸다는 표시 · 저장 중 누른 F10 · 깬 단계 코드 보존(+처음 코드로).
 // 전부 지우고 새로 친 코드의 보존은 code-keep.test.ts, 런타임 예외(NullPointerException) 한국어 문장은 exception-notes.test.ts 가 본다.
 const area = (page: Page) => page.locator(".editor-area");
 

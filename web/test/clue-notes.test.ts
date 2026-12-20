@@ -6,7 +6,7 @@ import { hintCards, pointLine } from "../src/app/hints.ts";
 import { toEditorLine } from "../src/diagnostics-ko.ts";
 import type { LevelJson } from "../src/app/levels.ts";
 
-// 리뷰 5바퀴(#151): 틀린 코드를 실제 엔진(JVM)으로 돌려 받은 Trace 로 실마리를 본다.
+// #151: 틀린 코드를 실제 엔진(JVM)으로 돌려 받은 Trace 로 실마리를 본다.
 // 기록 만드는 법: `cd web && node --experimental-strip-types scripts/record-fail.ts <단계> <이름> <코드 파일> [출력 폴더]`
 interface Fixture {
   level: string;

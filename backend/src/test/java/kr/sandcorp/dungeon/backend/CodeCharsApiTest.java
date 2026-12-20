@@ -17,14 +17,14 @@ import org.springframework.test.web.servlet.ResultActions;
 
 /**
  * 원문 어디든 허용 목록(인쇄 가능한 ASCII·탭·줄바꿈·한글) 밖의 글자가 있으면 제출·서버 실행 모두 422(#200 5).
- * javac 는 무시 글자를 빼고 읽고 결합 부호·서로게이트를 식별자로 받는데 판정기는 거기서 끊어, 같은 소스를 둘이 다르게 읽는 길이 15–18바퀴 내리 나왔다.
+ * javac 는 무시 글자를 빼고 읽고 결합 부호·서로게이트를 식별자로 받는데 판정기는 거기서 끊어, 같은 소스를 둘이 다르게 읽는 길이 있었다.
  */
 class CodeCharsApiTest extends ApiTestBase {
     private static String solution(String level) throws Exception {
         return Files.readString(Path.of(System.getProperty("levels.dir"), level + ".solution.java"));
     }
 
-    /** 18바퀴 꼴(무시 글자·결합 부호·서로게이트 쌍. 짝 없는 서로게이트는 UTF-8 로 못 보내 엔진 시험이 맡는다)과 글·주석 안의 비한글 글자. */
+    /** 글자 꼴(무시 글자·결합 부호·서로게이트 쌍. 짝 없는 서로게이트는 UTF-8 로 못 보내 엔진 시험이 맡는다)과 글·주석 안의 비한글 글자. */
     private static final List<String> SHAPES = List.of(
             "        // void go­while() {}\n",
             "        // void go​while() {}\n",

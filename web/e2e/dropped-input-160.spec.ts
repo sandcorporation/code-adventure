@@ -5,7 +5,7 @@ import { mkdirSync } from "node:fs";
 import { fastReplay } from "./support/fast-replay";
 import { SHOTS } from "./support/shots";
 
-// 리뷰 7바퀴(#160): 잠긴 줄 때문에 학생 입력이 버려지면 실행 결과(결과 창)가 그 사실과 고칠 수 있는 줄을 말한다 ·
+// #160: 잠긴 줄 때문에 학생 입력이 버려지면 실행 결과(결과 창)가 그 사실과 고칠 수 있는 줄을 말한다 ·
 // 9-3 은 처음 코드와 힌트 1단계가 onBlocked 를 더하라고 가리킨다.
 // (method 단계에서 끝 줄바꿈 없이 새로 친 코드가 다시 열 때 남는 것은 code-keep.test.ts 가 본다.)
 const KEY = "dungeon.progress";

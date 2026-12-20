@@ -102,7 +102,7 @@ test("5-20: 말한 값(줄이는 쪽·늘리는 쪽)으로 쉬기 줄 하나만 
   assert.ok(notesOf("b5-rest4").some((n) => /하나를 맞춰도 다음 것에 걸릴 수 있어요/.test(n)));
 });
 
-// 리뷰 17바퀴(#199 4): 5-20 에서 함정 앞 rest(1)→2·rest(2)→1·3·rest(4)→3·5 로 말했는데 어느 값도 그 함정을 못 지났다.
+// #199 4: 5-20 에서 함정 앞 rest(1)→2·rest(2)→1·3·rest(4)→3·5 로 말했는데 어느 값도 그 함정을 못 지났다.
 // 코드가 getTurn·isTrapAhead 처럼 때에 따라 달라지는 값을 읽으면 쉬는 값을 바꿨을 때 되풀이 횟수가 달라져 기록을 시간만 바꿔 돌린 말이 안 맞는다.
 // 그런 코드는 숫자를 말하지 않고(틀린 값을 주느니 안 준다) 쉬는 곳을 옮겨 보라고만 한다. fixtures/boss-fail/b5-loop-sensor-rest*.json 은 실제 엔진 기록(코드: 같은 줄 하나가 함정 앞·문 앞에서 getTurn 으로 기다린다).
 test("5-20: 때를 읽는 반복 코드는 쉬는 값을 숫자로 말하지 않고 쉬는 곳을 옮겨 보라고 한다", () => {
@@ -119,7 +119,7 @@ test("5-20: 때를 읽지 않는 곧은 코드는 말한 값 그대로 말한다
   assert.match(notesOf("b5-rest4", true)[0], /3턴으로 줄이거나 5턴으로 늘리면/);
 });
 
-// 리뷰 17바퀴(#199 5): 10-20 에서 보스가 외친 주문만 외치면 둘째·셋째 문이 안 열린다. 카드가 그것과 주문 이름을 아는 길을 말한다.
+// #199 5: 10-20 에서 보스가 외친 주문만 외치면 둘째·셋째 문이 안 열린다. 카드가 그것과 주문 이름을 아는 길을 말한다.
 test("10-20: 문을 못 여는 주문을 외치면 「맞지 않는 주문」이라 말하고 주문서·getSpell 길을 알려 준다", () => {
   const notes = notesOf("b10-cast-boss-spell", true);
   const first = notes[0];
@@ -131,7 +131,7 @@ test("10-20: 문을 못 여는 주문을 외치면 「맞지 않는 주문」이
   assert.doesNotMatch(notes.join(" "), /얼음|안개|불꽃|번개/);
 });
 
-// 리뷰 17바퀴(#199 6): 6-20 에서 턴 한도(75)로 졌을 때 막다른 길에 몇 번 들어갔고 어느 칸인지(지도 열·행)를 말한다.
+// #199 6: 6-20 에서 턴 한도(75)로 졌을 때 막다른 길에 몇 번 들어갔고 어느 칸인지(지도 열·행)를 말한다.
 test("6-20: 턴 한도로 질 때 막다른 길에 들어간 횟수와 자리를 말한다", () => {
   const notes = notesOf("b6-dead-ends", true);
   const dead = notes.find((n) => n.startsWith("막다른 길에 "));
@@ -147,7 +147,7 @@ test("막다른 길 문장은 시작·출구·보물 칸과 들어가지 않은 
   assert.equal(deadEndNote([{ n: 1, line: 1, action: "step", hero: { x: 1, y: 1 }, changes: [] }], level), null);
 });
 
-// 리뷰 18바퀴(#200 3): 엔진은 앞 칸이 닫힌 공방 문이 아니면 아무 변화 없이 한 턴만 쓴다. 그런 외침을 「맞지 않는 주문」으로 세면
+// #200 3: 엔진은 앞 칸이 닫힌 공방 문이 아니면 아무 변화 없이 한 턴만 쓴다. 그런 외침을 「맞지 않는 주문」으로 세면
 // 문을 다 열고 다른 까닭으로 진 학생에게도 카드 첫 줄로 나온다.
 test("10-20: 문 앞이 아닌 곳에서 외친 주문은 「맞지 않는 주문」으로 세지 않는다", () => {
   const f = load("b10-cast-boss-spell");
@@ -174,7 +174,7 @@ test("10-20: 문 앞이 아닌 곳에서 외친 주문은 「맞지 않는 주�
   assert.equal(countOf(run(again)), undefined, run(again).join(" / "));
 });
 
-// 리뷰 18바퀴(#200 4): readsTime 주석은 막힘·몬스터 이벤트와 훑어보기를 읽는 코드도 때에 따라 달라진다고 하는데 정규식에 빠져 있었다.
+// #200 4: readsTime 주석은 막힘·몬스터 이벤트와 훑어보기를 읽는 코드도 때에 따라 달라진다고 하는데 정규식에 빠져 있었다.
 test("때를 읽는 코드: 막힘 이벤트·훑어보기도 때를 읽는 것으로 본다", () => {
   for (const code of ["public void onBlocked() { hero.rest(2); }", "if (hero.scan().length > 0) { hero.rest(2); }", "if (!hero.scanList().isEmpty()) {}", "hero.scanMap();", "void onEnemySeen(Enemy e) {}", "if (hero.getTurn() % 5 == 0) {}"]) {
     assert.equal(readsTime(code), true, code);
@@ -182,7 +182,7 @@ test("때를 읽는 코드: 막힘 이벤트·훑어보기도 때를 읽는 것�
   assert.equal(readsTime("hero.step(3);\nhero.rest(2);"), false);
 });
 
-// 리뷰 18바퀴(#200 2): 10-20 에서 Opener 를 비워 두면 카드가 「출구에 닿기 전에 코드가 끝났다 · 마지막으로 실행한 줄」뿐이라 어떤 명령으로 문을 여는지 알 길이 없었다.
+// #200 2: 10-20 에서 Opener 를 비워 두면 카드가 「출구에 닿기 전에 코드가 끝났다 · 마지막으로 실행한 줄」뿐이라 어떤 명령으로 문을 여는지 알 길이 없었다.
 // fixtures/boss-fail/b10-no-cast.json 은 실제 엔진 기록(코드: Opener.act 가 비어 있다).
 test("10-20: 닫힌 공방 문 앞까지 갔는데 주문을 한 번도 안 외쳤으면 hero.cast 와 주문서 길을 말한다", () => {
   const notes = notesOf("b10-no-cast", true);

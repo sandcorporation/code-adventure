@@ -34,7 +34,7 @@ test("모든 단계: 뼈대의 hero.x(...) 호출이 목록에 같은 모양으�
   assert.deepEqual(bad, []);
 });
 
-// 리뷰 18바퀴(#200 1): 명령 목록은 이름과 모양만 보여 `isDoorOpen(int n)` 의 n 이 무슨 뜻인지 어디서도 알 수 없었다. 이름 위에 올리면 설명(매개변수 뜻 포함)이 뜬다.
+// #200 1: 명령 목록은 이름과 모양만 보여 `isDoorOpen(int n)` 의 n 이 무슨 뜻인지 어디서도 알 수 없었다. 이름 위에 올리면 설명(매개변수 뜻 포함)이 뜬다.
 test("명령 목록의 모든 명령에 마우스를 올리면 매개변수 뜻이 든 설명이 뜬다", async () => {
   const { readApiTable } = await import("../src/api-table.ts");
   const table = (await import("../../engine/src/main/resources/kr/sandcorp/dungeon/student-api.json", { with: { type: "json" } })).default as { entries: { id: string; label: string; detail: string; params?: { name: string }[] }[] };

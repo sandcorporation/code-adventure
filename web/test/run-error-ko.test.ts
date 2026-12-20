@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { runErrorSentence } from "../src/app/fail-note.ts";
 
-// 리뷰 7바퀴(#160): 실행기가 끝내 못 돌았을 때(wasm 트랩·JS 오류) 한국어 틀에 영어 원문만 남지 않는다.
+// #160: 실행기가 끝내 못 돌았을 때(wasm 트랩·JS 오류) 한국어 틀에 영어 원문만 남지 않는다.
 const hangul = /[가-힣]/;
 
 test("0 으로 나눈 wasm 트랩은 한국어로 말한다", () => {
@@ -23,7 +23,7 @@ test("끝없는 메서드 부름·메모리·알 수 없는 오류도 한국어 
   }
 });
 
-// 리뷰 8바퀴(#165): 서버 실행기에 닿지 못한 일은 코드 탓이 아니다.
+// #165: 서버 실행기에 닿지 못한 일은 코드 탓이 아니다.
 test("연결이 끊기면(Failed to fetch 등) 코드를 고치라 하지 않고 연결 문장으로 말한다", () => {
   for (const raw of ["TypeError: Failed to fetch", "TypeError: NetworkError when attempting to fetch resource.", "TypeError: Load failed", "TypeError: fetch failed"]) {
     const s = runErrorSentence(raw);

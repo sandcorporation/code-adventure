@@ -28,13 +28,13 @@ test("10층 cast 도 한 턴을 쓰는 행동이라 줄 번호를 넣고, 읽기
   );
 });
 
-test("유니코드 이스케이프: 원문에 역슬래시 + u 가 한 번이라도 있으면 그 줄을 돌려준다(주석·글·문자 안, 17·16·15바퀴 꼴 모두)", () => {
-  // 15바퀴: 주석을 닫는 별
+test("유니코드 이스케이프: 원문에 역슬래시 + u 가 한 번이라도 있으면 그 줄을 돌려준다(주석·글·문자 안 모든 꼴)", () => {
+  // 주석을 닫는 별
   assert.equal(unicodeEscapeLine("int a;\nhero.step(); /*\\u002a/ hero.turnLeft(); /**/\n"), 2);
   assert.equal(unicodeEscapeLine("wh\\u0069le (x) {}"), 1);
-  // 16바퀴: 풀려 나온 역슬래시
+  // 풀려 나온 역슬래시
   assert.equal(unicodeEscapeLine("x();\n/*\\u005c\\u002a/ hero.turnLeft(); /**/\n"), 2);
-  // 17바퀴: 한 줄 주석 안에서 줄바꿈을 만드는 꼴
+  // 한 줄 주석 안에서 줄바꿈을 만드는 꼴
   assert.equal(unicodeEscapeLine("x();\ny();\n// \\u005c\\\\\\u000a while (true) {\n"), 3);
   assert.equal(unicodeEscapeLine("// 한 줄 주석 \\u000a hero.step();"), 1);
   // 글·문자·글 덩어리 안도 거절한다

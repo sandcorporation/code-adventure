@@ -6,7 +6,7 @@ import { buildResult } from "../src/app/result.ts";
 import { toEditorLine } from "../src/diagnostics-ko.ts";
 import type { LevelJson } from "../src/app/levels.ts";
 
-// 리뷰 6바퀴(#157): 10-20 에서 맵에 "go" 를 안 넣은 코드처럼 런타임 예외로 끝난 실제 엔진(JVM) 기록으로 본다.
+// #157: 10-20 에서 맵에 "go" 를 안 넣은 코드처럼 런타임 예외로 끝난 실제 엔진(JVM) 기록으로 본다.
 // 기록 만드는 법: `cd web && node --experimental-strip-types scripts/record-fail.ts level-200 <이름> <코드 파일> fixtures/exception`
 interface Fixture {
   level: string;

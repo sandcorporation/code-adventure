@@ -4,7 +4,7 @@ import { mkdirSync, readFileSync } from "node:fs";
 import { fastReplay } from "./support/fast-replay";
 import { EVIDENCE_SHOTS, SHOTS } from "./support/shots";
 
-// 15회차 화면 고칠 것(#194).
+// 화면 고칠 것(#194).
 const area = (page: Page) => page.locator(".editor-area");
 const KEY = "dungeon.progress";
 const star3 = { escape: true, treasure: true, code: true };

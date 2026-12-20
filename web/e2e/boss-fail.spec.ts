@@ -79,7 +79,7 @@ test("5-20: rest(3) 뒤 부딪히면 그 줄과 장치 주기·지금 쉬는 값
   await expectSpotUncovered(page);
 });
 
-// 리뷰 17바퀴(#199 5·6): 10-20 에서 보스의 주문만 외치면 「맞지 않는 주문」과 주문 이름을 아는 길을, 6-20 에서 턴 한도로 지면 막다른 길 횟수·자리를 카드가 말한다.
+// #199 5·6: 10-20 에서 보스의 주문만 외치면 「맞지 않는 주문」과 주문 이름을 아는 길을, 6-20 에서 턴 한도로 지면 막다른 길 횟수·자리를 카드가 말한다.
 const SPELL_CODE = "public class Solution extends Adventure {\n    @Override\n    public void run() {\n        Map<String, Strategy> actions = new HashMap<>();\n        actions.put(\"go\", new Careful());\n        actions.put(\"open\", new Opener());\n        actions.put(\"left\", new Turn(Direction.LEFT));\n        actions.put(\"right\", new Turn(Direction.RIGHT));\n        String[] script = {\"go\", \"open\", \"go\", \"right\", \"go\", \"open\", \"go\", \"right\", \"go\", \"open\", \"go\"};\n        for (String word : script) {\n            actions.get(word).act(hero);\n        }\n    }\n}\n\nclass Walker {\n    void pause(Hero hero) {\n        hero.rest(2);\n    }\n}\n\nclass Careful extends Walker implements Strategy {\n    public void act(Hero hero) {\n        int blocked = 0;\n        while (blocked < 2) {\n            if (hero.isTrapAhead() || hero.isEnemyAhead()) {\n                pause(hero);\n            } else if (hero.isBlocked()) {\n                pause(hero);\n                blocked++;\n            } else {\n                hero.step();\n                blocked = 0;\n            }\n        }\n    }\n}\n\nclass Opener implements Strategy {\n    String[] gates = {\"첫째 문\", \"둘째 문\", \"셋째 문\"};\n    int next = 0;\n\n    public void act(Hero hero) {\n        if (hero.isBlocked()) {\n            hero.cast(hero.getSpell());\n        }\n        next++;\n    }\n}\n\nclass Turn implements Strategy {\n    Direction side;\n\n    Turn(Direction side) {\n        this.side = side;\n    }\n\n    public void act(Hero hero) {\n        hero.turn(side);\n    }\n}\n";
 // 6-20 은 `@Override`·`public void run() {` 두 줄이 잠겨 있어, 한 번에 고치는 구간은 하나여야 한다: walk 메서드를 먼저, 그 다음 run 안쪽을 채운다
 const DEAD_END_WALK = ["void walk() {", "    while (hero.isTrapAhead() || hero.isEnemyAhead()) hero.rest(1);", "    if (hero.canStep()) hero.step(); else hero.turnRight();", "}"];
@@ -125,7 +125,7 @@ test("1-20: 모퉁이 한 칸 앞에서 멈춰 벽을 밀면 처음 막힌 줄(5
   await expect(page.locator("[data-screen=hint]")).toContainText("5번째 줄");
 });
 
-// ── 리뷰 5바퀴(#150·#151): 1-20 처음 연 화면, 빈 실행 뒤 힌트 ─────────────
+// ── #150·#151: 1-20 처음 연 화면, 빈 실행 뒤 힌트 ─────────────
 
 test("1-20: 처음 열면 무엇을 하는 곳인지 설명이 보이고, 예전 빈 제출을 서버가 돌려줘도 지워지지 않는다", async ({ page }) => {
   mkdirSync(SHOTS, { recursive: true });

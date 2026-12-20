@@ -8,7 +8,7 @@ import { toEditorLine } from "../src/diagnostics-ko.ts";
 import type { LevelJson } from "../src/app/levels.ts";
 import type { Trace } from "../src/runner/types.ts";
 
-// 리뷰 11바퀴(#177): 5-20 놓친 판 문장이 판마다 똑같이 세 번 나옴 · 10-1 한 줄에 쓴 while 이 한 번도 안 돌아도 말이 없음.
+// #177: 5-20 놓친 판 문장이 판마다 똑같이 세 번 나옴 · 10-1 한 줄에 쓴 while 이 한 번도 안 돌아도 말이 없음.
 // 기록(web/fixtures/clue-177/*.json·clue-169/*.json)은 실제 엔진(JVM)이 낸 것: `cd web && node --experimental-strip-types scripts/record-fail.ts <단계> <이름> <코드 파일> fixtures/clue-177`
 interface Fixture {
   level: string;

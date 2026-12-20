@@ -7,7 +7,7 @@ import { toEditorLine } from "../src/diagnostics-ko.ts";
 import type { LevelJson } from "../src/app/levels.ts";
 import type { Trace } from "../src/runner/types.ts";
 
-// 리뷰 9바퀴(#169): 학생이 낸 틀린 코드를 실제 엔진(JVM)으로 돌려 받은 Trace 로 실마리를 본다.
+// #169: 학생이 낸 틀린 코드를 실제 엔진(JVM)으로 돌려 받은 Trace 로 실마리를 본다.
 // 기록: web/fixtures/clue-169/*.json(이번 것) · web/fixtures/clue-165/*.json(1-20 칸 수 모자람).
 // 기록 만드는 법: `cd web && node --experimental-strip-types scripts/record-fail.ts <단계> <이름> <코드 파일> fixtures/clue-169`
 interface Fixture {

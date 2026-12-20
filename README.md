@@ -32,6 +32,8 @@ SERVER_PORT=9090 DUNGEON_ADMIN_USERNAME=owner ./gradlew :backend:bootRun
 DUNGEON_API=http://localhost:9090 npm run dev
 ```
 
+**단계 JSON(`levels/level-*.json`)을 고치면 백엔드를 다시 띄운다.** 서버 판정은 시작 때 jar 리소스로 복사한 단계를 읽어서(`backend/build.gradle.kts` 의 `bundleLevels`), 띄워 둔 채 고치면 화면은 새 지도인데 서버 판정은 옛 단계로 돈다(모범 답이 0별로 나오고 카드 줄 수도 옛 값이 된다).
+
 백엔드 없이 `npm run dev` 만 띄우면 콘솔에 `/api/config`·`/api/session` 500(개발 서버가 백엔드에 못 닿았다는 오류)이 늘 난다 — 정상이다. 화면은 서버가 없으면 로그인 없이 브라우저 안 실행기·브라우저 저장으로 돈다.
 
 시험 명령:
@@ -42,7 +44,7 @@ DUNGEON_API=http://localhost:9090 npm run dev
 | backend | `./gradlew :backend:build` |
 | web | `cd web && npm run build && npm test` (화면 시험 `npm run e2e`) |
 | 실행기 계약(TeaVM == JVM) | `./gradlew :engine:testClasses` 뒤 `cd web && CONTRACT_SAMPLE=5 npm run test:runner` (엔진 클래스 경로 `engine/build/test-classpath.txt` 를 앞 명령이 만든다) |
-| assets | `cd assets && npm ci && npm test && npm run check` (`assets/replace-candidates.md` 표는 만들어지지 않는다 — 모형을 바꾸면 손으로 같이 고친다) |
+| assets | `cd assets && npm ci && npm test && npm run check` (팩 받기가 429 로 막히면 다시 돌리거나 `assets/vendor/kaykit/<팩>.zip` 에 직접 받아 둔다. `assets/replace-candidates.md` 표는 만들어지지 않는다 — 모형을 바꾸면 손으로 같이 고친다) |
 | 저장소 규칙 | `./gradlew :test` |
 
 단계를 고치는 길은 `docs/level-format.md` 맨 위, 학생 API 는 `docs/student-api.md`.

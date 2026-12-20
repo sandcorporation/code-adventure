@@ -170,7 +170,7 @@ class BossConceptBypassTest {
     /**
      * 4층: 유니코드 이스케이프로 판정기가 보는 글과 javac 가 보는 글을 다르게 만드는 꼴(#193 1·#196 1·#198 1).
      * 입구(서버 제출·브라우저 실행)가 역슬래시 + u 를 거절하지만, 거기가 뚫려 엔진까지 와도 탈출 별은 주지 않는다 — javac 셈을 흉내 내지 않는다.
-     * 꼴: 15바퀴(주석 닫는 별) · 16바퀴(풀려 나온 역슬래시) · 17바퀴(한 줄 주석 안의 줄바꿈).
+     * 꼴: 주석 닫는 별 · 풀려 나온 역슬래시 · 한 줄 주석 안의 줄바꿈.
      */
     @Test
     void floor4_unicodeEscapeShapesNeverEarnTheEscapeStar() throws Exception {

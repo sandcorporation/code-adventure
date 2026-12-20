@@ -6,7 +6,7 @@ import { fastReplay } from "./support/fast-replay";
 import { mkdirSync } from "node:fs";
 import { SHOTS } from "./support/shots";
 
-// 14회차 화면 고칠 것(#190): 전체 선택·…
+// 화면 고칠 것(#190): 전체 선택·…
 const area = (page: Page) => page.locator(".editor-area");
 
 test("3: 잠긴 줄이 있는 단계에서 Ctrl+A → Delete 는 고칠 수 있는 줄 전체를 지우고, Ctrl+A 를 한 번 더 누르면 글 전체가 골라진다", async ({ page }) => {

@@ -4,7 +4,7 @@ import { mkdirSync } from "node:fs";
 import { fastReplay } from "./support/fast-replay";
 import { SHOTS } from "./support/shots";
 
-// 리뷰 7바퀴(#159): 1-20 은 한 구간씩 나아갈 수 있고(시작 코드·첫 실패 문장·힌트 2번 만에 열림),
+// #159: 1-20 은 한 구간씩 나아갈 수 있고(시작 코드·첫 실패 문장·힌트 2번 만에 열림),
 // 놓친 판의 결과 줄은 그 판에서 틀린 줄과 까닭을 바로 보여 준다(4-8).
 const KEY = "dungeon.progress";
 const star3 = { escape: true, treasure: true, code: true };
