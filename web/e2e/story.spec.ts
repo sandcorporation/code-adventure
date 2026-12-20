@@ -1,6 +1,8 @@
 import { readFileSync } from "node:fs";
 import { expect, test } from "./support/compile-cache";
+import { fastReplay } from "./support/fast-replay";
 import { SHOTS } from "./support/shots";
+import { buildSource, computeLayout, type Visible } from "../src/layout";
 
 // 이야기 글은 루트 story.json 에만 있다. 화면이 그 파일의 글을 보이는지 파일에서 읽어 견준다.
 const story = JSON.parse(readFileSync(new URL("../../story.json", import.meta.url), "utf8")) as {
@@ -81,4 +83,55 @@ test("1층 학생이 주소로 본편 끝·아직 못 깬 층 사이 장면을 �
   // 깬 층의 장면은 그대로 열린다
   await page.evaluate(() => (location.hash = "#/story/1"));
   await expect(scene(page)).toBeVisible();
+});
+
+/** 10-20 모범 답을 편집기에 보이는 글로(숨은 머리는 빼고) 만든다. */
+function bossSolution(): string {
+  const dir = "../../levels/level-200";
+  const { visible } = JSON.parse(readFileSync(new URL(`${dir}.json`, import.meta.url), "utf8")) as { visible: Visible };
+  const lay = computeLayout(buildSource(readFileSync(new URL(`${dir}.solution.java`, import.meta.url), "utf8")), visible);
+  return lay.full.slice(lay.shown.start, lay.shown.end);
+}
+
+/** 10-20 을 모범 답으로 처음 깨고 결과 카드를 띄운다. 앞 단계(10층 1~19)는 미리 3별로 채워 둔다(보스방이 열린다). */
+async function clearBossFirstTime(page: import("@playwright/test").Page) {
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await page.goto("/#/level/level-200");
+  await expect(page.locator(".editor-area")).toBeFocused();
+  await fastReplay(page);
+  await page.locator(".editor-area").fill(bossSolution());
+  await page.keyboard.press("Control+Enter");
+  await expect(page.locator("[data-screen=result]")).toBeVisible({ timeout: 60_000 });
+}
+
+test("10-20 을 처음 깬 학생은 결과 카드 「다음」으로 본편 끝 글에 닿는다(#205 3)", async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.addInitScript(() => {
+    const levels: Record<string, unknown> = {};
+    for (let i = 181; i < 200; i++) levels[`level-${i}`] = { stars: { escape: true, treasure: true, code: true }, tries: 1, fails: 0, hints: 0 };
+    localStorage.setItem("dungeon.progress", JSON.stringify({ levels }));
+  });
+  await clearBossFirstTime(page);
+  const card = page.locator("[data-screen=result]");
+  await expect(card.locator(".this-run .bigstars")).toHaveAttribute("data-stars", "3");
+  await page.screenshot({ path: `${SHOTS}/story-end-card.png` });
+  await expect(card.getByRole("button", { name: /^다음/ })).toBeVisible();
+  await page.keyboard.press("Enter");
+  await expect(scene(page)).toBeVisible();
+  await expect(scene(page).locator("[data-role=foreshadow]")).toHaveText("뮤텍스가 책 뒷부분을 자물쇠로 잠가 두었다");
+});
+
+test("10-20 을 이미 깬 학생은 지도의 「본편 끝 글」로 끝 글을 다시 읽는다(#205 3)", async ({ page }) => {
+  await clearedBoss([9])(page);
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await page.goto("/#/map/10");
+  await expect(page.locator(".screen.map")).toBeVisible();
+  await expect(page.locator("[data-role=story-end]")).toHaveCount(0);
+  await clearedBoss([10])(page);
+  await page.goto("/#/map/10");
+  await page.reload();
+  await page.screenshot({ path: `${SHOTS}/map-story-end.png` });
+  await page.locator("[data-role=story-end]").click();
+  await expect(scene(page)).toBeVisible();
+  await expect(scene(page).locator("[data-role=foreshadow]")).toHaveText("뮤텍스가 책 뒷부분을 자물쇠로 잠가 두었다");
 });

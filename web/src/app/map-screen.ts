@@ -12,7 +12,7 @@ import {
 } from "./levels.ts";
 import { starsOf, type Progress } from "./progress.ts";
 import { chapterMaxStars, chapterStars } from "./unlock.ts";
-import { exemptFromLocks, isOpenFor, lockReason } from "./rules.ts";
+import { canSeeScene, exemptFromLocks, isOpenFor, lockReason } from "./rules.ts";
 import type { AppContext, Screen } from "./screen.ts";
 
 const COLS = 10;
@@ -121,6 +121,14 @@ export class MapScreen implements Screen {
     right.dataset.role = "chapter-stars";
     if (!bossOpen && !exemptFromLocks(this.ctx.account()?.role)) right.append(el("span", "dim", ` · ${LEVELS_PER_CHAPTER}번은 ★ ${bossGateStars()}에서 열림`));
     this.info.replaceChildren(left, right);
+    // 10층 보스를 깬 학생은 본편 끝 글을 지도에서 언제든 다시 읽는다(결과 카드의 「다음」은 처음 깰 때 한 번뿐이다)
+    if (this.chapter === CHAPTER_COUNT && canSeeScene(p, "end", this.ctx.account()?.role)) {
+      const end = el("button", "btn", "본편 끝 글");
+      end.type = "button";
+      end.dataset.role = "story-end";
+      end.onclick = () => this.ctx.go({ name: "story", scene: "end" });
+      this.info.append(end);
+    }
 
     const slots = catalog.chapter(this.chapter);
     this.grid.replaceChildren(

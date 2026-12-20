@@ -41,7 +41,7 @@ test("if·else 줄은 메서드로 세지 않는다", () => {
   assert.match(cells[0], /else if/);
 });
 
-test("8-5: 메서드 밖 끝 쓸 자리(Walker 를 이어받아…)도 마지막 칸이다(#205 1)", () => {
+test("10-5: 메서드 밖 끝 쓸 자리(Walker 를 이어받아…)도 마지막 칸이다(#205 1)", () => {
   const cells = cellsOf(185);
   assert.equal(cells.length, 5);
   assert.match(cells[4], /^\/\/ Walker 를 이어받아/);

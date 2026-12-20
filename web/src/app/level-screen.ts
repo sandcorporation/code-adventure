@@ -32,7 +32,7 @@ import { starsOf, type Progress } from "./progress.ts";
 import { editorFolded, type Phase } from "./fold.ts";
 import { statusText, transition, type PlayEffect, type PlayEvent } from "./playback.ts";
 import { nextAfter } from "./unlock.ts";
-import { sceneAfterRun } from "./story.ts";
+import { sceneAfterClear, sceneAfterRun } from "./story.ts";
 import type { AppContext, Screen } from "./screen.ts";
 import { isSessionEnd } from "../admin/session-end.ts";
 
@@ -806,6 +806,8 @@ export class LevelScreen implements Screen {
       actions.push({ keys: ["r"], kbd: "R", label: "다시", run: retry });
       actions.push({ keys: ["Enter"], kbd: "Enter", label: "다음", primary: true, run: () => this.ctx.go({ name: "level", id: next.id }) });
     } else if (cleared) {
+      // 10-20 을 또 깬 학생(처음이 아니라 「다음」이 없다)도 본편 끝 글을 다시 읽는다
+      if (sceneAfterClear(n ?? 0, true) === "end") actions.push({ keys: ["e"], kbd: "E", label: "끝 글", run: () => this.ctx.go({ name: "story", scene: "end" }) });
       actions.push({ keys: ["r"], kbd: "R", label: "다시", run: retry });
       actions.push({ keys: ["Enter"], kbd: "Enter", label: "단계 지도", primary: true, run: toMap });
     } else {
