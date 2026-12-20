@@ -165,3 +165,38 @@ select.btn { padding: 5px 8px; }
 .field { display: block; width: 100%; margin-bottom: 10px; padding: 9px 12px; font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; }
 .field:focus-visible { outline: 2px solid var(--acc); outline-offset: 1px; }
 .form-error { min-height: 18px; margin-bottom: 8px; font-size: 13px; color: var(--danger, var(--ink)); }
+
+/* 이야기 화면: 처음 이야기 · 층 사이 장면(문이 열리고 다음 층 빛) · 본편 끝 */
+.story { align-items: center; justify-content: center; overflow: auto; }
+.storybox { width: 560px; max-width: calc(100% - 32px); padding: 28px 36px 32px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; display: flex; flex-direction: column; gap: 18px; }
+.storyhead h1 { font-size: 26px; margin: 4px 0 0; }
+.storylines { display: flex; flex-direction: column; gap: 10px; }
+.storylines p { margin: 0; font-size: 16px; line-height: 1.75; word-break: keep-all; opacity: 0; animation: story-in .6s ease forwards; animation-delay: calc(var(--i) * .5s + .25s); }
+.storylines p[data-role=foreshadow] { color: var(--dim); font-style: italic; }
+.storybox .btn.primary { align-self: flex-start; }
+@keyframes story-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+.storyart { position: relative; height: 96px; border-radius: 10px; overflow: hidden; background: var(--scene-bg); display: flex; align-items: center; justify-content: center; gap: 8px; }
+.storyart i { display: block; }
+/* 찢어진 열 장: 흩어져 있다가(처음) 가지런히 모인다(끝) */
+.story[data-kind=intro] .storyart i, .story[data-kind=end] .storyart i { width: 14px; height: 58px; background: var(--surface); border: 1px solid var(--line); border-radius: 2px; }
+.story[data-kind=intro] .storyart i:nth-child(odd) { transform: translateY(-9px) rotate(-14deg); }
+.story[data-kind=intro] .storyart i:nth-child(even) { transform: translateY(8px) rotate(11deg); }
+.story[data-kind=intro] .storyart i:nth-child(3n) { transform: translateY(-2px) rotate(23deg); }
+.story[data-kind=end] .storyart i { border-color: var(--acc); animation: story-pages .8s ease both; }
+@keyframes story-pages { from { transform: translateY(14px) rotate(14deg); opacity: 0; } to { transform: none; opacity: 1; } }
+/* 문: 두 짝이 갈라지며 뒤의 빛이 번진다 */
+.storyart b { position: absolute; inset: 0; background: radial-gradient(ellipse at center, var(--star) 0%, var(--acc-soft) 45%, transparent 75%); opacity: .15; animation: story-light 1.6s ease forwards; }
+.storyart i.left, .storyart i.right { position: absolute; top: 0; bottom: 0; width: 50%; background: var(--wall); border: 1px solid var(--line); z-index: 1; }
+.storyart i.left { left: 0; animation: story-door-left 1.4s .3s ease forwards; }
+.storyart i.right { right: 0; animation: story-door-right 1.4s .3s ease forwards; }
+@keyframes story-door-left { to { transform: translateX(-100%); } }
+@keyframes story-door-right { to { transform: translateX(100%); } }
+@keyframes story-light { to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .storylines p { animation: none; opacity: 1; }
+  .storyart b, .storyart i, .story[data-kind=end] .storyart i { animation: none; }
+  .storyart b { opacity: 1; }
+  .storyart i.left { transform: translateX(-100%); }
+  .storyart i.right { transform: translateX(100%); }
+}

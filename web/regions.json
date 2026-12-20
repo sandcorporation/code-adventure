@@ -42,11 +42,8 @@
     ]
   },
   "regions": {
-    "dungeon": {
-      "name": "던전"
-    },
+    "dungeon": {},
     "ruined-entrance": {
-      "name": "무너진 입구",
       "models": {
         "floor": "ruined-floor",
         "wall": "ruined-wall",
@@ -84,7 +81,6 @@
       "fog": null
     },
     "echo-cave": {
-      "name": "메아리 동굴",
       "models": {
         "floor": "cave-floor",
         "wall": "cave-wall"
@@ -124,7 +120,6 @@
       ]
     },
     "forest-crossroads": {
-      "name": "갈림길 숲",
       "models": {
         "floor": "forest-floor",
         "wall": "forest-wall"
@@ -167,7 +162,6 @@
     },
     "ruined-boss": {
       "extends": "ruined-entrance",
-      "name": "무너진 입구 · 보스방",
       "models": {
         "floor": "boss-floor"
       },
@@ -203,7 +197,6 @@
     },
     "ruined-hidden": {
       "extends": "ruined-entrance",
-      "name": "무너진 입구 · 숨은 던전",
       "models": {
         "floor": "hidden-floor"
       },
@@ -239,7 +232,6 @@
     },
     "cave-boss": {
       "extends": "echo-cave",
-      "name": "메아리 동굴 · 보스방",
       "models": {
         "floor": "boss-floor"
       },
@@ -275,7 +267,6 @@
     },
     "cave-hidden": {
       "extends": "echo-cave",
-      "name": "메아리 동굴 · 숨은 던전",
       "models": {
         "floor": "hidden-floor"
       },
@@ -311,7 +302,6 @@
     },
     "forest-boss": {
       "extends": "forest-crossroads",
-      "name": "갈림길 숲 · 보스방",
       "models": {
         "floor": "boss-floor"
       },
@@ -347,7 +337,6 @@
     },
     "forest-hidden": {
       "extends": "forest-crossroads",
-      "name": "갈림길 숲 · 숨은 던전",
       "models": {
         "floor": "hidden-floor"
       },

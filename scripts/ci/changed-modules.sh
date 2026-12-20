@@ -17,6 +17,7 @@ else
       engine/*|levels/*) engine=true backend=true ;;
       backend/*) backend=true ;;
       assets/*|THIRD_PARTY_NOTICES.md) assets=true ;;
+      story.json) web=true backend=true ;; # 이야기 글·이름(화면)과 꾸미기 문턱(서버)
       web/*|brand.json) web=true ;;
       build.gradle.kts|settings.gradle.kts|gradle.properties|gradle/*|.github/*|scripts/ci/*)
         engine=true backend=true web=true assets=true ;;

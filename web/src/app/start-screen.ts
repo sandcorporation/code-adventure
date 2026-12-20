@@ -9,12 +9,15 @@ export class StartScreen implements Screen {
   readonly root = el("section", "screen start");
   private readonly onKey = (e: KeyboardEvent) => this.key(e);
   private readonly target;
+  /** 이 학생에게 푼 단계가 하나도 없나(처음 시작: 이야기를 먼저 본다) */
+  private readonly fresh: boolean;
 
   constructor(private readonly ctx: AppContext) {
     const p = ctx.progress();
     this.target = nextToPlay(ctx.catalog, p);
     const total = ctx.catalog.numbers.reduce((sum, n) => sum + starCount(p, ctx.catalog.byNo(n)!.id), 0);
     const started = Object.keys(p.levels).length > 0;
+    this.fresh = !started;
 
     const box = el("div", "startbox");
     box.append(el("h1", "", ctx.brand));
@@ -47,7 +50,8 @@ export class StartScreen implements Screen {
   }
 
   private play(): void {
-    if (this.target) this.ctx.go({ name: "level", id: this.target.id });
+    if (this.target && this.fresh) this.ctx.go({ name: "story", scene: "intro" });
+    else if (this.target) this.ctx.go({ name: "level", id: this.target.id });
     else this.ctx.go({ name: "map" });
   }
 

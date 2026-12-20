@@ -28,6 +28,7 @@ import { starsOf, type Progress } from "./progress.ts";
 import { editorFolded, type Phase } from "./fold.ts";
 import { statusText, transition, type PlayEffect, type PlayEvent } from "./playback.ts";
 import { nextAfter } from "./unlock.ts";
+import { sceneAfterClear } from "./story.ts";
 import type { AppContext, Screen } from "./screen.ts";
 import { isSessionEnd } from "../admin/session-end.ts";
 
@@ -627,7 +628,12 @@ export class LevelScreen implements Screen {
       if (hs.available) actions.push({ keys: ["h"], kbd: HINT_KEY_LABEL, label: "힌트", run: () => { retry(); this.openHint(); } });
       else notes.push(hintLockedText(hs.fails, hintAfterFails(this.level.id)));
     }
-    if (next) {
+    // 층의 보스방을 처음 깼으면 다음 단계로 가기 전에 층 사이 장면(10층은 본편 끝)을 본다
+    const scene = model.escaped && n !== null ? sceneAfterClear(n, !starsOf(this.before, this.level.id).escape) : null;
+    if (scene !== null) {
+      actions.push({ keys: ["r"], kbd: "R", label: "다시", run: retry });
+      actions.push({ keys: ["Enter"], kbd: "Enter", label: "다음", primary: true, run: () => this.ctx.go({ name: "story", scene }) });
+    } else if (next) {
       actions.push({ keys: ["r"], kbd: "R", label: "다시", run: retry });
       actions.push({ keys: ["Enter"], kbd: "Enter", label: "다음", primary: true, run: () => this.ctx.go({ name: "level", id: next.id }) });
     } else if (model.escaped) {

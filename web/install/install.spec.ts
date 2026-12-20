@@ -89,6 +89,9 @@ test("설치본: 학생 1단계부터 힌트까지, 강사 반 진도와 호출�
 
   await test.step("1단계를 키보드만으로: hero. 자동완성 · Tab · Ctrl+Enter", async () => {
     await s.keyboard.press("Enter");
+    await expect(s.locator("[data-screen=story]")).toBeVisible();
+    await shot(s, "story-intro");
+    await s.keyboard.press("Space");
     await expect(area(s)).toBeFocused();
     expect(await area(s).inputValue()).toContain("hero.step(1);");
     await shot(s, "level-1-start");

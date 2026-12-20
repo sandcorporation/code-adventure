@@ -48,6 +48,8 @@ test("로그인해서 1단계를 풀면 다른 브라우저 맥락에서 로그�
   await expect(a.locator("[data-role=account-name]")).toContainText("최미래");
   await expect(a.locator("[data-role=next-level]")).toContainText("1-1 첫 걸음");
   await a.keyboard.press("Enter");
+  await expect(a.locator("[data-screen=story]")).toBeVisible();
+  await a.keyboard.press("Space");
   await expect(area(a)).toBeFocused();
   await fastReplay(a);
   await a.keyboard.press("Control+Home");

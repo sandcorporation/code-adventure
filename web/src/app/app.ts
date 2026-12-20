@@ -18,6 +18,7 @@ import type { AppContext, Screen } from "./screen.ts";
 import { canEnter } from "./rules.ts";
 import { LoginScreen } from "./login-screen.ts";
 import { StartScreen } from "./start-screen.ts";
+import { StoryScreen } from "./story-screen.ts";
 import { DesktopNotice } from "./desktop-notice.ts";
 import { assetsReady, loadAssets } from "../assets.ts";
 import { regionAssetIds, regionOf } from "../regions.ts";
@@ -379,6 +380,7 @@ export class App implements AppContext {
     }
     else if (route.name === "map" || route.name === "level") screen = new MapScreen(this, route.name === "map" ? route.chapter : undefined, route.name === "level" ? route.id : undefined);
     else if (route.name === "login") screen = new LoginScreen(this);
+    else if (route.name === "story") screen = new StoryScreen(this, route.scene);
     else screen = new StartScreen(this);
     this.mount(screen);
   }

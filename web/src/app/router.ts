@@ -1,15 +1,19 @@
-// 화면 주소. 서버 설정 없이 쓰려고 해시를 쓴다: #/ · #/map/2 · #/level/level-007 · #/login · #/class/3
+import { isSceneId, type SceneId } from "./story.ts";
+
+// 화면 주소. 서버 설정 없이 쓰려고 해시를 쓴다: #/ · #/map/2 · #/level/level-007 · #/login · #/class/3 · #/story/intro · #/story/2 · #/story/end
 export type Route =
   | { name: "start" }
   | { name: "map"; chapter?: number }
   | { name: "level"; id: string }
   | { name: "login" }
-  | { name: "class"; id?: number };
+  | { name: "class"; id?: number }
+  | { name: "story"; scene: SceneId };
 
 export function routeHref(r: Route): string {
   if (r.name === "map") return r.chapter ? `#/map/${r.chapter}` : "#/map";
   if (r.name === "level") return `#/level/${encodeURIComponent(r.id)}`;
   if (r.name === "login") return "#/login";
+  if (r.name === "story") return `#/story/${r.scene}`;
   if (r.name === "class") return r.id ? `#/class/${r.id}` : "#/class";
   return "#/";
 }
@@ -26,6 +30,10 @@ export function parseRoute(hash: string, search = ""): Route {
     return Number.isInteger(c) && c >= 1 ? { name: "map", chapter: c } : { name: "map" };
   }
   if (parts[0] === "login") return { name: "login" };
+  if (parts[0] === "story") {
+    const scene = parts[1] === "intro" || parts[1] === "end" ? parts[1] : Number(parts[1]);
+    return isSceneId(scene) ? { name: "story", scene } : { name: "start" };
+  }
   if (parts[0] === "class") {
     const id = Number(parts[1]);
     return Number.isInteger(id) && id >= 1 ? { name: "class", id } : { name: "class" };

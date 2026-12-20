@@ -12,6 +12,9 @@ async function solveLevel1(page: Page, code: "three-stars" | "two-stars") {
   // 홈의 첫 초점은 위 막대의 「로그인」이다(#128) — 시작하기로 옮겨 Enter
   await page.locator(".startbox .primary").focus();
   await page.keyboard.press("Enter");
+  // 처음이면 이야기가 먼저다(story.spec.ts): 아무 키로 넘기면 편집기로 간다
+  await expect(page.locator("[data-screen=story]")).toBeVisible();
+  await page.keyboard.press("Space");
   await expect(area(page)).toBeFocused();
   await fastReplay(page);
   // 시작 코드는 `hero.step(1);` — 지울 글자 셋(`;` `)` `1`)을 지우고 3칸으로 고친다.

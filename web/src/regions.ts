@@ -6,11 +6,10 @@ import type { Palette } from "./theme";
 /**
  * 장소(지역): 챕터가 장소를 고르고, 장소가 3D 쪽(바닥·벽·소품 모형, 색 덮어쓰기, 빛, 안개)을 고른다.
  * 모형은 assets.yaml 의 ID 로만 부른다 — 팩 파일 이름은 이 코드 어디에도 없다.
- * 학생이 고르는 테마는 UI 색과 장소가 덮어쓰지 않은 3D 색만 맡는다. 단계 JSON 은 장소를 모른다 — 번호로 계산한다.
+ * 장소 이름은 이야기 파일(story.json)에 있다. 학생이 고르는 테마는 UI 색과 장소가 덮어쓰지 않은 3D 색만 맡는다. 단계 JSON 은 장소를 모른다 — 번호로 계산한다.
  */
 export interface Region {
   id: string;
-  name: string;
   models: { floor: AssetId; wall: AssetId; /** 벽 칸 밑 바닥. 없으면 길 바닥 모형과 같다. */ base?: AssetId };
   /** 벽 칸 위에 놓는 소품 ID 들(걸을 수 있는 칸에는 두지 않는다). 비면 소품이 없다. */
   props: AssetId[];
@@ -26,8 +25,8 @@ export interface Region {
   fog: { color: string; near: number; far: number } | null;
 }
 
-type RegionFields = Omit<Region, "id" | "name">;
-type RegionEntry = { name: string; /** 다른 장소 위에 덮어쓴다(보스방·숨은 던전). 모형·색·빛은 칸마다 덮어쓰고, 안 적은 것은 그 장소 것이다. */ extends?: string } & Partial<Omit<RegionFields, "models" | "palette">> & {
+type RegionFields = Omit<Region, "id">;
+type RegionEntry = { /** 다른 장소 위에 덮어쓴다(보스방·숨은 던전). 모형·색·빛은 칸마다 덮어쓰고, 안 적은 것은 그 장소 것이다. */ extends?: string } & Partial<Omit<RegionFields, "models" | "palette">> & {
     models?: Partial<Region["models"]>;
     palette?: Palette;
   };

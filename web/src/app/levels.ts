@@ -1,4 +1,5 @@
 // 단계 데이터와 챕터 묶음. 순수 모듈(DOM·vite 없음) — 단계 파일을 읽어 오는 일은 catalog.ts 가 한다.
+import { placeName } from "./story-text.ts";
 
 export type StarKind = "escape" | "treasure" | "code";
 export const STAR_KINDS: readonly StarKind[] = ["escape", "treasure", "code"];
@@ -48,18 +49,21 @@ export interface ChapterMeta {
   concept: string;
 }
 
-export const CHAPTERS: readonly ChapterMeta[] = [
-  { name: "첫 걸음", concept: "순차 명령·방향" },
-  { name: "반복의 복도", concept: "횟수 반복 for" },
-  { name: "갈림길", concept: "조건 if / else" },
-  { name: "끝없는 회랑", concept: "조건 반복 while·중첩 반복" },
-  { name: "계산의 방", concept: "변수·연산자·논리" },
-  { name: "주문서", concept: "메서드 정의·매개변수" },
-  { name: "대답하는 장치", concept: "반환값" },
-  { name: "보물 목록", concept: "배열·리스트" },
-  { name: "깨어나는 던전", concept: "이벤트 핸들러" },
-  { name: "골렘 공방", concept: "객체·클래스·상속" },
+/** 층 이름은 장소 이름이고 이야기 파일(story.json)에서 온다. 개념 글만 여기 있다. */
+const CONCEPTS = [
+  "순차 명령·방향",
+  "횟수 반복 for",
+  "조건 if / else",
+  "조건 반복 while·중첩 반복",
+  "변수·연산자·논리",
+  "메서드 정의·매개변수",
+  "반환값",
+  "배열·리스트",
+  "이벤트 핸들러",
+  "객체·클래스·상속",
 ];
+
+export const CHAPTERS: readonly ChapterMeta[] = CONCEPTS.map((concept, i) => ({ name: placeName(i + 1), concept }));
 
 /** `level-027` → 27. 챕터 밖 번호(숨은 던전 9xx 등)도 숫자는 그대로 돌려준다. 모르는 이름이면 null. */
 export function levelNumber(id: string): number | null {

@@ -5,7 +5,7 @@ FROM node:22-slim AS web
 WORKDIR /src
 COPY web/package.json web/package-lock.json web/
 RUN cd web && npm ci
-COPY brand.json theme.json ./
+COPY brand.json theme.json story.json ./
 COPY levels levels
 COPY engine/src engine/src
 COPY web web
@@ -23,7 +23,7 @@ RUN ./gradlew --no-daemon -q help
 COPY engine engine
 COPY levels levels
 COPY backend backend
-COPY brand.json ./
+COPY brand.json story.json ./
 COPY docs/SOURCE-OFFER.md docs/SOURCE-OFFER.md
 COPY --from=web /src/web/dist backend/src/main/resources/static
 RUN ./gradlew --no-daemon :backend:bootJar -x test --console=plain \
