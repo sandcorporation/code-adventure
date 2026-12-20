@@ -696,3 +696,27 @@ export function failNotes(end: FailSource, toLine: (fullLine: number) => number,
   }
   return out;
 }
+
+/** 1층(보스방 빼고)인가: 5학년이 처음 읽는 단계라 실마리를 짧고 쉬운 말로 줄인다. 단계 id `level-NNN`, 한 층 스무 단계. */
+export function isFirstFloor(levelId: string): boolean {
+  const n = Number(/^level-(\d+)$/.exec(levelId)?.[1]);
+  return Number.isFinite(n) && n >= 1 && n <= 19;
+}
+
+const EASY_WORDS: [RegExp, string][] = [
+  [/걸으려던 칸 수가 알맞은지 보세요/, "몇 칸 걸을지 다시 세어 보세요"],
+  [/걸은 칸 수/g, "걸은 칸"],
+  [/그 방향 앞은 벽이에요 · 길이 이어진 쪽을 보고 있는지 보세요/, "앞이 벽이에요 · 길이 있는 쪽을 보고 있는지 보세요"],
+  [/모험가를 움직이는 명령을 부르는 줄이 있는지 보세요/, "모험가를 걷게 하는 줄이 있는지 보세요"],
+  [/호출/g, "부르기"],
+  [/칸 수/g, "몇 칸"],
+  [/방향/g, "보는 쪽"],
+];
+
+/** 1층 실마리: 무슨 일이 났는지 한 줄 + 고칠 곳을 말하는 「…보세요」 한 줄, 두 줄까지만 남기고 어려운 말(호출·방향·칸 수)을 쉬운 말로 바꾼다. 다른 층은 그대로. */
+export function easyNotes(notes: string[], levelId: string): string[] {
+  if (!isFirstFloor(levelId) || notes.length === 0) return notes;
+  const advice = notes.find((n) => /보세요/.test(n)) ?? notes[notes.length - 1];
+  const kept = notes[0] === advice ? [advice] : [notes[0], advice];
+  return kept.map((n) => EASY_WORDS.reduce((t, [from, to]) => t.replace(from, to), n));
+}

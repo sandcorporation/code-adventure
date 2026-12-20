@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { failNotes } from "../src/app/fail-note.ts";
+import { easyNotes, failNotes, isFirstFloor } from "../src/app/fail-note.ts";
 import { buildResult } from "../src/app/result.ts";
 import type { LevelJson } from "../src/app/levels.ts";
 
@@ -124,4 +124,21 @@ test("세계 정보가 없어도 충돌 줄은 말한다", () => {
   const run = [step(4, 2, at(2, 1)), step(5, 6, at(3, 1), crash("d1", at(3, 1)))];
   const notes = failNotes(failed(run, "닫히는 문에 끼었다"), same);
   assert.ok(notes.some((n) => /6번째 줄/.test(n)), notes.join(" / "));
+});
+
+test("1층(보스방 빼고) 실마리는 두 줄까지, 호출·방향·칸 수 같은 말 없이", () => {
+  const wall = [
+    "벽에 2번 막혔어요 · 마지막으로 막힌 곳은 1번째 줄",
+    "그 줄의 걸음 5번 가운데 2번은 벽에 막혀 걷지 못했어요",
+    "1번째 줄은 3칸을 걷고 벽에 닿았어요 · 걸으려던 칸 수가 알맞은지 보세요",
+  ];
+  assert.deepEqual(easyNotes(wall, "level-001"), [wall[0], "1번째 줄은 3칸을 걷고 벽에 닿았어요 · 몇 칸 걸을지 다시 세어 보세요"]);
+  assert.deepEqual(easyNotes(["코드에 hero.step 같은 명령이 한 줄도 없어요 · 모험가를 움직이는 명령을 부르는 줄이 있는지 보세요", "모험가가 한 번도 움직이지 않았어요 · hero.step() 같은 명령이 실행됐는지 보세요"], "level-002"), ["코드에 hero.step 같은 명령이 한 줄도 없어요 · 모험가를 걷게 하는 줄이 있는지 보세요"]);
+  const all = easyNotes(["그 방향 앞은 벽이에요 · 길이 이어진 쪽을 보고 있는지 보세요"], "level-005").join("");
+  assert.doesNotMatch(all, /호출|방향|칸 수/);
+  // 보스방과 2층 이상은 그대로
+  assert.deepEqual(easyNotes(wall, "level-020"), wall);
+  assert.deepEqual(easyNotes(wall, "level-021"), wall);
+  assert.equal(isFirstFloor("level-019"), true);
+  assert.equal(isFirstFloor("level-020"), false);
 });

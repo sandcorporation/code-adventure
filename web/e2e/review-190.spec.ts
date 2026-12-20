@@ -193,3 +193,18 @@ test("6·11: 놓친 판 칩이 설명 줄 머리에 서고 이름이 글로 되�
   for (const b of boxes) expect(b.h, `「${b.text}」 단추가 꺾였다`).toBeLessThan(b.lh * 2 + 12);
   await expect(result(page).locator(".act .btn").last()).toBeInViewport();
 });
+
+test("10: 1-1 에서 벽에 부딪히면 실마리는 두 줄까지(카드 전체 넉 줄)고 호출·방향·칸 수 같은 말이 없다", async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await page.goto("/#/level/level-001");
+  await expect(area(page)).toBeFocused();
+  await fastReplay(page);
+  await area(page).fill("    hero.step(5);");
+  await page.keyboard.press("Control+Enter");
+  await expect(result(page)).toBeVisible({ timeout: 45_000 });
+  const notes = result(page).locator(".row.note");
+  // 끝난 까닭 한 줄 + 실마리 두 줄 + 힌트 안내 한 줄(전에는 실마리가 세 줄이라 다섯 줄이었다)
+  expect(await notes.count()).toBeLessThanOrEqual(4);
+  await expect(result(page)).not.toContainText("가운데");
+  await expect(result(page)).not.toContainText(/호출|방향|칸 수/);
+});
