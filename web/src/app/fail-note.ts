@@ -483,8 +483,24 @@ export function endingCycle(turns: FailSource["turnList"]): { period: number; ti
   return { period: p, times, lines, blockedSpots: spots, turnLines };
 }
 
+/** 끝의 되풀이 안에서 막힌 걸음이 닫힌 문 앞이면 그 문(없으면 null). 벽에 막힌 되풀이와 가른다. */
+function doorOfCycle(loop: Turn[], world: WorldRules | undefined): { id: string; open: number; closed: number } | null {
+  const blocked = loop.filter(isBlocked);
+  if (blocked.length === 0 || !world?.doors?.length) return null;
+  let found: { id: string; open: number; closed: number } | null = null;
+  for (const t of blocked) {
+    const to = t.changes.find((c) => c.type === "blocked")?.to as Cell | undefined;
+    const i = world.doors.findIndex((d) => !!to && d.x === to.x && d.y === to.y);
+    if (i < 0) return null; // 벽에 막힌 걸음이 섞였다
+    const d = world.doors[i];
+    if (found && found.id !== (d.id ?? `d${i + 1}`)) return null;
+    found = { id: d.id ?? `d${i + 1}`, open: d.open, closed: d.closed };
+  }
+  return found;
+}
+
 /** 끝의 되풀이를 한 문장으로(없거나 제자리 쉬기뿐이거나 줄이 안 보이면 null). */
-function cycleSentence(turns: FailSource["turnList"], where: (full: number) => string): string | null {
+function cycleSentence(turns: FailSource["turnList"], where: (full: number) => string, world?: WorldRules): string | null {
   const cycle = endingCycle(turns);
   if (!cycle) return null;
   const loop = turns.slice(turns.length - cycle.period);
@@ -493,14 +509,16 @@ function cycleSentence(turns: FailSource["turnList"], where: (full: number) => s
   if (shown.length === 0) return null;
   let said = `끝에서 같은 걸음 ${cycle.period}턴이 ${cycle.times}번 되풀이됐어요 · 되풀이하는 줄은 ${shown.map((x) => x.replace("번째 줄", "")).join("·")}번째 줄이에요`;
   const turnAt = cycle.turnLines.map(where).filter(Boolean);
-  if (cycle.blockedSpots > 0) said += ` · 되풀이마다 같은 ${cycle.blockedSpots}곳에서 막혀요 · ${turnAt.length ? `막혔을 때 몸을 돌리는 줄(${turnAt.join("·")})을 보세요` : "막혔을 때 어떻게 움직이는지 보세요"}`;
+  const door = doorOfCycle(loop, world);
+  if (door) said += ` · 되풀이마다 닫힌 문 앞에서 막혀요 · 문은 ${door.open}턴 열리고 ${door.closed}턴 닫혀요 · 문이 열려 있을 때 지나가도록 쉬는 때를 맞춰 보세요`;
+  else if (cycle.blockedSpots > 0) said += ` · 되풀이마다 같은 ${cycle.blockedSpots}곳에서 막혀요 · ${turnAt.length ? `막혔을 때 몸을 돌리는 줄(${turnAt.join("·")})을 보세요` : "막혔을 때 어떻게 움직이는지 보세요"}`;
   else said += " · 같은 길을 맴돌고 있지 않은지, 그 줄들의 조건을 보세요";
   return said;
 }
 
-function limitNotes(limit: string, turns: FailSource["turnList"], where: (full: number) => string): string[] {
+function limitNotes(limit: string, turns: FailSource["turnList"], where: (full: number) => string, world?: WorldRules): string[] {
   const head = `턴 한도(${limit}) 안에 출구에 못 닿았어요`;
-  const cycleLine = cycleSentence(turns, where);
+  const cycleLine = cycleSentence(turns, where, world);
   const counts = new Map<Use, number>();
   const byLine = new Map<number, number>();
   for (const t of turns) {
@@ -656,7 +674,7 @@ export function failNotes(end: FailSource, toLine: (fullLine: number) => number,
   if (end.reason === "timeout") {
     const msg = end.message ?? "";
     const limit = /턴 한도 (\d+)/.exec(msg)?.[1];
-    if (limit) return limitNotes(limit, end.turnList, where);
+    if (limit) return limitNotes(limit, end.turnList, where, world);
     return ["코드가 끝나지 않았어요 · while (true) { } 처럼 끝나지 않는 반복이 있는지 보세요"];
   }
   if (end.reason === "exception") return exceptionNotes(end, where, source);
@@ -725,6 +743,7 @@ const EASY_SENTENCES: [RegExp, string][] = [
   [/^(.+?)의 쉬기는 한 턴도 쉬지 않았어요 · .*$/, "$1은 한 턴도 안 쉬었어요 · 쉬는 값을 보세요"],
   // 턴을 넘긴 까닭
   [/^턴 한도\((\d+)\) 안에 출구에 못 닿았어요(?: · .*)?$/, "정해진 턴($1) 안에 출구에 못 닿았어요"],
+  [/^끝에서 같은 걸음 \d+턴이 \d+번 되풀이됐어요 · 되풀이하는 줄은 (.+?)이에요 · 되풀이마다 닫힌 문 앞에서 막혀요 · .*$/, "$1에서 닫힌 문 앞에 계속 막혀요 · 문이 열릴 때 가게 쉬어 보세요"],
   [/^끝에서 같은 걸음 \d+턴이 \d+번 되풀이됐어요 · 되풀이하는 줄은 (.+?)이에요 · 되풀이마다 같은 \d+곳에서 막혀요 · .*$/, "$1에서 같은 곳에 계속 막혀요 · 막힐 때 어떻게 움직일지 보세요"],
   [/^끝에서 같은 걸음 \d+턴이 \d+번 되풀이됐어요 · 되풀이하는 줄은 (.+?)이에요 · .*조건을 보세요$/, "$1이 같은 길을 맴돌아요 · 그 줄의 조건을 보세요"],
   [/^코드가 끝나지 않았어요 · .*$/, "코드가 끝나지 않았어요 · 끝나지 않는 반복이 있는지 보세요"],

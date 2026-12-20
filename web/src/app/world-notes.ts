@@ -16,6 +16,9 @@ export function worldLevel(level: LevelJson, name: string): LevelJson | null {
   return merged as unknown as LevelJson;
 }
 
+/** 문이 닫힌 일을 말하는 실마리 줄(fail-note.ts 의 문 충돌·닫힌 문 막힘·문 앞 되풀이). */
+const DOOR_NOTE = /(문이 닫히는 순간|문 칸 위에서|닫힌 문)/;
+
 /** 놓친 판 이름들: 출구에 못 닿은 판(`missedEscapeWorlds`) 다음 보물을 놓친 판(`missedWorlds`), 같은 판은 한 번. */
 export function missedWorldNames(trace: Pick<Trace, "missedWorlds" | "missedEscapeWorlds">): string[] {
   return [...new Set([...(trace.missedEscapeWorlds ?? []), ...(trace.missedWorlds ?? [])])];
@@ -66,6 +69,8 @@ export function worldNotes(run: WorldRun, toLine: (fullLine: number) => number, 
     // 기본 판 기록이 있으면 같은 코드가 거기서는 지나갔다(놓친 판): 쉬는 값이 이 판에서만 모자란 것이면 그것이 까닭이라 갈라진 줄 문장보다 앞선다
     const notes = failNotes({ ...run.end, turnList: run.turns }, toLine, world, source, !!baseTurns);
     if (notes.some((n) => n.includes(FIXED_REST_NOTE))) return notes;
+    // 문이 닫혀 있을 때 닿아 끝났으면 그것이 까닭이라 갈라진 줄 문장보다 앞선다(「문이 닫히는 순간 …」 · 「닫힌 문 앞에서 막혀요」)
+    if (notes.some((n) => DOOR_NOTE.test(n))) return notes;
     return [...(split ? [split] : []), ...notes];
   }
   // 탈출은 했는데 보물을 밟지 못했다: 보물 칸에 가장 가까이 갔을 때의 줄을 짚는다
