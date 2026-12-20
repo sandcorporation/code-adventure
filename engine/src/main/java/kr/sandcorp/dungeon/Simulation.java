@@ -36,6 +36,10 @@ public final class Simulation {
     private boolean inHandler;
     /** 지금 시야에 있는 것으로 이미 알린 몬스터 id. 시야를 벗어나면 빠지고, 다시 들어오면 또 알린다. */
     private final Set<String> seen = new HashSet<>();
+    /** 걸음(hero 명령)이 일어난 소스 줄 번호(개념 판정용, 변형 판에서 돌린 것까지 모은다). */
+    private final Set<Integer> ranLines = new HashSet<>();
+    /** 엔진이 부른 이벤트 메서드 안에서 쓴 턴 수(모든 판 합). */
+    private int handlerTurns;
 
     private Simulation(Level level) {
         this.level = level;
@@ -285,6 +289,7 @@ public final class Simulation {
                 if (treasureMiss) missed.add(v.variantName);
                 if (escapeMiss) missedEscape.add(v.variantName);
                 if (treasureMiss || escapeMiss) runs.add(new Trace.WorldRun(v.variantName, sim.trace));
+                base.addEvidence(sim);
             }
         }
         base.trace.worldRuns.addAll(runs);
@@ -351,6 +356,8 @@ public final class Simulation {
         }
         int t = trace.turns.size();
         Pos before = pos;
+        ranLines.add(line);
+        if (inHandler) handlerTurns++;
         List<Trace.Change> changes;
         switch (action) {
             case "step" -> {
@@ -458,6 +465,14 @@ public final class Simulation {
         trace.message = message;
     }
 
+    /** 변형 판에서 걸음이 일어난 줄·이벤트 턴을 이 판의 개념 판정 증거에 더한다(끝난 판을 읽는다). */
+    private synchronized void addEvidence(Simulation other) {
+        synchronized (other) {
+            ranLines.addAll(other.ranLines);
+            handlerTurns += other.handlerTurns;
+        }
+    }
+
     /** 끝난 뒤 별을 판정한다. 버려진 학생 스레드가 더는 trace 를 못 바꾸게 잠근 채 한다. */
     private synchronized Trace judge(String source, List<String> missedWorlds) {
         over = true;
@@ -469,6 +484,12 @@ public final class Simulation {
             default -> everyWorldEscaped ? "출구에 닿으면 ⭐ 하나 더"
                     : "다른 판(" + String.join("·", trace.missedEscapeWorlds) + ")에서는 출구에 못 닿았다 — 모든 판에서 출구에 닿으면 ⭐ 하나 더";
         });
+        if (level.boss && escaped && everyWorldEscaped && source != null
+                && !ConceptUse.used(level.bossConcept, source, ranLines, handlerTurns)) {
+            String name = ConceptUse.nameOf(level.bossConcept);
+            setStar(Trace.Star.ESCAPE, false, "출구에는 닿았지만 이 층의 힘 「" + name + "」 을 쓰지 않았다 — 「" + name
+                    + "」 을 써서 모든 판에서 출구에 닿으면 ⭐ 하나 더");
+        }
         for (int i = keysTaken; i < level.keys.size(); i++) trace.missedKeys.add(level.keyOrder.get(i));
         if (level.treasure != null) {
             trace.missedWorlds.addAll(missedWorlds);

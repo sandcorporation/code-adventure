@@ -18,7 +18,7 @@ class BossWorldsTest {
 
     private static String level(boolean boss) {
         return "{\"id\":\"t\"," + BASE_MAP + ",\"turnLimit\":30,\"stars\":{\"escape\":true,\"treasure\":true,\"code\":null},"
-                + (boss ? "\"boss\":true," : "") + VARIANTS + "}";
+                + (boss ? "\"boss\":true,\"bossConcept\":\"while\"," : "") + VARIANTS + "}";
     }
 
     private static Trace run(String level, Consumer<Hero> body) {
@@ -65,7 +65,7 @@ class BossWorldsTest {
     @Test
     void escapeWithoutTreasureInAVariantKeepsTheEscapeStar() {
         // 끝까지 걷되 보물 칸을 지나치는 판이 없게 지도를 바꾼 변형: 보물을 못 주워도 출구에 닿았으면 탈출 별은 받는다
-        String json = "{\"id\":\"t\"," + BASE_MAP + ",\"turnLimit\":30,\"stars\":{\"escape\":true,\"treasure\":true,\"code\":null},\"boss\":true,"
+        String json = "{\"id\":\"t\"," + BASE_MAP + ",\"turnLimit\":30,\"stars\":{\"escape\":true,\"treasure\":true,\"code\":null},\"boss\":true,\"bossConcept\":\"while\","
                 + "\"variants\":[{\"name\":\"곁에 있는 보물\",\"map\":[\"#####\",\"#S.E#\",\"##T##\",\"#####\"]}]}";
         Trace t = run(json, BossWorldsTest::walkToTheEnd);
         assertEquals(Trace.StarState.EARNED, t.star(Trace.Star.ESCAPE), t.toJson());
@@ -92,9 +92,12 @@ class BossWorldsTest {
 
     @Test
     void bossNeedsVariantsAndOnlyTrue() {
-        String noVariants = "{\"id\":\"t\"," + BASE_MAP + ",\"turnLimit\":30,\"stars\":{\"escape\":true,\"treasure\":true,\"code\":null},\"boss\":true}";
+        String noVariants = "{\"id\":\"t\"," + BASE_MAP + ",\"turnLimit\":30,\"stars\":{\"escape\":true,\"treasure\":true,\"code\":null},\"boss\":true,\"bossConcept\":\"while\"}";
         assertThrows(IllegalArgumentException.class, () -> Level.parse(noVariants));
         assertThrows(IllegalArgumentException.class, () -> Level.parse(level(true).replace("\"boss\":true", "\"boss\":false")));
+        assertThrows(IllegalArgumentException.class, () -> Level.parse(level(true).replace("\"bossConcept\":\"while\",", "")), "보스방에는 층 개념이 있어야 한다");
+        assertThrows(IllegalArgumentException.class, () -> Level.parse(level(true).replace("\"while\"", "\"for\"")), "모르는 층 개념");
+        assertThrows(IllegalArgumentException.class, () -> Level.parse(level(false).replace("\"stars\"", "\"bossConcept\":\"while\",\"stars\"")), "보스방이 아니면 층 개념을 두지 않는다");
         assertTrue(Level.parse(level(true)).boss);
         assertFalse(Level.parse(level(true)).variants.get(0).boss, "변형 판은 보스방 표시를 물려받지 않는다");
         assertFalse(Level.parse(level(false)).boss);

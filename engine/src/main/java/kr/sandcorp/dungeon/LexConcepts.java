@@ -23,7 +23,8 @@ public final class LexConcepts {
         this.lines = lines;
     }
 
-    private static final class Tok {
+    /** 낱말 하나. {@link ConceptUse} 도 이 낱말 읽기를 같이 쓴다. */
+    static final class Tok {
         final String t;
         final int l0;
         final int l1;
@@ -81,7 +82,7 @@ public final class LexConcepts {
 
     // ───────── 낱말 나누기 ─────────
 
-    private static List<Tok> lex(String s) {
+    static List<Tok> lex(String s) {
         List<Tok> out = new ArrayList<>();
         int n = s.length();
         int line = 1;

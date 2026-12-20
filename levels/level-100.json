@@ -116,5 +116,6 @@
     "missedKeys": []
   },
   "shout": 1,
-  "boss": true
+  "boss": true,
+  "bossConcept": "variable"
 }

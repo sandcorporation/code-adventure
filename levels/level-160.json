@@ -77,7 +77,7 @@
   "keyOrder": [2,4,0,3,1],
   "traps": [{"id":"t1","x":9,"y":5,"on":1,"off":2,"phase":0},{"id":"t2","x":12,"y":5,"on":1,"off":2,"phase":0}],
   "stars": {"escape": true, "treasure": true, "code": {"uses": ["method", "foreach"]}},
-  "startCode": "public void run() {\n    // 8층 보스방이에요. 복도에서 뻗은 가지 끝마다 열쇠가 있고, 정해진 순서대로 모두 주워야 출구에서 탈출해요.\n    // 순서는 판마다 달라요 — hero.getKeyOrder() 가 알려 줘요. 복도에는 함정이 있어요.\n    // 열쇠 자리를 배열에 적어 두고, 순서의 번호를 하나씩 읽으며 그 자리로 가 보세요.\n    int[] order = hero.getKeyOrder();\n    \n}",
+  "startCode": "void goTo(int x, int y) {\n    // 열쇠 자리로 가는 메서드를 여기에 써요 — 이름은 마음대로, 더 만들어도 돼요\n}\n\npublic void run() {\n    // 8층 보스방이에요. 복도에서 뻗은 가지 끝마다 열쇠가 있고, 정해진 순서대로 모두 주워야 출구에서 탈출해요.\n    // 순서는 판마다 달라요 — hero.getKeyOrder() 가 알려 줘요. 복도에는 함정이 있어요.\n    // 열쇠 자리를 배열에 적어 두고, 순서의 번호를 하나씩 읽으며 그 자리로 가 보세요.\n    int[] order = hero.getKeyOrder();\n    \n}",
   "visible": "method",
   "api": [
     "hero.step",
@@ -138,6 +138,7 @@
     "missedKeys": []
   },
   "boss": true,
+  "bossConcept": "array",
   "hints": {
     "line": "열쇠 자리를 배열 xs·ys 에 적어 둔다. 순서(order)의 번호 k 를 foreach 로 하나씩 읽으며 복도로 나와서 xs[k]·ys[k] 로 간다. 걷는 메서드가 함정을 살핀다.",
     "skeleton": "int[] xs = {▮, ▮, ▮, ▮, ▮};\nint[] ys = {▮, ▮, ▮, ▮, ▮};\nint[] order = hero.getKeyOrder();\nfor (int k : order) {\n    goY(▮);\n    goX(xs[k]);\n    goY(ys[k]);\n}"

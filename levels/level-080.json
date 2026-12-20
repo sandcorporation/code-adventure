@@ -180,5 +180,6 @@
     "missedEscapeWorlds": ["큰 나선 판 (29×17)","작은 나선 판 (23×13)","함정 시각이 다른 판"],
     "missedKeys": []
   },
-  "boss": true
+  "boss": true,
+  "bossConcept": "while"
 }

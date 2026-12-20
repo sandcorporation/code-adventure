@@ -54,6 +54,11 @@ public final class Level {
      * (일반 단계는 변형 판에서 보물만 본다). 변형 판 자신은 늘 false.
      */
     public final boolean boss;
+    /**
+     * 보스방의 층 개념({@link ConceptUse#IDS} 의 하나): 모든 판에서 출구에 닿아도 이 개념이 걸음에 쓰이지 않았으면 탈출 별이 없다.
+     * 보스방이 아니면 null.
+     */
+    public final String bossConcept;
 
     /** 이름이 붙은 공방 문의 칸. 열리기 전에는 벽처럼 막는다. */
     public record Gate(String name, Pos pos) {}
@@ -61,7 +66,7 @@ public final class Level {
     private Level(String id, String title, boolean[][] wall, boolean[][] decor, Pos start, Dir startDir, Pos exit, int turnLimit,
             World world, Pos treasure, long timeLimitMs, int maxLines, List<String> usesConcepts, int sight,
             List<String> api, List<Level> variants, String variantName, Integer shout, Ask ask, List<Pos> keys,
-            List<Integer> keyOrder, List<Gate> gates, String spell, Map<String, String> spellBook, boolean boss) {
+            List<Integer> keyOrder, List<Gate> gates, String spell, Map<String, String> spellBook, boolean boss, String bossConcept) {
         this.id = id;
         this.title = title;
         this.height = wall.length;
@@ -89,6 +94,7 @@ public final class Level {
         this.spell = spell;
         this.spellBook = spellBook;
         this.boss = boss;
+        this.bossConcept = bossConcept;
     }
 
     public boolean hasCodeStar() {
@@ -186,6 +192,15 @@ public final class Level {
             if (!withVariants) throw new IllegalArgumentException(id + ": boss 는 단계 JSON 맨 위에만 적는다(변형 판은 보스 규칙을 이어받지 않는다)");
             boss = true;
         }
+        String bossConcept = null;
+        if (m.containsKey("bossConcept")) {
+            if (!boss) throw new IllegalArgumentException(id + ": bossConcept 는 보스방(boss)에만 적는다");
+            if (!(m.get("bossConcept") instanceof String bc) || ConceptUse.nameOf(bc) == null)
+                throw new IllegalArgumentException(id + ": bossConcept 는 " + ConceptUse.IDS + " 중 하나");
+            bossConcept = bc;
+        }
+        if (boss && bossConcept == null)
+            throw new IllegalArgumentException(id + ": 보스방에는 bossConcept(그 층 개념)가 있어야 한다 — 개념 없이 출구에만 닿아도 탈출 별이 나온다");
         List<Level> variants = List.of();
         if (boss && !(m.get("variants") instanceof List<?> bv && !bv.isEmpty()))
             throw new IllegalArgumentException(id + ": boss 단계에는 변형(variants)이 있어야 한다 — 변형 판이 없으면 기본 판만 외운 풀이도 이긴다");
@@ -200,6 +215,7 @@ public final class Level {
                 Map<String, Object> merged = new java.util.LinkedHashMap<>(m);
                 merged.remove("variants");
                 merged.remove("boss");
+                merged.remove("bossConcept");
                 for (Map.Entry<?, ?> e : vm.entrySet()) {
                     String key = String.valueOf(e.getKey());
                     if (key.equals("name")) continue;
@@ -213,7 +229,7 @@ public final class Level {
             variants = java.util.Collections.unmodifiableList(built);
         }
         return new Level(id, title, wall, decor, start, dir, exit, limit, world, treasure, timeMs, maxLines, uses, sight, api, variants, null, shout, ask,
-                keys, keyOrder, gates, spell, spellBook, boss);
+                keys, keyOrder, gates, spell, spellBook, boss, bossConcept);
     }
 
     @SuppressWarnings("unchecked")
@@ -290,7 +306,7 @@ public final class Level {
 
     private Level named(String name) {
         return new Level(id, title, wall, decor, start, startDir, exit, turnLimit, world, treasure, timeLimitMs, maxLines, usesConcepts, sight,
-                api, List.of(), name, shout, ask, keys, keyOrder, gates, spell, spellBook, false);
+                api, List.of(), name, shout, ask, keys, keyOrder, gates, spell, spellBook, false, null);
     }
 
     private static Pos unique(String id, Pos old, Pos now, String ch) {

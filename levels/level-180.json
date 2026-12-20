@@ -130,7 +130,7 @@
     {"id": "m3", "path": [[8, 13], [8, 14], [8, 15]], "mode": "pingpong"}
   ],
   "stars": {"escape": true, "treasure": null, "code": {"maxLines": 1}},
-  "startCode": "@Override\npublic void run() {\n    // 9층 보스방이에요. 꺾이는 긴 미로 끝에 출구가 있고, 길목마다 몬스터가 숨어 있어요.\n    // 막힘·몬스터는 run() 이 아니라 이벤트 메서드(onBlocked · onEnemySeen)로 받아요.\n    // run() 은 한 줄 — 걸음 수만 넉넉히 주고, 갈 길은 이벤트 메서드에서 정해요.\n    hero.step(400);\n}",
+  "startCode": "@Override\npublic void onBlocked() {\n    // 막혔을 때 할 일을 여기에 써요\n}\n\n@Override\npublic void onEnemySeen(Enemy e) {\n    // 몬스터가 보일 때 할 일을 여기에 써요\n}\n\n@Override\npublic void run() {\n    // 9층 보스방이에요. 꺾이는 긴 미로 끝에 출구가 있고, 길목마다 몬스터가 숨어 있어요.\n    // 막힘·몬스터는 run() 이 아니라 이벤트 메서드(onBlocked · onEnemySeen)로 받아요.\n    // run() 은 한 줄 — 걸음 수만 넉넉히 주고, 갈 길은 이벤트 메서드에서 정해요.\n    hero.step(400);\n}",
   "visible": "class",
   "api": [
     "hero.step",
@@ -196,6 +196,7 @@
     "missedKeys": []
   },
   "boss": true,
+  "bossConcept": "event",
   "hints": {
     "line": "막히면 오른쪽으로 돌고, 거기도 막혀 있으면 왼쪽으로 두 번 돌아 처음 방향의 왼쪽을 본다. 몬스터가 새로 보이면 잠깐 쉰다. 몬스터 시야는 3칸이에요.",
     "skeleton": "@Override\npublic void onBlocked() {\n    hero.turnRight();\n    if (▮) {\n        ...\n    }\n}\n\n@Override\npublic void onEnemySeen(Enemy e) {\n    hero.rest(▮);\n}"

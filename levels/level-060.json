@@ -126,5 +126,6 @@
     "missedEscapeWorlds": ["가로로 늘린 판 (17×10)","함정 시각이 다른 판","위아래가 뒤집힌 판"],
     "missedKeys": []
   },
-  "boss": true
+  "boss": true,
+  "bossConcept": "if"
 }

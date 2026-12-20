@@ -66,7 +66,11 @@ export function defineContract(shard: number, shards: number): void {
           assert.deepEqual(actual, expected);
           // 세계 변형: 모범 답안은 모든 판에서 보물, 순진한 풀이는 보물 별을 놓치고 놓친 판 이름이 Trace 에 실린다(두 구현 모두).
           if (hasVariants(id)) {
-            if (kind === "solution") assert.equal(actual.missedWorlds, undefined, `모범 답안이 놓친 판 ${actual.missedWorlds}`);
+            if (kind === "solution") {
+              assert.equal(actual.missedWorlds, undefined, `모범 답안이 놓친 판 ${actual.missedWorlds}`);
+              // 보스방 모범 답안은 그 층 개념을 쓰므로 탈출 별을 받는다(브라우저 판정도 같다, #189)
+              if ((JSON.parse(level.json) as { boss?: boolean }).boss) assert.equal(actual.stars.escape, "earned", `보스 모범 답안의 탈출 별 ${actual.stars.escape}`);
+            }
             else {
               assert.equal(actual.stars.treasure, "missed");
               assert.ok((actual.missedWorlds?.length ?? 0) > 0, "순진한 풀이가 놓친 판 이름이 없다");
