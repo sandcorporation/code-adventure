@@ -9,6 +9,8 @@ export interface WorldRules {
   monsters?: { id?: string; path: [number, number][]; mode?: string }[];
   doors?: { id?: string; x: number; y: number; open: number; closed: number; phase?: number }[];
   traps?: { id?: string; x: number; y: number; on: number; off: number; phase?: number }[];
+  /** 열쇠 칸(8층·보스방). 지도 글자에는 없어, 출구 길에 더할 때 단계 JSON 의 이 칸들을 본다 */
+  keys?: { x: number; y: number }[];
   /** 10층 공방 문 */
   gates?: { name: string; x: number; y: number }[];
 }
