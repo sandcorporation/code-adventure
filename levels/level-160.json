@@ -141,7 +141,7 @@
   "bossConcept": "array",
   "hints": {
     "line": "이 방의 개념: 배열·리스트",
-    "read": "열쇠 자리를 배열 xs·ys 에 적어 둔다. 순서(order)의 번호 k 를 foreach 로 하나씩 읽으며 복도로 나와서 xs[k]·ys[k] 로 간다. 걷는 메서드가 함정을 살핀다.",
+    "read": "복도에서 뻗은 가지 끝마다 열쇠가 하나씩 있고 복도에는 함정이 있어요. 열쇠를 주워야 하는 순서가 판마다 달라서, 순서를 코드에 박아 두면 다른 판에서 어긋나요.",
     "skeleton": "int[] xs = {▮, ▮, ▮, ▮, ▮};\nint[] ys = {▮, ▮, ▮, ▮, ▮};\nint[] order = hero.getKeyOrder();\nfor (int k : order) {\n    goY(▮);\n    goX(xs[k]);\n    goY(ys[k]);\n}"
   }
 }

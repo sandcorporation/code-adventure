@@ -152,7 +152,7 @@
   ],
   "hints": {
     "line": "이 방의 개념: 메서드",
-    "read": "걷기·기다리기·꺾기를 메서드로 쪼갠다: pause → safeStep → safeWalk → bend.",
+    "read": "복도가 계단처럼 꺾이고, 복도마다 함정이나 몬스터가 있어요. 복도 길이와 함정이 켜지는 때, 몬스터가 오가는 칸이 판마다 달라서 걸음 수나 쉬는 횟수를 세어 적으면 다른 판에서 어긋나요.",
     "skeleton": "void safeStep() {\n    while (▮ || ▮) {\n        pause();\n    }\n    hero.step();\n}"
   },
   "naiveExpect": {

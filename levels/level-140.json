@@ -114,7 +114,7 @@
   "bossConcept": "return",
   "hints": {
     "line": "이 방의 개념: 반환값",
-    "read": "가지마다 끝까지 갔다 돌아오며 깊이를 return 한다. 복도를 걸으며 위쪽이 열려 있으면 그 깊이를 더해 두었다가, 출구 앞에서 합 × 물음 으로 답한다.",
+    "read": "긴 복도 위쪽으로 막다른 가지들이 뻗어 있고, 출구는 물음에 답해야 열려요. 가지가 몇 개인지·얼마나 깊은지·어디에 있는지, 그리고 물음이 무엇인지가 판마다 달라요.",
     "skeleton": "int dive() {\n    int n = 0;\n    while (▮) {\n        hero.step();\n        n++;\n    }\n    ...\n    return n;\n}\n\nint total = 0;\nwhile (hero.canStep()) {\n    hero.turnLeft();\n    if (▮) {\n        total += dive();\n    } else {\n        ...\n    }\n    hero.step();\n}\nhero.answer(▮);"
   }
 }
