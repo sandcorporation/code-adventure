@@ -208,6 +208,58 @@ export function defineContract(shard: number, shards: number): void {
       assert.equal(t.turns[0].line, 5); // 줄 번호도 답하기 줄을 가리킨다
     });
 
+    // #193 3: 인자 안에서 걷는 코드(`hero.answer(walkAll() * hero.ask())`)는 안쪽 걸음이 바깥 answer 의 줄 표시를 덮어쓰면 브라우저만 answer 의 줄을 잃는다.
+    extra("7층 answer 의 인자 안에서 걷는 풀이: 두 구현이 같은 줄·같은 별을 낸다(둘 다 탈출 별)", async () => {
+      const lv = levelOf("level-140");
+      const src = [
+        "import kr.sandcorp.dungeon.*;",
+        "",
+        "public class Solution extends Adventure {",
+        "    int dive() {",
+        "        int n = 0;",
+        "        while (hero.canStep()) {",
+        "            hero.step();",
+        "            n++;",
+        "        }",
+        "        for (int i = 0; i < 2; i++) {",
+        "            hero.turnLeft();",
+        "        }",
+        "        hero.step(n);",
+        "        hero.turnLeft();",
+        "        return n;",
+        "    }",
+        "",
+        "    int walkAll() {",
+        "        int total = 0;",
+        "        while (hero.canStep()) {",
+        "            hero.turnLeft();",
+        "            if (hero.canStep()) {",
+        "                total += dive();",
+        "            } else {",
+        "                hero.turnRight();",
+        "            }",
+        "            hero.step();",
+        "        }",
+        "        return total;",
+        "    }",
+        "",
+        "    @Override",
+        "    public void run() {",
+        "        hero.answer(walkAll() * hero.ask());",
+        "        hero.step();",
+        "    }",
+        "}",
+        "",
+      ].join("\n");
+      const [j, t] = await Promise.all([traceOf(jvm, src, lv), traceOf(teavm, src, lv)]);
+      assert.deepEqual(t, j);
+      assert.equal(j.stars.escape, "earned", `서버(JVM) 판정 ${j.stars.escape}`);
+      assert.equal(t.stars.escape, "earned", `화면(TeaVM) 판정 ${t.stars.escape}`);
+      const answer = t.turns.find((x) => x.action === "answer");
+      assert.ok(answer, "answer 턴이 없다");
+      assert.equal(answer.line, 34, "answer 턴의 줄이 바깥 호출의 줄이 아니다");
+    });
+
     extra("8층 열쇠 순서 배열: 두 구현이 같고, 순서대로 줍는 풀이만 출구가 열린다", async () => {
       const lv: LevelSource = {
         id: "level-904",

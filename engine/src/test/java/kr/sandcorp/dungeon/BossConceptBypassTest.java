@@ -126,6 +126,32 @@ class BossConceptBypassTest {
         }
     }
 
+    /** 7층: 답하기 인자 안에서 걷는 풀이도 반환값을 쓴 것이다(#193 3). 브라우저 실행기와 같은 판정은 web 의 실행기 계약 시험이 본다. */
+    @Test
+    void floor7_walkingInsideTheAnswerArgumentEarnsTheEscapeStar() throws Exception {
+        String s = solution("level-140")
+                .replace("        int total = 0;\n        while (hero.canStep()) {\n            hero.turnLeft();", "        return walkAll();\n    }\n\n    int walkAll() {\n        int total = 0;\n        while (hero.canStep()) {\n            hero.turnLeft();")
+                .replace("        hero.answer(total * hero.ask());\n        hero.step();\n    }", "        return total;\n    }");
+        s = s.replace("    @Override\n    public void run() {\n        return walkAll();", "    @Override\n    public void run() {\n        hero.answer(walkAll() * hero.ask());\n        hero.step();");
+        assertTrue(s.contains("hero.answer(walkAll() * hero.ask())"), s);
+        Trace t = run("level-140", s);
+        assertEquals(Trace.StarState.EARNED, t.star(Trace.Star.ESCAPE), String.valueOf(t.starReason(Trace.Star.ESCAPE)));
+        int answerLine = 0;
+        String[] lines = s.split("\n");
+        for (int i = 0; i < lines.length; i++) if (lines[i].contains("hero.answer(")) answerLine = i + 1;
+        final int expect = answerLine;
+        assertTrue(t.turns.stream().anyMatch(x -> x.action().equals("answer") && x.line() == expect), "answer 턴의 줄이 " + expect + " 이어야 한다");
+    }
+
+    /** 줄 표시({@code Hero.at})는 줄을 스택에서 읽지 못하는 브라우저 몫이다: JVM 에서는 학생이 줄을 꾸밀 수 없다. */
+    @Test
+    void forgedLineMarksAreIgnoredOnTheJvm() throws Exception {
+        String s = solution("level-060").replace("i < 120", "i < 300").replace("hero.step();", "kr.sandcorp.dungeon.Hero.at(9999, hero).step();");
+        assertTrue(s.contains("Hero.at(9999"));
+        Trace t = run("level-060", s);
+        assertTrue(t.turns.stream().noneMatch(x -> x.line() == 9999), "꾸민 줄이 Trace 에 들어갔다");
+    }
+
     /** 이미 받은 별은 줄지 않는다: 개념 없음 안내는 탈출 별만 건드리고 다른 별은 그대로다. */
     @Test
     void otherStarsAreUntouched() throws Exception {

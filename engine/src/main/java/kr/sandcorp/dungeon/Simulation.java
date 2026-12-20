@@ -38,6 +38,8 @@ public final class Simulation {
     private final Set<String> seen = new HashSet<>();
     /** 걸음(hero 명령)이 일어난 소스 줄 번호(개념 판정용, 변형 판에서 돌린 것까지 모은다). */
     private final Set<Integer> ranLines = new HashSet<>();
+    /** 걸음에 이른 내 메서드 호출의 줄 번호(호출 스택을 읽을 수 있는 곳에서만 쓴다). 변형 판 것까지 모은다. */
+    private final Set<Integer> callLines = new HashSet<>();
     /** 엔진이 부른 이벤트 메서드 안에서 쓴 턴 수(모든 판 합). */
     private int handlerTurns;
 
@@ -142,10 +144,10 @@ public final class Simulation {
     }
 
     /** 답하기: 한 턴을 쓴다. 대장장이가 없으면 턴을 쓰기 전에 예외. */
-    void answer(int value, int line) {
+    void answer(int value, int[] lines) {
         if (over) throw new Stop();
         if (level.ask == null) throw new IllegalStateException("answer 에 답할 물음이 없다 — 이 판에는 묻는 이가 없다");
-        int events = actLocked("answer", line, value, null);
+        int events = actLocked("answer", lines, value, null);
         dispatchEvents((events & 1) != 0, (events & 2) != 0);
     }
 
@@ -337,18 +339,18 @@ public final class Simulation {
     }
 
     /** 행동 하나. 잠금 안에서 세계를 나아가게 하고, 잠금 밖에서 이벤트 핸들러를 부른다(핸들러가 멈추지 않아도 시간 한도가 끊을 수 있게). */
-    void act(String action, int line) {
-        act(action, line, null);
+    void act(String action, int[] lines) {
+        act(action, lines, null);
     }
 
-    /** {@code spell} 은 {@code cast} 의 주문 이름. */
-    void act(String action, int line, String spell) {
-        int events = actLocked(action, line, 0, spell);
+    /** {@code spell} 은 {@code cast} 의 주문 이름. {@code lines} 는 {@link Hero} 가 읽은 줄들: 앞이 행동의 줄, 뒤는 그 행동에 이른 호출 줄. */
+    void act(String action, int[] lines, String spell) {
+        int events = actLocked(action, lines, 0, spell);
         dispatchEvents((events & 1) != 0, (events & 2) != 0);
     }
 
     /** 1 = 막힘, 2 = 보물을 처음 밟음. */
-    private synchronized int actLocked(String action, int line, int number, String spell) {
+    private synchronized int actLocked(String action, int[] lines, int number, String spell) {
         if (over) throw new Stop();
         if (trace.turns.size() >= level.turnLimit) {
             finish(Trace.End.TIMEOUT, "너무 오래 걸렸다 (턴 한도 " + level.turnLimit + " 초과)");
@@ -356,7 +358,8 @@ public final class Simulation {
         }
         int t = trace.turns.size();
         Pos before = pos;
-        ranLines.add(line);
+        ranLines.add(lines[0]);
+        for (int k = 1; k < lines.length; k++) callLines.add(lines[k]);
         if (inHandler) handlerTurns++;
         List<Trace.Change> changes;
         switch (action) {
@@ -395,7 +398,7 @@ public final class Simulation {
             keysTaken++;
         }
         String hit = advanceWorld(t, before, changes);
-        trace.turns.add(new Trace.Turn(t + 1, line, action, pos, dir, changes));
+        trace.turns.add(new Trace.Turn(t + 1, lines[0], action, pos, dir, changes));
         boolean firstTreasure = pos.equals(level.treasure) && !gotTreasure;
         if (firstTreasure) gotTreasure = true;
         if (hit != null) {
@@ -469,6 +472,7 @@ public final class Simulation {
     private synchronized void addEvidence(Simulation other) {
         synchronized (other) {
             ranLines.addAll(other.ranLines);
+            callLines.addAll(other.callLines);
             handlerTurns += other.handlerTurns;
         }
     }

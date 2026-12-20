@@ -9,23 +9,34 @@ import java.util.Map;
 public final class Hero {
     private final Simulation sim;
 
-    /** 브라우저 실행기가 소스를 고쳐 넣는 줄 번호(다음 행동 한 번에만 쓴다). 스택 줄 번호를 못 읽는 곳에서만 쓰인다. */
-    private int markedLine = -1;
+    /** 브라우저 실행기가 소스를 고쳐 넣은 줄 번호(이 모험가 사본으로 하는 행동의 줄). 0 이면 호출 스택에서 읽는다. */
+    private final int fixedLine;
 
     Hero(Simulation sim) {
+        this(sim, 0);
+    }
+
+    private Hero(Simulation sim, int fixedLine) {
         this.sim = sim;
+        this.fixedLine = fixedLine;
     }
 
-    /** 실행기가 넣는 표시: {@code Hero.at(7, h).step()} 의 7 이 이 행동의 줄이다. h 가 모험가가 아니면 그대로 돌려준다. 학생이 직접 쓸 일은 없다. */
+    /**
+     * 실행기가 넣는 표시: {@code Hero.at(7, h).step()} 의 7 이 이 행동의 줄이다. h 가 모험가가 아니면 그대로 돌려준다. 학생이 직접 쓸 일은 없다.
+     * 줄은 호출마다 따로 만든 사본에 실린다 — 받는 쪽 식은 인자보다 먼저 계산되므로, 인자 안에서 걷는 코드({@code hero.answer(walk() * hero.ask())})가
+     * 바깥 행동의 줄을 덮어쓰지 못한다. 줄을 스택에서 읽는 곳(JVM)에서는 학생이 줄을 꾸밀 수 없게 표시를 무시한다.
+     */
+    @SuppressWarnings("unchecked")
     public static <T> T at(int line, T target) {
-        if (target instanceof Hero h) h.markedLine = line;
-        return target;
+        if (JvmLines.hasStack() || !(target instanceof Hero h)) return target;
+        return (T) new Hero(h.sim, line);
     }
 
-    private int line() {
-        int marked = markedLine;
-        markedLine = -1;
-        return marked > 0 ? marked : JvmLines.callerLine();
+    /** 이 행동의 줄들: 앞이 행동이 일어난 줄, 뒤는 그 행동으로 이어진 내 메서드 호출 줄(바깥쪽으로). 알 수 없으면 {-1}. */
+    private int[] lines() {
+        if (fixedLine > 0) return new int[] {fixedLine};
+        int[] stack = JvmLines.studentLines();
+        return stack.length > 0 ? stack : new int[] {-1};
     }
 
     /** 바라보는 방향으로 한 칸 간다. {@code step(1)} 과 같다. */
@@ -36,14 +47,14 @@ public final class Hero {
     /** n칸 앞으로 간다. 한 칸이 한 턴이다. 벽·닫힌 문이면 그 칸은 제자리에서 한 턴을 쓴다. n 은 0 이상. */
     public void step(int n) {
         if (n < 0) throw new IllegalArgumentException("step 에는 0 이상의 수를 넣는다: " + n);
-        int line = line();
-        for (int i = 0; i < n; i++) sim.act("step", line);
+        int[] lines = lines();
+        for (int i = 0; i < n; i++) sim.act("step", lines);
     }
 
     /** d 쪽으로 돈다(Direction.LEFT·RIGHT). 한 번에 한 턴. */
     public void turn(Direction d) {
         if (d == null) throw new IllegalArgumentException("turn 에는 Direction.LEFT 나 Direction.RIGHT 를 넣는다");
-        sim.act(d == Direction.LEFT ? "turnLeft" : "turnRight", line());
+        sim.act(d == Direction.LEFT ? "turnLeft" : "turnRight", lines());
     }
 
     /** 제자리에서 한 턴 쉰다({@code rest(1)} 과 같다). 모험가는 그대로이고 세계(몬스터·문·함정)만 한 턴 나아간다. */
@@ -54,8 +65,8 @@ public final class Hero {
     /** 제자리에서 n턴 쉰다. 한 턴마다 세계가 한 턴 나아간다. n 은 0 이상. */
     public void rest(int n) {
         if (n < 0) throw new IllegalArgumentException("rest 에는 0 이상의 수를 넣는다: " + n);
-        int line = line();
-        for (int i = 0; i < n; i++) sim.act("rest", line);
+        int[] lines = lines();
+        for (int i = 0; i < n; i++) sim.act("rest", lines);
     }
 
     /**
@@ -79,15 +90,15 @@ public final class Hero {
     /** 앞 칸의 닫힌 공방 문에 주문 이름을 외친다. 한 턴. 그 문을 여는 주문이면 문이 열리고, 아니면 아무 일 없이 한 턴만 쓴다. */
     public void cast(String spell) {
         if (spell == null) throw new IllegalArgumentException("cast 에는 주문 이름(글)을 넣는다");
-        sim.act("cast", line(), spell);
+        sim.act("cast", lines(), spell);
     }
 
     public void turnLeft() {
-        sim.act("turnLeft", line());
+        sim.act("turnLeft", lines());
     }
 
     public void turnRight() {
-        sim.act("turnRight", line());
+        sim.act("turnRight", lines());
     }
 
     /** 바라보는 앞 칸이 벽이거나 닫힌 문이면 true. 턴을 쓰지 않는다. */
@@ -169,6 +180,6 @@ public final class Hero {
 
     /** 물음에 value 로 답한다. 한 턴을 쓴다(제자리에서 쉬는 것과 같다). 맞으면 출구가 열린다. 틀리면 턴만 쓰고 다시 답할 수 있다. 묻는 이가 없는 판은 예외. */
     public void answer(int value) {
-        sim.answer(value, line());
+        sim.answer(value, lines());
     }
 }
