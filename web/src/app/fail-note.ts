@@ -221,6 +221,11 @@ function bumpNotes(turns: FailSource["turnList"], world: WorldRules | undefined,
   const first = stuckStart(turns);
   const stuck = turns[first];
   const stuckOnDoor = isDoorCell(stuck);
+  // 앞줄이 모자라 뒷줄이 벽에 닿는 연쇄(3칸만 걷고 꺾어 벽에 닿고, 다음 줄도 벽에 닿는 꼴): 마지막에 멈춰 선 줄은 결과일 뿐이라
+  // 길을 처음 벗어난 줄(처음 벽에 막힌 걸음)을 까닭으로 짚는다. 처음 막힌 걸음이 앞줄의 칸 수 모자람 탓일 때만 그렇게 한다(#199 2).
+  const firstWall = stuckOnDoor ? -1 : turns.findIndex((t) => isBlocked(t) && !isDoorCell(t));
+  const chain = firstWall >= 0 && firstWall < first && wallCause(turns, firstWall, world)?.kind === "short";
+  const root = chain ? firstWall : first;
   const out: string[] = [];
   // 멈춰 선 쪽을 먼저, 다른 쪽은 처음 막힌 줄만 짚는다
   const kinds = [
@@ -229,9 +234,10 @@ function bumpNotes(turns: FailSource["turnList"], world: WorldRules | undefined,
   ].sort((a, b) => Number(b.door === stuckOnDoor) - Number(a.door === stuckOnDoor));
   for (const k of kinds) {
     if (k.count === 0) continue;
-    const t = k.door === stuckOnDoor ? stuck : bumps.find((b) => isDoorCell(b) === k.door) as Turn;
+    const t = !k.door && chain ? turns[root] : k.door === stuckOnDoor ? stuck : bumps.find((b) => isDoorCell(b) === k.door) as Turn;
     const at = where(t.line);
-    out.push(`${k.label}에 ${k.count}번 막혔어요${at ? ` · ${k.door === stuckOnDoor ? "마지막으로 막힌 곳은" : "막힌 곳은"} ${at}` : ""}`);
+    const which = !k.door && chain ? "처음 막힌 곳은" : k.door === stuckOnDoor ? "마지막으로 막힌 곳은" : "막힌 곳은";
+    out.push(`${k.label}에 ${k.count}번 막혔어요${at ? ` · ${which} ${at}` : ""}`);
   }
   const wall = walls > 0 ? wallCount(turns, walls, isDoorCell, where) : null;
   if (wall) out.push(wall);
@@ -252,10 +258,10 @@ function bumpNotes(turns: FailSource["turnList"], world: WorldRules | undefined,
     return out;
   }
   // 처음 막히기 전에 마지막으로 걸어간 줄: 막힌 줄은 결과일 뿐이고 몇 칸을 걸었는지·어느 쪽을 보고 있는지가 까닭인 경우가 많다
-  const walked = turns.slice(0, first).reverse().find((t) => t.changes.some((c) => c.type === "move"));
-  if (walked && walked.line !== stuck.line && where(walked.line)) {
+  const walked = turns.slice(0, root).reverse().find((t) => t.changes.some((c) => c.type === "move"));
+  if (walked && walked.line !== turns[root].line && where(walked.line)) {
     const head = `막히기 전에 마지막으로 걸어간 곳은 ${where(walked.line)}`;
-    const cause = wallCause(turns, first, world);
+    const cause = wallCause(turns, root, world);
     const turned = cause?.turnLine ? where(cause.turnLine) : "";
     out.push(
       cause?.kind === "short"

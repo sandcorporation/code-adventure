@@ -62,3 +62,14 @@ test("1-5: 맞게 걸은 줄 뒤에서 막혀도 그 줄의 칸 수가 넘쳤다
   assert.doesNotMatch(noTurn.join(" / "), /너무 많이|넘쳤/, noTurn.join(" / "));
   assert.match(noTurn.join(" / "), /돌아서는 줄이 있는지 보세요/, noTurn.join(" / "));
 });
+
+// 리뷰 17바퀴(#199 2): 앞줄이 모자라 뒷줄이 벽에 닿는 연쇄(1-4 의 3/1/4 · 3/2/5)는 맨 앞에서 길을 벗어난 줄을 짚는다
+for (const file of ["l04-chain-314.json", "l04-chain-325.json"]) {
+  test(`1-4 연쇄 ${file}: 1번째 줄(3칸만 걸어 모자람)을 짚고, 마지막 줄 5번째 줄을 고치라고 하지 않는다`, () => {
+    const notes = notesOf(JSON.parse(readFileSync(new URL(file, dir), "utf8")) as Fixture);
+    const text = notes.join(" / ");
+    assert.match(text, /1번째 줄에서 1칸 더 걸을 수 있었어요/, text);
+    assert.doesNotMatch(text, /5번째 줄은 1칸을 걷고 벽에 닿았어요/, text);
+    assert.match(text, /처음 막힌 곳은 3번째 줄/, text);
+  });
+}
