@@ -44,7 +44,12 @@ export class StartScreen implements Screen {
     look.dataset.role = "look-link";
     look.append(el("kbd", "", "C"));
     look.onclick = () => ctx.go({ name: "look" });
-    act.append(go, map, look);
+    const dex = el("button", "btn", "도감 ");
+    dex.type = "button";
+    dex.dataset.role = "dex-link";
+    dex.append(el("kbd", "", "D"));
+    dex.onclick = () => ctx.go({ name: "dex" });
+    act.append(go, map, look, dex);
     box.append(act);
     const foot = el("div", "foot");
     foot.append(keyHint(["T"], "테마"));
@@ -73,6 +78,9 @@ export class StartScreen implements Screen {
     } else if (e.key === "c" || e.key === "C") {
       e.preventDefault();
       this.ctx.go({ name: "look" });
+    } else if (e.key === "d" || e.key === "D") {
+      e.preventDefault();
+      this.ctx.go({ name: "dex" });
     }
   }
 

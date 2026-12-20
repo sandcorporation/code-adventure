@@ -126,6 +126,13 @@ test("설치본: 학생 1단계부터 힌트까지, 강사 반 진도와 호출�
     await shot(s, "level-2-start");
   });
 
+  await test.step("도감: 1단계를 깬 학생의 보물 카드가 서버에 저장돼 있다", async () => {
+    const res = await s.request.get("/api/dex");
+    expect(res.status()).toBe(200);
+    const body = (await res.json()) as { found: { cardId: string }[] };
+    expect(body.found.map((f) => f.cardId)).toContain("treasure-1");
+  });
+
   await test.step("F10 한 턴 실행 · F9 되감기(실제 컴파일 경로)", async () => {
     await s.keyboard.press("F10");
     const game = s.locator(".screen.game");

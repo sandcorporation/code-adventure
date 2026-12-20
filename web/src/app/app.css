@@ -227,3 +227,24 @@ select.btn { padding: 5px 8px; }
 .opt.cur { outline: 2px solid var(--acc); outline-offset: 2px; }
 .looknote { min-height: 20px; font-size: 13px; color: var(--dim); }
 @media (max-width: 899px) { .lookbox { flex-direction: column; } .lookmain { min-width: 0; } }
+
+/* 도감 */
+.dex { align-items: center; justify-content: center; overflow: auto; }
+.dexbox { display: flex; gap: 32px; padding: 28px 36px 32px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; max-width: calc(100% - 32px); }
+.dexside { width: 240px; display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; }
+.dexside canvas { width: 240px; height: 300px; border-radius: 10px; background: var(--scene-bg); }
+.dexdetail { display: flex; flex-direction: column; gap: 6px; min-height: 96px; }
+.dexname { font-size: 17px; }
+.dexline { font-size: 13px; color: var(--dim); line-height: 1.5; }
+.dexday { font-size: 12px; color: var(--dim); }
+.dexmain { min-width: 460px; display: flex; flex-direction: column; gap: 12px; }
+.dexmain h1 { font-size: 22px; margin: 0; }
+.dexcount { font-weight: 600; font-size: 15px; color: var(--dim); }
+.dexgroups { display: flex; flex-direction: column; gap: 16px; }
+.dexgroup h2 { font-size: 13px; font-weight: 600; color: var(--dim); margin: 0 0 6px; }
+.dexrow { display: flex; flex-wrap: wrap; gap: 8px; max-width: 520px; }
+.dexcard { font: inherit; font-size: 13px; width: 96px; height: 64px; padding: 6px; display: flex; align-items: center; justify-content: center; text-align: center; background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 8px; cursor: pointer; }
+.dexcard.open { background: var(--acc-soft); border-color: var(--acc); color: var(--acc); }
+.dexcard.hidden { color: var(--dim); background: var(--muted); }
+.dexcard.cur { outline: 2px solid var(--acc); outline-offset: 2px; }
+@media (max-width: 899px) { .dexbox { flex-direction: column; } .dexmain { min-width: 0; } }

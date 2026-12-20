@@ -7,6 +7,7 @@ import type { Route } from "./router.ts";
 import type { Runner } from "../runner/types.ts";
 import type { SoundService } from "../sound.ts";
 import type { Look } from "../look.ts";
+import type { DexFound } from "../dex.ts";
 
 /** 화면이 앱에서 받는 것. 진도·실행기·이동은 모두 여기로만 들어온다. */
 export interface AppContext {
@@ -50,6 +51,8 @@ export interface AppContext {
   look(): Look;
   /** 고른 모양을 저장한다. 별이 모자라 잠긴 값이면 서버가 거절해 오류를 던진다 */
   pickLook(look: Look): Promise<void>;
+  /** 열린 도감 카드(id → 열린 때). 로그인했으면 서버, 아니면 이 브라우저의 진도로 센다 */
+  dex(): Promise<DexFound>;
   /** 위 막대의 경로 글 */
   setCrumb(text: string): void;
 }
