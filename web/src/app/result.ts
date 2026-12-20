@@ -1,5 +1,6 @@
 // 실행 결과 → 결과 화면에 보일 것. Trace 만 읽는다(순수 함수).
 import { exceptionSentence } from "./fail-note.ts";
+import { eulReul } from "./josa.ts";
 import { groupWorldClues } from "./world-notes.ts";
 import type { SoundId } from "../sound.ts";
 import { STAR_KINDS, type CodeRule, type LevelJson, type StarKind } from "./levels.ts";
@@ -91,7 +92,7 @@ export function buildResult(level: LevelJson, trace: TraceSummary, failNotes: st
         const clues = worldClues.filter((c) => (k === "treasure" || worlds.includes(c.name)) && !told.has(c.name));
         for (const c of clues) told.add(c.name);
         for (const c of groupWorldClues(clues)) rows.push({ kind: "note", text: `${c.name} · ${c.text}`, clue: { names: c.names, text: c.text } });
-      } else if (s === "missed") rows.push({ kind: "miss", star: k, text: reasonOf(k, `${goal[k]} 를 채우면 ★ 하나 더`) });
+      } else if (s === "missed") rows.push({ kind: "miss", star: k, text: reasonOf(k, `${goal[k]} ${eulReul(goal[k])} 채우면 ★ 하나 더`) });
     }
   }
   return { stars, earned: STAR_KINDS.filter((k) => stars[k]).length, escaped, turns: trace.end.turns, rows };

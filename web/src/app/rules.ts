@@ -1,6 +1,7 @@
 // 진행 규칙: 진도 → 열림 상태. DOM·저장소·브라우저 API 를 모르는 순수 함수만 둔다.
 // 서버(#17)가 진도를 다시 판정할 때도 같은 함수를 쓴다 — 입력은 Progress(JSON)와 단계 목록뿐이다.
 import { CHAPTER_COUNT, Catalog, LEVELS_PER_CHAPTER, STAR_KINDS, bossGateStars, chapterOf, isBossNumber, levelLabel, levelNumber, levelNumberId } from "./levels.ts";
+import { eulReul, eunNeun } from "./josa.ts";
 import type { Progress } from "./progress.ts";
 
 // ── 별·관문 ────────────────────────────────────────────
@@ -53,7 +54,7 @@ export function lockReason(catalog: Catalog, p: Progress, n: number): string | n
   const prev = catalog.prevNumber(n);
   const before = prev === null ? undefined : catalog.byNo(prev);
   if (before && prev !== null && isBossNumber(prev)) return `앞 층 보스방 ${levelLabel(before.id)} 의 출구 별(모든 판에서 출구 도착)을 받으면 열려요`;
-  return before ? `앞 단계 ${levelLabel(before.id)} 을 풀면 열려요` : "준비 중";
+  return before ? `앞 단계 ${levelLabel(before.id)} ${eulReul(levelLabel(before.id))} 풀면 열려요` : "준비 중";
 }
 
 /** 잠긴 단계 주소로 들어왔다가 지도로 돌려보낼 때 말할 까닭 한 줄(#183 3). 열려 있으면 null. */
@@ -62,9 +63,9 @@ export function enterDeniedNote(catalog: Catalog, p: Progress, id: string): stri
   if (n === null) return null;
   const label = levelLabel(id);
   if (hiddenChapterOf(n) !== null) return "숨은 던전은 그 층의 모든 단계를 별 셋으로 풀면 열려요";
-  if (!catalog.byNo(n)) return `${label} 은 아직 준비 중인 단계예요`;
+  if (!catalog.byNo(n)) return `${label} ${eunNeun(label)} 아직 준비 중인 단계예요`;
   const why = lockReason(catalog, p, n);
-  return why === null ? null : `${label} 은 아직 잠겨 있어요 — ${why}`;
+  return why === null ? null : `${label} ${eunNeun(label)} 아직 잠겨 있어요 — ${why}`;
 }
 
 // ── 숨은 던전·배지 ─────────────────────────────────────

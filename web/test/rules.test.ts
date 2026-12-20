@@ -232,10 +232,29 @@ test("잠금 이유: 앞 단계를 풀어야 열리는 칸과 보스방 관문�
   assert.equal(lockReason(new Catalog([...ch1, lv(21)]), p, 21), "앞 층 보스방 1-20 의 출구 별(모든 판에서 출구 도착)을 받으면 열려요");
 });
 
+test("잠금 글의 조사는 이름표 끝 숫자 소리에 맞다(#194 9): 2·4·5·9 는 받침 없음, 1·3·6·7·8·0 은 받침", () => {
+  const p = emptyProgress();
+  const note = (n: number) => enterDeniedNote(catalog, p, `level-${String(n).padStart(3, "0")}`) ?? "";
+  assert.equal(lockReason(catalog, p, 3), "앞 단계 1-2 를 풀면 열려요");
+  assert.equal(lockReason(catalog, p, 5), "앞 단계 1-4 를 풀면 열려요");
+  assert.equal(lockReason(catalog, p, 8), "앞 단계 1-7 을 풀면 열려요");
+  assert.match(note(3), /^1-3 은 아직 잠겨/);
+  assert.match(note(4), /^1-4 는 아직 잠겨/);
+  assert.match(note(7), /^1-7 은 아직 잠겨/);
+  assert.match(note(9), /^1-9 는 아직 잠겨/);
+  assert.match(note(10), /^1-10 은 아직 잠겨/);
+  assert.match(note(20), /^1-20 은 아직 잠겨/);
+  // 어느 단계 글에도 받침 없는 숫자 뒤의 을·은, 받침 있는 숫자 뒤의 를·는이 없다
+  for (let n = 2; n <= 19; n++) {
+    const text = note(n);
+    assert.doesNotMatch(text, /(?:[2459]) 을 |(?:[2459]) 은 |(?:[013678]) 를 |(?:[013678]) 는 /, text);
+  }
+});
+
 test("잠긴 단계 주소로 들어오면 돌려보내며 까닭 한 줄을 말한다(#183 3)", () => {
   const p = emptyProgress();
   assert.equal(enterDeniedNote(catalog, p, "level-001"), null);
-  assert.equal(enterDeniedNote(catalog, p, "level-002"), "1-2 은 아직 잠겨 있어요 — 앞 단계 1-1 을 풀면 열려요");
+  assert.equal(enterDeniedNote(catalog, p, "level-002"), "1-2 는 아직 잠겨 있어요 — 앞 단계 1-1 을 풀면 열려요");
   assert.equal(enterDeniedNote(catalog, p, "level-020"), "1-20 은 아직 잠겨 있어요 — 이 층 별 36개를 모으면 열려요 (지금 0개)");
   assert.match(enterDeniedNote(catalog, p, "level-901") ?? "", /숨은 던전/);
   assert.equal(enterDeniedNote(catalog, run(p, 1, three), "level-002"), null);
