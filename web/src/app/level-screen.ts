@@ -677,6 +677,8 @@ export class LevelScreen implements Screen {
     if (!this.stage || !card || !map) return;
     if (!this.level.boss && !this.cardCoversRoad(card, map, this.stage)) return;
     if (this.dockCardBelow(card)) return;
+    // 옆으로 비운 자리는 판 오른쪽이다: 모서리를 옮겨 둔 카드도 그 자리(오른쪽 위)로 돌린다
+    delete this.result?.root.dataset.pos;
     const room = card.getBoundingClientRect().width + 14 + 10;
     this.stage.setInsets(room, 0);
     // 턴·알림 칩도 카드 왼쪽 판 위에 선다
@@ -806,8 +808,9 @@ export class LevelScreen implements Screen {
     this.phase = "result";
     this.result = new ResultView({ title: levelCardTitle(this.level.id, name), model, actions, world: true, onWorld: (w) => this.viewWorld(w) });
     this.view.append(this.result.root);
-    this.makeRoomForCard();
+    // 모서리를 먼저 정하고(모험가 자리를 피해) 그 자리의 카드가 길을 덮는지로 판을 비킨다: 반대로 하면 오른쪽 위에서 잰 뒤 카드가 왼쪽 위로 옮겨 길을 덮어도 다시 재지 않는다
     if (!model.escaped) this.keepFailSpotVisible(trace);
+    this.makeRoomForCard();
     this.result.focus();
     this.setStatus("");
   }
@@ -869,8 +872,9 @@ export class LevelScreen implements Screen {
     this.result = new ResultView({ title: levelCardTitle(this.level.id, this.level.title), model, best: starsOf(progress, this.level.id), notes, actions, onWorld: (w) => this.viewWorld(w), sound: this.ctx.sound, floorClear: scene !== null, instant: prefersReducedMotion() });
     this.view.append(this.result.root);
     this.result.start();
-    this.makeRoomForCard();
+    // 모서리를 먼저 정하고(모험가 자리를 피해) 그 자리의 카드가 길을 덮는지로 판을 비킨다: 반대로 하면 오른쪽 위에서 잰 뒤 카드가 왼쪽 위로 옮겨 길을 덮어도 다시 재지 않는다
     if (!model.escaped) this.keepFailSpotVisible(trace);
+    this.makeRoomForCard();
     this.result.focus();
     this.setStatus("");
     this.root.dataset.result = String(model.earned);

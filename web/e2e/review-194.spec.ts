@@ -220,12 +220,12 @@ test("#215 1: 놓친 판(21×13)을 보는 카드가 그 판의 길을 덮지 �
   await page.screenshot({ path: `${SHOTS}/215-1-world-card-wide-1366.png` });
 });
 
-test("#215 1: 길이 카드 밖에 드는 놓친 판(13×13)은 카드가 열려도 판을 줄이지 않는다(1366×768)", async ({ page }) => {
+test("#215 1: 세로로 긴 놓친 판(13×13)을 보는 카드가 글꼴이 달라도 길을 덮지 않는다(1366×768)", async ({ page }) => {
   test.setTimeout(90_000);
   mkdirSync(SHOTS, { recursive: true });
   const map = await openMissedWorld(page, 82, "세로가 긴 판");
+  // 카드 크기는 글꼴마다 다르다(CI 는 리눅스 글꼴): 카드가 길에 닿으면 판이 비키고, 안 닿으면 그대로다. 어느 쪽이든 길은 카드 밖이다
   await expect.poll(() => coveredBy(page, map, 0)).toBe(0);
-  expect(await page.locator(".screen.game .view").evaluate((v) => (v as HTMLElement).style.getPropertyValue("--room"))).toBe("");
   await page.screenshot({ path: `${SHOTS}/215-1-world-card-tall-1366.png` });
 });
 
