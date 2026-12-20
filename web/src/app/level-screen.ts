@@ -668,8 +668,10 @@ export class LevelScreen implements Screen {
    */
   private makeRoomForCard(): void {
     const card = this.result?.root.querySelector<HTMLElement>(".card");
-    if (!this.stage || !card || !this.level.map) return;
-    if (!this.level.boss && !this.cardCoversRoad(card, this.level.map, this.stage)) return;
+    // 지금 그리는 판(놓친 판을 보는 중이면 그 판)의 지도로 잰다: 변형 판은 지도가 기본과 다를 수 있다(#215 1)
+    const map = this.sceneLevel.map;
+    if (!this.stage || !card || !map) return;
+    if (!this.level.boss && !this.cardCoversRoad(card, map, this.stage)) return;
     const room = card.getBoundingClientRect().width + 14 + 10;
     this.stage.setSideInset(room);
     // 턴·알림 칩도 카드 왼쪽 판 위에 선다
@@ -708,7 +710,7 @@ export class LevelScreen implements Screen {
     const cardBox = card.getBoundingClientRect();
     // 카드가 놓일 네 모서리(오른쪽 위가 기본). 칸 하나만큼의 여유를 두고 겹치지 않는 첫 자리를 쓴다.
     const pad = 14;
-    const margin = Math.max(24, area.width / Math.max(8, this.level.map?.[0]?.length ?? 8));
+    const margin = Math.max(24, area.width / Math.max(8, this.sceneLevel.map?.[0]?.length ?? 8));
     const corners = [["tr", area.right - pad - cardBox.width, area.top + pad], ["tl", area.left + pad, area.top + pad], ["br", area.right - pad - cardBox.width, area.bottom - pad - cardBox.height], ["bl", area.left + pad, area.bottom - pad - cardBox.height]] as const;
     const covers = (left: number, top: number) => spot.x > left - margin && spot.x < left + cardBox.width + margin && spot.y > top - margin && spot.y < top + cardBox.height + margin;
     const pick = corners.find(([, left, top]) => !covers(left, top));

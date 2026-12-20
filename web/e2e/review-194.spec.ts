@@ -151,6 +151,64 @@ for (const size of [{ width: 1366, height: 768 }, { width: 1280, height: 800 }])
   });
 }
 
+// #215 1: 놓친 판을 보는 카드의 겹침도 지금 그리는 판의 지도로 잰다. 변형 판의 지도가 기본과 다른 단계에서 기본 지도로 재면
+// 카드가 길을 덮는데도 판을 줄이지 않거나(8-8 「넓은 판」 17×13 → 21×13), 길을 안 덮는데 쓸데없이 줄인다(5-2 「세로가 긴 판」 13×11 → 13×13).
+async function openMissedWorld(page: Page, n: number, world: string) {
+  const id = `level-${String(n).padStart(3, "0")}`;
+  const lv = JSON.parse(readFileSync(new URL(`../../levels/${id}.json`, import.meta.url), "utf8")) as { variants: { name: string; map: string[] }[] };
+  const levels: Record<string, unknown> = {};
+  for (let i = 1; i < n; i++) levels[`level-${String(i).padStart(3, "0")}`] = { stars: star3, tries: 1, fails: 0, hints: 0 };
+  await page.addInitScript(([k, v]) => localStorage.setItem(k as string, JSON.stringify({ levels: v })), [KEYS, levels] as const);
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await page.goto(`/#/level/${id}`);
+  await expect(area(page)).toBeFocused();
+  await fastReplay(page);
+  // 모범 답이 아닌 순진한 풀이는 기본 판만 깨고 변형 판을 놓친다
+  await area(page).fill(readFileSync(new URL(`../../levels/${id}.naive.java`, import.meta.url), "utf8").split("\n").slice(5, -3).join("\n"));
+  await page.keyboard.press("Control+Enter");
+  await expect(page.locator("[data-screen=result]")).toBeVisible({ timeout: 60_000 });
+  await page.locator(`[data-screen=result] .world[data-world="${world}"]`).first().click();
+  await expect(page.locator("[data-screen=world]")).toBeVisible({ timeout: 30_000 });
+  return lv.variants.find((v) => v.name === world)!.map;
+}
+
+/** 지금 그리는 판의 길 칸 중심 가운데 카드(사방 `pad`px 넓힌 자리) 안에 든 것의 수. 길 칸이 하나도 화면에 없으면(판이 아직 안 섰다) -1. */
+const coveredBy = (page: Page, map: string[], pad: number) =>
+  page.evaluate(([mp, pd]) => {
+    const d = (window as unknown as { dungeon: { stage: { cellScreen(c: { x: number; y: number }): { x: number; y: number } } } }).dungeon;
+    const view = document.querySelector("[data-screen=world]")!.parentElement!.getBoundingClientRect();
+    const card = document.querySelector("[data-screen=world] .card")!.getBoundingClientRect();
+    let n = 0;
+    let seen = 0;
+    (mp as string[]).forEach((row, y) => [...row].forEach((ch, x) => {
+      if (ch === "#" || ch === "P") return;
+      const p = d.stage.cellScreen({ x, y });
+      const px = view.left + p.x * view.width;
+      const py = view.top + p.y * view.height;
+      if (p.x > 0 && p.x < 1 && p.y > 0 && p.y < 1) seen++;
+      if (px >= card.left - (pd as number) && px <= card.right + (pd as number) && py >= card.top - (pd as number) && py <= card.bottom + (pd as number)) n++;
+    }));
+    return seen === 0 ? -1 : n;
+  }, [map, pad] as const);
+
+test("#215 1: 놓친 판(21×13)을 보는 카드가 그 판의 길을 덮지 않는다(1366×768)", async ({ page }) => {
+  test.setTimeout(90_000);
+  mkdirSync(SHOTS, { recursive: true });
+  const map = await openMissedWorld(page, 148, "넓은 판");
+  // 카메라가 카드 자리를 비운 다음 프레임이 그려지길 사건으로 기다린다
+  await expect.poll(() => coveredBy(page, map, 10)).toBe(0);
+  await page.screenshot({ path: `${SHOTS}/215-1-world-card-wide-1366.png` });
+});
+
+test("#215 1: 길이 카드 밖에 드는 놓친 판(13×13)은 카드가 열려도 판을 줄이지 않는다(1366×768)", async ({ page }) => {
+  test.setTimeout(90_000);
+  mkdirSync(SHOTS, { recursive: true });
+  const map = await openMissedWorld(page, 82, "세로가 긴 판");
+  await expect.poll(() => coveredBy(page, map, 0)).toBe(0);
+  expect(await page.locator(".screen.game .view").evaluate((v) => (v as HTMLElement).style.getPropertyValue("--room"))).toBe("");
+  await page.screenshot({ path: `${SHOTS}/215-1-world-card-tall-1366.png` });
+});
+
 /** 긴 이름(최대 35자)의 놓친 판 칩을 실제 결과 카드 컴포넌트로 세워 본다. */
 async function mountWorldCard(page: Page, names: string[]) {
   await page.evaluate(async (ns) => {
