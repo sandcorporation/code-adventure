@@ -22,8 +22,8 @@ test("Esc 한 번은 코드 칸에서 나오고, 칸 밖 버튼에 Tab 으로 �
   await page.keyboard.press("Tab");
   await expect(page.getByRole("button", { name: /^실행/ })).toBeFocused();
   // 되돌아가 글을 이어 쓸 수도 있다(Shift+Tab 으로 칸까지)
-  await page.keyboard.press("Shift+Tab");
-  await page.keyboard.press("Shift+Tab");
+  // (사이에 「쓸 수 있는 명령」 목록이 한 걸음 있다 — #203 3)
+  for (let i = 0; i < 4 && !(await area(page).evaluate((e) => e === document.activeElement)); i++) await page.keyboard.press("Shift+Tab");
   await expect(area(page)).toBeFocused();
   await page.keyboard.press("Escape");
   await expect(page.locator("[data-role=to-map]")).toBeFocused();

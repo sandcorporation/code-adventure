@@ -1,6 +1,7 @@
 import { type Page } from "@playwright/test";
 import { expect, test } from "./support/compile-cache";
 import { fastReplay } from "./support/fast-replay";
+import { SHOTS } from "./support/shots";
 
 // 작은 고침 모음(#183): 1 명령 줄 바꿈 · 3 잠긴 단계 까닭 · 4 준비 중 F10 · 5 빈 별 글자 · 6 aria-modal
 const area = (page: Page) => page.locator(".editor-area");
@@ -65,4 +66,33 @@ test("5·6: 결과 창·힌트 창은 aria-modal 이고 별 0개는 ☆☆☆ �
   const hint = page.locator("[data-screen=hint]");
   await expect(hint).toBeVisible();
   await expect(hint).toHaveAttribute("aria-modal", "true");
+});
+
+// #203 3: 명령 설명은 마우스 올림 툴팁만이 아니다 — 키보드(Tab 한 번 뒤 ←→)·터치(누르기)로 초점이 가면 설명 줄이 뜬다.
+test("#203 3: 쓸 수 있는 명령은 키보드로 초점이 가고 설명이 보인다", async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await page.goto("/#/level/level-081");
+  await expect(area(page)).toBeFocused();
+  const detail = page.locator("[data-role=api-detail]");
+  await expect(detail).toBeHidden();
+  // 코드 칸에서 Esc 로 나와(초점은 칸 밖 버튼) Shift+Tab 으로 명령 목록에 닿는다(목록은 걸음 하나)
+  await page.keyboard.press("Escape");
+  for (let i = 0; i < 10 && !(await page.evaluate(() => document.activeElement?.hasAttribute("data-api"))); i++) await page.keyboard.press("Shift+Tab");
+  const first = await page.evaluate(() => document.activeElement?.getAttribute("data-api"));
+  expect(first, "Tab 으로 명령에 초점이 닿는다").toBeTruthy();
+  await expect(detail).toBeVisible();
+  // 다른 명령으로 ←→ 로 옮긴다: 설명이 따라 바뀐다
+  const door = page.locator("[data-api='hero.isDoorOpen']");
+  for (let i = 0; i < 60 && !(await door.evaluate((e) => e === document.activeElement)); i++) await page.keyboard.press("ArrowRight");
+  await expect(door).toBeFocused();
+  await expect(detail).toContainText("isDoorOpen");
+  await expect(detail).toContainText(/문/);
+  await expect(door).toHaveAttribute("aria-describedby", "apis-detail");
+  await page.screenshot({ path: `${SHOTS}/203-api-detail.png` });
+  // 목록을 떠나면 설명 줄도 사라진다
+  await area(page).focus();
+  await expect(detail).toBeHidden();
+  // 누르기(터치)로도 같다
+  await door.click();
+  await expect(detail).toContainText("isDoorOpen");
 });

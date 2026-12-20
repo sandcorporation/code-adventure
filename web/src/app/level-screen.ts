@@ -290,11 +290,30 @@ export class LevelScreen implements Screen {
     for (const it of apiItems(this.level.api, this.level.newApi ?? [])) {
       const code = el("code", it.fresh ? "new" : "", it.text);
       code.dataset.api = it.id;
-      code.title = it.detail;
+      code.dataset.detail = it.detail;
+      code.tabIndex = items.length === 0 ? 0 : -1;
+      code.setAttribute("aria-describedby", "apis-detail");
+      code.onfocus = show;
+      code.onblur = () => queueMicrotask(show);
+      code.onmouseenter = () => { hovered = code; show(); };
+      code.onmouseleave = () => { hovered = null; show(); };
+      items.push(code);
       const li = el("li", "");
       li.append(code);
       list.append(li);
     }
+    // 설명(#203 3): 마우스 올림 툴팁만으로는 키보드·터치 학생이 못 읽는다. 명령이 초점을 받으면(키보드: 목록에 Tab 한 번 뒤 ←→↑↓, 터치: 누르기) 설명 줄이 목록 바로 위에 뜬다(자리를 밀지 않고 겹쳐 뜬다).
+    const detail = el("div", "apis-detail");
+    detail.id = "apis-detail";
+    detail.dataset.role = "api-detail";
+    detail.hidden = true;
+    const items: HTMLElement[] = [];
+    let hovered: HTMLElement | null = null;
+    const show = () => {
+      const at = hovered ?? (items.find((c) => c === document.activeElement) ?? null);
+      detail.hidden = at === null;
+      if (at) detail.textContent = `${at.textContent} — ${at.dataset.detail ?? ""}`;
+    };
     // 목록이 상자 높이를 넘으면 「전체 N개 보기」 단추가 나온다(넘지 않으면 단추도 없다)
     const toggle = el("button", "apis-toggle");
     toggle.type = "button";
@@ -303,6 +322,24 @@ export class LevelScreen implements Screen {
     toggle.hidden = true;
     const count = list.children.length;
     let open = false;
+    // 목록은 Tab 한 번에 들어가고(명령이 마흔 개여도 걸음 하나) ←→↑↓ · Home · End 로 옮긴다
+    list.addEventListener("keydown", (e) => {
+      if (e.ctrlKey || e.altKey || e.metaKey) return;
+      const at = items.findIndex((c) => c === document.activeElement);
+      if (at < 0) return;
+      const to = e.key === "ArrowRight" || e.key === "ArrowDown" ? Math.min(items.length - 1, at + 1) : e.key === "ArrowLeft" || e.key === "ArrowUp" ? Math.max(0, at - 1) : e.key === "Home" ? 0 : e.key === "End" ? items.length - 1 : -1;
+      if (to < 0) return;
+      e.preventDefault();
+      e.stopPropagation();
+      items[at].tabIndex = -1;
+      items[to].tabIndex = 0;
+      items[to].focus();
+    });
+    list.addEventListener("focusin", (e) => {
+      const at = items.indexOf(e.target as HTMLElement);
+      if (at < 0) return;
+      for (const c of items) c.tabIndex = c === e.target ? 0 : -1;
+    });
     const sync = () => {
       box.dataset.open = String(open);
       toggle.setAttribute("aria-expanded", String(open));
@@ -321,7 +358,9 @@ export class LevelScreen implements Screen {
     if (typeof ResizeObserver !== "undefined") new ResizeObserver(sync).observe(box);
     sync();
     box.append(title, toggle, list);
-    return box;
+    const wrap = el("div", "apis-wrap");
+    wrap.append(box, detail);
+    return wrap;
   }
 
   private runBar(): HTMLElement {
