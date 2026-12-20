@@ -17,7 +17,7 @@ export function worldLevel(level: LevelJson, name: string): LevelJson | null {
 }
 
 /** 문이 닫힌 일을 말하는 실마리 줄(fail-note.ts 의 문 충돌·닫힌 문 막힘·문 앞 되풀이). */
-const DOOR_NOTE = /(문이 닫히는 순간|문 칸 위에서|닫힌 문)/;
+const DOOR_NOTE = /(문이 닫히는 순간|문 칸 위에서|닫힌 문 앞에서 막혀요)/;
 
 /** 놓친 판 이름들: 출구에 못 닿은 판(`missedEscapeWorlds`) 다음 보물을 놓친 판(`missedWorlds`), 같은 판은 한 번. */
 export function missedWorldNames(trace: Pick<Trace, "missedWorlds" | "missedEscapeWorlds">): string[] {
