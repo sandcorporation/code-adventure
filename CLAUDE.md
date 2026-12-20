@@ -17,8 +17,8 @@ CI 가 빨강이면 `gh run list -R sandcorporation/code-adventure` → `gh run 
 |---|---|---|
 | `engine/` | 규칙 엔진, 순수 Java(패키지 `kr.sandcorp.dungeon`). 입력 = 단계 + 학생 클래스, 출력 = Trace | JDK 와 javaparser-core 하나(코드 별 개념 판정용 구문 분석기, `engine/build.gradle.kts`) |
 | `backend/` | Spring Boot(SQLite 는 뒤 티켓) | engine |
-| `web/` | Vite + TypeScript | Trace JSON·단계 JSON 형식만 |
-| `levels/` | `level-NNN.json` + `.solution.java` + `.naive.java` 한 벌씩, 층별 지도 문법 `map-grammar.json` | — |
+| `web/` | Vite + TypeScript. 시험용 기록 `web/fixtures/` 는 손으로 만들지 않는다 — 실마리·보스방 기록은 `./gradlew :engine:testClasses` 뒤 `node --experimental-strip-types scripts/record-fail.ts`(사용법은 파일 머리), Trace 는 `UPDATE_FIXTURES=1 ./gradlew :engine:test --tests "*TraceFixtureTest"`. Node 22(`.nvmrc`) | Trace JSON·단계 JSON 형식만 |
+| `levels/` | `level-NNN.json` + `.solution.java` + `.naive.java` 한 벌씩, 층별 지도 문법 `map-grammar.json`, 열림 판정 표 `unlock-cases.json`(web·backend 시험이 같이 돈다), 단계 JSON 스키마 `level.schema.json` | — |
 | `assets/` | 에셋 파이프라인(`assets.yaml` → 생성기 → 정규화 → 검사). 결과 `web/public/assets/`, 팩 목록 `THIRD_PARTY_NOTICES.md`. 에셋을 바꾸면 `cd assets && npm run build` 로 다시 만들어 결과까지 커밋. 효과음은 `assets.yaml` 의 `sounds`(Kenney CC0, 결과 `web/public/assets/sounds/`, 소리만 다시 만들 때 `npm run build:sounds`)이고 게임은 ID 로만 부른다. 장소별 지금 모형·교체 후보 표는 `assets/replace-candidates.md` | — |
 | `docs/` | `trace-format.md`, `level-format.md`, `level-map-baseline.md`(단계 지도 기준선·곡선 위반 수, `./gradlew :engine:levelBaseline` 로 다시 씀) | — |
 | `scripts/ci/` | 워크플로가 부르는 스크립트 | — |
