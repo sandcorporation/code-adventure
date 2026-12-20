@@ -229,6 +229,7 @@ test("잠금 이유: 앞 단계를 풀어야 열리는 칸과 보스방 관문�
   assert.equal(lockReason(catalog, p, 20), "이 층 별 36개를 모으면 열려요 (지금 0개)");
   assert.equal(lockReason(catalog, all3(range(1, 11)), 20), "이 층 별 36개를 모으면 열려요 (지금 33개)");
   assert.equal(lockReason(catalog, p, 50), "준비 중");
+  assert.equal(lockReason(new Catalog([...ch1, lv(21)]), p, 21), "앞 층 보스방 1-20 의 출구 별(모든 판에서 출구 도착)을 받으면 열려요");
 });
 
 test("잠긴 단계 주소로 들어오면 돌려보내며 까닭 한 줄을 말한다(#183 3)", () => {

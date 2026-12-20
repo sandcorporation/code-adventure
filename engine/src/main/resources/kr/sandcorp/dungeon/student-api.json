@@ -81,6 +81,7 @@
     {"id": "Map.get", "kind": "method", "owner": "Map", "label": "get(K key)", "detail": "key 에 짝지은 값 (key: 이름표, 없으면 null)", "snippet": "get(▮)", "since": 181, "params": [{"name": "key", "type": "K", "meaning": "이름표"}], "returns": "V", "free": true},
     {"id": "Map.containsKey", "kind": "method", "owner": "Map", "label": "containsKey(K key)", "detail": "key 가 들어 있으면 true (key: 이름표)", "snippet": "containsKey(▮)", "since": 181, "params": [{"name": "key", "type": "K", "meaning": "이름표"}], "returns": "boolean", "free": true},
     {"id": "Map.size", "kind": "method", "owner": "Map", "label": "size()", "detail": "들어 있는 짝의 개수", "snippet": "size()▮", "since": 181, "returns": "int", "free": true},
+    {"id": "Map.keySet", "kind": "method", "owner": "Map", "label": "keySet()", "detail": "들어 있는 이름표를 모두 모은 것 (for 로 하나씩 꺼낸다)", "snippet": "keySet()▮", "since": 181, "returns": "Set<K>", "free": true},
     {"id": "String", "kind": "type", "label": "String", "detail": "글자 묶음", "snippet": "String", "since": 181, "package": "java.lang"},
     {"id": "String.length", "kind": "method", "owner": "String", "label": "length()", "detail": "글자 수", "snippet": "length()▮", "since": 181, "returns": "int", "free": true},
     {"id": "String.equals", "kind": "method", "owner": "String", "label": "equals(String other)", "detail": "other 와 글이 같으면 true (other: 견줄 글)", "snippet": "equals(▮)", "since": 181, "params": [{"name": "other", "type": "String", "meaning": "견줄 글"}], "returns": "boolean", "free": true},

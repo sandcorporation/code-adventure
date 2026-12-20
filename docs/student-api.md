@@ -62,7 +62,7 @@
   - 핸들러 안에서 `hero` 를 부르면 평소와 같은 턴이다(Trace 의 `line` 은 핸들러 안 줄). 핸들러 안에서 일어난 막힘·보물은 핸들러를 다시 부르지 않고, 핸들러가 끝나면 시야만 다시 살펴 새로 보이는 몬스터가 있으면 이어서 부른다.
   - 핸들러가 값을 `run()` 에 알리려면 클래스 필드(`field`, 챕터 9)를 쓴다. 핸들러가 끝나지 않으면 실행 시간 한도로 `timeout`. 예외는 `exception`.
 - **인터페이스(챕터 10)**: `Strategy { void act(Hero hero); }` — 학생이 만드는 클래스가 구현한다(`class GoStraight implements Strategy`). `run()` 이 그 객체를 만들어 `s.act(hero)` 로 부른다. 상속·`extends` 는 학생이 만든 클래스끼리다(`Adventure` 상속은 늘 한다).
-- **JDK 형**: `List` `ArrayList`(챕터 8), `Map` `HashMap` `String`(챕터 10)만 연다. 그 멤버 중 표에 있는 것(`size` `get` `add` / `put` `get` `containsKey` `size` / `length` `equals` `charAt`)은 형이 열리면 같이 열린다.
+- **JDK 형**: `List` `ArrayList`(챕터 8), `Map` `HashMap` `String`(챕터 10)만 연다. 그 멤버 중 표에 있는 것(`size` `get` `add` / `put` `get` `containsKey` `size` `keySet` / `length` `equals` `charAt`)은 형이 열리면 같이 열린다.
 - **문법 id → 처음 열리는 단계**는 아래 표의 `syntax` 줄. `nested`(반복 안의 반복)는 챕터 4. `switch`·`do`·`break`·`continue` 는 커리큘럼 표에 없어서 가까운 챕터에 붙였다(제작자가 단계에서 더 늦춰도 된다). `try`·`throw` 는 아직 어느 단계에도 안 열렸다.
 
 ## 챕터별 새 API·문법
@@ -205,6 +205,7 @@
 | method | `Map.get` | `Map.get(K key)` | 181 | key 에 짝지은 값 (key: 이름표, 없으면 null) (형이 열리면 같이) |
 | method | `Map.containsKey` | `Map.containsKey(K key)` | 181 | key 가 들어 있으면 true (key: 이름표) (형이 열리면 같이) |
 | method | `Map.size` | `Map.size()` | 181 | 들어 있는 짝의 개수 (형이 열리면 같이) |
+| method | `Map.keySet` | `Map.keySet()` | 181 | 들어 있는 이름표를 모두 모은 것 (for 로 하나씩 꺼낸다) (형이 열리면 같이) |
 | type | `String` | `String` | 181 | 글자 묶음 |
 | method | `String.length` | `String.length()` | 181 | 글자 수 (형이 열리면 같이) |
 | method | `String.equals` | `String.equals(String other)` | 181 | other 와 글이 같으면 true (other: 견줄 글) (형이 열리면 같이) |

@@ -43,7 +43,7 @@ export function codeGoal(rule: CodeRule | null | undefined): string | null {
 
 /** 단계 화면 위쪽에 보이는 별 조건들. */
 export function goalLines(level: LevelJson): { star: StarKind; text: string }[] {
-  const out: { star: StarKind; text: string }[] = [{ star: "escape", text: level.boss ? "출구 도착 · 모든 판" : "출구 도착" }];
+  const out: { star: StarKind; text: string }[] = [{ star: "escape", text: level.boss ? "출구 도착 · 모든 판 · 다음 층 열쇠" : "출구 도착" }];
   if (level.stars?.treasure === true || level.map?.some((row) => row.includes("T"))) out.push({ star: "treasure", text: level.variants?.length ? "보물 얻기 · 모든 판" : "보물 얻기" });
   const code = codeGoal(level.stars?.code);
   if (code) out.push({ star: "code", text: code });
@@ -84,7 +84,7 @@ export function buildResult(level: LevelJson, trace: TraceSummary, failNotes: st
         // 판을 깬 조건(보물·열쇠·출구)은 엔진 문구 「… — 모든 판에서 <조건> ⭐ 하나 더」의 뒤쪽을 그대로 쓴다
         const worlds = worldsOf[k] as string[];
         const goalText = /—\s*(모든 판에서 .+)$/.exec(plainStar(trace.missed?.[k] ?? ""))?.[1] ?? worldGoal[k];
-        rows.push({ kind: "miss", star: k, text: `${goalText} · 놓친 판`, worlds });
+        rows.push({ kind: "miss", star: k, text: `${goalText}${level.boss && k === "escape" ? " · 다음 층 열쇠" : ""} · 놓친 판`, worlds });
         // 판마다 실마리는 한 번: 탈출 줄은 출구에 못 닿은 판만, 보물 줄은 앞에서 말하지 않은 나머지를 싣는다
         const clues = worldClues.filter((c) => (k === "treasure" || worlds.includes(c.name)) && !told.has(c.name));
         for (const c of clues) told.add(c.name);

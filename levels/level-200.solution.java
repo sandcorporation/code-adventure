@@ -40,12 +40,17 @@ class Careful extends Walker implements Strategy {
 }
 
 class Opener implements Strategy {
+    String[] gates = {"첫째 문", "둘째 문", "셋째 문"};
+    int next = 0;
+
     public void act(Hero hero) {
-        for (String spell : hero.getSpellBook().keySet()) {
-            if (hero.isBlocked()) {
+        Map<String, String> book = hero.getSpellBook();
+        for (String spell : book.keySet()) {
+            if (hero.isBlocked() && book.get(spell).equals(gates[next])) {
                 hero.cast(spell);
             }
         }
+        next++;
     }
 }
 

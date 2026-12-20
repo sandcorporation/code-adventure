@@ -39,10 +39,15 @@
         {"name": "둘째 문", "x": 14, "y": 5},
         {"name": "셋째 문", "x": 8, "y": 10}
       ],
-      "spellBook": {"번개": "첫째 문", "불꽃": "둘째 문", "얼음": "셋째 문"},
-      "spell": "번개",
-      "monsters": [{"id":"m1","path":[[12,9],[13,9],[14,9]],"mode":"pingpong"}],
-      "traps": [{"id":"t1","x":10,"y":2,"on":1,"off":2,"phase":1}]
+      "spellBook": {"얼음": "둘째 문", "물결": "둘째 문", "안개": "둘째 문", "번개": "셋째 문", "모래": "셋째 문", "빛": "셋째 문", "바람": "첫째 문", "불꽃": "첫째 문", "가시": "첫째 문"},
+      "spell": "바람",
+      "monsters": [
+        {"id": "m1", "path": [[12, 9], [13, 9], [14, 9]], "mode": "pingpong"}
+      ],
+      "traps": [
+        {"id": "t1", "x": 10, "y": 2, "on": 1, "off": 2, "phase": 1}
+      ],
+      "turnLimit": 64
     },
     {
       "name": "주문서가 다른 판",
@@ -66,10 +71,15 @@
         {"name": "둘째 문", "x": 17, "y": 6},
         {"name": "셋째 문", "x": 10, "y": 11}
       ],
-      "spellBook": {"얼음": "첫째 문", "번개": "둘째 문", "불꽃": "셋째 문"},
-      "spell": "얼음",
-      "monsters": [{"id":"m1","path":[[15,10],[16,10],[17,10]],"mode":"pingpong"}],
-      "traps": [{"id":"t1","x":12,"y":2,"on":1,"off":2,"phase":2}]
+      "spellBook": {"가시": "첫째 문", "빛": "첫째 문", "안개": "첫째 문", "번개": "둘째 문", "얼음": "둘째 문", "불꽃": "둘째 문", "모래": "셋째 문", "물결": "셋째 문", "바람": "셋째 문"},
+      "spell": "가시",
+      "monsters": [
+        {"id": "m1", "path": [[15, 10], [16, 10], [17, 10]], "mode": "pingpong"}
+      ],
+      "traps": [
+        {"id": "t1", "x": 12, "y": 2, "on": 1, "off": 2, "phase": 2}
+      ],
+      "turnLimit": 70
     },
     {
       "name": "복도가 긴 판",
@@ -94,25 +104,30 @@
         {"name": "둘째 문", "x": 19, "y": 7},
         {"name": "셋째 문", "x": 11, "y": 12}
       ],
-      "spellBook": {"번개": "첫째 문", "불꽃": "둘째 문", "얼음": "셋째 문"},
-      "spell": "번개",
-      "monsters": [{"id":"m1","path":[[17,11],[18,11],[19,11]],"mode":"pingpong"}],
-      "traps": [{"id":"t1","x":13,"y":2,"on":1,"off":2,"phase":1}]
+      "spellBook": {"물결": "셋째 문", "바람": "셋째 문", "번개": "셋째 문", "안개": "둘째 문", "가시": "둘째 문", "빛": "둘째 문", "불꽃": "첫째 문", "모래": "첫째 문", "얼음": "첫째 문"},
+      "spell": "불꽃",
+      "monsters": [
+        {"id": "m1", "path": [[17, 11], [18, 11], [19, 11]], "mode": "pingpong"}
+      ],
+      "traps": [
+        {"id": "t1", "x": 13, "y": 2, "on": 1, "off": 2, "phase": 1}
+      ],
+      "turnLimit": 73
     }
   ],
   "heroDir": "E",
-  "turnLimit": 250,
+  "turnLimit": 70,
   "gates": [
     {"name": "첫째 문", "x": 10, "y": 2},
     {"name": "둘째 문", "x": 17, "y": 6},
     {"name": "셋째 문", "x": 10, "y": 11}
   ],
   "spell": "불꽃",
-  "spellBook": {"불꽃": "첫째 문", "얼음": "둘째 문", "번개": "셋째 문"},
+  "spellBook": {"번개": "셋째 문", "모래": "셋째 문", "빛": "셋째 문", "불꽃": "첫째 문", "바람": "첫째 문", "가시": "첫째 문", "얼음": "둘째 문", "물결": "둘째 문", "안개": "둘째 문"},
   "monsters": [{"id":"m1","path":[[15,10],[16,10],[17,10]],"mode":"pingpong"}],
   "traps": [{"id":"t1","x":12,"y":2,"on":1,"off":2,"phase":0}],
   "stars": {"escape": true, "treasure": null, "code": {"uses": ["class", "foreach"]}},
-  "startCode": "import kr.sandcorp.dungeon.*;\nimport java.util.*;\n\npublic class Solution extends Adventure {\n    @Override\n    public void run() {\n        // 10층 보스방이에요. 방 셋이 문 셋으로 이어지고, 판마다 주문서(어느 주문이 어느 문을 여는지)가 달라요.\n        // 길은 같아도 주문은 달라질 수 있으니, 문 앞에서 주문서를 읽어 열 주문을 골라야 해요.\n        Map<String, Strategy> actions = new HashMap<>();\n        // \"go\"(가기) · \"open\"(문 열기) · \"left\" · \"right\"(돌기) 전략을 짝짓는다\n        String[] script = {\"go\", \"open\", \"go\", \"right\", \"go\", \"open\", \"go\", \"right\", \"go\", \"open\", \"go\"};\n        for (String word : script) {\n            actions.get(word).act(hero);\n        }\n    }\n}\n\nclass Walker {\n    void pause(Hero hero) {\n        hero.rest(2);\n    }\n}\n\nclass Careful extends Walker implements Strategy {\n    // Strategy 의 act 를 채운다: 함정·몬스터가 앞에 있는 동안 pause 하고, 앞이 막히면 한 번 쉬어 본다. 두 번 쉬어도 막혀 있으면 길의 끝이니 멈춘다\n}\n\nclass Opener implements Strategy {\n    public void act(Hero hero) {\n        // 주문서(hero.getSpellBook())는 Map 이에요 — keySet() 이 주문 이름들을 돌려줘요. 이름을 하나씩 꺼내 앞이 막혀 있으면 외워 본다(hero.cast)\n    }\n}\n\nclass Turn implements Strategy {\n    Direction side;\n\n    Turn(Direction side) {\n        this.side = side;\n    }\n\n    public void act(Hero hero) {\n        hero.turn(side);\n    }\n}",
+  "startCode": "import kr.sandcorp.dungeon.*;\nimport java.util.*;\n\npublic class Solution extends Adventure {\n    @Override\n    public void run() {\n        // 10층 보스방이에요. 방 셋이 문 셋으로 이어지고, 판마다 주문서(어느 주문이 어느 문을 여는지)가 달라요.\n        // 길은 같아도 주문은 달라질 수 있으니, 문 앞에서 주문서를 읽어 열 주문을 골라야 해요.\n        Map<String, Strategy> actions = new HashMap<>();\n        // \"go\"(가기) · \"open\"(문 열기) · \"left\" · \"right\"(돌기) 전략을 짝짓는다\n        String[] script = {\"go\", \"open\", \"go\", \"right\", \"go\", \"open\", \"go\", \"right\", \"go\", \"open\", \"go\"};\n        for (String word : script) {\n            actions.get(word).act(hero);\n        }\n    }\n}\n\nclass Walker {\n    void pause(Hero hero) {\n        hero.rest(2);\n    }\n}\n\nclass Careful extends Walker implements Strategy {\n    // Strategy 의 act 를 채운다: 함정·몬스터가 앞에 있는 동안 pause 하고, 앞이 막히면 한 번 쉬어 본다. 두 번 쉬어도 막혀 있으면 길의 끝이니 멈춘다\n}\n\nclass Opener implements Strategy {\n    public void act(Hero hero) {\n        // 주문서(hero.getSpellBook())는 Map 이에요 — keySet() 이 주문 이름들을, get(주문) 이 그 주문이 여는 문 이름을 돌려줘요. 문은 첫째·둘째·셋째 순서로 만나니, 지금 만난 문을 여는 주문만 외워 본다(hero.cast)\n    }\n}\n\nclass Turn implements Strategy {\n    Direction side;\n\n    Turn(Direction side) {\n        this.side = side;\n    }\n\n    public void act(Hero hero) {\n        hero.turn(side);\n    }\n}",
   "startCodeBroken": true,
   "visible": "file",
   "api": [
@@ -209,7 +224,7 @@
   },
   "boss": true,
   "hints": {
-    "line": "앞이 닫힌 문이면 주문서의 주문을 하나씩 외워 본다. 열 주문은 판마다 달라서, 이름을 적어 두면 다른 판에서 문이 안 열려요.",
-    "skeleton": "for (String spell : ▮) {\n    if (hero.isBlocked()) {\n        hero.cast(▮);\n    }\n}"
+    "line": "앞이 닫힌 문이면 주문서에서 그 문을 여는 주문을 찾아 외운다. 열 주문은 판마다 달라서 이름을 적어 두면 안 되고, 하나씩 다 외워 보면 턴 한도에 걸려요.",
+    "skeleton": "Map<String, String> book = hero.getSpellBook();\nfor (String spell : book.keySet()) {\n    if (▮) {\n        hero.cast(spell);\n    }\n}"
   }
 }

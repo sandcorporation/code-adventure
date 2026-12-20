@@ -14,15 +14,12 @@ public class Naive extends Adventure {
         hero.turnRight();
         hero.step(3);
         hero.rest(4);
-        hero.cast("불꽃");
         hero.cast("얼음");
         hero.step(6);
         hero.rest(4);
         hero.turnRight();
         hero.step(6);
         hero.rest(4);
-        hero.cast("불꽃");
-        hero.cast("얼음");
         hero.cast("번개");
         hero.step(8);
     }
