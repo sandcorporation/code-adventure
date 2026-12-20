@@ -143,12 +143,15 @@ select.btn { padding: 5px 8px; }
 .row .mark { color: var(--ok); margin-right: 6px; }
 .row.miss { color: var(--acc); font-weight: 600; }
 .row.note { color: var(--dim); }
-.row .worlds { display: inline-flex; gap: 4px; margin-left: 6px; }
+.row .worlds { display: inline-flex; flex-wrap: wrap; gap: 4px; margin-left: 6px; }
+.row.note .worlds:first-child { margin-left: 0; }
 .row .world { border: 1px solid var(--acc); border-radius: 10px; padding: 0 8px; font-size: 12px; line-height: 1.6; }
 .row button.world { background: none; color: inherit; font-family: inherit; font-weight: inherit; cursor: pointer; }
 .row button.world:hover { background: var(--acc-soft); }
 .row button.world:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
 .overlay:is([data-screen=result], [data-screen=world]) { align-items: flex-start; justify-content: flex-end; padding: 14px; background: none; pointer-events: none; }
+/* 재생 막대가 서 있으면 결과 카드는 그 위까지만(막대의 끝 단추를 가리지 않게) */
+.screen.game:has(.scrub:not([hidden])) .overlay:is([data-screen=result], [data-screen=world]) { padding-bottom: 86px; }
 .overlay:is([data-screen=result], [data-screen=world])[data-pos=tl] { justify-content: flex-start; }
 .overlay:is([data-screen=result], [data-screen=world])[data-pos=br] { align-items: flex-end; }
 .overlay:is([data-screen=result], [data-screen=world])[data-pos=bl] { align-items: flex-end; justify-content: flex-start; }
@@ -156,7 +159,11 @@ select.btn { padding: 5px 8px; }
 .overlay:is([data-screen=result], [data-screen=world]) .bigstars { font-size: 28px; margin-bottom: 8px; }
 .overlay:is([data-screen=result], [data-screen=world]) .best-run { margin: 0 0 8px; }
 .overlay:is([data-screen=result], [data-screen=world]) .rows { line-height: 1.7; }
-.card .act { display: flex; gap: 8px; justify-content: flex-end; margin-top: 18px; }
+.card .act { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; margin-top: 18px; }
+.card .act .btn { white-space: nowrap; }
+/* 카드가 길어 스크롤되어도 단추는 늘 보인다 */
+.overlay:is([data-screen=result], [data-screen=world]) .card .act { position: sticky; bottom: -16px; margin: 12px -20px -16px; padding: 10px 20px 16px; background: var(--surface); border-top: 1px solid var(--line); }
+.overlay:is([data-screen=result], [data-screen=world]) .act .btn.primary { padding: 9px 18px; }
 
 /* 힌트 */
 .hintcard { width: 420px; }

@@ -22,6 +22,8 @@ export interface ResultRow {
   text: string;
   /** 놓친 판 이름들(보물 별 · 보스방 탈출 별을 판 때문에 놓친 줄에만) */
   worlds?: string[];
+  /** 놓친 판 하나(또는 같은 설명을 묶은 몇 판)의 틀린 줄 설명. 화면은 판 이름을 칩으로, 설명은 이름 없이 그 뒤에 쓴다(`text` 는 이름이 붙은 한 줄 글) */
+  clue?: { names: string[]; text: string };
 }
 
 export interface ResultModel {
@@ -88,7 +90,7 @@ export function buildResult(level: LevelJson, trace: TraceSummary, failNotes: st
         // 판마다 실마리는 한 번: 탈출 줄은 출구에 못 닿은 판만, 보물 줄은 앞에서 말하지 않은 나머지를 싣는다
         const clues = worldClues.filter((c) => (k === "treasure" || worlds.includes(c.name)) && !told.has(c.name));
         for (const c of clues) told.add(c.name);
-        for (const c of groupWorldClues(clues)) rows.push({ kind: "note", text: `${c.name} · ${c.text}` });
+        for (const c of groupWorldClues(clues)) rows.push({ kind: "note", text: `${c.name} · ${c.text}`, clue: { names: c.names, text: c.text } });
       } else if (s === "missed") rows.push({ kind: "miss", star: k, text: reasonOf(k, `${goal[k]} 를 채우면 ★ 하나 더`) });
     }
   }

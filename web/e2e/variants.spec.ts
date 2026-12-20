@@ -44,7 +44,7 @@ test("걸음 수를 세어 쓴 풀이는 기본 판에서 탈출해도 보물 �
   await expect(resultCard(page).locator(".bigstars")).toHaveAttribute("data-stars", "1");
   await shot(page, "2-result-missed-worlds");
   // 놓친 판 이름을 누르면 그 판에서 돌려 본 재생이 나오고, Esc 로 결과로 돌아온다(같은 풀이라 다시 돌리지 않는다)
-  const chip = resultCard(page).locator('.world[data-world="첫 복도가 긴 판"]');
+  const chip = resultCard(page).locator('.world[data-world="첫 복도가 긴 판"]').first();
   await expect(chip).toHaveJSProperty("tagName", "BUTTON");
   await chip.click();
   await expect(resultCard(page)).toHaveCount(0);

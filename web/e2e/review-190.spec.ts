@@ -166,3 +166,30 @@ test("9: 재생 중 Alt+H 는 말없이 사라지지 않고 힌트가 왜 안 �
   await page.keyboard.press("Alt+H");
   await expect(page.locator("[data-role=level-notice]")).not.toBeEmpty();
 });
+
+test("6·11: 놓친 판 칩이 설명 줄 머리에 서고 이름이 글로 되풀이되지 않으며, 결과 창 단추 글은 1280×800 에서도 한 줄이다", async ({ page }) => {
+  test.setTimeout(90_000);
+  await page.addInitScript(([k, v]) => localStorage.setItem(k as string, JSON.stringify({ levels: v })), [
+    "dungeon.progress",
+    Object.fromEntries(Array.from({ length: 20 }, (_, i) => [`level-${String(i + 1).padStart(3, "0")}`, { stars: { escape: true, treasure: true, code: true }, tries: 1, fails: i === 19 ? 3 : 0, hints: 0 }])),
+  ] as const);
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto("/#/level/level-068");
+  await expect(area(page)).toBeFocused();
+  await fastReplay(page);
+  await area(page).fill("    hero.step(12);\n    hero.turnRight();\n    hero.step(6);");
+  await page.keyboard.press("Control+Enter");
+  await expect(result(page)).toBeVisible({ timeout: 45_000 });
+  const clue = result(page).locator(".row.note", { has: page.locator(".world") });
+  await expect(clue).toHaveCount(2);
+  for (const row of await clue.all()) {
+    const chip = (await row.locator(".world").first().textContent()) ?? "";
+    const text = (await row.textContent()) ?? "";
+    expect(text.split(chip).length - 1, `「${chip}」 이름은 줄에 한 번만: ${text}`).toBe(1);
+    expect(text.startsWith(chip), "칩이 줄 머리").toBe(true);
+  }
+  // 결과 창 단추는 어느 단추도 두 줄로 꺾이지 않고 카드 안에서 보인다
+  const boxes = await result(page).locator(".act .btn").evaluateAll((bs) => bs.map((b) => ({ text: b.textContent, h: b.getBoundingClientRect().height, lh: parseFloat(getComputedStyle(b).lineHeight) || 18 })));
+  for (const b of boxes) expect(b.h, `「${b.text}」 단추가 꺾였다`).toBeLessThan(b.lh * 2 + 12);
+  await expect(result(page).locator(".act .btn").last()).toBeInViewport();
+});

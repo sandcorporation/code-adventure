@@ -80,26 +80,22 @@ export class ResultView {
     }
 
     const rows = el("div", "rows");
+    const clued = new Set(opts.model.rows.flatMap((r) => r.clue?.names ?? []));
     for (const r of opts.model.rows) {
       const row = el("div", `row ${r.kind}`);
       row.dataset.kind = r.kind;
       if (r.star) row.dataset.star = r.star;
       if (r.kind === "ok") row.append(el("span", "mark", "✓"));
-      row.append(r.text);
-      if (r.worlds?.length) {
-        const worlds = el("span", "worlds");
-        for (const w of r.worlds) {
-          const chip = opts.onWorld ? el("button", "world") : el("span", "world");
-          chip.append(w);
-          chip.dataset.world = w;
-          if (chip instanceof HTMLButtonElement) {
-            chip.type = "button";
-            chip.onclick = () => opts.onWorld?.(w);
-          }
-          worlds.append(chip);
-        }
-        row.append(worlds);
+      if (r.clue) {
+        // 판 이름은 칩 하나로만: 이름을 칩으로 쓰고 설명은 이름 없이 그 뒤에 붙인다(칩 뒤에 같은 이름이 글로 되풀이되지 않게)
+        row.append(this.worldChips(r.clue.names), ` · ${r.clue.text}`);
+        rows.append(row);
+        continue;
       }
+      row.append(r.text);
+      // 탈출 줄: 설명 줄에 이름이 이미 칩으로 선 판은 여기서 뺀다. 보물 줄은 어느 판에서 놓쳤는지를 그대로 보인다
+      const shown = r.star === "escape" ? r.worlds?.filter((w) => !clued.has(w)) : r.worlds;
+      if (shown?.length) row.append(this.worldChips(shown));
       rows.append(row);
     }
     for (const n of opts.notes ?? []) rows.append(el("div", "row note", n));
@@ -115,6 +111,21 @@ export class ResultView {
     }
     card.append(act);
     this.root.append(card);
+  }
+
+  private worldChips(names: string[]): HTMLElement {
+    const worlds = el("span", "worlds");
+    for (const w of names) {
+      const chip = this.opts.onWorld ? el("button", "world") : el("span", "world");
+      chip.append(w);
+      chip.dataset.world = w;
+      if (chip instanceof HTMLButtonElement) {
+        chip.type = "button";
+        chip.onclick = () => this.opts.onWorld?.(w);
+      }
+      worlds.append(chip);
+    }
+    return worlds;
   }
 
   /** 결과 카드가 화면에 오른 뒤 부른다: 별을 하나씩 채우고 소리를 낸다. 카드가 화면에서 빠지면 멈춘다. */
