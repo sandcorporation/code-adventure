@@ -41,6 +41,8 @@ docker compose up -d
   4. 새 폴더에서 `docker compose up -d`. 진도와 계정(관리자 포함)이 그대로 보인다(v0.1.4 이하 볼륨이면 3번의 한 줄을 더한 뒤에).
 - **이미지 이름만 바꿔서**: `.env` 에 `DUNGEON_IMAGE=ghcr.io/sandcorporation/dungeon:<버전>` 을 두고 `docker compose pull && docker compose up -d`.
 
+**갱신하면 서버가 다시 떠서 열려 있던 로그인이 모두 풀린다 — 수업 중에는 피한다.**
+
 `docker compose pull` 만 하면 묶음에 박힌 판을 다시 받을 뿐 새 판으로 오르지 않는다. 포트는 `DUNGEON_PORT`.
 
 **옛 `.env` 에 `DUNGEON_PORT=<주소>:<포트>` 처럼 주소를 붙여 적었다면**(v0.1.4 이하의 게시 주소 묶기, 예: `DUNGEON_PORT=192.168.0.10:8080`) 새 판에서는 둘로 나눈다: `DUNGEON_PORT=<포트>` 와 `DUNGEON_BIND=<주소>`(예: `DUNGEON_PORT=8080`, `DUNGEON_BIND=192.168.0.10`). 나누지 않으면 게시 값이 `0.0.0.0:<주소>:<포트>:8080` 이 되어 스택이 뜨지 않는다.
