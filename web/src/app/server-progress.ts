@@ -24,8 +24,17 @@ export interface SubmitResponse {
   progress: ServerLevelProgress;
 }
 
-/** 서버가 별을 판정한 응답이면 그 판정, 아니면 null(그러면 화면은 브라우저 실행기의 판정을 그대로 보인다). */
+/** 서버가 시간 안에 판정을 끝내지 못했을 때 카드에 쓰는 한 줄. */
+export const SERVER_TIMEOUT_TEXT = "서버에서 시간 안에 판정하지 못했어요 — 다시 실행해 보세요";
+
+/**
+ * 서버가 낸 판정. 로그인한 학생은 서버가 정한 별만 카드에 보인다 — 서버가 시간 초과를 내면 별을 하나도 저장하지 않았으므로
+ * 브라우저가 별을 줬어도 카드는 「다시 실행해 보세요」다(#198 2). 로그인하지 않았거나(이 브라우저에만 저장) 서버가 모르는 응답이면 null.
+ */
 export function verdictOf(res: SubmitResponse): ServerVerdict | null {
+  if (res.result === "timeout") {
+    return { stars: { escape: "missed", treasure: "missed", code: "missed" }, missed: { escape: SERVER_TIMEOUT_TEXT }, corrected: true, timedOut: true };
+  }
   if (res.result !== "judged" || !res.stars) return null;
   return { stars: res.stars, missed: res.missed ?? {}, corrected: res.corrected === true };
 }

@@ -46,10 +46,25 @@ test("서버가 탈출 별을 준 판정은 브라우저가 못 줬어도 따른
   assert.deepEqual(shown.missed, {});
 });
 
-test("서버가 별을 판정하지 못한 응답(시간 초과)·이 브라우저에만 저장하는 경우는 브라우저 기록 그대로", async () => {
-  assert.equal(verdictOf({ result: "timeout", progress }), null);
+test("서버가 시간 초과를 낸 응답은 별 없는 판정이다 — 브라우저가 탈출 별을 줬어도 카드는 「다시 실행해 보세요」 한 줄(#198 2)", async () => {
+  const verdict = verdictOf({ result: "timeout", stars: { escape: "missed", treasure: "missed", code: "missed" }, progress });
+  assert.ok(verdict, "시간 초과도 서버 판정이다(브라우저 기록으로 되돌아가지 않는다)");
+  assert.equal(verdict.timedOut, true);
+  const shown = judgedTrace(browserTrace(), verdict);
+  assert.equal(shown.stars.escape, "missed");
+  assert.equal(shown.end.reason, "timeout", "탈출 장면이 아니라 실패로 끝난다");
+  const model = buildResult({ id: "level-080" } as never, shown as never, [], []);
+  assert.equal(model.stars.escape, false);
+  assert.equal(model.earned, 0);
+  assert.equal(model.escaped, false);
+  assert.equal(model.rows.length, 1, "한 줄만");
+  assert.ok(model.rows[0].text.includes("다시 실행해 보세요"));
+});
+
+test("이 브라우저에만 저장하는 경우(로그인하지 않음)는 브라우저 기록 그대로", async () => {
   const trace = browserTrace();
   assert.equal(judgedTrace(trace, null), trace);
   const store = new BrowserProgressStore("test-196");
   assert.equal((await store.record({ levelId: "level-080", stars: trace.stars })).verdict, null);
+  assert.equal(verdictOf({ result: "unknown", progress }), null);
 });

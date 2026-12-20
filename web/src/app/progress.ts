@@ -37,6 +37,8 @@ export interface ServerVerdict {
   missed: Record<string, string>;
   /** 화면이 받았다고 한 별을 서버가 인정하지 않았다 */
   corrected: boolean;
+  /** 서버가 시간 안에 판정을 끝내지 못했다: 별을 하나도 주지 않았다(제출 횟수는 셌다) */
+  timedOut?: boolean;
 }
 
 /** 저장한 결과: 새 진도, 그리고 서버가 판정했으면 그 판정(이 브라우저에만 저장하면 null). */
