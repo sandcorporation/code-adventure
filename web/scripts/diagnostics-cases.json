@@ -20,5 +20,9 @@
   { "name": "paren-open-turn", "body": "hero.turn(Direction.LEFT;" },
   { "name": "paren-open-next-line", "body": "hero.step(5\nhero.turnLeft();" },
   { "name": "plain-missing-semicolon", "body": "hero.step(5)\nhero.turnLeft();" },
-  { "name": "plain-prev-line-brace", "body": "hero.step(5);\n}\nhero.turnLeft();" }
+  { "name": "plain-prev-line-brace", "body": "hero.step(5);\n}\nhero.turnLeft();" },
+  { "name": "direction-up-turn", "body": "hero.turn(Direction.UP);" },
+  { "name": "direction-forward-turn", "body": "hero.turn(Direction.FORWARD);" },
+  { "name": "package-line", "body": "package kr.sandcorp.dungeon;\nhero.step(5);" },
+  { "name": "import-line", "body": "import java.util.*;\nhero.step(5);" }
 ]

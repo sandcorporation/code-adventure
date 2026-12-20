@@ -5,7 +5,7 @@
 import type { Diagnostic } from "./runner/types.ts";
 import type { Range } from "./layout.ts";
 import { hasBatchim } from "./app/josa.ts";
-import { argCountsOf } from "./api-table.ts";
+import { argCountsOf, constantsOf } from "./api-table.ts";
 
 export interface FriendlyDiagnostic {
   severity: "error" | "warning";
@@ -89,11 +89,18 @@ const RULES: Array<[RegExp, string]> = [
 ];
 
 /** `cannot find symbol` 은 뒷줄의 `symbol:` 에서 종류와 이름을 읽어 나눠 말한다. */
-function cannotFindSymbol(raw: string): string | null {
+function cannotFindSymbol(raw: string, easy = false): string | null {
   if (!/^cannot find symbol/i.test(raw)) return null;
   const m = /symbol:\s+(method|variable|class)\s+([\w$]+)/.exec(raw);
   if (!m) return "없는 이름을 썼어요. 철자를 확인해 보세요";
   const [, kind, name] = m;
+  // `Direction.UP` 처럼 값 목록이 정해진 형(Direction·Compass)에 없는 값을 쓰면 있는 값을 말한다(#208 3). 목록은 학생 API 표가 정본이다
+  const owner = kind === "variable" ? /location:\s+class\s+([\w$]+)/.exec(raw)?.[1] : undefined;
+  const values = owner ? constantsOf(owner) : null;
+  if (owner && values) {
+    const list = `${owner} 에는 ${values.join("·")} 만 있어요`;
+    return easy ? list : `${name} 라는 변수가 없어요. 먼저 선언했는지, 철자가 맞는지 확인해 보세요 · ${list}`;
+  }
   if (kind === "method") return `${name} 라는 명령이 없어요. 철자와 대소문자를 확인해 보세요`;
   if (kind === "variable") return `${name} 라는 변수가 없어요. 먼저 선언했는지, 철자가 맞는지 확인해 보세요`;
   return `${name} 라는 형(클래스)을 몰라요. 철자를 확인해 보세요`;
@@ -191,7 +198,7 @@ const PACKAGE_PREFIX = /\b(?:kr\.sandcorp\.dungeon|java\.lang|java\.util)\./g;
 
 export function friendlyMessage(raw: string, ctx: MessageContext = {}): string {
   const first = raw.trim().replace(PACKAGE_PREFIX, "");
-  const sym = cannotFindSymbol(first);
+  const sym = cannotFindSymbol(first, ctx.easy);
   if (sym) return sym;
   const head = first.split("\n")[0].trim();
   if (ctx.parens && PAREN_MASKED.test(head)) return parenSentence(ctx.parens);
@@ -269,6 +276,17 @@ export function parenState(full: string, fullLine: number): MessageContext["pare
   return depth + here > 0 && here > 0 ? "missing" : undefined;
 }
 
+const UNUSED_LINE = "이 줄은 쓰지 않아요 — 지워요";
+
+/** 메서드 안에 친 `package …;` · `import …;` 줄인가(틀에 이미 import 가 있어 쓸 곳이 없다). javac 는 한 줄에 「앞줄을 보세요」와 「명령이 아니에요」 둘을 낸다(#208 4). */
+function isUnusedPackageLine(full: string, fullLine: number): boolean {
+  const lines = full.split("\n");
+  const text = lines[fullLine - 1];
+  if (text === undefined || !/^\s*(?:package|import)\s/.test(text)) return false;
+  const pos = lines.slice(0, fullLine - 1).reduce((n, l) => n + l.length + 1, 0);
+  return braceDepthAt(full, pos) >= 2;
+}
+
 const NESTED_METHOD = "메서드 안에는 메서드를 만들 수 없어요 — 틀의 빈 칸에 쓰세요";
 
 /** 파일 전체 기준 줄 `fullLine` 이 다른 메서드 안에 들어간 메서드 머리줄인가(학생이 틀을 못 지워 메서드를 통째로 다시 쳤을 때). */
@@ -285,7 +303,7 @@ export function explainDiagnostics(diagnostics: Diagnostic[], full: string, show
   const seen = new Set<string>();
   return diagnostics.flatMap((d) => {
     const line = toEditorLine(d.line, full, shown);
-    const msg = d.severity === "error" && d.line > 0 && isNestedMethodHeader(full, d.line) ? NESTED_METHOD : friendlyMessage(d.message, { easy: opts.easy, parens: d.severity === "error" && d.line > 0 ? parenState(full, d.line) : undefined });
+    const msg = d.severity === "error" && d.line > 0 && isUnusedPackageLine(full, d.line) ? UNUSED_LINE : d.severity === "error" && d.line > 0 && isNestedMethodHeader(full, d.line) ? NESTED_METHOD : friendlyMessage(d.message, { easy: opts.easy, parens: d.severity === "error" && d.line > 0 ? parenState(full, d.line) : undefined });
     const text = line > 0 ? `${line}번째 줄${locked?.(line) ? "(잠긴 줄)" : ""}: ${msg}` : d.line > 0 ? `편집기에 안 보이는 부분(맨 위나 맨 아래)에 문제가 있어요 — 보이는 코드 때문일 수 있어요: ${msg}` : msg;
     // javac 는 }가 모자란 코드 같은 데서 같은 줄에 같은 진단을 두 번 낸다(예: level-120 21번째 줄 `';' expected` ×2). 같은 줄·같은 문장은 한 번만 보여 준다(#201 4).
     const key = `${d.severity}\n${text}`;

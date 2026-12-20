@@ -316,3 +316,23 @@ test("괄호 짝 판정(안 닫힌 (): 문자열·주석·앞줄 문제를 이 �
   assert.equal(at("hero.step(5); // (", 1), undefined);
   assert.equal(at("hero.step(5;\nhero.step(4);", 2), undefined);
 });
+
+// #208 3: `hero.turn(Direction.UP)` 가 「UP 라는 변수가 없어요」로만 나와 있는 값이 무엇인지 알 수 없었다. 값 목록은 학생 API 표가 정본이다
+test("Direction 에 없는 값은 있는 값을 말한다(1층은 그것만, 위 층은 지금 문장에 덧붙인다)", () => {
+  for (const n of ["direction-up-turn", "direction-forward-turn"]) {
+    assert.deepEqual(explainRecorded(n, true), ["1번째 줄: Direction 에는 LEFT·RIGHT 만 있어요"], n);
+    const wide = explainRecorded(n);
+    assert.equal(wide.length, 1, n);
+    assert.match(wide[0], /라는 변수가 없어요\. 먼저 선언했는지, 철자가 맞는지 확인해 보세요 · Direction 에는 LEFT·RIGHT 만 있어요$/, wide[0]);
+  }
+  // 값 목록이 없는 이름은 옛 문장 그대로
+  assert.equal(friendlyMessage(sym("variable", "count")), "count 라는 변수가 없어요. 먼저 선언했는지, 철자가 맞는지 확인해 보세요");
+  assert.equal(friendlyMessage("cannot find symbol\n  symbol:   variable DOWN\n  location: class kr.sandcorp.dungeon.Compass"), "DOWN 라는 변수가 없어요. 먼저 선언했는지, 철자가 맞는지 확인해 보세요 · Compass 에는 NORTH·EAST·SOUTH·WEST 만 있어요");
+});
+
+// #208 4: 코드 칸에 `package …;`·`import …;` 를 치면 같은 줄에 「앞줄을 보세요」와 「명령이 아니에요」 둘이 나왔다
+test("코드 칸의 package·import 줄은 「이 줄은 쓰지 않아요」 한 개로 말한다", () => {
+  for (const n of ["package-line", "import-line"]) {
+    for (const easy of [true, false]) assert.deepEqual(explainRecorded(n, easy), ["1번째 줄: 이 줄은 쓰지 않아요 — 지워요"], `${n} easy=${easy}`);
+  }
+});

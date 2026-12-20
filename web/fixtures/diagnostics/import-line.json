@@ -1,0 +1,29 @@
+{
+ "level": "level-001",
+ "body": "import java.util.*;\nhero.step(5);",
+ "shown": {
+  "start": 131,
+  "end": 180
+ },
+ "source": "import kr.sandcorp.dungeon.*;\nimport java.util.*;\n\npublic class Solution extends Adventure {\n    @Override\n    public void run() {\n        import java.util.*;\n        hero.step(5);    }\n}\n",
+ "diagnostics": [
+  {
+   "severity": "error",
+   "line": 7,
+   "column": -1,
+   "message": "illegal start of expression"
+  },
+  {
+   "severity": "error",
+   "line": 7,
+   "column": -1,
+   "message": "<identifier> expected"
+  },
+  {
+   "severity": "error",
+   "line": 7,
+   "column": -1,
+   "message": "illegal start of expression"
+  }
+ ]
+}

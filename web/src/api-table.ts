@@ -55,3 +55,12 @@ export function argCountsOf(owner: string, method: string): number[] | null {
   }
   return counts.size ? [...counts].sort((a, b) => a - b) : null;
 }
+
+/**
+ * 학생이 `Direction.LEFT` 꼴로 쓰는 값 목록(표의 constant 항목, 표 차례). owner 에 상수가 없으면 null.
+ * 컴파일 안내 문장이 「Direction 에는 LEFT·RIGHT 만 있어요」를 이 표에서 읽는다(손으로 따로 적지 않는다).
+ */
+export function constantsOf(owner: string): string[] | null {
+  const names = (table.entries as Array<{ id: string; kind: string; owner?: string; label: string }>).filter((e) => e.kind === "constant" && e.owner === owner).map((e) => e.label);
+  return names.length ? names : null;
+}
