@@ -37,6 +37,10 @@ export class Editor {
   private readonly lineState: HTMLDivElement;
   private lastLine: { line: number; kind: LineKind } | null = null;
   private locked = false;
+  /** 지금 떠 있는 알림이 Ctrl+A 의 「잠긴 줄은 안 지워져요」 미리 안내다(#207 3): 다음 입력이 받아들여지면 거둔다 */
+  private keepNoteUp = false;
+  /** 지금 받는 입력이 글자를 넣는 것이다(지우기만이 아니다) */
+  private typingNow = false;
   private markLine: number | null = null;
   private prefix: string;
   private suffix: string;
@@ -244,6 +248,7 @@ export class Editor {
     while (cs < max - cp && old[old.length - 1 - cs] === cur[cur.length - 1 - cs]) cs++;
     const del0 = old.length - cp - cs;
     const ins0 = cur.length - cp - cs;
+    this.typingNow = ins0 > 0;
 
     // 고른 글이 있었으면 그 선택이 바뀐 곳이다. 앞뒤 글자가 같아 비교만으로는 자리가 갈리는 경우(고른 글 앞뒤가 같은 글자)에도 틀리지 않는다(#190).
     const b = this.selBefore;
@@ -280,6 +285,7 @@ export class Editor {
   /** 잠긴 줄을 고치는 입력은 무시하고, 말없이 사라지지 않게 알린다. 실행 결과도 이어서 말하게 센다. */
   private rejectInput(old: string): void {
     this.dropped++;
+    this.typingNow = false;
     this.say(`잠긴 줄은 고칠 수 없어요. ${describeLines(lineKinds(old, this.editable))}`);
     this.area.value = old;
     const b = this.selBefore;
@@ -320,6 +326,10 @@ export class Editor {
 
   private commit(caret: number): void {
     this.applied = true;
+    // Ctrl+A 뒤 고칠 칸에 글자를 치면 칸에는 들어갔는데 「지울 수 없어요」 가 남아 무엇이 거부됐는지 헷갈렸다(#207 3).
+    // 글자가 받아들여졌으면 미리 한 안내는 거둔다. 지우기만 했으면 틀이 남은 까닭이라 그대로 둔다(#199 1).
+    if (this.keepNoteUp && this.typingNow) this.hideNotice();
+    this.typingNow = false;
     caret = this.sealSeams(caret);
     this.prev = this.area.value;
     this.paintBack();
@@ -363,15 +373,20 @@ export class Editor {
 
   /** 알림을 잠깐 보인다(낭독기도 읽는다). 코드 칸 밖(Alt+H 처럼 칸이 하는 일이 아닌 안내)도 쓴다. */
   say(text: string, visualOnly = false): void {
+    this.keepNoteUp = text === LOCKED_KEEP_NOTE;
     // 낭독기에는 이미 다른 알림 영역이 같은 글을 읽어 준다면 두 번 읽히지 않게 눈으로만 보인다
     if (visualOnly) this.notice.setAttribute("aria-hidden", "true");
     else this.notice.removeAttribute("aria-hidden");
     this.notice.textContent = text;
     this.notice.hidden = false;
     window.clearTimeout(this.noticeTimer);
-    this.noticeTimer = window.setTimeout(() => {
-      this.notice.hidden = true;
-    }, 5000);
+    this.noticeTimer = window.setTimeout(() => this.hideNotice(), 5000);
+  }
+
+  private hideNotice(): void {
+    window.clearTimeout(this.noticeTimer);
+    this.keepNoteUp = false;
+    this.notice.hidden = true;
   }
 
   /** 커서가 잠긴 줄에서 고칠 수 있는 줄로(또는 반대로) 건너가면 낭독기에 알린다. */

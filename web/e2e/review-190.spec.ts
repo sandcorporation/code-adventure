@@ -31,6 +31,27 @@ test("3: 잠긴 줄이 있는 단계에서 Ctrl+A → Delete 는 고칠 수 있�
   expect(all).toEqual([0, after.length, after.length]);
 });
 
+// #207 3: Ctrl+A 뒤 글자를 치면 칸에는 들어가는데 「지울 수 없어요」 가 같이 떠 있어 무엇이 거부됐는지 헷갈렸다.
+test("#207 3: Ctrl+A 뒤 글자를 치면 칸에 들어가고 「지울 수 없어요」 안내는 거둔다. 잠긴 줄까지 고른 채 치면 그 거부만 말한다", async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await page.goto("/#/level/level-101");
+  await expect(area(page)).toBeFocused();
+  const notice = page.locator("[data-role=editor-notice]");
+  await page.keyboard.press("Control+A");
+  await expect(notice).toHaveText("잠긴 줄(틀)은 지울 수 없어요 — 빈 칸에 채워 쓰세요");
+  await page.keyboard.type("Q");
+  await expect(area(page)).toHaveValue(/Q/);
+  await expect(notice).toBeHidden();
+  // 글 전체를 고른 채 치면 잠긴 줄이 걸려 거부된다: 그때는 그 거부만 말한다
+  const kept = await area(page).inputValue();
+  await page.keyboard.press("Control+A");
+  await page.keyboard.press("Control+A");
+  await page.keyboard.type("Z");
+  await expect(area(page)).toHaveValue(kept);
+  await expect(notice).toContainText("잠긴 줄은 고칠 수 없어요");
+  await expect(notice).not.toContainText("지울 수 없어요");
+});
+
 test("3: 1-1 에서 Ctrl+A → Delete 는 코드 전체를 지운다(맨 끝 줄바꿈 하나만이 아니라)", async ({ page }) => {
   await page.goto("/#/level/level-001");
   await expect(area(page)).toBeFocused();
