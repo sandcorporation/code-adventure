@@ -31,6 +31,17 @@ export function parseCatalog(text, baseDir = ASSETS_DIR) {
     if (!isChar && (a.actions ?? []).length) fail(`${a.id}: 캐릭터가 아니면 actions 를 두지 않는다`);
     if (a.generator.type === 'kaykit' && !packIds.has(a.generator.pack)) fail(`${a.id}: 모르는 pack ${a.generator.pack}`);
   }
+  const soundIds = new Set();
+  for (const a of c.sounds ?? []) {
+    if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(a.id ?? '')) fail(`소리 ID 꼴이 틀림: ${a.id}`);
+    if (seen.has(a.id) || soundIds.has(a.id)) fail(`ID 중복: ${a.id}`);
+    soundIds.add(a.id);
+    if (!a.description) fail(`${a.id}: description 이 없다`);
+    if (a.generator?.type !== 'kenney') fail(`${a.id}: 소리 generator.type 은 kenney 다`);
+    if (!packIds.has(a.generator.pack)) fail(`${a.id}: 모르는 pack ${a.generator.pack}`);
+    if (!a.generator.file) fail(`${a.id}: generator.file 이 없다`);
+  }
+  if ((c.sounds ?? []).length && !(c.soundLimits?.maxBytes > 0 && c.soundLimits?.maxSeconds > 0)) fail('soundLimits {maxBytes, maxSeconds} 가 필요하다');
   c.baseDir = baseDir;
   c.outDir = resolve(baseDir, c.output);
   return c;
@@ -38,6 +49,11 @@ export function parseCatalog(text, baseDir = ASSETS_DIR) {
 
 export function loadCatalog(path = join(ASSETS_DIR, 'assets.yaml')) {
   return parseCatalog(readFileSync(path, 'utf8'), dirname(path));
+}
+
+/** 에셋·소리가 쓰는 제3자 팩 ID 들(목록 순서 그대로, 겹침 없이). */
+export function usedPackIds(catalog) {
+  return new Set([...catalog.assets.flatMap((a) => packsOf(catalog, a)), ...(catalog.sounds ?? []).map((s) => s.generator.pack)]);
 }
 
 /** 에셋이 쓰는 제3자 팩 ID 들(동작 출처 포함). */

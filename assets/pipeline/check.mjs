@@ -3,7 +3,8 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { NodeIO } from '@gltf-transform/core';
 import { bounds, triangleCount, animationNames } from './gltf-util.mjs';
-import { CHARACTER_KINDS, packsOf } from './catalog.mjs';
+import { CHARACTER_KINDS, usedPackIds } from './catalog.mjs';
+import { checkSoundOutputs } from './sounds.mjs';
 
 const EPS = 0.01;
 
@@ -67,6 +68,7 @@ export async function checkOutputs(catalog) {
     const m = JSON.parse(readFileSync(mf, 'utf8'));
     for (const a of catalog.assets) if (!m.assets?.[a.id]) p.push(`${a.id}: manifest 에 없다`);
   }
+  p.push(...checkSoundOutputs(catalog));
   p.push(...checkNotices(catalog));
   return p;
 }
@@ -80,7 +82,7 @@ export function checkNotices(catalog) {
   const path = noticesPath(catalog);
   if (!existsSync(path)) return ['THIRD_PARTY_NOTICES.md 가 없다'];
   const text = readFileSync(path, 'utf8');
-  const used = new Set(catalog.assets.flatMap((a) => packsOf(catalog, a)));
+  const used = usedPackIds(catalog);
   const p = [];
   for (const pack of catalog.packs.filter((x) => used.has(x.id))) {
     for (const k of ['name', 'edition', 'author', 'page', 'license', 'licenseUrl']) if (!text.includes(pack[k])) p.push(`제3자 목록에 ${pack.id} 의 ${k} 가 없다`);

@@ -23,6 +23,8 @@ import { DesktopNotice } from "./desktop-notice.ts";
 import { assetsReady, loadAssets } from "../assets.ts";
 import { regionAssetIds, regionOf } from "../regions.ts";
 import { currentNeedsDesktop, TOUCH_ONLY_QUERY } from "./viewport.ts";
+import { SoundService, unlockOnKey } from "../sound.ts";
+import { WebAudioBackend } from "../sound-web.ts";
 
 /** 로그인할 수 있는 서버. 없으면(시험·정적 배포) 로그인 없이 이 브라우저에만 진도를 둔다. */
 export interface AuthPort {
@@ -44,6 +46,8 @@ export interface AppDeps {
   hintProvider?: HintProvider;
   /** 로그인할 수 있는 서버(없으면 로그인 없이 브라우저 저장소) */
   auth?: AuthPort;
+  /** 효과음(시험이 가짜로 바꿔 끼운다). 없으면 브라우저 소리 */
+  sound?: SoundService;
 }
 
 export class App implements AppContext {
@@ -52,6 +56,7 @@ export class App implements AppContext {
   readonly runner: Runner;
   store: ProgressStore;
   readonly hintProvider: HintProvider;
+  readonly sound: SoundService;
   private readonly guest: ProgressStore;
   private readonly auth: AuthPort | undefined;
   private me: Account | null = null;
@@ -81,6 +86,7 @@ export class App implements AppContext {
     this.hintProvider = deps.hintProvider ?? offHintProvider;
     this.guest = deps.store;
     this.auth = deps.auth;
+    this.sound = deps.sound ?? new SoundService(new WebAudioBackend());
   }
 
   account = (): Account | null => this.me;
@@ -207,6 +213,8 @@ export class App implements AppContext {
   }
 
   private renderWho(): void {
+    // 소리 끄기는 쓰는 사람마다 따로 저장된다(같은 PC 를 여럿이 쓴다)
+    this.sound.setOwner(this.me ? String(this.me.id) : null);
     this.who.replaceChildren();
     if (!this.auth) return;
     if (this.me) {
@@ -275,6 +283,7 @@ export class App implements AppContext {
     this.endBar.append(this.endText, again);
     this.root.replaceChildren(this.topBar(), this.endBar, this.host);
     this.renderWho();
+    unlockOnKey(document, this.sound);
     document.addEventListener("keydown", (e) => {
       // T 는 테마. 글을 치는 중에는 Alt+T 만.
       if (e.key.toLowerCase() !== "t" || e.ctrlKey || e.metaKey || e.repeat) return;
@@ -314,8 +323,26 @@ export class App implements AppContext {
     themeKeys.forEach((k) => select.add(new Option(themeName(k), k)));
     select.value = currentTheme();
     select.onchange = () => this.setTheme(select.value);
-    top.append(brand, el("div", "sep"), this.crumb, el("span", "tag", "Java"), el("div", "grow"), this.who, select);
+    top.append(brand, el("div", "sep"), this.crumb, el("span", "tag", "Java"), el("div", "grow"), this.who, this.soundToggle(), select);
     return top;
+  }
+
+  /** 위 막대의 소리 켜고 끄기(학생 설정). 반이 소리를 꺼 두었으면 누를 것이 없으니 보이지 않는다. */
+  private soundToggle(): HTMLElement {
+    const b = el("button", "btn");
+    b.type = "button";
+    b.dataset.role = "sound-toggle";
+    const sync = () => {
+      const on = this.sound.studentOn();
+      b.hidden = !this.sound.classOn();
+      b.textContent = on ? "소리 켬" : "소리 끔";
+      b.setAttribute("aria-pressed", String(on));
+      b.title = on ? "효과음 끄기" : "효과음 켜기";
+    };
+    b.onclick = () => this.sound.setStudentOn(!this.sound.studentOn());
+    this.sound.onChange(sync);
+    sync();
+    return b;
   }
 
   private setTheme(key: string): void {

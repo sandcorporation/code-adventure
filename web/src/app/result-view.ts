@@ -2,7 +2,8 @@
 // 동작(ResultAction)은 목록이다 — 숨은 던전 열림 알림·들어가기(#15)는 notes 와 actions 에 줄을 더해 붙인다.
 import { el, kbd, starNames, starRow } from "./dom.ts";
 import { isHintNextKey } from "./keys.ts";
-import type { ResultModel } from "./result.ts";
+import type { SoundSink } from "../sound.ts";
+import { revealPlan, type ResultModel } from "./result.ts";
 
 export interface ResultAction {
   /** 이 동작을 부르는 `KeyboardEvent.key` 들(글자는 소문자) */
@@ -27,14 +28,26 @@ export interface ResultViewOptions {
   onWorld?: (name: string) => void;
   /** 놓친 판 하나를 보는 카드: 별·최고 기록 줄 없이 `data-screen="world"` */
   world?: boolean;
+  /** 별이 채워질 때 소리를 낼 곳(없으면 소리 없이 채워진다) */
+  sound?: SoundSink;
+  /** 이 결과로 층을 깼다: 별을 다 채운 뒤 층 깨는 소리 */
+  floorClear?: boolean;
+  /** 움직임 줄이기: 별을 한꺼번에 채운다(소리는 차례대로) */
+  instant?: boolean;
+  /** 시험이 시계를 바꿔 끼운다 */
+  schedule?: (fn: () => void, ms: number) => unknown;
+  cancel?: (handle: unknown) => void;
 }
 
 export class ResultView {
   readonly root = el("div", "overlay on");
   private readonly actions: ResultAction[];
+  private readonly opts: ResultViewOptions;
+  private timers: unknown[] = [];
 
   constructor(opts: ResultViewOptions) {
     this.actions = opts.actions;
+    this.opts = opts;
     this.root.dataset.screen = opts.world ? "world" : "result";
     this.root.setAttribute("role", "dialog");
     this.root.setAttribute("aria-label", opts.world ? "놓친 판" : "결과");
@@ -45,6 +58,8 @@ export class ResultView {
     if (!opts.world) {
       const big = starRow(opts.model.stars, "bigstars");
       // 깬 것과 0점이 같은 「★★★」 글로 읽히지 않게: 개수와 받은 별 이름을 말한다
+      // 받은 별은 차례가 올 때까지 `pending`(빈 별 모양) — start() 가 하나씩 `filled` 로 채운다. 글자·접근성 이름은 처음부터 최종 결과다
+      big.querySelectorAll<HTMLElement>(".on").forEach((s) => (s.dataset.fill = "pending"));
       big.setAttribute("aria-label", opts.model.earned > 0 ? `이번 결과 별 ${opts.model.earned}개 · ${starNames(opts.model.stars)}` : "이번 결과 별 0개");
       const now = el("div", "this-run");
       now.dataset.role = "this-run";
@@ -96,6 +111,35 @@ export class ResultView {
     }
     card.append(act);
     this.root.append(card);
+  }
+
+  /** 결과 카드가 화면에 오른 뒤 부른다: 별을 하나씩 채우고 소리를 낸다. 카드가 화면에서 빠지면 멈춘다. */
+  start(): void {
+    this.stop();
+    if (this.opts.world) return;
+    const schedule = this.opts.schedule ?? ((fn, ms) => setTimeout(fn, ms));
+    for (const step of revealPlan(this.opts.model, this.opts.floorClear === true)) {
+      this.timers.push(
+        schedule(() => {
+          if (!this.root.isConnected) return;
+          if (step.fill) this.fillStar(step.fill);
+          if (step.sound) this.opts.sound?.play(step.sound);
+        }, step.atMs),
+      );
+    }
+    // 움직임 줄이기: 별은 바로 다 채운다
+    if (this.opts.instant) for (const k of ["escape", "treasure", "code"] as const) this.fillStar(k);
+  }
+
+  /** 아직 안 채운 일정을 거둔다. */
+  stop(): void {
+    const cancel = this.opts.cancel ?? ((h: unknown) => clearTimeout(h as ReturnType<typeof setTimeout>));
+    for (const h of this.timers) cancel(h);
+    this.timers = [];
+  }
+
+  private fillStar(kind: string): void {
+    this.root.querySelector<HTMLElement>(`.this-run [data-star="${kind}"][data-fill]`)?.setAttribute("data-fill", "filled");
   }
 
   /** 초점을 창 안으로: 으뜸 동작 단추(Enter 가 누르는 것)에, 없으면 첫 단추에, 단추가 없으면 창에. 이미 창 안에 있으면 그대로 둔다. */

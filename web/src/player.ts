@@ -47,6 +47,7 @@ export class Player {
   private speedValue = 2;
   private stopAt: number | null = null;
   private listeners = new Set<(s: PlayerState) => void>();
+  private advanceListeners = new Set<(from: number, to: number) => void>();
 
   readonly trace: Trace;
   private readonly start: Pose;
@@ -110,8 +111,11 @@ export class Player {
     // 첫 프레임의 rAF 시각은 장면을 만든 시각보다 앞설 수 있다: 시간은 거꾸로 흐르지 않는다
     dt = Math.min(MAX_TICK, Math.max(0, dt));
     const limit = this.stopAt ?? this.total;
+    const from = this.pos;
     this.pos = Math.min(limit, this.pos + dt * this.speedValue);
     if (this.pos >= limit) this.isPlaying = false;
+    // 시간이 흘러 앞으로 간 것만 알린다(되감기·건너뛰기는 goTo 라 효과·소리를 내지 않는다)
+    if (this.pos > from) this.advanceListeners.forEach((fn) => fn(from, this.pos));
     this.emit();
   }
 
@@ -143,6 +147,12 @@ export class Player {
   subscribe(fn: (s: PlayerState) => void): () => void {
     this.listeners.add(fn);
     return () => this.listeners.delete(fn);
+  }
+
+  /** 재생 시간이 흘러 위치가 from → to 로 앞서 갔을 때(tick 만). 효과·소리가 이것을 듣는다. */
+  onAdvance(fn: (from: number, to: number) => void): () => void {
+    this.advanceListeners.add(fn);
+    return () => this.advanceListeners.delete(fn);
   }
 
   private emit(): void {

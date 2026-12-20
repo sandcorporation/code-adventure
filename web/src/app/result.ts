@@ -1,6 +1,7 @@
 // 실행 결과 → 결과 화면에 보일 것. Trace 만 읽는다(순수 함수).
 import { exceptionSentence } from "./fail-note.ts";
 import { groupWorldClues } from "./world-notes.ts";
+import type { SoundId } from "../sound.ts";
 import { STAR_KINDS, type CodeRule, type LevelJson, type StarKind } from "./levels.ts";
 
 type StarState = "earned" | "missed" | "pending";
@@ -84,4 +85,27 @@ export function buildResult(level: LevelJson, trace: TraceSummary, failNotes: st
     }
   }
   return { stars, earned: STAR_KINDS.filter((k) => stars[k]).length, escaped, turns: trace.end.turns, rows };
+}
+
+/** 결과 카드가 시간에 맞춰 하는 일 한 가지: 별 하나를 채우고 소리를 낸다(둘 다 없을 수도 있다). */
+export interface RevealStep {
+  /** 카드가 뜬 뒤 몇 ms */
+  atMs: number;
+  fill?: StarKind;
+  sound?: SoundId;
+}
+
+/** 첫 별이 채워지기까지, 그리고 별과 별 사이(ms). */
+export const REVEAL_FIRST_MS = 250;
+export const REVEAL_STEP_MS = 420;
+
+/**
+ * 결과 카드의 순서: 받은 별이 하나씩 채워지고(별마다 소리), 층을 깼으면 끝에 층 깨는 소리.
+ * 탈출하지 못했으면 별 없이 실패 소리 하나.
+ */
+export function revealPlan(model: ResultModel, floorClear: boolean): RevealStep[] {
+  if (!model.escaped) return [{ atMs: 150, sound: "sfx-fail" }];
+  const plan: RevealStep[] = STAR_KINDS.filter((k) => model.stars[k]).map((k, i) => ({ atMs: REVEAL_FIRST_MS + i * REVEAL_STEP_MS, fill: k, sound: "sfx-star" }));
+  if (floorClear) plan.push({ atMs: REVEAL_FIRST_MS + plan.length * REVEAL_STEP_MS, sound: "sfx-floor-clear" });
+  return plan;
 }

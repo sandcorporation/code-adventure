@@ -129,6 +129,11 @@ select.btn { padding: 5px 8px; }
 .beststars .off { color: var(--line); }
 .bigstars .on { color: var(--star); }
 .bigstars .off { color: var(--line); }
+/* 결과 카드: 받은 별은 차례가 오면 튀어 오르며 채워진다 */
+.bigstars .on[data-fill=pending] { display: inline-block; color: var(--line); transform: scale(.8); }
+.bigstars .on[data-fill=filled] { display: inline-block; animation: star-pop .42s cubic-bezier(.2,1.6,.4,1); }
+@keyframes star-pop { 0% { transform: scale(.4) rotate(-25deg); } 100% { transform: scale(1) rotate(0); } }
+@media (prefers-reduced-motion: reduce) { .bigstars .on[data-fill=filled] { animation: none; } }
 .rows { line-height: 2; }
 .row .mark { color: var(--ok); margin-right: 6px; }
 .row.miss { color: var(--acc); font-weight: 600; }

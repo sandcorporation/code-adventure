@@ -5,6 +5,7 @@ import type { ClassPort } from "./class-progress.ts";
 import type { Progress, ProgressStore, RunRecord } from "./progress.ts";
 import type { Route } from "./router.ts";
 import type { Runner } from "../runner/types.ts";
+import type { SoundService } from "../sound.ts";
 
 /** 화면이 앱에서 받는 것. 진도·실행기·이동은 모두 여기로만 들어온다. */
 export interface AppContext {
@@ -40,6 +41,8 @@ export interface AppContext {
   /** 강사 화면이 반 진도를 읽는 통로. 로그인한 강사·관리자가 아니면 없다 */
   classes(): ClassPort | undefined;
   go(route: Route): void;
+  /** 효과음(학생 설정·반 설정·첫 키 입력 전 무음) */
+  sound: SoundService;
   /** 위 막대의 경로 글 */
   setCrumb(text: string): void;
 }

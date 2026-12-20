@@ -72,6 +72,31 @@ packs:
     page: https://kaylousberg.itch.io/kaykit-character-animations
     license: CC0 1.0
     licenseUrl: https://creativecommons.org/publicdomain/zero/1.0/
+  # 효과음 팩(Kenney, CC0). 소리는 sounds 목록의 ID 로만 부른다.
+  - id: kenney-rpg-audio
+    edition: RPG Audio
+    licenseFile: ../licenses/kenney-rpg-audio.txt
+    name: Kenney RPG Audio
+    author: Kenney Vleugels (Kenney.nl)
+    page: https://kenney.nl/assets/rpg-audio
+    license: CC0 1.0
+    licenseUrl: https://creativecommons.org/publicdomain/zero/1.0/
+  - id: kenney-impact-sounds
+    edition: Impact Sounds 1.0
+    licenseFile: ../licenses/kenney-impact-sounds.txt
+    name: Kenney Impact Sounds
+    author: Kenney Vleugels (Kenney.nl)
+    page: https://kenney.nl/assets/impact-sounds
+    license: CC0 1.0
+    licenseUrl: https://creativecommons.org/publicdomain/zero/1.0/
+  - id: kenney-interface-sounds
+    edition: Interface Sounds 1.0
+    licenseFile: ../licenses/kenney-interface-sounds.txt
+    name: Kenney Interface Sounds
+    author: Kenney Vleugels (Kenney.nl)
+    page: https://kenney.nl/assets/interface-sounds
+    license: CC0 1.0
+    licenseUrl: https://creativecommons.org/publicdomain/zero/1.0/
 
 # 동작 출처(Rig_Medium): 모험가·해골이 같은 뼈대를 쓴다.
 rigs:
@@ -324,3 +349,35 @@ assets:
     description: 숨은 던전 금화 더미
     size: { fit: height, value: 0.3 }
     generator: { type: kaykit, pack: kaykit-dungeon, file: Assets/gltf/coin_stack_large.gltf }
+
+# ── 효과음 ──
+# 게임(web/src/sound.ts)은 이 ID 로만 소리를 부른다. 다른 소리로 바꿀 때는 generator 칸만 고친다. 파일은 원본 그대로(Ogg Vorbis) 복사한다.
+soundLimits: { maxBytes: 40000, maxSeconds: 1.2 }
+sounds:
+  - id: sfx-step
+    description: 한 칸 걷는 발소리
+    generator: { type: kenney, pack: kenney-rpg-audio, file: Audio/footstep00.ogg }
+  - id: sfx-bump
+    description: 벽에 부딪혀 비틀거리는 쿵
+    generator: { type: kenney, pack: kenney-impact-sounds, file: Audio/impactPlank_medium_000.ogg }
+  - id: sfx-pickup
+    description: 열쇠·보물을 줍는 짤랑
+    generator: { type: kenney, pack: kenney-rpg-audio, file: Audio/handleCoins2.ogg }
+  - id: sfx-door
+    description: 문이 열리는 소리
+    generator: { type: kenney, pack: kenney-rpg-audio, file: Audio/doorOpen_1.ogg }
+  - id: sfx-crash
+    description: 몬스터·함정에 부딪힘
+    generator: { type: kenney, pack: kenney-impact-sounds, file: Audio/impactMetal_heavy_000.ogg }
+  - id: sfx-clear
+    description: 출구에 도착
+    generator: { type: kenney, pack: kenney-interface-sounds, file: Audio/confirmation_004.ogg }
+  - id: sfx-star
+    description: 결과 카드에서 별이 하나 채워짐
+    generator: { type: kenney, pack: kenney-interface-sounds, file: Audio/confirmation_001.ogg }
+  - id: sfx-floor-clear
+    description: 층을 깸
+    generator: { type: kenney, pack: kenney-interface-sounds, file: Audio/confirmation_002.ogg }
+  - id: sfx-fail
+    description: 실패한 결과 카드
+    generator: { type: kenney, pack: kenney-interface-sounds, file: Audio/bong_001.ogg }

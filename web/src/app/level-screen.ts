@@ -7,6 +7,8 @@
 import { turnNote } from "./turn-note.ts";
 import { Editor, LEAVE_EVENT, RUN_EVENT, type RunDetail } from "../editor.ts";
 import { HINT_KEY_LABEL, isHintNextKey, isHintOpenKey } from "./keys.ts";
+import { prefersReducedMotion } from "../camera-glide.ts";
+import { FxDirector, treasureCellOf } from "../effects.ts";
 import { Player } from "../player.ts";
 import { Stage } from "../stage.ts";
 import { toEditorLine } from "../diagnostics-ko.ts";
@@ -93,6 +95,9 @@ export class LevelScreen implements Screen {
   private folded = false;
   private last = performance.now();
   private disposed = false;
+  /** 걷기·줍기·부딪힘의 효과와 소리: 재생기마다 새로 건다 */
+  private readonly fx = new FxDirector({ sound: (id) => this.ctx.sound.play(id), burst: (kind, x, y) => this.stage?.burst(kind, x, y) });
+  private fxOff: (() => void) | null = null;
   private readonly onKeyBound = (e: KeyboardEvent) => this.onKey(e);
 
   constructor(private readonly ctx: AppContext, private readonly level: LevelJson, private readonly replay?: ReplayOptions) {
@@ -134,7 +139,7 @@ export class LevelScreen implements Screen {
     document.addEventListener("keydown", this.onKeyBound);
 
     this.syncTurn();
-    this.player.subscribe(() => this.syncTurn());
+    this.wirePlayer(level);
     if (import.meta.env.DEV) {
       // 시험·되감기·한 턴 실행이 쓰는 문
       const self = this;
@@ -416,7 +421,7 @@ export class LevelScreen implements Screen {
     const hasMap = !!scene.map && scene.map.length > 0;
     this.player = new Player(trace, hasMap ? startPose(toLevelData(scene)) : { x: 0, y: 0, dir: "E" });
     this.player.setSpeed(PLAYBACK_SPEED);
-    this.player.subscribe(() => this.syncTurn());
+    this.wirePlayer(scene);
     this.useScene(scene);
     this.stage?.setPlayer(this.player);
     this.seek.max = String(this.player.total);
@@ -472,6 +477,13 @@ export class LevelScreen implements Screen {
     this.resetScene();
   }
 
+  /** 새 재생기를 화면에 건다: 턴 글 갱신과 효과·소리(그 판의 보물 칸 기준). 앞 재생기에 건 것은 뗀다. */
+  private wirePlayer(scene: LevelJson): void {
+    this.player.subscribe(() => this.syncTurn());
+    this.fxOff?.();
+    this.fxOff = this.fx.attach(this.player, treasureCellOf(scene.map));
+  }
+
   /** 장면을 `scene` 판으로 바꾼다(놓친 판 보기·돌아오기). 판이 같으면 그대로 둔다. */
   private useScene(scene: LevelJson): void {
     if (scene === this.sceneLevel) return;
@@ -486,7 +498,7 @@ export class LevelScreen implements Screen {
     delete this.root.dataset.world;
     this.player = new Player(previewTrace(this.level) as ViewTrace, this.level.map ? startPose(toLevelData(this.level)) : { x: 0, y: 0, dir: "E" });
     this.player.setSpeed(PLAYBACK_SPEED);
-    this.player.subscribe(() => this.syncTurn());
+    this.wirePlayer(this.level);
     this.useScene(this.level);
     this.stage?.setPlayer(this.player);
     this.scrub.hidden = true;
@@ -643,8 +655,9 @@ export class LevelScreen implements Screen {
       actions.push({ keys: ["r", "Enter"], kbd: "R", label: "다시", primary: true, run: retry });
     }
     this.phase = "result";
-    this.result = new ResultView({ title: `${levelLabel(this.level.id)} · ${this.level.title}`, model, best: starsOf(progress, this.level.id), notes, actions, onWorld: (w) => this.viewWorld(w) });
+    this.result = new ResultView({ title: `${levelLabel(this.level.id)} · ${this.level.title}`, model, best: starsOf(progress, this.level.id), notes, actions, onWorld: (w) => this.viewWorld(w), sound: this.ctx.sound, floorClear: model.escaped && news.badges.length > 0, instant: prefersReducedMotion() });
     this.view.append(this.result.root);
+    this.result.start();
     if (!model.escaped) this.keepFailSpotVisible(trace);
     this.result.focus();
     this.setStatus("");

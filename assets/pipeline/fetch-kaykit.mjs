@@ -76,7 +76,7 @@ export async function fetchPack(pack) {
 
 if (import.meta.url === `file://${process.argv[1]}`) {
   const catalog = loadCatalog();
-  for (const pack of catalog.packs) {
+  for (const pack of catalog.packs.filter((p) => p.id.startsWith('kaykit-'))) {
     try {
       console.log(`받는 중: ${pack.id} (${pack.page})`);
       console.log(`  → ${await fetchPack(pack)}`);

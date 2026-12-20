@@ -2,20 +2,21 @@
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { NodeIO } from '@gltf-transform/core';
-import { loadCatalog, packsOf } from './catalog.mjs';
+import { loadCatalog, usedPackIds } from './catalog.mjs';
 import { GENERATORS } from './generators/index.mjs';
 import { normalize } from './normalize.mjs';
 import { checkDocument, checkOutputs, noticesPath } from './check.mjs';
 import { bounds, triangleCount } from './gltf-util.mjs';
 import { fetchPack } from './fetch-kaykit.mjs';
+import { buildSounds } from './sounds.mjs';
 
 export function renderNotices(catalog) {
-  const used = new Set(catalog.assets.flatMap((a) => packsOf(catalog, a)));
+  const used = usedPackIds(catalog);
   const rows = catalog.packs.filter((p) => used.has(p.id));
   return [
     '# 제3자 구성 요소',
     '',
-    '모형은 아래 팩을 바탕으로 정규화(크기·방향·동작 이름·색·재질 변경)해 만든다. 원본 팩 파일은 저장소에 없다.',
+    '모형은 아래 KayKit 팩을 바탕으로 정규화(크기·방향·동작 이름·색·재질 변경)해 만든다. 효과음은 아래 Kenney 팩의 파일을 그대로 쓴다(소리 ID 로 이름만 붙인다). 원본 팩 파일은 저장소에 없다.',
     '',
     '| 팩 | 받은 판 | 만든 이 | 받은 주소 | 라이선스 | 라이선스 파일 |',
     '|---|---|---|---|---|---|',
@@ -57,7 +58,8 @@ export async function buildAll({ catalog = loadCatalog(), generators = GENERATOR
     rmSync(join(catalog.outDir, 'models'), { recursive: true, force: true });
     mkdirSync(join(catalog.outDir, 'models'), { recursive: true });
     for (const [entry, doc] of docs) await io.write(join(catalog.outDir, 'models', `${entry.id}.glb`), doc);
-    writeFileSync(join(catalog.outDir, 'manifest.json'), JSON.stringify({ schema: 1, cell: catalog.cell, assets: manifest }, null, 2) + '\n');
+    const sounds = await buildSounds(catalog, { fetchPacks, log });
+    writeFileSync(join(catalog.outDir, 'manifest.json'), JSON.stringify({ schema: 1, cell: catalog.cell, assets: manifest, sounds }, null, 2) + '\n');
     writeFileSync(noticesPath(catalog), renderNotices(catalog));
     const again = await checkOutputs(catalog);
     if (again.length) throw new Error(`결과물 검사 실패:\n- ${again.join('\n- ')}`);

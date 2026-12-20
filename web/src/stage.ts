@@ -2,6 +2,8 @@ import * as THREE from "three";
 import { assetInfo, createModel, type Action, type AssetId, type Model, type Role } from "./assets";
 import { fitDistance, placeCamera } from "./camera-fit";
 import { glideStep, prefersReducedMotion, sameState, type CamState } from "./camera-glide";
+import { stumble, stumblesAt, type BurstKind } from "./effects.ts";
+import { Particles } from "./particles.ts";
 import { placeAt, type Player } from "./player";
 import { DECOR_CELL, placeDecor, placeProps, PROP_BASE, type PropSpec } from "./props";
 import { FLOOR_TRIANGLES, isSoftwareRenderer, pixelRatioFor, WALL_TRIANGLES } from "./render-budget";
@@ -61,6 +63,8 @@ export class Stage {
   /** 장식 막힘 칸(`P`) 위의 소품. */
   private readonly decorModels: { model: Model; x: number; y: number }[] = [];
   private readonly hero: Mover;
+  /** 반짝임·먼지·부딪힘 점들(효과 쪽이 burst 로 터뜨린다) */
+  private readonly particles = new Particles((token) => palette()[token]);
   /** 길 가장자리 선: 벽과 맞닿은 길 칸 변의 밝은 선, 메시 하나(#132). 색은 테마 outline 토큰. */
   private roadEdge?: { mesh: THREE.Mesh; material: THREE.MeshBasicMaterial };
   private startArrow?: { holder: THREE.Group; fill: THREE.MeshBasicMaterial; edge: THREE.MeshBasicMaterial };
@@ -161,6 +165,7 @@ export class Stage {
     this.models.push(this.hero.model);
     this.scene.add(this.hero.model.object);
     this.tracked.hero = this.hero.model;
+    this.scene.add(this.particles.points);
     this.addStartArrow();
 
     this.findPickTurn();
@@ -202,8 +207,20 @@ export class Stage {
   }
 
   /** 화면을 떠날 때: 그림판·구독을 정리한다. */
+  /** 칸 좌표 (x, y) 에서 효과를 터뜨린다. 움직임 줄이기에서는 터뜨리지 않는다. */
+  burst(kind: BurstKind, x: number, y: number): void {
+    if (prefersReducedMotion()) return;
+    this.particles.burst(kind, x, y);
+  }
+
+  /** 지금 살아 있는 효과 점 수(시험·측정이 읽는다). */
+  particleCount(): number {
+    return this.particles.count();
+  }
+
   dispose(): void {
     this.offTheme();
+    this.particles.dispose();
     this.resizer.disconnect();
     this.renderer.dispose();
     this.renderer.forceContextLoss();
@@ -400,7 +417,12 @@ export class Stage {
 
     // 모험가
     const hero = this.hero.model;
-    placeAt(hero.object, f.x, f.y, f.angle);
+    // 벽·문에 막히거나 부딪힌 턴: 쑥 나갔다 튕겨 돌아오며 휘청거린다(움직임 줄이기에서는 가만히)
+    const stumbling = f.t > 0 && stumblesAt(this.player.trace, f.a) && !prefersReducedMotion();
+    const sw = stumbling ? stumble(f.t) : { push: 0, tilt: 0 };
+    const rad = (f.angle * Math.PI) / 180;
+    placeAt(hero.object, f.x + Math.cos(rad) * sw.push, f.y + Math.sin(rad) * sw.push, f.angle);
+    hero.object.rotation.z = sw.tilt;
     const pa = this.player.poseAt(f.a);
     const pb = this.player.poseAt(b);
     const heroWalks = f.t > 0 && (pa.x !== pb.x || pa.y !== pb.y);
@@ -430,6 +452,7 @@ export class Stage {
     for (const k of this.keyModels) k.model.object.visible = snap.keys.get(k.id) !== "taken";
 
     this.models.forEach((m) => m.update(dt));
+    this.particles.update(dt);
     this.renderer.render(this.scene, this.camera);
   }
 

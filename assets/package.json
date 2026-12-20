@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "build": "node pipeline/build.mjs",
-    "fetch": "node pipeline/fetch-kaykit.mjs",
+    "build:sounds": "node pipeline/build-sounds.mjs",
+    "fetch": "node pipeline/fetch-kaykit.mjs && node pipeline/fetch-kenney.mjs",
     "check": "node pipeline/verify.mjs",
     "test": "node --test \"pipeline/**/*.test.mjs\""
   },
