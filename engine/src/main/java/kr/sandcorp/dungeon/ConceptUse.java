@@ -12,10 +12,12 @@ import java.util.Set;
  * 쓰지 않는 while·아무것도 안 하는 메서드·풀어 쓴 코드는 그 개념 안에서 걸음이 일어나지 않으므로 속지 않는다.
  *
  * <p>JDK 만 쓴다(구문 분석기·스트림·정규식 없음). 브라우저(TeaVM)와 서버가 같은 이 클래스로 판정한다.
- * 코드 별의 {@code Concepts}(브라우저는 낱말 분석, JVM 은 JavaParser)와 달리 두 쪽이 갈릴 수 없다.
  *
  * <p>걸음이 어느 구조 안에서 일어났는지는 줄 번호로 본다: 한 줄의 걸음이 모두 그 구조 안에 있어야 안이다(한 줄에 구조 안팎의 걸음이
- * 섞이면 안이 아니다). 구조 안에서 부른 내 메서드의 몸통도 그 구조 안으로 친다.
+ * 섞이면 안이 아니다). 걸음이 내 메서드 안에서 일어났으면 그 메서드를 부른 줄(호출 줄)도 그 걸음의 줄이다 — 구조 안에서 부른 메서드의
+ * 걸음은 그 구조 안의 걸음이지만, 구조 안에 이름만 적혀 있고 실제로는 다른 곳에서 부른 메서드의 걸음은 아니다(#193 2).
+ * 호출 줄은 호출 스택을 읽을 수 있는 곳(JVM, 서버 재판정)에서만 안다. 브라우저(TeaVM)는 호출 줄이 없어(null) 구조 몸에 이름이 적힌 내 메서드의
+ * 몸통을 그 구조 안으로 쳐 준다(걸음이 정말 그 구조 안인지는 서버 재판정이 가른다).
  */
 public final class ConceptUse {
     /** 보스 개념 id(단계 JSON 의 {@code bossConcept}): 3층 if · 4층 while · 5층 변수 · 6층 메서드 · 7층 반환값 · 8층 배열·리스트 · 9층 이벤트 메서드 · 10층 클래스. */
@@ -48,16 +50,22 @@ public final class ConceptUse {
 
     private ConceptUse() {}
 
+    /** 호출 줄을 모르는 쪽(브라우저·낱말 시험): {@link #used(String, String, Set, Set, int)} 에 callLines = null. */
+    public static boolean used(String concept, String source, Set<Integer> executedLines, int handlerTurns) {
+        return used(concept, source, executedLines, null, handlerTurns);
+    }
+
     /**
      * @param concept       {@link #IDS} 의 하나
      * @param source        학생 소스 전체(걸음의 줄 번호와 같은 글)
      * @param executedLines 걸음(hero 명령)이 일어난 소스 줄 번호들
+     * @param callLines     걸음에 이른 내 메서드 호출의 소스 줄 번호들(걸음이 일어난 메서드를 부른 줄, 그 메서드를 부른 줄 …). 모르면 null
      * @param handlerTurns  엔진이 부른 이벤트 메서드 안에서 쓴 턴 수
      */
-    public static boolean used(String concept, String source, Set<Integer> executedLines, int handlerTurns) {
+    public static boolean used(String concept, String source, Set<Integer> executedLines, Set<Integer> callLines, int handlerTurns) {
         if (!IDS.contains(concept)) throw new IllegalArgumentException("모르는 보스 개념: " + concept);
         if (concept.equals("event")) return handlerTurns > 0;
-        Shape s = new Shape(source, executedLines);
+        Shape s = new Shape(source, executedLines, callLines);
         return switch (concept) {
             case "if" -> s.ranIn("if");
             case "while" -> s.ranIn("while");
@@ -123,22 +131,29 @@ public final class ConceptUse {
         final List<LexConcepts.Tok> t;
         final int n;
         final Set<Integer> executed;
+        /** 걸음에 이른 내 메서드 호출 줄. 모르면 null(→ 구조 몸에 이름이 적힌 메서드 몸통을 그 구조 안으로 친다). */
+        final Set<Integer> calls;
         final int[] match;
         final int[] parenDepth;
         final List<Method> methods = new ArrayList<>();
         final List<Cls> classes = new ArrayList<>();
         final List<Construct> constructs = new ArrayList<>();
         final Set<String> methodNames = new HashSet<>();
+        /** 걸음을 일으킬 수 있는 내 메서드 이름: 몸에 hero 명령이 있거나, 그런 메서드를 부른다. */
+        final Set<String> steppers = new HashSet<>();
         /** 줄 번호 → 그 줄에서 일어나는 hero 명령 낱말 번호들 */
         final Map<Integer, List<Integer>> commandsByLine = new HashMap<>();
         final List<Integer> commands = new ArrayList<>();
         final Map<Integer, Integer> firstTokenByLine = new HashMap<>();
+        /** 줄 번호 → 그 줄에서 걸음을 일으킬 수 있는 내 메서드 호출(이름 낱말 번호들). 머리({@code while (x())})의 호출도 든다. */
+        final Map<Integer, List<Integer>> callsByLine = new HashMap<>();
         private List<int[]> sinks;
 
-        Shape(String source, Set<Integer> executed) {
+        Shape(String source, Set<Integer> executed, Set<Integer> calls) {
             this.t = LexConcepts.lex(source);
             this.n = t.size();
             this.executed = executed;
+            this.calls = calls;
             this.match = new int[n];
             this.parenDepth = new int[n];
             pairBrackets();
@@ -148,6 +163,10 @@ public final class ConceptUse {
             scanCommands();
             for (Method m : methods) {
                 methodNames.add(m.name);
+                if (hasCommandIn(m.from, m.to)) steppers.add(m.name);
+            }
+            scanCalls();
+            for (Method m : methods) {
                 for (int i = m.from + 1; i < m.to; i++) {
                     if (is(i, "return") && i + 1 < n && !is(i + 1, ";")) m.returnsValue = true;
                 }
@@ -332,6 +351,37 @@ public final class ConceptUse {
             }
         }
 
+        boolean hasCommandIn(int from, int to) {
+            for (int c : commands) if (c > from && c < to) return true;
+            return false;
+        }
+
+        /** 낱말 i 가 내 메서드(선언은 말고) 호출인가. */
+        boolean isCallToMine(int i) {
+            return isName(i) && is(i + 1, "(") && methodNames.contains(t.get(i).t) && !isDeclSite(i) && match[i + 1] > 0;
+        }
+
+        /** 걸음을 일으킬 수 있는 메서드 이름을 끝까지 모으고, 줄마다 그런 호출을 적어 둔다. */
+        void scanCalls() {
+            boolean changed = true;
+            while (changed) {
+                changed = false;
+                for (Method m : methods) {
+                    if (steppers.contains(m.name)) continue;
+                    for (int i = m.from + 1; i < m.to; i++) {
+                        if (isCallToMine(i) && steppers.contains(t.get(i).t)) {
+                            steppers.add(m.name);
+                            changed = true;
+                            break;
+                        }
+                    }
+                }
+            }
+            for (int i = 0; i < n; i++) {
+                if (isCallToMine(i) && steppers.contains(t.get(i).t)) callsByLine.computeIfAbsent(t.get(i).l0, k -> new ArrayList<>()).add(i);
+            }
+        }
+
         // ── 걸음이 어느 범위 안에서 일어났나 ──
 
         static boolean in(int idx, List<int[]> ranges) {
@@ -350,12 +400,33 @@ public final class ConceptUse {
             return f != null && in(f, ranges);
         }
 
+        /**
+         * 호출 줄 쪽의 같은 판정: 그 줄의 걸음을 일으킬 수 있는 내 메서드 호출이 모두 ranges 안이면(없으면 줄의 첫 낱말이 안이면) 참.
+         * 걸음이 없는 호출 줄이라 hero 명령은 보지 않는다(같은 줄의 안 도는 명령이 딸려 오지 않게).
+         */
+        boolean ownedCall(int line, List<int[]> ranges) {
+            List<Integer> cs = callsByLine.get(line);
+            if (cs != null) {
+                for (int c : cs) if (!in(c, ranges)) return false;
+                return true;
+            }
+            Integer f = firstTokenByLine.get(line);
+            return f != null && in(f, ranges);
+        }
+
+        /** 걸음이 ranges 안에서 일어났나: 걸음이 일어난 줄, 또는 그 걸음에 이른 호출 줄이 안이다. */
         boolean ranOn(List<int[]> ranges) {
             for (int line : executed) if (owned(line, ranges)) return true;
+            if (calls != null) for (int line : calls) if (ownedCall(line, ranges)) return true;
             return false;
         }
 
-        /** bodies 와, 그 안에서 부른 내 메서드의 몸통(되풀이해서). */
+        /** 호출 줄을 알면 bodies 그대로(걸음에 이른 호출 줄이 이미 실행 기록이다), 모르면 {@link #reach}. */
+        List<int[]> within(List<int[]> bodies) {
+            return calls != null ? bodies : reach(bodies);
+        }
+
+        /** bodies 와, 그 안에서 부른 내 메서드의 몸통(되풀이해서). 호출 줄을 모를 때만 쓴다. */
         List<int[]> reach(List<int[]> bodies) {
             List<int[]> out = new ArrayList<>(bodies);
             Set<Integer> seen = new HashSet<>();
@@ -376,7 +447,7 @@ public final class ConceptUse {
         boolean ranIn(String family) {
             for (Construct c : constructs) {
                 boolean match = family.equals("if") ? c.kind.equals("if") : c.kind.equals("while") || c.kind.equals("do");
-                if (match && ranOn(reach(c.bodies))) return true;
+                if (match && ranOn(within(c.bodies))) return true;
             }
             return false;
         }
@@ -412,16 +483,17 @@ public final class ConceptUse {
                 if (executed.contains(t.get(c).l0) && match[c + 1] > c + 2) out.add(new int[] {c + 2, match[c + 1] - 1});
             }
             for (int i = 0; i < n; i++) {
-                if (!isName(i) || !is(i + 1, "(") || !methodNames.contains(t.get(i).t) || isDeclSite(i) || match[i + 1] < 0) continue;
+                if (!isCallToMine(i)) continue;
+                if (calls != null && !calls.contains(t.get(i).l0)) continue; // 이 호출은 걸음으로 이어지지 않았다
                 for (Method m : methods) {
-                    if (m.name.equals(t.get(i).t) && ranOn(reach(List.of(new int[] {m.from, m.to})))) {
+                    if (m.name.equals(t.get(i).t) && ranOn(within(List.of(new int[] {m.from, m.to})))) {
                         if (match[i + 1] > i + 2) out.add(new int[] {i + 2, match[i + 1] - 1});
                         break;
                     }
                 }
             }
             for (Construct c : constructs) {
-                if (c.h1 >= c.h0 && ranOn(reach(c.bodies))) out.add(new int[] {c.h0, c.h1});
+                if (c.h1 >= c.h0 && ranOn(within(c.bodies))) out.add(new int[] {c.h0, c.h1});
             }
             sinks = out;
             return out;
@@ -458,7 +530,7 @@ public final class ConceptUse {
 
         boolean arrayUsed() {
             for (Construct c : constructs) {
-                if (c.kind.equals("foreach") && ranOn(reach(c.bodies))) return true;
+                if (c.kind.equals("foreach") && ranOn(within(c.bodies))) return true;
             }
             for (int[] r : sinks()) {
                 for (int i = r[0]; i <= r[1]; i++) if (is(i, "[")) return true;

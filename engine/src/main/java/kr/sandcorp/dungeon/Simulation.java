@@ -489,7 +489,7 @@ public final class Simulation {
                     : "다른 판(" + String.join("·", trace.missedEscapeWorlds) + ")에서는 출구에 못 닿았다 — 모든 판에서 출구에 닿으면 ⭐ 하나 더";
         });
         if (level.boss && escaped && everyWorldEscaped && source != null
-                && !ConceptUse.used(level.bossConcept, source, ranLines, handlerTurns)) {
+                && !ConceptUse.used(level.bossConcept, source, ranLines, JvmLines.hasStack() ? callLines : null, handlerTurns)) {
             String name = ConceptUse.nameOf(level.bossConcept);
             setStar(Trace.Star.ESCAPE, false, "출구에는 닿았지만 이 층의 힘 「" + name + "」 을 쓰지 않았다 — 「" + name
                     + "」 을 써서 모든 판에서 출구에 닿으면 ⭐ 하나 더");

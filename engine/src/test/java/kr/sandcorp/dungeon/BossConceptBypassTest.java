@@ -89,6 +89,81 @@ class BossConceptBypassTest {
         assertNoEscapeStar("level-120", s, "메서드");
     }
 
+    // ───────── 구조 안에 이름만 적은 메서드(#193 2) ─────────
+
+    /** 3층 모범 답의 한 번 몫(걸음 하나)을 메서드로 뺀다. 안에는 if 가 없다 — 갈림은 for 의 횟수(0 이나 1)로 한다. */
+    private static final String FLOOR3_TICK_WITHOUT_IF = """
+                void tick() {
+                    boolean wait = hero.isTrapAhead() || hero.isEnemyAhead();
+                    hero.rest(wait ? 2 : 0);
+                    boolean b = hero.isBlocked();
+                    hero.step(wait || b ? 0 : 1);
+                    for (int q = 0; q < (!wait && b ? 1 : 0); q++) {
+                        hero.turnRight();
+                    }
+                    int twice = !wait && b && hero.isBlocked() ? 2 : 0;
+                    for (int q = 0; q < twice; q++) {
+                        hero.turnLeft();
+                    }
+                }
+
+            """;
+
+    private static String withTick(String tickBody, String runBody) {
+        return "import kr.sandcorp.dungeon.*;\n\npublic class Solution extends Adventure {\n" + tickBody
+                + "    @Override\n    public void run() {\n" + runBody + "    }\n}\n";
+    }
+
+    /** 4층: 안 도는 while 몸에 tick() 이름만 적어 두고, 진짜 걸음은 for 로 부른다. */
+    @Test
+    void floor4_neverLoopNamesTheMethodThatTheForLoopCalls() throws Exception {
+        String s = withTick(FLOOR3_TICK_WITHOUT_IF, """
+                        boolean never = false;
+                        while (never) {
+                            tick();
+                        }
+                        for (int i = 0; i < 300; i++) {
+                            tick();
+                        }
+                """);
+        assertNoEscapeStar("level-080", s, "while");
+    }
+
+    /** 3층: 거짓인 if 몸에 tick() 이름만 적어 둔다(갈림은 진짜로 쓰지 않는다). */
+    @Test
+    void floor3_falseIfNamesTheMethodThatTheForLoopCalls() throws Exception {
+        String s = withTick(FLOOR3_TICK_WITHOUT_IF, """
+                        int n = 0;
+                        if (n > 9) tick();
+                        for (int i = 0; i < 300; i++) {
+                            tick();
+                        }
+                """);
+        assertNoEscapeStar("level-060", s, "if");
+    }
+
+    /** 걸음이 정말 그 구조 안에서 일어나는 코드는 그대로 받는다: 한 번만 도는 while · 항상 참인 if. */
+    @Test
+    void methodCalledForRealInsideTheStructureStillCounts() throws Exception {
+        String whileOnce = withTick(FLOOR3_TICK_WITHOUT_IF, """
+                        int left = 300;
+                        while (left > 0) {
+                            tick();
+                            left--;
+                        }
+                """);
+        Trace w = run("level-080", whileOnce);
+        assertEquals(Trace.StarState.EARNED, w.star(Trace.Star.ESCAPE), String.valueOf(w.starReason(Trace.Star.ESCAPE)));
+        String ifTrue = withTick(FLOOR3_TICK_WITHOUT_IF, """
+                        int n = 0;
+                        for (int i = 0; i < 300; i++) {
+                            if (n < 9) tick();
+                        }
+                """);
+        Trace i = run("level-060", ifTrue);
+        assertEquals(Trace.StarState.EARNED, i.star(Trace.Star.ESCAPE), String.valueOf(i.starReason(Trace.Star.ESCAPE)));
+    }
+
     // ───────── 판정기를 속이는 글 꼴 ─────────
 
     /**
