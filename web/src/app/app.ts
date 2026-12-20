@@ -16,7 +16,7 @@ import { MapScreen } from "./map-screen.ts";
 import { emptyProgress, type Progress, type ProgressStore, type RunRecord } from "./progress.ts";
 import { parseRoute, routeHref, sameRoute, type Route } from "./router.ts";
 import type { AppContext, Screen } from "./screen.ts";
-import { canEnter, canSeeScene, enterDeniedNote } from "./rules.ts";
+import { canEnter, canSeeScene, enterDeniedNote, sceneLockedNote } from "./rules.ts";
 import { documentTitle } from "./titles.ts";
 import { LoginScreen } from "./login-screen.ts";
 import { StartScreen } from "./start-screen.ts";
@@ -479,6 +479,7 @@ export class App implements AppContext {
     }
     // 아직 못 본 층 사이 장면·본편 끝은 주소를 쳐서 들어와도 지도로 돌려보낸다(#194 10)
     if (route.name === "story" && !canSeeScene(this.current, route.scene, this.me?.role)) {
+      this.mapNote = sceneLockedNote(route.scene);
       this.go({ name: "map" });
       return;
     }

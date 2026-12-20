@@ -132,6 +132,12 @@ export function canSeeScene(p: Progress, scene: "intro" | "end" | number, role?:
   return starsOf(p, levelNumberId(c * LEVELS_PER_CHAPTER)).escape;
 }
 
+/** 아직 못 보는 장면 주소로 들어온 학생에게 지도에서 말할 한 줄(#199 7). 층 사이 장면은 그 층 보스를, 본편 끝은 10층 보스를 깨야 열린다. */
+export function sceneLockedNote(scene: "intro" | "end" | number): string {
+  const c = scene === "end" || scene === "intro" ? CHAPTER_COUNT : scene;
+  return `${c}층 보스를 깨면 볼 수 있어요`;
+}
+
 /** 진도 → 열림 상태 전부. 서버 재판정은 이 값을 저장된 것과 견준다. */
 export interface UnlockState {
   /** 열린 챕터 단계 번호(오름차순) */

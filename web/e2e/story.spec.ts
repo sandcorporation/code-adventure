@@ -71,10 +71,12 @@ test("1층 학생이 주소로 본편 끝·아직 못 깬 층 사이 장면을 �
   await clearedBoss([1])(page);
   await page.goto("/#/story/end");
   await expect(page.locator(".screen.map")).toBeVisible();
+  await expect(page.locator("[data-role=map-note]")).toHaveText("10층 보스를 깨면 볼 수 있어요");
   await expect(scene(page)).toHaveCount(0);
   await expect(page.locator("body")).not.toContainText(story.ending.foreshadow);
   await page.evaluate(() => (location.hash = "#/story/2"));
   await expect(page.locator(".screen.map")).toBeVisible();
+  await expect(page.locator("[data-role=map-note]")).toHaveText("2층 보스를 깨면 볼 수 있어요");
   await expect(scene(page)).toHaveCount(0);
   // 깬 층의 장면은 그대로 열린다
   await page.evaluate(() => (location.hash = "#/story/1"));

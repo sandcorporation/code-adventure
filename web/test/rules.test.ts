@@ -10,6 +10,7 @@ import {
   enterDeniedNote,
   isOpenFor,
   canSeeScene,
+  sceneLockedNote,
   chapterComplete,
   hiddenLevelId,
   hintState,
@@ -273,4 +274,9 @@ test("이야기 장면: 처음 이야기는 누구나, 층 사이·본편 끝은
   assert.equal(canSeeScene(run(p, 200, { escape: "earned", treasure: "missed", code: "missed" }), "end"), true);
   assert.equal(canSeeScene(p, "end", "INSTRUCTOR"), true);
   assert.equal(canSeeScene(p, 3, "STUDENT"), false);
+});
+
+test("못 보는 장면 주소로 들어온 학생에게 어느 층 보스를 깨야 하는지 한 줄 말한다(#199 7)", () => {
+  assert.equal(sceneLockedNote("end"), "10층 보스를 깨면 볼 수 있어요");
+  assert.equal(sceneLockedNote(2), "2층 보스를 깨면 볼 수 있어요");
 });
