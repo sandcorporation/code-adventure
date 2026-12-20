@@ -752,10 +752,15 @@ export class LevelScreen implements Screen {
     }
     if (this.phase === "busy") {
       // 컴파일·실행이 끝나기 전에 누른 F10 은 끝난 뒤 한 턴 가는 것으로 이어 간다
-      if (e.key === "F10" && !e.ctrlKey && !e.altKey && !e.metaKey && !this.stepAfter) {
+      if (e.key === "F10" && !e.ctrlKey && !e.altKey && !e.metaKey) {
         e.preventDefault();
-        this.stepAfter = true;
-        this.setStatus(`${this.status.textContent ?? ""} 끝나면 한 턴씩 봐요`.trim());
+        if (!this.stepAfter) {
+          this.stepAfter = true;
+          this.setStatus(`${this.status.textContent ?? ""} 끝나면 한 턴씩 봐요`.trim());
+        } else if (!e.repeat) {
+          // 이미 한 턴씩 보기로 정해 둔 채 또 눌렀다: 조용히 버리지 않고 아직 준비 중이라고 알린다
+          this.notice.replaceChildren(el("div", "", "준비 중이에요 — 끝나면 한 턴씩 봐요"));
+        }
       }
       return;
     }
