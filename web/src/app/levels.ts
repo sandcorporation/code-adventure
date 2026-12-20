@@ -105,6 +105,12 @@ export function levelHeading(id: string, title: string | undefined): string {
   return title.startsWith(label) ? title : `${label} ${title}`;
 }
 
+/** 결과 카드 제목: 「2-7 · 긴 복도」. 숨은 던전은 제목이 이미 「숨은 던전: …」 꼴이라 이름표를 또 붙이지 않는다(「숨은 던전 · 숨은 던전: …」 방지). */
+export function levelCardTitle(id: string, title: string): string {
+  const label = levelLabel(id);
+  return title.startsWith(label) ? title : `${label} · ${title}`;
+}
+
 export function isBossNumber(n: number): boolean {
   return n % LEVELS_PER_CHAPTER === 0;
 }

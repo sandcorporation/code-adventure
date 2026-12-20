@@ -16,7 +16,7 @@ import { toEditorLine } from "../diagnostics-ko.ts";
 import { startPose, type Trace as ViewTrace } from "../trace.ts";
 import type { Trace } from "../runner/types.ts";
 import { el, keyHint } from "./dom.ts";
-import { chapterOf, CHAPTERS, levelHeading, levelLabel, levelNumber, levelNumberId, type LevelJson, type StarKind } from "./levels.ts";
+import { chapterOf, CHAPTERS, levelCardTitle, levelHeading, levelLabel, levelNumber, levelNumberId, type LevelJson, type StarKind } from "./levels.ts";
 import { playOnce } from "./play.ts";
 import { previewTrace, toLevelData } from "./preview.ts";
 import { judgedTrace } from "./verdict.ts";
@@ -752,7 +752,7 @@ export class LevelScreen implements Screen {
       { keys: ["Escape", "Enter"], kbd: "Esc", label: "결과로", primary: true, run: back },
     ];
     this.phase = "result";
-    this.result = new ResultView({ title: `${levelLabel(this.level.id)} · ${name}`, model, actions, world: true, onWorld: (w) => this.viewWorld(w) });
+    this.result = new ResultView({ title: levelCardTitle(this.level.id, name), model, actions, world: true, onWorld: (w) => this.viewWorld(w) });
     this.view.append(this.result.root);
     this.makeRoomForCard();
     if (!model.escaped) this.keepFailSpotVisible(trace);
@@ -814,7 +814,7 @@ export class LevelScreen implements Screen {
       actions.push({ keys: ["r", "Enter"], kbd: "R", label: "다시", primary: true, run: retry });
     }
     this.phase = "result";
-    this.result = new ResultView({ title: `${levelLabel(this.level.id)} · ${this.level.title}`, model, best: starsOf(progress, this.level.id), notes, actions, onWorld: (w) => this.viewWorld(w), sound: this.ctx.sound, floorClear: scene !== null, instant: prefersReducedMotion() });
+    this.result = new ResultView({ title: levelCardTitle(this.level.id, this.level.title), model, best: starsOf(progress, this.level.id), notes, actions, onWorld: (w) => this.viewWorld(w), sound: this.ctx.sound, floorClear: scene !== null, instant: prefersReducedMotion() });
     this.view.append(this.result.root);
     this.result.start();
     this.makeRoomForCard();
