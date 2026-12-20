@@ -96,7 +96,7 @@ function xsrf(): string {
 async function call<T>(method: string, path: string, body?: unknown): Promise<T> {
   const headers: Record<string, string> = {};
   if (method !== "GET") {
-    if (!xsrf()) await fetch("/api/me"); // XSRF 쿠키는 아무 요청에나 내려온다
+    if (!xsrf()) await fetch("/api/session"); // XSRF 쿠키는 아무 요청에나 내려온다
     headers["X-XSRF-TOKEN"] = xsrf();
   }
   if (body !== undefined) headers["Content-Type"] = "application/json";
@@ -121,6 +121,8 @@ export const api = {
   login: (username: string, password: string) => call<Account>("POST", "/api/auth/login", { username, password }),
   logout: () => call<void>("POST", "/api/auth/logout"),
   me: () => call<Account>("GET", "/api/me"),
+  /** 로그인해 있으면 계정, 아니면 null. 로그인 전이 정상인 자리(첫 화면)는 `me` 의 401 이 콘솔에 오류로 남으니 이것을 쓴다. */
+  session: async (): Promise<Account | null> => (await call<Account | undefined>("GET", "/api/session")) ?? null,
   academy: () => call<{ id: number; name: string }>("GET", "/api/academy"),
   classrooms: () => call<Classroom[]>("GET", "/api/classrooms"),
   createClassroom: (name: string) => call<Classroom>("POST", "/api/classrooms", { name }),

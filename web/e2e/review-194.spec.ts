@@ -172,3 +172,15 @@ for (const width of [1280, 1366]) {
     await page.screenshot({ path: `${SHOTS}/6-rewind-${width}.png` });
   });
 }
+
+test("8: 로그인 전 첫 화면과 관리 화면을 열어도 콘솔 오류·실패한 요청이 없다", async ({ page }) => {
+  const bad: string[] = [];
+  page.on("console", (m) => { if (m.type() === "error") bad.push(`console: ${m.text()}`); });
+  page.on("pageerror", (e) => bad.push(`pageerror: ${e.message}`));
+  page.on("response", (r) => { if (r.status() >= 400) bad.push(`${r.status()} ${r.url()}`); });
+  for (const url of ["/", "/#/level/level-001", "/#/admin"]) {
+    await page.goto(url);
+    await page.waitForLoadState("networkidle");
+  }
+  expect(bad).toEqual([]);
+});

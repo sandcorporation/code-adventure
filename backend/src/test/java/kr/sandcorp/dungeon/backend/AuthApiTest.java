@@ -57,6 +57,16 @@ class AuthApiTest extends ApiTestBase {
     }
 
     @Test
+    void sessionAnswersWithoutAnErrorStatusBeforeAndAfterLogin() throws Exception {
+        // 로그인 전: 401 이 아니라 204(브라우저 콘솔에 오류로 남지 않는다). XSRF 쿠키는 그대로 내려온다.
+        mvc.perform(get("/api/session")).andExpect(status().isNoContent()).andExpect(cookie().exists("XSRF-TOKEN"));
+        MockHttpSession session = login("stud-a1");
+        mvc.perform(get("/api/session").session(session)).andExpect(status().isOk()).andExpect(jsonPath("$.username").value("stud-a1"));
+        mvc.perform(post("/api/auth/logout").session(session).with(xsrf())).andExpect(status().isNoContent());
+        mvc.perform(get("/api/session").session(session)).andExpect(status().isNoContent());
+    }
+
+    @Test
     void stateChangingRequestsNeedTheXsrfToken() throws Exception {
         mvc.perform(post("/api/auth/login").contentType("application/json").content(body("stud-a1", PASSWORD)))
                 .andExpect(status().isForbidden());

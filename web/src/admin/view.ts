@@ -44,7 +44,7 @@ export class AdminView {
 
   async start(): Promise<void> {
     try {
-      this.me = await api.me();
+      this.me = await api.session();
     } catch {
       this.me = null;
     }

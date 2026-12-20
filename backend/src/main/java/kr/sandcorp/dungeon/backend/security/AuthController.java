@@ -15,6 +15,7 @@ import kr.sandcorp.dungeon.backend.web.ApiException;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.AuthenticationServiceException;
 import org.springframework.security.authentication.BadCredentialsException;
@@ -151,6 +152,15 @@ class AuthController {
     @GetMapping("/api/me")
     AccountView me(@AuthenticationPrincipal AccountPrincipal me) {
         return me.view();
+    }
+
+    /**
+     * 로그인했는지 조용히 묻는다: 로그인해 있으면 `/api/me` 와 같은 계정, 아니면 204. 화면이 처음 열릴 때 로그인 전이 정상인데
+     * `/api/me` 의 401 은 브라우저 콘솔에 오류로 남아서 따로 둔다.
+     */
+    @GetMapping("/api/session")
+    ResponseEntity<AccountView> session(@AuthenticationPrincipal AccountPrincipal me) {
+        return me == null ? ResponseEntity.noContent().build() : ResponseEntity.ok(me.view());
     }
 
     @GetMapping("/api/academy")

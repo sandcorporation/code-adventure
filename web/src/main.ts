@@ -43,7 +43,7 @@ if (app && location.pathname.replace(/\/$/, "") === "/admin") {
   const store = new BrowserProgressStore();
   // 로그인: 서버가 있으면 진도를 서버에 둔다. 로그인 전이거나 서버에 닿지 않으면 이 브라우저 저장소.
   const auth: AuthPort = {
-    me: () => api.me().catch(() => null),
+    me: () => api.session().catch(() => null),
     login: (username, password) => api.login(username, password),
     logout: () => api.logout(),
     store: () => new ServerProgressStore(api.raw),
