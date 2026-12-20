@@ -26,6 +26,8 @@ tasks.test {
     // 단계 파일을 더하거나 고치면 캐시 없이도 시험이 다시 돈다.
     inputs.dir(rootProject.file("levels")).withPropertyName("levels")
     systemProperty("student.api.doc", rootProject.file("docs/student-api.md").absolutePath)
+    // 기준선 문서(LevelBaselineDocTest)도 입력이다: 문서만 고쳐도 시험이 다시 돈다.
+    inputs.file(rootProject.file("docs/level-map-baseline.md")).withPropertyName("levelBaselineDoc")
 }
 
 // docs/student-api.md 의 표를 src/main/resources/.../student-api.json 에서 다시 쓴다.

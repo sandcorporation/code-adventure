@@ -11,7 +11,7 @@
   2. `level-NNN.solution.java` — 열린 API 만 쓰고 모든 판에서 3별.
   3. `level-NNN.naive.java` — 그 단계까지 배운 것만 쓴 풀이, 2별 이하이고 코드 별을 놓친다.
   4. 단계 JSON 의 `naiveExpect` — 순진한 풀이를 돌려 엔진이 낸 값을 받아 적고 설계 의도와 맞는지 본다(아래 「순진한 풀이 기대」).
-  5. 지도 곡선·문법: `./gradlew :engine:test` 가 `MapGrammarTest`·`DifficultyCurveTest` 로 본다. 곡선 위반 수가 달라지면 `./gradlew :engine:levelBaseline` 으로 `docs/level-map-baseline.md` 를 다시 쓴다.
+  5. 지도 곡선·문법: `./gradlew :engine:test` 가 `MapGrammarTest`·`DifficultyCurveTest` 로 본다. 단계를 바꾸면 `docs/level-map-baseline.md` 의 단계별 행(판 크기·방·갈림·점수)이 바뀌므로 곡선 위반 수가 0 그대로여도 `./gradlew :engine:levelBaseline` 으로 다시 쓰고 같이 커밋한다(`LevelBaselineDocTest` 가 지금 단계와 어긋난 문서를 빨강으로 잡는다).
   6. 시작 코드는 일부러 덜 된 초안이어야 한다 — 그대로 돌려 ★★★ 이면 `StartCodeStarsTest` 가 실패한다.
   7. 학생 API·시작 코드·변형을 바꿨으면 `cd web && npm run test:runner`.
 - 화면에서 보기: `cd web && npm ci && npm run prepare:runner` 로 실행기를 만든 뒤(처음 한 번, 엔진·단계를 고치면 다시) `npm run dev` 를 띄우고 `http://localhost:5173/#/level/level-121` 을 연다. 옛 주소 `/?level=level-121` 도 읽는다. 학생(손님 포함)은 앞 단계를 풀지 않은 단계·보스방(스무 번째)·숨은 던전을 주소로 못 열어 지도로 돌아가므로, 새로 짠 단계는 **강사·관리자 계정으로 로그인해 여는 것**이 가장 빠르다(백엔드와 함께 띄운 설치본·개발 스택에서 잠금 예외). 개발 스택의 계정은 백엔드를 `DUNGEON_ADMIN_USERNAME`·`DUNGEON_ADMIN_PASSWORD`(8자 이상)를 정해 띄우면 첫 관리자로 생기고(README 「로그인·진도 서버」), 설치본은 `.env` 의 같은 값이다. 8080 이 쓰이면 `SERVER_PORT` 를 바꾸고 `DUNGEON_API` 를 같은 주소로 맞춘다. 로그인 없이 개발 서버만 쓸 때는 앞 단계(보스방·숨은 던전은 별·완주)를 진도에 채워 두거나, 잠금과 무관한 시험용 번호(`/?level=<id>` 의 `web/e2e/fixtures/` 단계)로 본다.
