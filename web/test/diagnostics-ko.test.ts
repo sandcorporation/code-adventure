@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { explainDiagnostics, friendlyMessage, toEditorLine } from "../src/diagnostics-ko.ts";
+import { explainDiagnostics, friendlyMessage, parenState, toEditorLine } from "../src/diagnostics-ko.ts";
 import { buildSource, computeLayout } from "../src/layout.ts";
 
 const sym = (kind: string, name: string) => `cannot find symbol\n  symbol:   ${kind} ${name}\n  location: class Solution`;
@@ -277,4 +277,24 @@ test("1층(쉬운 안내)은 형 이름 대신 「글자가 아니라 숫자를 
   // 위 층은 형 이름을 쓰되 패키지는 뗀다
   assert.deepEqual(explainRecorded("type-step-string"), ["1번째 줄: String 값을 int 칸에 넣을 수 없어요. 형을 맞춰 주세요"]);
   assert.deepEqual(explainRecorded("type-turn-int"), ["1번째 줄: int 값을 Direction 칸에 넣을 수 없어요. 형을 맞춰 주세요"]);
+});
+
+// 3. 남는 닫는 괄호
+test("남는 ) 는 「; 가 빠졌어요」가 아니라 괄호 짝을 먼저 말한다", () => {
+  const want = ["1번째 줄: 닫는 ) 가 하나 더 있어요. ( 와 ) 의 짝을 맞춰 보세요"];
+  assert.deepEqual(explainRecorded("paren-extra-close", true), want);
+  assert.deepEqual(explainRecorded("paren-extra-close-turn"), want);
+  // 괄호가 맞는 줄의 ; 오류는 그대로 말한다
+  assert.deepEqual(explainRecorded("plain-missing-semicolon"), ["1번째 줄: 줄 끝에 ; 가 빠졌어요"]);
+});
+
+test("괄호 짝 판정(남는 ): 문자열 안 괄호·주석·이어지는 줄을 속지 않는다", () => {
+  const at = (code: string, line: number) => parenState(code, line);
+  assert.equal(at("hero.step(5));", 1), "extra");
+  assert.equal(at('hero.cast(")");', 1), undefined);
+  assert.equal(at("hero.step(5); // ))", 1), undefined);
+  assert.equal(at("hero.step(\n    5);", 2), undefined); // 앞줄에서 연 괄호를 이 줄이 닫는다
+  assert.equal(at("hero.step(\n    5));", 2), "extra");
+  assert.equal(at("hero.step(5);\nhero.step(4));", 2), "extra");
+  assert.equal(at("if (a) {\n    hero.step(4);\n}", 2), undefined);
 });

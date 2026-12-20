@@ -21,6 +21,8 @@ export interface FriendlyDiagnostic {
 export interface MessageContext {
   /** 1층(쉬운 안내 단계): 형 이름 대신 「글자가 아니라 숫자를 넣어요」 꼴의 쉬운 말로 */
   easy?: boolean;
+  /** 오류가 난 줄의 괄호 짝: `extra` = 닫는 ) 가 남는다 */
+  parens?: "extra";
 }
 
 const T = "[A-Za-z_][\\w.<>\\[\\],? ]*";
@@ -171,6 +173,13 @@ function easyConvert(head: string): string | null {
   return m ? (EASY_CONVERT[`${m[1] ?? m[3]}>${m[2] ?? m[4]}`] ?? null) : null;
 }
 
+/** 괄호 짝이 틀렸는데 javac 는 다른 말을 하는 오류(남는 `)` 뒤에서 `';' expected`). 괄호를 먼저 말한다(#206 3). */
+const PAREN_MASKED = /^'?;'? expected/i;
+
+function parenSentence(_kind: "extra"): string {
+  return "닫는 ) 가 하나 더 있어요. ( 와 ) 의 짝을 맞춰 보세요";
+}
+
 /** 영어 원문 대신 보이는 한 줄(원문은 FriendlyDiagnostic.raw 에 남는다). */
 export const UNKNOWN_ENGLISH = "코드에 문제가 있어요. 괄호·쉼표·세미콜론·따옴표를 확인해 보세요";
 const HANGUL = /[가-힣]/;
@@ -185,6 +194,7 @@ export function friendlyMessage(raw: string, ctx: MessageContext = {}): string {
   const sym = cannotFindSymbol(first);
   if (sym) return sym;
   const head = first.split("\n")[0].trim();
+  if (ctx.parens && PAREN_MASKED.test(head)) return parenSentence(ctx.parens);
   const count = argCountMismatch(first) ?? noSuitableCount(head);
   if (count) return count;
   const easy = ctx.easy ? easyConvert(head) : null;
@@ -234,6 +244,30 @@ function braceDepthAt(src: string, pos: number): number {
   return depth;
 }
 
+/** 한 줄에서 문자열·글자·`//` 주석을 뺀 글. */
+function codeOnly(line: string): string {
+  return line.replace(/"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'/g, '""').replace(/\/\/.*$/, "");
+}
+
+const parenDelta = (code: string) => (code.match(/\(/g)?.length ?? 0) - (code.match(/\)/g)?.length ?? 0);
+
+/**
+ * 파일 전체 기준 줄 `fullLine` 의 괄호 짝. 앞줄에서 열고 안 닫은 `(` 는 문장이 이어지는 동안(앞줄이 `;` `{` `}` 로 안 끝날 때)만 센다.
+ * 이 줄 끝에서 `)` 가 남으면 `extra`, 짝이 맞으면 undefined.
+ */
+export function parenState(full: string, fullLine: number): MessageContext["parens"] {
+  const lines = full.split("\n");
+  if (fullLine < 1 || fullLine > lines.length) return undefined;
+  let depth = 0;
+  for (let i = 0; i < fullLine - 1; i++) {
+    const code = codeOnly(lines[i]);
+    depth += parenDelta(code);
+    if (/[;{}]\s*$/.test(code) || code.trim() === "") depth = 0;
+  }
+  const here = parenDelta(codeOnly(lines[fullLine - 1]));
+  return depth + here < 0 ? "extra" : undefined;
+}
+
 const NESTED_METHOD = "메서드 안에는 메서드를 만들 수 없어요 — 틀의 빈 칸에 쓰세요";
 
 /** 파일 전체 기준 줄 `fullLine` 이 다른 메서드 안에 들어간 메서드 머리줄인가(학생이 틀을 못 지워 메서드를 통째로 다시 쳤을 때). */
@@ -250,7 +284,7 @@ export function explainDiagnostics(diagnostics: Diagnostic[], full: string, show
   const seen = new Set<string>();
   return diagnostics.flatMap((d) => {
     const line = toEditorLine(d.line, full, shown);
-    const msg = d.severity === "error" && d.line > 0 && isNestedMethodHeader(full, d.line) ? NESTED_METHOD : friendlyMessage(d.message, { easy: opts.easy });
+    const msg = d.severity === "error" && d.line > 0 && isNestedMethodHeader(full, d.line) ? NESTED_METHOD : friendlyMessage(d.message, { easy: opts.easy, parens: d.severity === "error" && d.line > 0 ? parenState(full, d.line) : undefined });
     const text = line > 0 ? `${line}번째 줄${locked?.(line) ? "(잠긴 줄)" : ""}: ${msg}` : d.line > 0 ? `편집기에 안 보이는 부분(맨 위나 맨 아래)에 문제가 있어요 — 보이는 코드 때문일 수 있어요: ${msg}` : msg;
     // javac 는 }가 모자란 코드 같은 데서 같은 줄에 같은 진단을 두 번 낸다(예: level-120 21번째 줄 `';' expected` ×2). 같은 줄·같은 문장은 한 번만 보여 준다(#201 4).
     const key = `${d.severity}\n${text}`;
