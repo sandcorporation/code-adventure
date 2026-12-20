@@ -113,3 +113,56 @@ test("5: 한 턴씩 보는 중의 Ctrl+Enter 는 코드 칸에 초점이 없어�
   await page.keyboard.press("Control+Enter");
   await expect(result(page)).toBeVisible({ timeout: 45_000 });
 });
+
+/** 1단계 풀이를 느리게(초당 0.3 턴) 재생해 중간에 막대를 만질 시간을 번다. */
+async function startSlow(page: Page): Promise<void> {
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await page.goto("/#/level/level-001");
+  await expect(area(page)).toBeFocused();
+  await page.evaluate(() => {
+    const P = (window as unknown as { dungeon: { player: { constructor: { prototype: { setSpeed(n: number): void } } } } }).dungeon.player.constructor;
+    const orig = P.prototype.setSpeed;
+    P.prototype.setSpeed = function (this: unknown) { return orig.call(this, 0.3); };
+  });
+  await page.keyboard.press("Control+Home");
+  await page.keyboard.press("End");
+  for (let i = 0; i < 3; i++) await page.keyboard.press("Backspace");
+  await page.keyboard.type("3);");
+  await page.keyboard.press("Control+Enter");
+  await expect(page.locator(".screen.game")).toHaveAttribute("data-playing", "true", { timeout: 45_000 });
+}
+
+test("8: 재생이 시작되면 초점이 막대의 멈춤 단추로 가고, 막대는 이름 붙은 진짜 단추들이다", async ({ page }) => {
+  test.setTimeout(90_000);
+  await startSlow(page);
+  const bar = page.getByRole("group", { name: "재생 조종" });
+  await expect(bar).toBeVisible();
+  await expect(bar.getByRole("button", { name: /^멈춤/ })).toBeFocused();
+  for (const n of [/^한 턴/, /^건너뛰기/, /^재생 속도/]) await expect(bar.getByRole("button", { name: n })).toBeVisible();
+});
+
+test("7: 막대는 Enter 가 건너뛰기라고 말하고, 속도 단추가 재생을 빠르게 한다", async ({ page }) => {
+  test.setTimeout(90_000);
+  await startSlow(page);
+  await expect(page.locator("[data-role=play-status]")).toContainText("Enter 건너뛰기");
+  const speed = page.locator("[data-role=play-speed]");
+  const first = await speed.textContent();
+  await speed.click();
+  expect(await speed.textContent(), "누르면 다른 속도로 바뀐다").not.toBe(first);
+});
+
+test("8: 초점이 멈춤 단추에 있어도 Space 한 번은 한 번만 멈춘다", async ({ page }) => {
+  test.setTimeout(90_000);
+  await startSlow(page);
+  await page.keyboard.press("Space");
+  await expect(page.locator(".filebar .status")).toContainText("멈춤");
+  await page.waitForTimeout(400);
+  await expect(page.locator(".filebar .status")).toContainText("멈춤");
+});
+
+test("9: 재생 중 Alt+H 는 말없이 사라지지 않고 힌트가 왜 안 열리는지 말한다", async ({ page }) => {
+  test.setTimeout(90_000);
+  await startSlow(page);
+  await page.keyboard.press("Alt+H");
+  await expect(page.locator("[data-role=level-notice]")).not.toBeEmpty();
+});

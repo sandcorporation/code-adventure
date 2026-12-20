@@ -89,8 +89,12 @@ select.btn { padding: 5px 8px; }
 .notechip:empty { display: none; }
 .notechip[data-kind="answer-right"], .notechip[data-kind="key"], .notechip[data-kind="gate"] { color: var(--ok); }
 .notechip[data-kind="answer-wrong"] { color: var(--danger); }
-.scrub { left: 14px; right: 14px; bottom: 14px; display: flex; gap: 8px; align-items: center; color: var(--dim); }
-.scrub input { flex: 1; accent-color: var(--acc); }
+.scrub { left: 14px; right: 14px; bottom: 14px; display: flex; flex-direction: column; gap: 6px; color: var(--dim); }
+.scrub input { flex: 1; min-width: 80px; accent-color: var(--acc); }
+.playrow { display: flex; gap: 8px; align-items: center; }
+.playrow .btn { white-space: nowrap; }
+.playtext:empty, .playnote:empty { display: none; }
+.playnote { color: var(--ink); font-weight: 600; }
 .screen.game { overflow: hidden; }
 .screen.game[data-folded="true"] .side { margin-right: -520px; visibility: hidden; }
 .side { width: 520px; flex: none; display: flex; flex-direction: column; min-height: 0; background: var(--surface); border-left: 1px solid var(--line); }

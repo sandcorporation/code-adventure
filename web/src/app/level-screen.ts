@@ -34,8 +34,8 @@ import { sceneAfterRun } from "./story.ts";
 import type { AppContext, Screen } from "./screen.ts";
 import { isSessionEnd } from "../admin/session-end.ts";
 
-/** 재생 속도(초당 턴 수). */
-const PLAYBACK_SPEED = 4;
+/** 재생 속도(초당 턴 수): 처음은 첫째, 「빠르게」를 누르면 다음으로(끝에서 처음으로). */
+const PLAYBACK_SPEEDS = [4, 8, 16];
 
 /** idle 글 쓰는 중 · busy 컴파일·실행 중 · playing 재생 중 · stepping 한 턴씩(F10 앞으로, F9 되감기) · result 결과 화면 · hint 힌트 화면 */
 
@@ -57,6 +57,15 @@ export class LevelScreen implements Screen {
   private confirmingTeacher = false;
   private readonly scrub = el("div", "chip scrub");
   private readonly seek = el("input");
+  /** 재생 조종줄(스테이지 아래): 편집기가 접힌 연속 재생 중에도 눈·낭독기·키보드가 닿는다(#190). */
+  private readonly playText = el("div", "playtext");
+  private readonly playNote = el("div", "playnote");
+  private playNoteTimer = 0;
+  private readonly toggleBtn = el("button", "btn small");
+  private readonly stepBtn = el("button", "btn small");
+  private readonly skipBtn = el("button", "btn small");
+  private readonly speedBtn = el("button", "btn small");
+  private speedIndex = 0;
   private readonly diag = el("ul", "diag");
   private readonly runButton = el("button", "btn primary");
   private stage: Stage | null = null;
@@ -104,7 +113,7 @@ export class LevelScreen implements Screen {
     const hasMap = !!level.map && level.map.length > 0;
     this.sceneLevel = level;
     this.player = new Player(previewTrace(level) as ViewTrace, hasMap ? startPose(toLevelData(level)) : { x: 0, y: 0, dir: "E" });
-    this.player.setSpeed(PLAYBACK_SPEED);
+    this.player.setSpeed(this.speed());
     this.editor = new Editor(level, ctx.progress().levels[level.id]?.lastCode);
     this.before = ctx.progress();
     this.hintButton.hidden = true;
@@ -178,9 +187,63 @@ export class LevelScreen implements Screen {
       if (this.phase === "playing" || this.phase === "stepping") this.dispatch({ type: "seek", turn });
       else this.player.goTo(turn);
     };
-    this.scrub.append(this.seek);
+    this.scrub.setAttribute("role", "group");
+    this.scrub.setAttribute("aria-label", "재생 조종");
+    const keyed = (btn: HTMLButtonElement, role: string, label: string, key: string, event: PlayEvent | null) => {
+      btn.type = "button";
+      btn.dataset.role = role;
+      btn.append(label, " ", el("kbd", "", key));
+      if (event) btn.onclick = () => this.dispatch(event);
+    };
+    keyed(this.toggleBtn, "play-toggle", "멈춤", "Space", { type: "toggle" });
+    keyed(this.stepBtn, "play-step", "한 턴", "F10", { type: "forward" });
+    keyed(this.skipBtn, "play-skip", "건너뛰기", "Enter", { type: "skip" });
+    this.speedBtn.type = "button";
+    this.speedBtn.dataset.role = "play-speed";
+    this.speedBtn.onclick = () => {
+      this.speedIndex = (this.speedIndex + 1) % PLAYBACK_SPEEDS.length;
+      this.player.setSpeed(this.speed());
+      this.syncPlayBar();
+    };
+    // 단추가 눌리는 키(Space·Enter)는 재생 키가 이미 받았다: 키를 뗄 때 단추가 한 번 더 눌리지 않게 한다
+    this.scrub.addEventListener("keyup", (e) => {
+      if (e.key === " " && (e.target as HTMLElement).tagName === "BUTTON") e.preventDefault();
+    });
+    this.playText.dataset.role = "play-status";
+    const row = el("div", "playrow");
+    row.append(this.toggleBtn, this.stepBtn, this.skipBtn, this.speedBtn, this.seek);
+    this.scrub.append(this.playText, this.playNote, row);
     this.scrub.hidden = true;
+    this.syncPlayBar();
     return this.scrub;
+  }
+
+  private speed(): number {
+    return PLAYBACK_SPEEDS[this.speedIndex];
+  }
+
+  /** 재생 조종줄의 단추 글·꺼짐을 지금 상태에 맞춘다. */
+  private syncPlayBar(): void {
+    const s = this.player.state();
+    const flying = this.phase === "playing" && s.playing;
+    const atEnd = s.finished && !s.playing;
+    const label = flying ? "멈춤" : atEnd ? "처음부터" : "이어 보기";
+    const t = this.toggleBtn.firstChild;
+    if (t && t.nodeValue !== label) t.nodeValue = label;
+    this.skipBtn.disabled = this.phase !== "playing";
+    const speed = `빠르게 ×${this.speed()}`;
+    if (this.speedBtn.textContent !== speed) {
+      this.speedBtn.textContent = speed;
+      this.speedBtn.setAttribute("aria-label", `재생 속도 ×${this.speed()}, 누르면 ×${PLAYBACK_SPEEDS[(this.speedIndex + 1) % PLAYBACK_SPEEDS.length]}`);
+    }
+  }
+
+  /** 재생 중 키를 눌렀는데 할 수 없는 때 까닭을 눈과 낭독기에 알린다. */
+  private tellPlay(text: string): void {
+    this.notice.replaceChildren(el("div", "", text));
+    this.playNote.textContent = text;
+    window.clearTimeout(this.playNoteTimer);
+    this.playNoteTimer = window.setTimeout(() => (this.playNote.textContent = ""), 5000);
   }
 
   private taskBlock(): HTMLElement {
@@ -333,7 +396,12 @@ export class LevelScreen implements Screen {
     if (this.phase === "playing" || this.phase === "stepping") {
       const s = this.player.state();
       // 끝에 닿아 멈췄으면 Space 는 처음부터 다시 보여 준다(Player.play) — 글이 그대로 말한다
-      this.setStatus([statusText(this.phase, s.playing, s.finished && !s.playing), this.saveError].filter(Boolean).join(" · "));
+      const text = [statusText(this.phase, s.playing, s.finished && !s.playing), this.saveError].filter(Boolean).join(" · ");
+      this.setStatus(text);
+      this.playText.textContent = text;
+      this.syncPlayBar();
+    } else {
+      this.playText.textContent = "";
     }
   }
 
@@ -422,6 +490,7 @@ export class LevelScreen implements Screen {
     this.installPlayer(trace);
     this.phase = "stepping";
     this.editor.blur();
+    this.toggleBtn.focus();
     this.syncStatus();
     this.dispatch({ type: "forward" });
   }
@@ -429,7 +498,7 @@ export class LevelScreen implements Screen {
   private installPlayer(trace: ViewTrace, scene: LevelJson = this.level): void {
     const hasMap = !!scene.map && scene.map.length > 0;
     this.player = new Player(trace, hasMap ? startPose(toLevelData(scene)) : { x: 0, y: 0, dir: "E" });
-    this.player.setSpeed(PLAYBACK_SPEED);
+    this.player.setSpeed(this.speed());
     this.wirePlayer(scene);
     this.useScene(scene);
     this.stage?.setPlayer(this.player);
@@ -475,6 +544,7 @@ export class LevelScreen implements Screen {
     this.installPlayer(trace, scene);
     this.phase = this.replay ? "idle" : "playing";
     this.editor.blur();
+    this.toggleBtn.focus();
     this.player.play();
     this.syncStatus();
     this.syncTurn();
@@ -506,7 +576,7 @@ export class LevelScreen implements Screen {
     this.viewing = null;
     delete this.root.dataset.world;
     this.player = new Player(previewTrace(this.level) as ViewTrace, this.level.map ? startPose(toLevelData(this.level)) : { x: 0, y: 0, dir: "E" });
-    this.player.setSpeed(PLAYBACK_SPEED);
+    this.player.setSpeed(this.speed());
     this.wirePlayer(this.level);
     this.useScene(this.level);
     this.stage?.setPlayer(this.player);
@@ -736,6 +806,13 @@ export class LevelScreen implements Screen {
         // 재생·한 턴 중의 Ctrl+Enter 는 지금 코드를 처음부터 다시 실행한다(코드 칸에 초점이 없어도)
         e.preventDefault();
         void this.run(this.editor.source());
+        return;
+      }
+      if (isHintOpenKey(e)) {
+        // 재생 중에도 힌트 키가 말없이 사라지지 않는다: 아직 잠겼으면 까닭, 열 수 있으면 끝난 뒤에 열 수 있다고
+        e.preventDefault();
+        const hs = hintState(this.ctx.progress(), this.level.id);
+        this.tellPlay(hs.available ? "힌트는 재생이 끝난 뒤에 열 수 있어요" : hintLockedText(hs.fails, hintAfterFails(this.level.id)));
         return;
       }
       const event = playEventOf(e);
