@@ -17,6 +17,8 @@ export interface StoryFile {
   ending: { lines: string[]; foreshadow: string };
   /** 모험가 꾸미기: 칸(투구·망토·색)마다 고를 값과 그것이 열리는 별 수. 서버도 같은 파일에서 읽는다. */
   cosmetics: { slots: { id: string; name: string; options: { id: string; name: string; stars: number; asset?: string }[] }[] };
+  /** 도감: 카드마다 글·모형 ID·「어느 단계의 어느 별로 열리나」. 서버도 같은 파일에서 여는 조건을 읽는다. 보스 카드는 이름이 없고 층 보스 이름을 쓴다. */
+  dex: { cards: { id: string; type: "monster" | "treasure"; floor?: number; name?: string; line: string; asset: string; opens: { level: string; star: "escape" | "treasure" | "code" } }[] };
 }
 
 export const story = storyFile as unknown as StoryFile;

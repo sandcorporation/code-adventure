@@ -16,6 +16,7 @@ const story = JSON.parse(readFileSync(join(ROOT, "story.json"), "utf8")) as {
   floors: { place: string; power: string; boss: string; after: string[] }[];
   ending: { lines: string[]; foreshadow: string };
   cosmetics: { slots: { name: string; options: { name: string }[] }[] };
+  dex: { cards: { name?: string; line: string }[] };
 };
 
 function files(dir: string): string[] {
@@ -29,9 +30,10 @@ test("이야기 글·이름은 story.json 한 파일에만 있다: web/src 와 i
   const sources = [...files(join(ROOT, "web", "src")).filter((f) => /\.(ts|css|html)$/.test(f)), join(ROOT, "web", "index.html")];
   // 꾸미기 이름도 이야기 파일 몫이다(두 글자 이하는 일반 낱말과 섞여 검사에서 뺀다)
   const cosmetic = story.cosmetics.slots.flatMap((s) => [s.name, ...s.options.map((o) => o.name)]).filter((n) => n.length >= 3);
-  const names = [story.school, story.book, story.villain.name, story.villain.latin, ...story.floors.flatMap((f) => [f.place, f.boss]), ...cosmetic].map(fill);
+  const names = [story.school, story.book, story.villain.name, story.villain.latin, ...story.floors.flatMap((f) => [f.place, f.boss]), ...cosmetic, ...story.dex.cards.flatMap((c) => c.name ?? [])].map(fill);
   // 글: 이야기 파일의 문장 전부(이름 자리를 채운 것과 채우기 전 것 둘 다)
-  const sentences = [...story.intro.lines, ...story.floors.flatMap((f) => f.after), ...story.ending.lines, story.ending.foreshadow];
+  // 도감 카드의 이름·한 줄도 이야기 파일 몫이다
+  const sentences = [...story.intro.lines, ...story.floors.flatMap((f) => f.after), ...story.ending.lines, story.ending.foreshadow, ...story.dex.cards.map((c) => c.line)];
   const needles = [...new Set([...names, ...sentences, ...sentences.map(fill)])].filter((t) => t.length > 0);
   assert.ok(needles.length > 40, "검사할 글이 모자라다");
   const hits: string[] = [];

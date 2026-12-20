@@ -21,6 +21,9 @@ import { LoginScreen } from "./login-screen.ts";
 import { StartScreen } from "./start-screen.ts";
 import { StoryScreen } from "./story-screen.ts";
 import { LookScreen } from "./look-screen.ts";
+import { DexScreen } from "./dex-screen.ts";
+import { BrowserDexStore, type DexStore } from "./dex-store.ts";
+import { CARDS, type DexFound } from "../dex.ts";
 import { BrowserLookStore, type LookStore } from "./look-store.ts";
 import { allGearAssetIds, DEFAULT_LOOK, gearAssetIds, totalStars, type Look } from "../look.ts";
 import { DesktopNotice } from "./desktop-notice.ts";
@@ -41,6 +44,8 @@ export interface AuthPort {
   classes?: ClassPort;
   /** 로그인한 사람의 모험가 꾸미기 서버 저장소(없으면 이 브라우저에 둔다) */
   lookStore?(): LookStore;
+  /** 로그인한 사람의 도감 서버 저장소(없으면 이 브라우저의 진도로 센다) */
+  dexStore?(): DexStore;
   /** 로그인한 사람에게 적용되는 반 설정(받지 못하면 null: 기본값을 쓴다) */
   settings?(): Promise<{ sound: boolean } | null>;
 }
@@ -71,6 +76,7 @@ export class App implements AppContext {
   private readonly guestLook: LookStore = new BrowserLookStore(() => totalStars(this.current));
   private lookStore: LookStore = this.guestLook;
   private lookNow: Look = { ...DEFAULT_LOOK };
+  private readonly guestDex: DexStore = new BrowserDexStore(() => this.current);
   private readonly who = el("div", "who");
   private current: Progress = emptyProgress();
   private screen: Screen | null = null;
@@ -221,6 +227,9 @@ export class App implements AppContext {
   }
 
   look = (): Look => this.lookNow;
+
+  /** 열린 도감 카드. 서버가 학생별로 저장한 것을 읽고, 세션이 끊겼으면 끊긴 알림이 먼저 뜬다. */
+  dex = (): Promise<DexFound> => this.guarded(() => (this.me && this.auth?.dexStore ? this.auth.dexStore() : this.guestDex).load());
 
   /** 고른 모양을 저장한다(서버가 별 문턱을 다시 세어 잠긴 것은 거절한다). 세션이 끊겼으면 끊긴 알림이 먼저 뜬다. */
   pickLook = async (look: Look): Promise<void> => {
@@ -459,6 +468,18 @@ export class App implements AppContext {
     else if (route.name === "map" || route.name === "level") screen = new MapScreen(this, route.name === "map" ? route.chapter : undefined, route.name === "level" ? route.id : undefined);
     else if (route.name === "login") screen = new LoginScreen(this);
     else if (route.name === "story") screen = new StoryScreen(this, route.scene);
+    else if (route.name === "dex") {
+      // 카드 모형을 다 받은 뒤에 연다(몬스터·상자·보스 장식)
+      const ids = [...new Set(CARDS.map((c) => c.asset))];
+      if (!assetsReady(ids)) {
+        this.mount(waitingScreen());
+        void loadAssets(undefined, ids).then(() => {
+          if (this.route === route) this.show(route, true);
+        });
+        return;
+      }
+      screen = new DexScreen(this);
+    }
     else if (route.name === "look") {
       // 꾸미기 화면은 모든 장비를 입혀 볼 수 있어야 해서 장비 모형을 다 받은 뒤에 연다
       const ids = allGearAssetIds();

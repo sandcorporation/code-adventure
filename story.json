@@ -141,5 +141,31 @@
         ]
       }
     ]
+  },
+  "dex": {
+    "cards": [
+      {"id": "skeleton", "type": "monster", "name": "해골 순찰병", "line": "정해진 길을 턴마다 한 칸씩 오간다. 걸음을 세어 길을 비껴 가자.", "asset": "monster-skeleton", "opens": {"level": "level-017", "star": "escape"}},
+      {"id": "bat", "type": "monster", "name": "동굴 박쥐", "line": "숨은 던전의 어둠 속을 맴돈다. 어디로 날지 읽고 지나가자.", "asset": "monster-bat", "opens": {"level": "level-910", "star": "escape"}},
+      {"id": "boss-1", "type": "monster", "floor": 1, "line": "무너진 문을 지키던 문지기. 걸음이 순서대로 맞아야 길을 비켜 준다.", "asset": "boss-banner", "opens": {"level": "level-020", "star": "escape"}},
+      {"id": "boss-2", "type": "monster", "floor": 2, "line": "동굴 가득 북을 쳐 메아리를 되풀이시킨다. 같은 박자를 for 로 받아쳐야 한다.", "asset": "boss-banner", "opens": {"level": "level-040", "star": "escape"}},
+      {"id": "boss-3", "type": "monster", "floor": 3, "line": "갈림길마다 가지로 한쪽 길을 막는다. 막힌 쪽을 보고 if 로 고르지 않으면 이길 수 없다.", "asset": "boss-banner", "opens": {"level": "level-060", "star": "escape"}},
+      {"id": "boss-4", "type": "monster", "floor": 4, "line": "끝없는 회랑의 대문을 지킨다. 문이 열릴 때까지 while 로 기다려야 한다.", "asset": "boss-banner", "opens": {"level": "level-080", "star": "escape"}},
+      {"id": "boss-5", "type": "monster", "floor": 5, "line": "가마솥에서 수를 끓여 내는 연금술사. 변수에 담은 값이 맞아야 비켜 선다.", "asset": "boss-banner", "opens": {"level": "level-100", "star": "escape"}},
+      {"id": "boss-6", "type": "monster", "floor": 6, "line": "책 사이에서 이름을 부르면 대답하는 사서장. 메서드로 이름을 붙여 불러야 한다.", "asset": "boss-banner", "opens": {"level": "level-120", "star": "escape"}},
+      {"id": "boss-7", "type": "monster", "floor": 7, "line": "모루 앞에서 묻는 대로 답을 받아야 하는 대장장이. 메서드가 돌려준 값이 답이다.", "asset": "boss-banner", "opens": {"level": "level-140", "star": "escape"}},
+      {"id": "boss-8", "type": "monster", "floor": 8, "line": "열쇠를 줄줄이 꿰어 지키는 열쇠지기. 배열에 담긴 순서대로 열쇠를 꺼내야 한다.", "asset": "boss-banner", "opens": {"level": "level-160", "star": "escape"}},
+      {"id": "boss-9", "type": "monster", "floor": 9, "line": "함정 기계가 켜지는 때를 아는 감독. 이벤트가 올 때를 알아채고 움직여야 한다.", "asset": "boss-banner", "opens": {"level": "level-180", "star": "escape"}},
+      {"id": "boss-10", "type": "monster", "floor": 10, "line": "{book:을/를} 훔쳐 열 장으로 찢은 마법사. 클래스로 골렘을 설계해 맞서야 한다.", "asset": "boss-pillar", "opens": {"level": "level-200", "star": "escape"}},
+      {"id": "treasure-1", "type": "treasure", "floor": 1, "name": "금간 보물 상자", "line": "이 보물은 한 칸씩 순서대로 걷지 않고는 못 줍는다.", "asset": "chest", "opens": {"level": "level-001", "star": "treasure"}},
+      {"id": "treasure-2", "type": "treasure", "floor": 2, "name": "메아리 상자", "line": "이 보물은 for 없이는 못 줍는다. 같은 걸음이 되풀이되는 길 끝에 있다.", "asset": "chest", "opens": {"level": "level-021", "star": "treasure"}},
+      {"id": "treasure-3", "type": "treasure", "floor": 3, "name": "갈림길 상자", "line": "이 보물은 if·else 없이는 못 줍는다. 판마다 막힌 쪽이 달라 갈림길을 읽어야 한다.", "asset": "chest", "opens": {"level": "level-041", "star": "treasure"}},
+      {"id": "treasure-4", "type": "treasure", "floor": 4, "name": "회랑 끝 상자", "line": "이 보물은 while·중첩 없이는 못 줍는다. 얼마나 걸을지 모르는 복도 끝에 있다.", "asset": "chest", "opens": {"level": "level-061", "star": "treasure"}},
+      {"id": "treasure-5", "type": "treasure", "floor": 5, "name": "연금술 상자", "line": "이 보물은 변수·연산자 없이는 못 줍는다. 세어 둔 수가 맞아야 상자가 열린다.", "asset": "chest", "opens": {"level": "level-081", "star": "treasure"}},
+      {"id": "treasure-6", "type": "treasure", "floor": 6, "name": "주문서 상자", "line": "이 보물은 메서드 없이는 못 줍는다. 같은 주문에 이름을 붙여 불러야 닿는다.", "asset": "chest", "opens": {"level": "level-101", "star": "treasure"}},
+      {"id": "treasure-7", "type": "treasure", "floor": 7, "name": "대장간 상자", "line": "이 보물은 반환값 없이는 못 줍는다. 물어서 돌아온 답으로 길이 열린다.", "asset": "chest", "opens": {"level": "level-121", "star": "treasure"}},
+      {"id": "treasure-8", "type": "treasure", "floor": 8, "name": "보물 창고 상자", "line": "이 보물은 배열·리스트 없이는 못 줍는다. 열쇠를 정해진 순서대로 꺼내야 한다.", "asset": "chest", "opens": {"level": "level-141", "star": "treasure"}},
+      {"id": "treasure-9", "type": "treasure", "floor": 9, "name": "기계실 상자", "line": "이 보물은 이벤트 없이는 못 줍는다. 함정이 켜지는 때를 알아채야 지난다.", "asset": "chest", "opens": {"level": "level-161", "star": "treasure"}},
+      {"id": "treasure-10", "type": "treasure", "floor": 10, "name": "골렘 공방 상자", "line": "이 보물은 클래스 없이는 못 줍는다. 물건을 종류별로 묶어 다뤄야 닿는다.", "asset": "chest", "opens": {"level": "level-181", "star": "treasure"}}
+    ]
   }
 }

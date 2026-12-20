@@ -7,6 +7,7 @@ import jakarta.validation.constraints.Size;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import kr.sandcorp.dungeon.backend.dex.DexRepository;
 import kr.sandcorp.dungeon.backend.progress.ProgressRepository.LevelProgress;
 import kr.sandcorp.dungeon.backend.security.AccountPrincipal;
 import kr.sandcorp.dungeon.backend.teacher.TeacherCallRepository;
@@ -56,12 +57,14 @@ class ProgressController {
     private final LevelCatalog levels;
     private final JudgeRunner judge;
     private final TeacherCallRepository teacherCalls;
+    private final DexRepository dex;
     private final UnlockRules unlock;
     private final JudgeGate gate;
     private final int maxCodeChars;
 
-    ProgressController(ProgressRepository progress, LevelCatalog levels, JudgeRunner judge, JudgeGate gate, TeacherCallRepository teacherCalls, @Value("${dungeon.judge.max-code-chars}") int maxCodeChars) {
+    ProgressController(ProgressRepository progress, LevelCatalog levels, JudgeRunner judge, JudgeGate gate, TeacherCallRepository teacherCalls, DexRepository dex, @Value("${dungeon.judge.max-code-chars}") int maxCodeChars) {
         this.gate = gate;
+        this.dex = dex;
         this.progress = progress;
         this.teacherCalls = teacherCalls;
         this.levels = levels;
@@ -101,6 +104,8 @@ class ProgressController {
         }
         boolean timedOut = v.kind() == Verdict.Kind.TIMEOUT;
         progress.recordSubmission(me.id(), levelId, v.earned("escape"), v.earned("treasure"), v.earned("code"), body.code(), timedOut ? "timeout" : v.end());
+        // 받은 별로 열리는 도감 카드를 적는다(별은 서버가 재판정해 얻은 것만 센다)
+        dex.sync(me.id());
         return new SubmitResponse(
                 timedOut ? "timeout" : "judged",
                 timedOut ? "timeout" : v.end(),
