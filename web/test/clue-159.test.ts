@@ -125,7 +125,7 @@ test("4-8 놓친 판: 결과 카드에 판마다 그 판에서 틀린 줄과 문
   const shown = { start: f.shownStart, end: f.source.lastIndexOf("}") };
   const clues = missedWorldClues(f as never, levelOf(f.level), (l) => toEditorLine(l, f.source, shown), f.source);
   assert.deepEqual(clues.map((c) => c.name), ["첫 복도가 긴 판", "복도가 늘어난 판"]);
-  assert.match(clues[0].text, /^\d+번째 줄 · 함정이 켜지는 순간/, clues[0].text);
+  assert.match(clues[0].text, /^함정에 걸려서 끝났어요 · \d+번째 줄 · 함정이 켜지는 순간/, clues[0].text); // 진 까닭이 먼저(#197 3)
   assert.match(clues[1].text, /^벽에 \d+번 막혔어요 · 마지막으로 막힌 곳은 \d+번째 줄/, clues[1].text);
   // 결과 카드(문장 줄)에 판 이름과 함께 실린다
   const model = buildResult(levelOf(f.level), { stars: f.stars ?? {}, missed: f.missed, missedWorlds: f.missedWorlds, end: f.end } as never, [], clues);

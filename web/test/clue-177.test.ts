@@ -40,8 +40,10 @@ test("5-20 놓친 판(s5-20-fixed-rest): 결과 카드에 같은 설명은 한 �
   assert.equal(clues.length, 3);
   const model = buildResult(levelOf(f.level), { stars: f.stars ?? {}, missed: f.missed, missedWorlds: f.missedWorlds, missedEscapeWorlds: f.missedEscapeWorlds, end: f.end } as never, [], clues);
   const notes = model.rows.filter((r) => r.kind === "note").map((r) => r.text);
-  assert.equal(notes.length, 1, notes.join(" / "));
-  assert.ok(notes[0].startsWith("큰 나선 판 (2)·큰 나선 판 (3)·큰 나선 판 (4) · "), notes[0]);
+  // 같은 설명(같은 까닭·같은 줄)이면 한 줄로 묶이고, 까닭이 다른 판은 따로 말한다(#197 3: 판 (4) 만 함정에 걸려 끝났다)
+  assert.equal(notes.length, 2, notes.join(" / "));
+  assert.ok(notes[0].startsWith("큰 나선 판 (2)·큰 나선 판 (3) · "), notes[0]);
+  assert.ok(notes[1].startsWith("큰 나선 판 (4) · 함정에 걸려서 끝났어요 · "), notes[1]);
   assert.equal(notes[0].split(clues[0].text).length - 1, 1, "설명은 한 번만 나온다");
 });
 
