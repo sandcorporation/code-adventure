@@ -880,6 +880,7 @@ export class LevelScreen implements Screen {
     if (this.disposed) return;
     document.addEventListener("keydown", this.onKeyBound);
     this.last = performance.now();
+    this.stage?.invalidate();
     this.raf = requestAnimationFrame((t) => this.frame(t));
   }
 

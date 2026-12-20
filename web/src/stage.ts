@@ -8,6 +8,7 @@ import { Particles } from "./particles.ts";
 import { placeAt, type Player } from "./player";
 import { DECOR_CELL, placeDecor, placeProps, PROP_BASE, type PropSpec } from "./props";
 import { FLOOR_TRIANGLES, isSoftwareRenderer, pixelRatioFor, WALL_TRIANGLES } from "./render-budget";
+import { RenderGate } from "./render-gate";
 import { regionOf, regionPalette, type Region } from "./regions";
 import { roadEdges } from "./road-edge";
 import { arrowSpot } from "./start-arrow";
@@ -90,6 +91,9 @@ export class Stage {
   private snapNextFrame = false;
   /** 소프트웨어 GL(GPU 없이 CPU 가 그림)인가: 접은 판의 픽셀 수를 줄여야 한다. */
   private readonly software = SOFTWARE_GL;
+  /** 바뀐 것이 없는 프레임은 그리지 않는다(#192). 서명으로 알 수 없는 바뀜은 `invalidate` 로 알린다. */
+  private readonly gate = new RenderGate();
+  private draws = 0;
 
   constructor(private readonly host: HTMLElement, private readonly level: LevelData, private player: Player, look?: Look) {
     this.world = new World(player.trace, { exitLocked: level.exitLocked });
@@ -98,6 +102,8 @@ export class Stage {
     this.renderer.shadowMap.enabled = false;
     host.prepend(this.renderer.domElement);
     this.renderer.domElement.dataset.role = "stage";
+    // 컨텍스트가 복구되면 캔버스가 비어 있다: 바뀐 게 없어도 다시 그린다
+    this.renderer.domElement.addEventListener("webglcontextrestored", () => this.gate.invalidate());
 
     const { light, fog } = this.region;
     this.scene.add(new THREE.AmbientLight(light.ambient.color, light.ambient.intensity));
@@ -185,6 +191,17 @@ export class Stage {
     this.player = player;
     this.world = new World(player.trace, { exitLocked: this.level.exitLocked });
     this.findPickTurn();
+    this.gate.invalidate();
+  }
+
+  /** 서명으로 알 수 없는 바뀜(화면이 다시 보임 …)이 있었음을 알린다: 다음 프레임은 반드시 그린다. */
+  invalidate(): void {
+    this.gate.invalidate();
+  }
+
+  /** 지금까지 실제로 그린 횟수(renderer.render 호출). 유휴 시험이 읽는다. */
+  drawCount(): number {
+    return this.draws;
   }
 
   /** 주인공이 보물 칸에 처음 닿는 턴을 Trace 에서 찾는다. */
@@ -291,6 +308,7 @@ export class Stage {
   }
 
   private paint(theme: Palette): void {
+    this.gate.invalidate();
     const p = regionPalette(this.region, theme);
     this.scene.background = new THREE.Color(p["scene-bg"]);
     this.models.forEach((m) => m.paint(p));
@@ -361,6 +379,7 @@ export class Stage {
     this.camTarget = { ...this.camTarget, mix: on ? 1 : 0 };
     // 움직임 줄이기: 크기 변화 알림을 기다리면 그 전 프레임이 옛 거리로 중간 자세(mix 0~1 사이)를 그린다.
     this.snapNextFrame = prefersReducedMotion();
+    this.gate.invalidate();
   }
 
   /** 칸 중심이 판 영역(캔버스) 안 어디에 그려지는지, 영역 크기에 대한 비율(0~1). 영역 밖이면 그래도 값을 준다. */
@@ -394,9 +413,11 @@ export class Stage {
     if (!this.glideOnResize || prefersReducedMotion()) this.cam = { ...this.camTarget };
     this.glideOnResize = false;
     this.applyCamera();
+    this.gate.invalidate();
   }
 
-  render(): void {
+  /** 한 프레임을 맞춘다. 장면이 바뀌지 않았으면 그리지 않는다(false). */
+  render(): boolean {
     const now = performance.now();
     const dt = Math.min(0.1, (now - this.lastTime) / 1000);
     this.lastTime = now;
@@ -404,11 +425,14 @@ export class Stage {
       this.snapNextFrame = false;
       this.resize(); // 지금 레이아웃 크기로 목표를 다시 잡고, 움직임 줄이기라 cam 도 바로 붙인다
     }
-    if (!sameState(this.cam, this.camTarget)) {
+    const gliding = !sameState(this.cam, this.camTarget);
+    if (gliding) {
       this.cam = glideStep(this.cam, this.camTarget, dt);
       this.applyCamera();
     }
     const f = this.player.frame();
+    // 재생 위치·카메라·터진 점이 그대로면 그릴 것이 없다. 건너뛴 시간은 모형 시계에 쌓지 않는다(lastTime 은 위에서 갱신).
+    if (!this.gate.need(now, `${f.a}:${f.t}`, gliding || this.particles.count() > 0)) return false;
     const total = this.player.total;
     const b = Math.min(f.a + 1, total);
     const from = this.world.snap(f.a);
@@ -455,6 +479,8 @@ export class Stage {
     this.models.forEach((m) => m.update(dt));
     this.particles.update(dt);
     this.renderer.render(this.scene, this.camera);
+    this.draws++;
+    return true;
   }
 
   /** 문틀·함정이 지금 「열림·켜짐」인가. 공방 문은 열린 뒤, 잠긴 출구는 열린 뒤에 열림. */
