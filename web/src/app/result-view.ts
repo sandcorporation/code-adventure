@@ -1,6 +1,6 @@
 // 결과 화면: 별 셋, 빠진 이유 한 줄, 다음 동작(키). 단계 화면 위에 덮인다.
 // 동작(ResultAction)은 목록이다 — 숨은 던전 열림 알림·들어가기(#15)는 notes 와 actions 에 줄을 더해 붙인다.
-import { el, kbd, starNames, starRow } from "./dom.ts";
+import { el, kbd, starGlyph, starNames, starRow } from "./dom.ts";
 import { isHintNextKey } from "./keys.ts";
 import type { SoundSink } from "../sound.ts";
 import { revealPlan, type ResultModel } from "./result.ts";
@@ -59,7 +59,10 @@ export class ResultView {
       const big = starRow(opts.model.stars, "bigstars");
       // 깬 것과 0점이 같은 「★★★」 글로 읽히지 않게: 개수와 받은 별 이름을 말한다
       // 받은 별은 차례가 올 때까지 `pending`(빈 별 모양) — start() 가 하나씩 `filled` 로 채운다. 글자·접근성 이름은 처음부터 최종 결과다
-      big.querySelectorAll<HTMLElement>(".on").forEach((s) => (s.dataset.fill = "pending"));
+      big.querySelectorAll<HTMLElement>(".on").forEach((s) => {
+        s.dataset.fill = "pending";
+        s.textContent = starGlyph(false);
+      });
       big.setAttribute("aria-label", opts.model.earned > 0 ? `이번 결과 별 ${opts.model.earned}개 · ${starNames(opts.model.stars)}` : "이번 결과 별 0개");
       const now = el("div", "this-run");
       now.dataset.role = "this-run";
@@ -139,7 +142,10 @@ export class ResultView {
   }
 
   private fillStar(kind: string): void {
-    this.root.querySelector<HTMLElement>(`.this-run [data-star="${kind}"][data-fill]`)?.setAttribute("data-fill", "filled");
+    const star = this.root.querySelector<HTMLElement>(`.this-run [data-star="${kind}"][data-fill]`);
+    if (!star) return;
+    star.setAttribute("data-fill", "filled");
+    star.textContent = starGlyph(true);
   }
 
   /** 초점을 창 안으로: 으뜸 동작 단추(Enter 가 누르는 것)에, 없으면 첫 단추에, 단추가 없으면 창에. 이미 창 안에 있으면 그대로 둔다. */

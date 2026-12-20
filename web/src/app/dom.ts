@@ -32,6 +32,11 @@ export function starsLabel(stars: Record<"escape" | "treasure" | "code", boolean
   return got.length ? `별 ${got.length}/3 · ${got.map((k) => STAR_NAME[k]).join("·")}` : "별 0/3";
 }
 
+/** 별 한 칸의 글자: 받은 별 ★, 빈 자리 ☆ — 모양을 못 보고 글자만 읽어도 몇 개인지 갈린다(#183 5). */
+export function starGlyph(got: boolean): string {
+  return got ? "★" : "☆";
+}
+
 export function starRow(stars: Record<"escape" | "treasure" | "code", boolean>, cls = "stars"): HTMLElement {
   const wrap = el("span", cls);
   const kinds = ["escape", "treasure", "code"] as const;
@@ -40,7 +45,7 @@ export function starRow(stars: Record<"escape" | "treasure" | "code", boolean>, 
   wrap.setAttribute("role", "img");
   wrap.setAttribute("aria-label", starsLabel(stars));
   for (const k of kinds) {
-    const s = el("span", stars[k] ? "on" : "off", "★");
+    const s = el("span", stars[k] ? "on" : "off", starGlyph(stars[k]));
     s.dataset.star = k;
     // 글자 ★ 은 받은 것과 놓친 것이 같아 낭독 트리에서 뺀다 — 이름(aria-label)이 받은 별을 말한다
     s.setAttribute("aria-hidden", "true");
