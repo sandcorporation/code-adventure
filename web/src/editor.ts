@@ -1,6 +1,6 @@
 import { complete, expandSnippet, type Completion } from "./completion.ts";
 import { describeLines, droppedNote, lineKinds, type LineKind } from "./editor-lines.ts";
-import { buildSource, canEdit, computeLayout, restoredSource, shiftRanges, type Range, type Visible } from "./layout";
+import { buildSource, canEdit, computeLayout, restoredSource, selectAllTarget, shiftRanges, type Range, type Visible } from "./layout";
 
 export interface EditorLevel {
   startCode: string;
@@ -44,6 +44,7 @@ export class Editor {
   private prev = "";
   private selHint = 0;
   /** 입력 직전에 고른 곳: 잠긴 줄을 건드려 막힌 입력은 이 선택을 그대로 되돌려 놓는다(커서만 글 앞으로 가지 않게). */
+  private selFresh = false;
   private selBefore: { start: number; end: number; dir: "forward" | "backward" | "none" } = { start: 0, end: 0, dir: "none" };
   /** ↑↓ 로 줄을 옮길 때 기억하는 칸(짧은 줄을 지나도 원래 칸으로 돌아오게). at = 그 칸을 만든 커서 자리 */
   private goal: { col: number; at: number } | null = null;
@@ -104,6 +105,7 @@ export class Editor {
     this.area.addEventListener("beforeinput", () => {
       this.selHint = this.area.selectionStart;
       this.selBefore = { start: this.area.selectionStart, end: this.area.selectionEnd, dir: this.area.selectionDirection };
+      this.selFresh = true;
     });
     this.area.addEventListener("input", () => this.onInput());
     this.area.addEventListener("keydown", (e) => this.onKey(e));
@@ -227,6 +229,20 @@ export class Editor {
     const del0 = old.length - cp - cs;
     const ins0 = cur.length - cp - cs;
 
+    // 고른 글이 있었으면 그 선택이 바뀐 곳이다. 앞뒤 글자가 같아 비교만으로는 자리가 갈리는 경우(고른 글 앞뒤가 같은 글자)에도 틀리지 않는다(#190).
+    const b = this.selBefore;
+    const fresh = this.selFresh;
+    this.selFresh = false;
+    const selDel = fresh ? b.end - b.start : 0;
+    const selIns = cur.length - (old.length - selDel);
+    if (selDel > 0 && selIns >= 0 && old.slice(0, b.start) + cur.slice(b.start, b.start + selIns) + old.slice(b.end) === cur) {
+      if (canEdit(this.editable, b.start, selDel)) {
+        this.editable = shiftRanges(this.editable, b.start, selDel, selIns);
+        this.commit(sel);
+        return;
+      }
+      // 고른 글이 잠긴 줄에 걸쳤으면 아래 비교가 같은 글을 되채운 부분(붙여넣기·덮어쓰기)을 걸러 받는다
+    }
     // 같은 결과를 내는 자리가 여럿이면(같은 글자가 이어질 때) 허용되는 자리를 고른다.
     const candidates = [cp, this.selHint, cp - 1, cp - 2].filter((p) => p >= 0 && p <= cp);
     for (const p of candidates) {
@@ -240,7 +256,11 @@ export class Editor {
         return;
       }
     }
-    // 잠긴 줄을 고치는 입력은 무시하고, 말없이 사라지지 않게 알린다. 실행 결과도 이어서 말하게 센다.
+    this.rejectInput(old);
+  }
+
+  /** 잠긴 줄을 고치는 입력은 무시하고, 말없이 사라지지 않게 알린다. 실행 결과도 이어서 말하게 센다. */
+  private rejectInput(old: string): void {
     this.dropped++;
     this.say(`잠긴 줄은 고칠 수 없어요. ${describeLines(lineKinds(old, this.editable))}`);
     this.area.value = old;
@@ -506,6 +526,14 @@ export class Editor {
       }
     }
     if (this.lineEdgeKey(e) || this.lineVerticalKey(e)) return;
+    if (e.key.toLowerCase() === "a" && (e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey) {
+      // Ctrl/⌘+A: 고칠 수 있는 줄 전체(맥의 Ctrl+A 는 원래 줄 처음이라 아무것도 안 골라진다). 한 번 더 누르면 글 전체
+      e.preventDefault();
+      this.closePopup();
+      const t = selectAllTarget(this.editable, this.area.selectionStart, this.area.selectionEnd, this.area.value.length);
+      this.area.setSelectionRange(t.start, t.end, "forward");
+      return;
+    }
     if (e.key === "Escape" && !e.ctrlKey && !e.altKey && !e.metaKey && !e.shiftKey) {
       // 코드 칸에서 나온다(Tab 은 들여쓰기라 키보드만으로는 칸 밖에 못 닿는다). 단계를 떠나는 건 칸 밖에서 한 번 더 누를 때다.
       e.preventDefault();

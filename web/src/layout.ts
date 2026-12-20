@@ -143,6 +143,19 @@ export function canEdit(editable: Range[], p: number, del: number): boolean {
   return editable.some((r) => r.start <= p && p + del <= r.end);
 }
 
+/**
+ * 전체 선택(Ctrl/⌘+A)이 고르는 곳(#190). 고칠 수 있는 줄이 있으면 그 줄들만 고른다(잠긴 줄까지 고르면 지우기·덮어쓰기가 통째로 막힌다).
+ * 구간이 여럿이면 커서가 든(없으면 커서 뒤 첫, 그것도 없으면 마지막) 구간. 이미 그 구간이 골라져 있으면 한 번 더 눌러 글 전체.
+ * 고칠 수 있는 줄이 없으면 글 전체.
+ */
+export function selectAllTarget(editable: Range[], start: number, end: number, length: number): Range {
+  const all = { start: 0, end: length };
+  const open = editable.filter((r) => r.end > r.start);
+  if (open.length === 0) return all;
+  const pick = open.find((r) => r.start <= start && start <= r.end) ?? open.find((r) => r.start >= start) ?? open[open.length - 1];
+  return pick.start === start && pick.end === end ? all : pick;
+}
+
 /** 편집 [p, p+del) → ins 글자 뒤 구간 좌표를 다시 맞춘다. 편집이 들어간 구간은 늘거나 줄고 뒤 구간은 밀린다. */
 export function shiftRanges(ranges: Range[], p: number, del: number, ins: number): Range[] {
   const delta = ins - del;

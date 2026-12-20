@@ -1,5 +1,6 @@
 import { type Page } from "@playwright/test";
 import { expect, test } from "./support/compile-cache";
+import { selectEverything } from "./support/select";
 import { fastReplay } from "./support/fast-replay";
 import { mkdirSync } from "node:fs";
 import { SHOTS } from "./support/shots";
@@ -59,7 +60,7 @@ test("6-1: 잠긴 줄이 걸린 전체 선택 → Delete·입력은 알림을 �
   await open(page, "level-101");
   const before = await area(page).inputValue();
   const note = page.locator("[data-role=editor-notice]");
-  await page.keyboard.press("Control+A");
+  await selectEverything(page);
   await page.keyboard.press("Delete");
   await expect(note).toBeVisible();
   await expect(note).toContainText("잠긴 줄");
@@ -71,7 +72,7 @@ test("6-1: 잠긴 줄이 걸린 전체 선택 → Delete·입력은 알림을 �
   await expect(note).toBeVisible();
   await page.screenshot({ path: `${SHOTS}/locked-select-all.png` });
   // 전체 선택 뒤 글자 하나(대체)·Backspace 도 같다
-  await page.keyboard.press("Control+A");
+  await selectEverything(page);
   await page.keyboard.press("Backspace");
   expect(await area(page).inputValue()).toBe(before);
   // 고칠 수 있는 한 줄 안에서는 여전히 지워진다

@@ -1,5 +1,6 @@
 import { type Page } from "@playwright/test";
 import { expect, test } from "./support/compile-cache";
+import { selectEverything } from "./support/select";
 import { mkdirSync } from "node:fs";
 import { fastReplay } from "./support/fast-replay";
 import { SHOTS } from "./support/shots";
@@ -26,7 +27,7 @@ test("9-2: 전부 지우고 클래스 전체를 새로 치면 버려진 입력�
   mkdirSync(SHOTS, { recursive: true });
   await open(page, "level-162");
   const start = await area(page).inputValue();
-  await page.keyboard.press("Control+A");
+  await selectEverything(page);
   await page.keyboard.type("public class Solution extends Adventure {\n@Override\npublic void onBlocked() {\nhero.turnLeft();\n}\n@Override\npublic void run() {\nhero.step(90);\n}\n}");
   expect(await area(page).inputValue(), "잠긴 줄에 걸린 입력은 하나도 안 들어간다").toBe(start);
   await page.keyboard.press("Control+Enter");

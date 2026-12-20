@@ -1,5 +1,6 @@
 import { type Page } from "@playwright/test";
 import { expect, test } from "./support/compile-cache";
+import { selectEverything } from "./support/select";
 import { mkdirSync } from "node:fs";
 import { fastReplay } from "./support/fast-replay";
 import { SHOTS } from "./support/shots";
@@ -14,7 +15,7 @@ test("9-2: 전부 지우고 긴 클래스를 새로 쳐 버려진 입력 알림�
   await page.goto("/#/level/level-162");
   await expect(area(page)).toBeFocused();
   await fastReplay(page);
-  await page.keyboard.press("Control+A");
+  await selectEverything(page);
   const long = "// 길게 쓴 글\n".repeat(12);
   await page.keyboard.type(`public class Solution extends Adventure {\n${long}@Override\npublic void onBlocked() {\nhero.turnLeft();\n}\n@Override\npublic void run() {\nhero.step(90);\n}\n}`);
   await page.keyboard.press("Control+Enter");
