@@ -97,12 +97,13 @@ test("5-20 놓친 판(s5-20-fixed-rest-loop): 판 재생 카드의 첫 문장도
   assert.match(notes[0], FIXED, notes.join(" / "));
 });
 
-test("기본 판이 아니라 이 판 하나를 고칠 때(놓친 판이 아닌 실패)는 값을 줄이거나 늘리라는 예전 문장을 그대로 쓴다", () => {
+test("기본 판이 아니라 이 판 하나를 고칠 때(놓친 판이 아닌 실패)도 때를 읽는 코드는 숫자를 말하지 않고 쉬는 곳을 옮기라고 한다(#199 4)", () => {
   const f = load("clue-169", "s5-20-fixed-rest-loop");
   const w = NAME_FIXED;
   const run = worldRunOf(f as never, w);
   assert.ok(run);
   const alone = failNotes({ ...run.end, turnList: run.turns }, lineOf(f), worldLevel(levelOf(f.level), w) as LevelJson, f.source);
-  assert.match(alone.join(" / "), /줄이거나|늘리면/, alone.join(" / "));
+  assert.match(alone.join(" / "), /쉬는 곳을 옮겨 보세요/, alone.join(" / "));
+  assert.doesNotMatch(alone.join(" / "), /줄이거나|늘리면/);
   assert.doesNotMatch(alone.join(" / "), FIXED);
 });

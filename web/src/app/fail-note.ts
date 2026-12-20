@@ -31,6 +31,9 @@ function cycleText(kind: "door" | "trap" | "monster", world: WorldRules | undefi
   return `몬스터는 ${m.mode === "loop" ? n : n === 1 ? 1 : 2 * (n - 1)}턴마다 같은 자리로 돌아와요`;
 }
 
+/** 되짚기를 못 믿어 쉬는 값을 숫자로 말하지 않을 때 대신 하는 말(#199 4) */
+const MOVE_REST_NOTE = "쉬는 곳을 옮겨 보세요 · 닿는 때가 함정·문·몬스터가 움직이는 때와 맞는지 보세요";
+
 /** 쉬는 값을 숫자로 정해 두면 판마다 시각이 달라 모든 판을 못 지난다는 말(놓친 판 문장이 이 글로 알아본다). */
 export const FIXED_REST_NOTE = "쉬는 턴 수를 숫자로 정해 두면 모든 판을 지나갈 수 없어요";
 
@@ -38,11 +41,13 @@ export const FIXED_REST_NOTE = "쉬는 턴 수를 숫자로 정해 두면 모든
  * 쉬는 줄 하나의 말: 지금 몇 턴이고, 줄이거나 늘리면 지나가는지(정답 명령은 주지 않는다).
  * `sharedWithBase`: 같은 코드가 기본 판에서는 이 값으로 지나갔다(놓친 판). 이 판에서만 맞는 값은 기본 판을 깨니 값 대신, 판마다 다른 시각을 보고 쉬게 하라고 짚는다.
  */
-export function restClause(site: { count: number; loop?: boolean; below: number | null; above: number | null }, pass: string, at: string, late: number | null = null, sharedWithBase = false): string {
+export function restClause(site: { count: number; loop?: boolean; below: number | null; above: number | null }, pass: string, at: string, late: number | null = null, sharedWithBase = false, numbers = true): string {
   const head = `쉬는 줄(${at})은 ${site.loop ? "반복마다" : "지금"} ${site.count}턴이에요`;
   if (sharedWithBase && (site.below !== null || site.above !== null)) {
     return `${head} · 기본 판에서는 이 값으로 지나갔어요 · 이 판은 시각이 달라서 ${FIXED_REST_NOTE} · 앞의 함정·문·몬스터가 지금 어떤 상태인지 보고 쉬거나 걷게 해 보세요`;
   }
+  // 때를 읽는 코드: 되짚기를 못 믿으니 값을 말하지 않는다(#199 4)
+  if (!numbers) return `${head} · ${MOVE_REST_NOTE}`;
   const parts: string[] = [];
   if (site.below !== null) parts.push(site.below === 0 ? "쉬지 않" : `${site.below}턴으로 줄이`);
   if (site.above !== null) parts.push(`${site.above}턴으로 늘리`);
@@ -58,13 +63,14 @@ export function restClause(site: { count: number; loop?: boolean; below: number 
  * 기준이 도착 시각이 아니라 코드에 적힌 쉬는 값이라, 줄이는지 늘리는지가 헷갈리지 않는다.
  * 쉬는 줄이 반복 안에 있어도(반복마다 같은 값) 그 줄의 값으로 말한다. 쉬는 턴이 이미 있는데 값을 하나로 못 말하는 때(줄이 안 보임·줄마다 값이 다름)는 「없어요」라 하지 않는다.
  */
-function restAdvice(replay: ReturnType<typeof passing> | null, pass: string, where: (full: number) => string, sharedWithBase = false): string | null {
+function restAdvice(replay: ReturnType<typeof passing> | null, pass: string, where: (full: number) => string, sharedWithBase = false, numbers = true): string | null {
   if (!replay) return null;
   for (const site of replay.restSites()) {
     const at = where(site.line);
     if (!at) continue;
-    return restClause(site, pass, at, site.below === null && site.above === null ? replay.late() : null, sharedWithBase);
+    return restClause(site, pass, at, site.below === null && site.above === null && numbers ? replay.late() : null, sharedWithBase, numbers);
   }
+  if (!numbers) return replay.hasRests() ? "이미 쉬는 턴이 있어요 · " + MOVE_REST_NOTE : MOVE_REST_NOTE;
   const late = replay.late();
   if (replay.hasRests()) return late !== null ? `이미 쉬는 턴이 있어요 · 이 칸에 닿기 전 어딘가에서 ${late}턴 더 쉬어 가면 ${pass}` : "이미 쉬는 턴이 있어요 · 걷는 칸 수나 쉬는 때를 바꿔 보세요";
   return late !== null ? `지금은 쉬는 턴이 없어요 · 이 칸에 닿기 전 어딘가에서 ${late}턴 쉬어 가면 ${pass}` : null;
@@ -106,13 +112,10 @@ export function stuckStart(turns: { changes: { type?: unknown }[] }[]): number {
  * 그런 코드는 쉬는 값을 바꾸면 반복 횟수·갈림길이 달라져, 기록한 행동을 시간만 바꿔 돌린 되짚기(fail-replay.ts)가 실제와 어긋난다.
  * 그래서 이런 코드에는 쉬는 값을 숫자로 말하지 않는다(틀린 값을 주느니 안 준다). 소스를 모르면 모르는 것이라 곧은 코드로 본다.
  */
-const TIME_DEPENDENT = /\bhero\.(?:isTrapAhead|isEnemyAhead|isDoorOpen|getTurn|canStep|isBlocked|scan|scanList|scanMap|ask|answer)\b|\bon(?:Blocked|EnemySeen|Treasure)\b/;
+const TIME_DEPENDENT = /\bhero\.(?:isTrapAhead|isEnemyAhead|isDoorOpen|getTurn)\b|\bonEnemySeen\b/;
 export function readsTime(source: string | undefined): boolean {
   return !!source && TIME_DEPENDENT.test(codeLines(source).join("\n"));
 }
-
-/** 되짚기를 못 믿어 숫자를 말하지 않을 때 대신 하는 말 */
-const MOVE_REST_NOTE = "쉬는 곳을 옮겨 보세요 · 닿는 때가 함정·문·몬스터가 움직이는 때와 맞는지 보세요";
 
 /** 문·함정·몬스터로 끝난 판의 마지막 걸음: 그 일이 난 줄과 (닿는 때·머무는 시간을) 어떻게 바꾸면 지나가는지(정답 명령은 주지 않는다). */
 function collisionNote(turns: FailSource["turnList"], world: WorldRules | undefined, where: (full: number) => string, source?: string, sharedWithBase = false): string[] | null {
@@ -137,9 +140,8 @@ function collisionNote(turns: FailSource["turnList"], world: WorldRules | undefi
   const doing = last.action === "rest" ? "쉬다가" : last.action === "turnLeft" || last.action === "turnRight" ? "몸을 돌리다가" : "서 있다가";
   const pass = kind === "monster" ? "이 몬스터를 비켜 가요" : kind === "trap" ? "이 함정을 지나가요" : "이 문을 지나가요";
   // 기록을 같은 규칙으로 다시 돌려 맞을 때만 「어떻게 하면 지나가는지」를 말한다(틀린 실마리를 주느니 말하지 않는다)
-  const unsure = readsTime(source);
-  const replay = world && !unsure && reproduces(turns, world) ? passing(turns, entry, spot, world) : null;
-  const moveRest = unsure ? [MOVE_REST_NOTE] : [];
+  const numbers = !readsTime(source);
+  const replay = world && reproduces(turns, world) ? passing(turns, entry, spot, world) : null;
 
   const cycle = cycleText(kind, world, id);
   // 장애물이 여럿이면 하나를 맞추고 다음에 걸리는 일이 되풀이된다(쉬는 값을 이리저리 바꾸게 되는 까닭)
@@ -148,17 +150,19 @@ function collisionNote(turns: FailSource["turnList"], world: WorldRules | undefi
   const tail = (...parts: (string | null)[]) => parts.filter((p) => p).map((p) => ` · ${p}`).join("");
   if (extra === 0) {
     const arrived = kind === "door" ? "문이 닫히는 순간 문 칸에 서 있었어요" : kind === "trap" ? "함정이 켜지는 순간 함정 칸에 서 있었어요" : "몬스터와 마주친 줄이에요";
-    const advice = restAdvice(replay, pass, where, sharedWithBase);
+    const advice = restAdvice(replay, pass, where, sharedWithBase, numbers);
     // 쉬는 줄이 아직 없는데 막힌 줄이 반복문 안(여러 번 도는 줄)이면, 쉬기를 그 안에 넣으면 걸음마다 쉬어 판이 틀어진다
     // (hero.step(10) 처럼 한 줄이 칸 수만큼 걷는 것은 반복문이 아니다: 소스에서 그 줄이 for·while 안에 있는지 본다)
     const repeats = turns.filter((t) => t.line === last.line && t.action !== "rest").length;
     const loop = advice !== null && advice.startsWith("지금은 쉬는 턴이 없어요") && repeats >= 3 && insideLoop(source, last.line) ? "이 줄은 반복해서 돌아요 · 쉬는 줄을 반복 안에 넣으면 걸음마다 쉬어요" : null;
-    return [`${at}${arrived}${tail(cycle, advice, loop, ...moveRest)}`, ...(advice && several ? [several] : [])];
+    return [`${at}${arrived}${tail(cycle, advice, loop)}`, ...(advice && several ? [several] : [])];
   }
   const where2 = kind === "door" ? "문 칸 위에서" : kind === "trap" ? "함정 칸 위에서" : "그 칸에서";
   const event = kind === "door" ? "문이 닫혔어요" : kind === "trap" ? "함정이 켜졌어요" : "몬스터와 마주쳤어요";
   const head = `${at}${where2} ${doing} 닿은 지 ${extra}턴째에 ${event}${tail(cycle)}`;
-  if (!replay) return [`${head}${tail(...moveRest)}`];
+  if (!replay) return [head];
+  // 때를 읽는 코드: 몇 턴 머물 수 있는지도 되짚기가 맞지 않아 숫자를 말하지 않는다
+  if (!numbers) return [`${head}${tail(MOVE_REST_NOTE)}`];
   let most = 0;
   for (let w = extra; w >= 1; w--) if (replay.stays(w)) { most = w; break; }
   if (most > 0) return [`${head} · ${most - 1 > 0 ? `${most - 1}턴까지만 더 머물면` : "머물지 않고 바로 떠나면"} 지나가요`];
