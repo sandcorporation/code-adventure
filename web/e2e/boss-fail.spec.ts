@@ -79,6 +79,38 @@ test("5-20: rest(3) 뒤 부딪히면 그 줄과 장치 주기·지금 쉬는 값
   await expectSpotUncovered(page);
 });
 
+// 리뷰 17바퀴(#199 5·6): 10-20 에서 보스의 주문만 외치면 「맞지 않는 주문」과 주문 이름을 아는 길을, 6-20 에서 턴 한도로 지면 막다른 길 횟수·자리를 카드가 말한다.
+const SPELL_CODE = "public class Solution extends Adventure {\n    @Override\n    public void run() {\n        Map<String, Strategy> actions = new HashMap<>();\n        actions.put(\"go\", new Careful());\n        actions.put(\"open\", new Opener());\n        actions.put(\"left\", new Turn(Direction.LEFT));\n        actions.put(\"right\", new Turn(Direction.RIGHT));\n        String[] script = {\"go\", \"open\", \"go\", \"right\", \"go\", \"open\", \"go\", \"right\", \"go\", \"open\", \"go\"};\n        for (String word : script) {\n            actions.get(word).act(hero);\n        }\n    }\n}\n\nclass Walker {\n    void pause(Hero hero) {\n        hero.rest(2);\n    }\n}\n\nclass Careful extends Walker implements Strategy {\n    public void act(Hero hero) {\n        int blocked = 0;\n        while (blocked < 2) {\n            if (hero.isTrapAhead() || hero.isEnemyAhead()) {\n                pause(hero);\n            } else if (hero.isBlocked()) {\n                pause(hero);\n                blocked++;\n            } else {\n                hero.step();\n                blocked = 0;\n            }\n        }\n    }\n}\n\nclass Opener implements Strategy {\n    String[] gates = {\"첫째 문\", \"둘째 문\", \"셋째 문\"};\n    int next = 0;\n\n    public void act(Hero hero) {\n        if (hero.isBlocked()) {\n            hero.cast(hero.getSpell());\n        }\n        next++;\n    }\n}\n\nclass Turn implements Strategy {\n    Direction side;\n\n    Turn(Direction side) {\n        this.side = side;\n    }\n\n    public void act(Hero hero) {\n        hero.turn(side);\n    }\n}\n";
+// 6-20 은 `@Override`·`public void run() {` 두 줄이 잠겨 있어, 한 번에 고치는 구간은 하나여야 한다: walk 메서드를 먼저, 그 다음 run 안쪽을 채운다
+const DEAD_END_WALK = ["void walk() {", "    while (hero.isTrapAhead() || hero.isEnemyAhead()) hero.rest(1);", "    if (hero.canStep()) hero.step(); else hero.turnRight();", "}"];
+const DEAD_END_RUN = ["        for (int i = 0; i < 200; i++) walk();", "    }", ""];
+
+test("10-20: 문 앞에서 맞지 않는 주문을 외치면 카드가 그렇게 말하고 주문서·getSpell 길을 알려 준다", async ({ page }) => {
+  mkdirSync(SHOTS, { recursive: true });
+  await openBoss(page, 10);
+  const withImports = (await area(page).inputValue()).startsWith("import");
+  await runCode(page, withImports ? "import kr.sandcorp.dungeon.*;\nimport java.util.*;\n\n" + SPELL_CODE : SPELL_CODE);
+  const card = page.locator("[data-screen=result]");
+  await page.screenshot({ path: `${SHOTS}/10-20-spell-fail.png` });
+  await expect(card).toContainText("문 앞에서 맞지 않는 주문을 외웠어요");
+  await expect(card).toContainText("hero.getSpellBook()");
+  await expect(card).toContainText("hero.getSpell()");
+});
+
+test("6-20: 턴 한도(75)로 지면 막다른 길에 들어간 횟수와 자리(열·행)를 카드가 말한다", async ({ page }) => {
+  mkdirSync(SHOTS, { recursive: true });
+  await openBoss(page, 6);
+  const start = (await area(page).inputValue()).split("\n");
+  const closeWalk = start.findIndex((l) => l.trim() === "}");
+  await area(page).fill([...DEAD_END_WALK, ...start.slice(closeWalk + 1)].join("\n"));
+  const mid = (await area(page).inputValue()).split("\n");
+  const runAt = mid.findIndex((l) => l.includes("public void run()"));
+  await runCode(page, [...mid.slice(0, runAt + 1), ...DEAD_END_RUN].join("\n"));
+  const card = page.locator("[data-screen=result]");
+  await page.screenshot({ path: `${SHOTS}/6-20-dead-end.png` });
+  await expect(card).toContainText(/막다른 길에 \d+번 들어갔어요 · \d+열 \d+행/);
+});
+
 // ── 1-20 초5 학생이 쓸 법한 틀린 코드(#142): 실마리가 실제로 멈춘 곳과 고친 효과를 바르게 짚는다 ─────────────
 test("1-20: 모퉁이 한 칸 앞에서 멈춰 벽을 밀면 처음 막힌 줄(5번째)을 짚고 힌트도 같은 줄을 보여 준다", async ({ page }) => {
   mkdirSync(SHOTS, { recursive: true });

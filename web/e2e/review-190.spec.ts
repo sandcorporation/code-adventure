@@ -3,6 +3,8 @@ import { CLASS_SETTINGS_POLL_MS } from "../src/app/class-settings-poll";
 import { asOwner, newContextAs } from "./support/api";
 import { expect, test } from "./support/compile-cache";
 import { fastReplay } from "./support/fast-replay";
+import { mkdirSync } from "node:fs";
+import { SHOTS } from "./support/shots";
 
 // 14회차 화면 고칠 것(#190): 전체 선택·…
 const area = (page: Page) => page.locator(".editor-area");
@@ -20,6 +22,8 @@ test("3: 잠긴 줄이 있는 단계에서 Ctrl+A → Delete 는 고칠 수 있�
   expect(after.length).toBe(before.length - (first[1] - first[0]));
   // 틀(잠긴 줄)이 남는 까닭을 말한다(#199 1)
   await expect(page.locator("[data-role=editor-notice]")).toHaveText("잠긴 줄(틀)은 지울 수 없어요 — 빈 칸에 채워 쓰세요");
+  mkdirSync(SHOTS, { recursive: true });
+  await page.screenshot({ path: `${SHOTS}/lock-keep-note.png` });
   // 한 번 더: 글 전체
   await page.keyboard.press("Control+A");
   await page.keyboard.press("Control+A");
