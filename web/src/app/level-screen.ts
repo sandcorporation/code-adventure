@@ -12,6 +12,7 @@ import { prefersReducedMotion } from "../camera-glide.ts";
 import { FxDirector, treasureCellOf } from "../effects.ts";
 import { Player } from "../player.ts";
 import { Stage } from "../stage.ts";
+import { DECOR_CELL } from "../props.ts";
 import { toEditorLine } from "../diagnostics-ko.ts";
 import { startPose, type Trace as ViewTrace } from "../trace.ts";
 import type { Trace } from "../runner/types.ts";
@@ -662,16 +663,36 @@ export class LevelScreen implements Screen {
   }
 
   /**
-   * 보스방은 판이 넓어 오른쪽 위 결과 카드가 판의 오른쪽(출구·다른 방)을 덮는다(#194 3). 카드가 선 만큼 판을 왼쪽으로 줄여 놓는다.
-   * 카드가 걷히면 {@link dropResult} 가 되돌린다.
+   * 결과 카드는 판 오른쪽 위에 선다. 카드가 길(걸을 수 있는 칸)을 덮을 판은 카드가 선 만큼 판을 왼쪽으로 줄여 놓는다(보스방은 늘, #194 3 · 1-20 처럼 길이 가로로 긴 판 #213).
+   * 길이 카드 밖에 드는 작은 판은 그대로 둔다. 카드가 걷히면 {@link dropResult} 가 되돌린다.
    */
   private makeRoomForCard(): void {
     const card = this.result?.root.querySelector<HTMLElement>(".card");
-    if (!this.level.boss || !this.stage || !card) return;
+    if (!this.stage || !card || !this.level.map) return;
+    if (!this.level.boss && !this.cardCoversRoad(card, this.level.map, this.stage)) return;
     const room = card.getBoundingClientRect().width + 14 + 10;
     this.stage.setSideInset(room);
     // 턴·알림 칩도 카드 왼쪽 판 위에 선다
     this.view.style.setProperty("--room", `${room}px`);
+  }
+
+  /** 카드 자리(칸 반 개쯤의 여유 포함)에 길 칸의 중심이 하나라도 드는가. 카메라가 자리를 잡은 뒤의 그림을 본다. */
+  private cardCoversRoad(card: HTMLElement, map: readonly string[], stage: Stage): boolean {
+    const area = this.view.getBoundingClientRect();
+    const box = card.getBoundingClientRect();
+    if (area.width === 0) return false;
+    const m = Math.max(10, area.width / Math.max(12, map[0]?.length ?? 12) / 2);
+    for (let y = 0; y < map.length; y++) {
+      for (let x = 0; x < map[y].length; x++) {
+        const ch = map[y][x];
+        if (ch === "#" || ch === DECOR_CELL) continue;
+        const p = stage.cellScreenAtRest({ x, y });
+        const px = area.left + p.x * area.width;
+        const py = area.top + p.y * area.height;
+        if (px > box.left - m && px < box.right + m && py > box.top - m && py < box.bottom + m) return true;
+      }
+    }
+    return false;
   }
 
   /** 못 푼 판의 결과 카드가 모험가가 선 칸(막히거나 부딪힌 자리)을 덮으면 카드를 다른 모서리로 옮긴다. */

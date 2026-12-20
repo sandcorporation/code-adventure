@@ -77,11 +77,11 @@ test("7: 10-20 결과 창에서 Alt+H 를 누르면 곧바로 힌트 창이 열�
 });
 
 const KEYS = "dungeon.progress";
-async function openFloorBoss(page: Page, chapter: number) {
+async function openFloorBoss(page: Page, chapter: number, size = { width: 1366, height: 768 }) {
   const levels: Record<string, unknown> = {};
   for (let i = 1; i < 20; i++) levels[`level-${String((chapter - 1) * 20 + i).padStart(3, "0")}`] = { stars: star3, tries: 1, fails: 0, hints: 0 };
   await page.addInitScript(([k, v]) => localStorage.setItem(k as string, JSON.stringify({ levels: v })), [KEYS, levels] as const);
-  await page.setViewportSize({ width: 1366, height: 768 });
+  await page.setViewportSize(size);
   await page.goto(`/#/level/level-${String(chapter * 20).padStart(3, "0")}`);
   await expect(area(page)).toBeFocused();
   await fastReplay(page);
@@ -117,6 +117,37 @@ for (const chapter of [4, 5]) {
     await page.keyboard.press("Escape");
     await expect(page.locator("[data-screen=result]")).toHaveCount(0);
     await expect.poll(dist).toBeCloseTo(full, 3);
+  });
+}
+
+// #213 2: 1-20 은 보스방 표시가 없지만 길이 가로로 길어 오른쪽 위 결과 카드가 길 앞 절반을 덮었다. 길 칸의 중심이 카드 안에 들지 않는다.
+for (const size of [{ width: 1366, height: 768 }, { width: 1280, height: 800 }]) {
+  test(`#213 2: 1-20 결과 카드가 길을 덮지 않는다(${size.width}×${size.height})`, async ({ page }) => {
+    test.setTimeout(90_000);
+    mkdirSync(SHOTS, { recursive: true });
+    const lv = JSON.parse(readFileSync(new URL("../../levels/level-020.json", import.meta.url), "utf8")) as { map: string[] };
+    await openFloorBoss(page, 1, size);
+    await area(page).fill("    hero.step(2);");
+    await page.keyboard.press("Control+Enter");
+    await expect(page.locator("[data-screen=result]")).toBeVisible({ timeout: 45_000 });
+    // 카메라가 카드 자리를 비운 다음 프레임이 그려지길 사건으로 기다린다: 길 칸 중심 가운데 카드 안에 든 것의 수
+    const covered = () =>
+      page.evaluate((map) => {
+        const d = (window as unknown as { dungeon: { stage: { cellScreen(c: { x: number; y: number }): { x: number; y: number } } } }).dungeon;
+        const view = document.querySelector("[data-screen=result]")!.parentElement!.getBoundingClientRect();
+        const card = document.querySelector("[data-screen=result] .card")!.getBoundingClientRect();
+        let n = 0;
+        map.forEach((row, y) => [...row].forEach((ch, x) => {
+          if (ch === "#" || ch === "P") return;
+          const p = d.stage.cellScreen({ x, y });
+          const px = view.left + p.x * view.width;
+          const py = view.top + p.y * view.height;
+          if (px >= card.left && px <= card.right && py >= card.top && py <= card.bottom) n++;
+        }));
+        return n;
+      }, lv.map);
+    await expect.poll(covered).toBe(0);
+    await page.screenshot({ path: `${SHOTS}/213-1-20-card-${size.width}.png` });
   });
 }
 

@@ -391,6 +391,15 @@ export class Stage {
     return { x: (v.x + 1) / 2, y: (1 - v.y) / 2 };
   }
 
+  /** {@link cellScreen} 과 같되 카메라가 자리를 잡은 뒤의 값(움직이는 중이면 닿을 자리, 비워 둔 폭도 지금 것 그대로). */
+  cellScreenAtRest(cell: { x: number; y: number }): { x: number; y: number } {
+    const cam = this.camera.clone();
+    placeCamera(cam, this.level.map[0].length, this.level.map.length, this.camTarget.dist, this.camTarget.mix);
+    cam.updateMatrixWorld();
+    const v = new THREE.Vector3(cell.x, 0.4, cell.y).project(cam);
+    return { x: (v.x + 1) / 2, y: (1 - v.y) / 2 };
+  }
+
   /** 시험이 읽는 카메라 자세. */
   cameraInfo(): { dist: number; mix: number; target: CamState; overview: boolean; position: [number, number, number] } {
     const p = this.camera.position;
