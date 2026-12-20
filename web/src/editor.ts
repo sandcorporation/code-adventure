@@ -248,7 +248,6 @@ export class Editor {
     while (cs < max - cp && old[old.length - 1 - cs] === cur[cur.length - 1 - cs]) cs++;
     const del0 = old.length - cp - cs;
     const ins0 = cur.length - cp - cs;
-    this.typingNow = ins0 > 0;
 
     // 고른 글이 있었으면 그 선택이 바뀐 곳이다. 앞뒤 글자가 같아 비교만으로는 자리가 갈리는 경우(고른 글 앞뒤가 같은 글자)에도 틀리지 않는다(#190).
     const b = this.selBefore;
@@ -259,6 +258,7 @@ export class Editor {
     if (selDel > 0 && selIns >= 0 && old.slice(0, b.start) + cur.slice(b.start, b.start + selIns) + old.slice(b.end) === cur) {
       if (canEdit(this.editable, b.start, selDel)) {
         this.editable = shiftRanges(this.editable, b.start, selDel, selIns);
+        this.typingNow = selIns > 0;
         this.commit(sel);
         return;
       }
@@ -274,6 +274,7 @@ export class Editor {
         if (old.slice(0, p) + cur.slice(p, p + ins) + old.slice(p + del) !== cur) continue;
         if (canEdit(this.editable, p, del)) {
           this.editable = shiftRanges(this.editable, p, del, ins);
+          this.typingNow = ins > 0;
           this.commit(sel);
           return;
         }
@@ -300,6 +301,7 @@ export class Editor {
     this.area.value = v.slice(0, p) + text + v.slice(p + del);
     this.editable = shiftRanges(this.editable, p, del, text.length);
     this.area.setSelectionRange(caret, caret);
+    this.typingNow = text.length > 0;
     this.commit(caret);
     return true;
   }
@@ -328,6 +330,7 @@ export class Editor {
     this.applied = true;
     // Ctrl+A 뒤 고칠 칸에 글자를 치면 칸에는 들어갔는데 「지울 수 없어요」 가 남아 무엇이 거부됐는지 헷갈렸다(#207 3).
     // 글자가 받아들여졌으면 미리 한 안내는 거둔다. 지우기만 했으면 틀이 남은 까닭이라 그대로 둔다(#199 1).
+    // typingNow 는 받아들인 쪽 값(들어간 글자 수)으로 정한다: 앞뒤 공통 글자를 깎은 값은 칸 첫 글자와 같은 공백·끝 줄바꿈과 같은 Enter 에서 0 이 된다(#209 1).
     if (this.keepNoteUp && this.typingNow) this.hideNotice();
     this.typingNow = false;
     caret = this.sealSeams(caret);

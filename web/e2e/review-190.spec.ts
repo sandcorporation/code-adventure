@@ -52,6 +52,24 @@ test("#207 3: Ctrl+A 뒤 글자를 치면 칸에 들어가고 「지울 수 없�
   await expect(notice).not.toContainText("지울 수 없어요");
 });
 
+// #209 1: 앞뒤 공통 글자를 깎은 값(칸 첫 글자와 같은 공백·끝 줄바꿈과 같은 Enter)이 0 이라 받아들인 입력인데도 안내가 남았다.
+test("#209 1: Ctrl+A 뒤 공백·Enter 를 쳐도 칸에 들어가고 「지울 수 없어요」 안내는 거둔다", async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await page.goto("/#/level/level-101");
+  await expect(area(page)).toBeFocused();
+  const notice = page.locator("[data-role=editor-notice]");
+  for (const key of ["Space", "Enter"]) {
+    await page.reload();
+    await expect(area(page)).toBeFocused();
+    const before = await area(page).inputValue();
+    await page.keyboard.press("Control+A");
+    await expect(notice).toHaveText("잠긴 줄(틀)은 지울 수 없어요 — 빈 칸에 채워 쓰세요");
+    await page.keyboard.press(key);
+    await expect(area(page)).not.toHaveValue(before);
+    await expect(notice, key).toBeHidden();
+  }
+});
+
 test("3: 1-1 에서 Ctrl+A → Delete 는 코드 전체를 지운다(맨 끝 줄바꿈 하나만이 아니라)", async ({ page }) => {
   await page.goto("/#/level/level-001");
   await expect(area(page)).toBeFocused();
