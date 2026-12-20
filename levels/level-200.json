@@ -226,7 +226,7 @@
   "bossConcept": "class",
   "hints": {
     "line": "이 방의 개념: 클래스",
-    "read": "방 셋이 문 셋으로 이어지고, 길에는 함정과 몬스터가 있어요. 길은 같아도 어느 주문이 어느 문을 여는지 적힌 주문서가 판마다 달라서, 주문 이름을 코드에 적어 두면 다른 판에서 문이 안 열려요.",
-    "skeleton": "Map<String, String> book = hero.getSpellBook();\nfor (String spell : book.keySet()) {\n    if (▮) {\n        hero.cast(spell);\n    }\n}"
+    "read": "방 셋이 문 셋으로 이어지고, 길에는 함정과 몬스터가 있어요. 문 이름은 「첫째 문」「둘째 문」「셋째 문」이고 이 차례로 만나요. 문 앞에 서면 앞 칸이 막혀 있어요. 길은 같아도 어느 주문이 어느 문을 여는지 적힌 주문서가 판마다 달라서, 주문 이름을 코드에 적어 두면 다른 판에서 문이 안 열려요.",
+    "skeleton": "String[] gates = {▮, ▮, ▮};\nint next = 0;\n\npublic void act(Hero hero) {\n    Map<String, String> book = hero.getSpellBook();\n    for (String spell : book.keySet()) {\n        if (▮ && book.get(spell).equals(▮)) {\n            hero.cast(spell);\n        }\n    }\n    next++;\n}"
   }
 }

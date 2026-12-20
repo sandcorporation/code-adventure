@@ -181,3 +181,14 @@ test("때를 읽는 코드: 막힘 이벤트·훑어보기도 때를 읽는 것�
   }
   assert.equal(readsTime("hero.step(3);\nhero.rest(2);"), false);
 });
+
+// 리뷰 18바퀴(#200 2): 10-20 에서 Opener 를 비워 두면 카드가 「출구에 닿기 전에 코드가 끝났다 · 마지막으로 실행한 줄」뿐이라 어떤 명령으로 문을 여는지 알 길이 없었다.
+// fixtures/boss-fail/b10-no-cast.json 은 실제 엔진 기록(코드: Opener.act 가 비어 있다).
+test("10-20: 닫힌 공방 문 앞까지 갔는데 주문을 한 번도 안 외쳤으면 hero.cast 와 주문서 길을 말한다", () => {
+  const notes = notesOf("b10-no-cast", true);
+  const first = notes[0];
+  assert.match(first, /^닫힌 공방 문 앞까지 갔지만 그 문 앞에서 주문을 외친 적이 없어요/, notes.join(" / "));
+  for (const word of ["hero.cast(주문)", "hero.getSpellBook()", "hero.getSpell()"]) assert.ok(first.includes(word), `${word}: ${first}`);
+  // 주문 이름은 알려 주지 않는다
+  assert.doesNotMatch(notes.join(" "), /얼음|안개|불꽃|번개/);
+});

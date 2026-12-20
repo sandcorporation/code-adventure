@@ -722,7 +722,8 @@ export function runErrorSentence(raw: string, status?: number): string {
 
 /**
  * 10층 공방 문 앞에서 외친 주문이 문을 못 연 일(#199 5): 몇 번인지와 마지막 줄, 주문 이름을 알 수 있는 길(주문서·보스가 외친 주문).
- * 외친 주문이 하나도 없거나 모두 문을 열었으면 null.
+ * 닫힌 문 앞까지 갔는데 주문을 한 번도 안 외쳤으면(#200 2) 그 문을 여는 길(hero.cast·주문서)을 말한다.
+ * 외친 주문이 하나도 없고 문 앞에 간 적도 없거나 문을 모두 열었으면 null.
  */
 const DIR_STEP: Record<string, [number, number]> = { N: [0, -1], E: [1, 0], S: [0, 1], W: [-1, 0] };
 
@@ -731,16 +732,21 @@ function spellNote(turns: FailSource["turnList"], world: WorldRules | undefined,
   // 엔진은 앞 칸이 닫힌 공방 문이 아니면 아무 변화 없이 한 턴만 쓴다(Simulation `cast`): 그런 외침은 「맞지 않는 주문」이 아니다.
   // 앞 칸이 아직 안 열린 공방 문인데 문이 안 열린 외침만 센다(제자리에서 외치니 이 턴 뒤의 칸·방향이 외칠 때의 것이다).
   const opened = new Set<string>();
+  let faced = false;
   const wrong = turns.filter((t) => {
     const opens = t.changes.filter((c) => c.type === "gate" && (c as { state?: string }).state === "open");
     for (const c of opens) opened.add(String(c.id));
-    if (t.action !== "cast" || opens.length > 0 || !t.hero?.dir) return false;
-    const d = DIR_STEP[t.hero.dir];
-    if (!d) return false;
+    const d = t.hero?.dir ? DIR_STEP[t.hero.dir] : undefined;
+    if (!t.hero || !d) return false;
     const gate = world.gates?.find((g) => g.x === t.hero!.x + d[0] && g.y === t.hero!.y + d[1]);
-    return !!gate && !opened.has(gate.name);
+    const closed = !!gate && !opened.has(gate.name);
+    if (closed) faced = true;
+    return t.action === "cast" && opens.length === 0 && closed;
   });
-  if (wrong.length === 0) return null;
+  if (wrong.length === 0) {
+    if (!faced || opened.size >= world.gates.length) return null;
+    return "닫힌 공방 문 앞까지 갔지만 그 문 앞에서 주문을 외친 적이 없어요 · 공방 문은 hero.cast(주문) 으로 열어요 · 어느 주문이 어느 문을 여는지는 hero.getSpellBook() 에 있어요(보스가 외친 주문은 hero.getSpell() 이에요)";
+  }
   const at = where(wrong[wrong.length - 1].line);
   const times = wrong.length > 1 ? ` · 문이 안 열린 외침이 ${wrong.length}번이에요` : "";
   return `문 앞에서 맞지 않는 주문을 외웠어요${at ? ` · 마지막은 ${at}이에요` : ""}${times} · 문마다 여는 주문이 달라요 · hero.getSpellBook() 에서 그 문 이름에 이어진 주문을 찾아 보세요(보스가 외친 주문은 hero.getSpell() 이에요)`;
