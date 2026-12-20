@@ -1,13 +1,8 @@
 // 로그인: 학원이 만들어 준 아이디·비밀번호. 로그인하면 진도가 서버에 남아 다른 기기에서도 이어진다.
 import { ApiError } from "../admin/api.ts";
 import { el } from "./dom.ts";
+import { lockedMessage } from "./lock-message.ts";
 import type { AppContext, Screen } from "./screen.ts";
-
-/** 로그인이 묶였을 때(429): 기다릴 시간과 풀어 달라는 길. 서버가 남은 초를 주면 그것을, 아니면 계정 종류별 상한을 말한다. */
-export function lockedMessage(retryAfter?: number): string {
-  const wait = retryAfter ? `${retryAfter}초 뒤에 다시 해 보세요.` : "강사·관리자 계정은 최대 60초, 학생 계정은 잠금이 풀리는 10분 뒤에 다시 해 보세요.";
-  return `로그인이 잠시 막혔어요. ${wait} 급하면 관리자에게 관리 화면(/admin)의 「이 계정 제한 풀기」를 눌러 달라고 하세요.`;
-}
 
 export class LoginScreen implements Screen {
   readonly root = el("section", "screen start");

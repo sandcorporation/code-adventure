@@ -31,6 +31,15 @@ class LoginLockApiTest extends ApiTestBase {
     }
 
     @Test
+    void lockedStudentGetsTheRemainingLockTimeInRetryAfter() throws Exception {
+        failTimes("stud-a1", MAX);
+        // 화면이 잠금 시간을 글로 박아 두지 않고 이 값을 읽는다(기본 lock-duration 10분).
+        String retryAfter = tryLogin("stud-a1", PASSWORD).andExpect(status().isTooManyRequests()).andReturn().getResponse().getHeader("Retry-After");
+        long seconds = Long.parseLong(retryAfter);
+        org.junit.jupiter.api.Assertions.assertTrue(seconds > 590 && seconds <= 600, "Retry-After=" + retryAfter);
+    }
+
+    @Test
     void belowTheLimitStillWorksAndSuccessResetsTheCount() throws Exception {
         failTimes("stud-a1", MAX - 1);
         tryLogin("stud-a1", PASSWORD).andExpect(status().isOk());

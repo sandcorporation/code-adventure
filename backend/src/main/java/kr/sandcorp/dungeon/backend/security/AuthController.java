@@ -101,10 +101,9 @@ class AuthController {
             if (attempt.isEmpty()) {
                 // 학생은 잠금이 풀릴 때까지, 강사·관리자는 그 칸의 다음 시도 허용 시각까지: 비밀번호를 검사하지 않고 거절한다.
                 // 강사·관리자는 막지 않고 시도 사이 간격만 늘린다(학생이 틀린 비밀번호로 수업 내내 못 들어가게 할 수 없게).
-                if (!student) {
-                    long retryMs = accounts.nextLoginAt(row.id(), slot, now).orElse(now) - now;
-                    response.setHeader("Retry-After", Long.toString(Math.max(1, (retryMs + 999) / 1000)));
-                }
+                // 어느 쪽이든 남은 시간을 Retry-After 로 알린다 — 화면이 설정(lock-duration)을 글로 박아 두지 않고 이 값을 읽는다.
+                long retryMs = (student ? accounts.lockedUntil(row.id(), now) : accounts.nextLoginAt(row.id(), slot, now)).orElse(now) - now;
+                response.setHeader("Retry-After", Long.toString(Math.max(1, (retryMs + 999) / 1000)));
                 throw new ApiException(HttpStatus.TOO_MANY_REQUESTS, "로그인이 잠시 막혔다. 잠시 뒤에 다시 하거나 관리자에게 알려라");
             }
             attempts = attempt.getAsInt();
