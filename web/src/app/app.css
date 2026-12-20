@@ -23,6 +23,7 @@ kbd { font: 11px ui-monospace, monospace; border: 1px solid var(--line); border-
   .who { gap: 6px; }
   .who .btn, .top select.btn { white-space: nowrap; padding: 5px 8px; }
   .top select.btn { max-width: 84px; }
+  .top .toggle-state { display: none; }
   .startbox { width: auto; padding: 24px 20px; }
 }
 

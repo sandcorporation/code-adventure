@@ -1,3 +1,4 @@
+import { selectEverything } from "./support/select";
 import { type Page } from "@playwright/test";
 import { expect, test } from "./support/compile-cache";
 import { mkdirSync } from "node:fs";
@@ -65,7 +66,8 @@ for (const [n, name] of [[101, "6-1"], [102, "6-2"], [163, "9-3"]] as const) {
   test(`${name}: 잠긴 줄을 지우려 하면 알림이 코드 칸 안에 보인다(Ctrl+A → Backspace)`, async ({ page }) => {
     mkdirSync(SHOTS, { recursive: true });
     await open(page, n);
-    await page.keyboard.press("ControlOrMeta+a");
+    // 한 번은 고칠 수 있는 줄만, 두 번째가 글 전체(잠긴 줄까지)를 고른다
+    await selectEverything(page);
     await page.keyboard.press("Backspace");
     const note = page.locator("[data-role=editor-notice]");
     await expect(note).toBeVisible();
