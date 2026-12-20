@@ -1,5 +1,5 @@
 // 강사 화면의 계산: 서버가 준 반 진도에서 위쪽 숫자·행 글을 뽑는다(순수 함수, 화면 없음). 순위는 만들지 않는다.
-import type { ClassCall, ClassProgress, ClassStudent, Classroom } from "../admin/api.ts";
+import type { ClassCall, ClassProgress, ClassSettings, ClassStudent, Classroom } from "../admin/api.ts";
 import { levelLabel, levelNumber, type Catalog } from "./levels.ts";
 
 /** 강사 화면이 서버에 묻고 요청하는 것(main.ts 가 `api` 를 넘기고, 시험은 가짜를 넘긴다). */
@@ -7,6 +7,8 @@ export interface ClassPort {
   classrooms(): Promise<Classroom[]>;
   progress(classroomId: number): Promise<ClassProgress>;
   endCall(classroomId: number, userId: number): Promise<void>;
+  settings(classroomId: number): Promise<ClassSettings>;
+  setSettings(classroomId: number, patch: Partial<ClassSettings>): Promise<ClassSettings>;
 }
 
 /** 같은 단계에서 이만큼 실패하면 막힌 것으로 센다(서버 `stuck` 와 같은 기준). */

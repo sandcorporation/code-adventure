@@ -36,6 +36,8 @@ export interface AuthPort {
   store(): ProgressStore;
   /** 강사 화면이 반 진도를 읽는 통로(없으면 강사 화면이 없다) */
   classes?: ClassPort;
+  /** 로그인한 사람에게 적용되는 반 설정(받지 못하면 null: 기본값을 쓴다) */
+  settings?(): Promise<{ sound: boolean } | null>;
 }
 
 export interface AppDeps {
@@ -102,6 +104,7 @@ export class App implements AppContext {
   login = async (username: string, password: string): Promise<void> => {
     if (!this.auth) return;
     this.me = await this.auth.login(username, password);
+    await this.syncClassSettings();
     await this.useStore(this.auth.store());
     await this.resumeAfterEnd();
   };
@@ -184,6 +187,7 @@ export class App implements AppContext {
     if (!this.auth) return;
     await this.auth.logout();
     this.me = null;
+    this.sound.setClassOn(true);
     await this.useStore(this.guest);
   };
 
@@ -204,6 +208,7 @@ export class App implements AppContext {
       }
       if (this.me) {
         try {
+          await this.syncClassSettings();
           await this.useStore(this.auth.store());
           return;
         } catch {
@@ -213,6 +218,12 @@ export class App implements AppContext {
       }
     }
     this.current = await this.guest.load();
+  }
+
+  /** 반 설정이 소리를 허락하는가(학생 자신의 끄기와는 따로 곱해진다). 로그아웃·읽기 실패는 기본(켬). */
+  private async syncClassSettings(): Promise<void> {
+    const s = this.me && this.auth?.settings ? await this.auth.settings().catch(() => null) : null;
+    this.sound.setClassOn(s?.sound ?? true);
   }
 
   private renderWho(): void {

@@ -29,6 +29,8 @@
 | `GET /api/classrooms/{id}/members` | 관리자·강사(자기 반만) | 구성원 목록. 학생은 403 |
 | `GET /api/classrooms/{id}/progress` | 관리자·강사(자기 반만) | 반 진도: [teacher.md](teacher.md) |
 | `DELETE /api/classrooms/{id}/students/{userId}/call` | 관리자·강사(자기 반만) | 학생의 열린 강사 호출 끝내기(204, 열린 호출이 없으면 404) |
+| `GET·PATCH /api/classrooms/{id}/settings` | 관리자·강사(자기 반만) | 반 설정 `{sound, slot1~slot4}`. 행이 없으면 소리 켬·칸 넷 꺼짐. PATCH 는 보낸 칸만 바꾼다 |
+| `GET /api/me/settings` | 로그인 | 나에게 적용되는 반 설정 `{sound}`: 속한 반 중 하나라도 소리를 껐으면 false. 학생 자신의 끄기(브라우저 저장)와는 따로 곱해진다 |
 | `POST /api/classrooms` `{name}` | 관리자 | 반 만들기(이름 중복 409) |
 | `PUT·DELETE /api/classrooms/{id}/members/{userId}` | 관리자 | 반에 넣기·빼기 |
 | `GET /api/accounts[?role=]` · `GET /api/accounts/{id}` | 관리자 | 학원의 계정(`locked`: 로그인 시도 제한으로 잠김) |
