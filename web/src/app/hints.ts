@@ -1,6 +1,6 @@
 // 힌트 내용. 언제 열리는가는 rules.ts, 여기는 열린 단계에 무엇을 보일지(순수 함수)와 AI 힌트 제공자 자리.
 import type { LevelJson } from "./levels.ts";
-import { faultLine, isFirstFloor, stuckStart, type WorldRules } from "./fail-note.ts";
+import { faultLine, isFirstFloor, stuckStart, unrunLine, type WorldRules } from "./fail-note.ts";
 import { HINT_STEPS, type HintStep } from "./rules.ts";
 
 /** 강사 호출이 내는 사건 이름(document). detail = TeacherCall. 로그인한 학생의 호출은 힌트 단계를 서버에 적을 때 서버가 함께 열어 강사 화면에 뜬다. */
@@ -71,7 +71,10 @@ export function pointLine(
     const text = source.slice(Math.max(lineStart, shownStart), Math.min(lineStart + full.length, shownEnd)).trim();
     return line >= 1 && text ? { line, text } : null;
   };
-  return (fault !== null ? at(fault) : null) ?? at(last.line);
+  if (fault !== null) return at(fault) ?? at(last.line);
+  // 막힌 일이 없고 카드가 「한 칸도 못 걸었어요」·「한 번도 안 돌았어요」로 시작하는 1층은 그 줄을 짚는다(#202 3). 카드와 같은 줄이어야 한다
+  const unrun = hitAt < 0 && stuck < 0 && isFirstFloor((world as { id?: string } | undefined)?.id ?? "") ? unrunLine(source, rec, (line) => (at(line) ? "보임" : "")) : null;
+  return (unrun !== null ? at(unrun) : null) ?? at(last.line);
 }
 
 export interface HintCard {

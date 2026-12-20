@@ -1,7 +1,10 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
+import { readdirSync } from "node:fs";
+import { easyNotes, failNotes } from "../src/app/fail-note.ts";
 import { hintCards, pointLine } from "../src/app/hints.ts";
+import { toEditorLine } from "../src/diagnostics-ko.ts";
 import type { LevelJson } from "../src/app/levels.ts";
 
 // 힌트 「막힌 곳」은 마지막 충돌(벽 막힘 또는 몬스터·함정·문)의 줄을 짚는다(#138). 몬스터·함정·문으로 끝난 판에서 앞선 벽 막힘 줄을 짚던 회귀.
@@ -68,4 +71,32 @@ test("1-20 보스방: 모퉁이 앞에서 멈춰 벽을 밀면 힌트는 처음 
   const f = JSON.parse(readFileSync(new URL("../fixtures/boss-fail/corner-short-steps.json", import.meta.url), "utf8")) as Fixture;
   const level = JSON.parse(readFileSync(new URL(`../../levels/${f.level}.json`, import.meta.url), "utf8")) as LevelJson;
   assert.equal(pointLine(f.turns, f.source, f.shownStart, f.source.lastIndexOf("}"), level)?.line, 5);
+});
+
+// #202 3: 1층 쉬운 안내 단계마다 힌트 1단이 결과 카드가 말하는 줄 가운데 하나를 짚는다(1-3 은 카드가 「1·3번째 줄」인데 힌트가 2번째 줄이었다).
+// 기록은 실제 엔진으로 받은 것: 단계마다 처음 코드를 그대로 돌린 start-NNN.json(1–19단계)과 앞선 틀린 코드 기록 전부.
+function citedLines(notes: string[]): Set<number> {
+  const out = new Set<number>();
+  for (const note of notes) for (const m of note.matchAll(/(\d+(?:·\d+)*)번째 줄/g)) for (const n of m[1].split("·")) out.add(Number(n));
+  return out;
+}
+const firstFloorFiles = readdirSync(new URL("../fixtures/first-floor/", import.meta.url)).filter((f) => f.endsWith(".json")).sort();
+for (const file of firstFloorFiles) {
+  test(`1층 쉬운 안내 ${file}: 힌트 1단이 카드가 말하는 줄을 짚는다`, () => {
+    const f = JSON.parse(readFileSync(new URL(`../fixtures/first-floor/${file}`, import.meta.url), "utf8")) as Fixture & { source: string; end: { reason: string; turns: number; message: string | null } };
+    const level = JSON.parse(readFileSync(new URL(`../../levels/${f.level}.json`, import.meta.url), "utf8")) as LevelJson;
+    const shown = { start: f.shownStart, end: f.source.lastIndexOf("}") };
+    const notes = easyNotes(failNotes({ ...f.end, turnList: f.turns as never }, (l) => toEditorLine(l, f.source, shown), level, f.source), f.level);
+    const point = pointLine(f.turns, f.source, f.shownStart, shown.end, level);
+    const cited = citedLines(notes);
+    if (!point) return; // 한 번도 움직이지 않은 판은 짚을 줄이 없고 카드가 실마리를 대신 말한다
+    if (cited.size === 0) return; // 카드가 줄을 말하지 않는 끝(예외 따위)은 짚는 줄을 따로 정하지 않는다
+    assert.ok(cited.has(point.line), `${file}: 힌트 ${point.line}번째 줄, 카드 ${[...cited].join("·")}번째 줄 — ${notes.join(" / ")}`);
+  });
+}
+
+test("1-3: 처음 코드(step(0); turn; step(0);)로 실패하면 힌트는 카드가 먼저 말하는 1번째 줄을 짚고, 돌리는 2번째 줄을 짚지 않는다", () => {
+  const f = JSON.parse(readFileSync(new URL("../fixtures/first-floor/start-003.json", import.meta.url), "utf8")) as Fixture & { source: string };
+  const level = JSON.parse(readFileSync(new URL("../../levels/level-003.json", import.meta.url), "utf8")) as LevelJson;
+  assert.equal(pointLine(f.turns, f.source, f.shownStart, f.source.lastIndexOf("}"), level)?.line, 1);
 });

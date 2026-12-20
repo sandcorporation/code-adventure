@@ -439,10 +439,10 @@ function oneLineUnrun(b: OneLineBlock, ran: string[]): boolean {
  * - 걷는 칸 수가 0 이라 한 칸도 못 걸은 `hero.step(...)` 줄
  * 학생이 보는 줄만 말한다. 정답 명령은 말하지 않는다.
  */
-function unrunNotes(source: string, turns: FailSource["turnList"], where: (full: number) => string): string[] {
+function unrunFindings(source: string, turns: FailSource["turnList"], where: (full: number) => string): { text: string; line: number }[] {
   const ran = new Set(turns.map((t) => t.line));
   const code = codeLines(source);
-  const out: string[] = [];
+  const out: { text: string; line: number }[] = []; // line: 전체 소스 줄(1부터)
   const dead: [number, number][] = []; // 0부터, 포함
   for (let i = 0; i < code.length; i++) {
     if (dead.some(([a, b]) => i >= a && i <= b)) continue;
@@ -452,7 +452,7 @@ function unrunNotes(source: string, turns: FailSource["turnList"], where: (full:
       const at = one && oneLineUnrun(one, turns.filter((t) => t.line === i + 1).map((t) => t.action ?? "")) ? where(i + 1) : "";
       if (one && at) {
         dead.push([i, i]);
-        out.push(unrunSentence(at, one.kw));
+        out.push({ text: unrunSentence(at, one.kw), line: i + 1 });
       }
       continue;
     }
@@ -466,7 +466,7 @@ function unrunNotes(source: string, turns: FailSource["turnList"], where: (full:
     const at = where(i + 1);
     if (!at) continue;
     dead.push([i, end]);
-    out.push(unrunSentence(at, m[1]));
+    out.push({ text: unrunSentence(at, m[1]), line: i + 1 });
   }
   // 칸 수가 0 이라 한 칸도 못 걸은 줄: run() 안, 어떤 `{ }` 에도 안 든 줄만(그 줄이 실행된 것이 분명한 줄)
   const run = code.findIndex((l) => /\bvoid\s+run\s*\(\s*\)\s*\{/.test(l));
@@ -485,10 +485,22 @@ function unrunNotes(source: string, turns: FailSource["turnList"], where: (full:
       }
     }
     const list = (ls: number[]) => ls.slice(0, 4).map((l) => where(l).replace("번째 줄", "")).join("·") + "번째 줄";
-    if (zero.step.length) out.push(`${list(zero.step)}의 걷기는 한 칸도 걷지 못했어요 · 칸 수 값을 확인해 보세요`);
-    if (zero.rest.length) out.push(`${list(zero.rest)}의 쉬기는 한 턴도 쉬지 않았어요 · 쉬는 값을 확인해 보세요`);
+    if (zero.step.length) out.push({ text: `${list(zero.step)}의 걷기는 한 칸도 걷지 못했어요 · 칸 수 값을 확인해 보세요`, line: zero.step[0] });
+    if (zero.rest.length) out.push({ text: `${list(zero.rest)}의 쉬기는 한 턴도 쉬지 않았어요 · 쉬는 값을 확인해 보세요`, line: zero.rest[0] });
   }
   return out;
+}
+
+function unrunNotes(source: string, turns: FailSource["turnList"], where: (full: number) => string): string[] {
+  return unrunFindings(source, turns, where).map((f) => f.text);
+}
+
+/**
+ * 실행되지 않은 줄 안내(`unrunNotes`)가 맨 앞에서 말하는 줄(전체 소스 줄 1부터). 말할 것이 없으면 null.
+ * 벽에 막힌 일이 없을 때 카드의 첫 말이 이것이라, 힌트 1단이 같은 줄을 짚는다(#202 3: 1-3 의 「1·3번째 줄은 한 칸도 못 걸었어요」).
+ */
+export function unrunLine(source: string, turns: FailSource["turnList"], where: (full: number) => string): number | null {
+  return unrunFindings(source, turns, where)[0]?.line ?? null;
 }
 
 /** 보이는 코드에 움직이는 명령(`hero.step` 등)이 한 줄이라도 있는가. */
@@ -857,7 +869,7 @@ const EASY_SENTENCES: [RegExp, string][] = [
   [/^코드에 hero\.step 같은 명령이 한 줄도 없어요 · .*$/, "걷게 하는 줄이 한 줄도 없어요 · 모험가를 걷게 해 보세요"],
   [/^모험가가 한 번도 움직이지 않았어요 · .*$/, "모험가가 한 번도 안 움직였어요 · 걷는 줄이 실행됐는지 보세요"],
   [/^(.+?) (while|for|if) 안쪽이 한 번도 실행되지 않았어요 · .*$/, "$1 $2 안쪽이 한 번도 안 돌았어요 · 괄호 안의 조건을 보세요"],
-  [/^(.+?)의 걷기는 한 칸도 걷지 못했어요 · .*$/, "$1은 한 칸도 못 걸었어요 · 걷는 칸 수를 보세요"],
+  [/^(.+?)의 걷기는 한 칸도 걷지 못했어요 · .*$/, "$1은 한 칸도 못 걸었어요 · 몇 칸 걸을지 보세요"],
   [/^(.+?)의 쉬기는 한 턴도 쉬지 않았어요 · .*$/, "$1은 한 턴도 안 쉬었어요 · 쉬는 값을 보세요"],
   // 턴을 넘긴 까닭
   [/^턴 한도\((\d+)\) 안에 출구에 못 닿았어요(?: · .*)?$/, "정해진 턴($1) 안에 출구에 못 닿았어요"],
