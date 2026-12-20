@@ -2,6 +2,8 @@
 
 장소(`web/regions.json`)는 `assets/assets.yaml` 의 ID 로만 모형을 부른다. 바꿀 때는 그 ID 의 `generator` 칸만 고치고 `cd assets && npm run build` 로 다시 만든다(크기 맞춤·방향 정규화는 그대로 거친다). KayKit 무료판만 쓴다.
 
+**모형을 다시 만들면 dev 서버를 다시 띄운다.** 켜 둔 서버와 열어 둔 화면은 옛 모형을 쥐고 있어, 바꾼 모형이 보이지 않는다.
+
 **이 문서의 표는 손으로 쓴 것이다.** `npm run build` 가 다시 만들지 않으니, `assets.yaml` 의 모형이나 `web/regions.json` 의 장소를 바꾸면 이 표(지금 모형·교체 후보)도 손으로 같이 고친다. 「지금 모형」 칸은 `cd assets && npm test`(`pipeline/replace-candidates.test.mjs`)가 `assets.yaml` 과 대조해 어긋나면 실패한다. 한 칸에 ID 여럿이면 모형을 같은 순서로 적는다. 교체 후보로 바꿔도 같은 길이다: `assets.yaml` 과 이 표의 「지금 모형」 칸을 함께 고치면 시험이 초록이고, 한쪽만 고치면 빨강이다(음성 대조는 지금 모형 값에 기대지 않아 따로 고칠 것이 없다).
 
 ## 지금 쓰는 모형 (1–3층)

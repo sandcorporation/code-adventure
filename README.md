@@ -20,6 +20,7 @@ npm run prepare:runner                 # 처음 한 번. 엔진·단계를 고�
 npm run dev                            # http://localhost:5173/#/level/level-001 (1층. 21번부터는 2층: level-021 … 층마다 20개, 스무 번째가 보스방)
 npm run dev -- --port 5174             # 포트 바꾸기
                                        # 루트 brand.json 을 바꾸면 dev 서버를 다시 띄운다(vite 설정이 시작할 때 한 번 읽는다)
+                                       # 모형을 다시 만들면(cd assets && npm run build) dev 서버도 다시 띄운다 — 켜 둔 서버와 열어 둔 화면은 옛 모형을 쥐고 있다
 
 # 로그인·진도 서버(선택): 화면의 /api 는 8080 으로 간다. 다른 주소는 DUNGEON_API 로
 # 첫 관리자: 환경 변수로 정한다(비밀번호는 8자 이상, 기본값 없음 — 비우면 만들지 않는다). 처음 띄울 때만 만든다.
