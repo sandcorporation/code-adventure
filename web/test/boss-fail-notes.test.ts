@@ -138,8 +138,17 @@ test("6-20: 턴 한도로 질 때 막다른 길에 들어간 횟수와 자리를
   const notes = notesOf("b6-dead-ends", true);
   const dead = notes.find((n) => n.startsWith("막다른 길에 "));
   assert.ok(dead, notes.join(" / "));
-  assert.match(dead, /^막다른 길에 3번 들어갔어요 · 3열 6행 · 9열 10행 · 15열 14행$/, dead);
+  // #210 6: 자리마다 그 갈래로 들어가게 한 줄(갈림길 칸을 떠난 걸음의 줄)도 말한다 — 이 코드는 걷는 줄 하나(6번째 줄)가 모든 갈래로 들어갔다
+  assert.match(dead, /^막다른 길에 3번 들어갔어요 · 3열 6행\(6번째 줄\) · 9열 10행\(6번째 줄\) · 15열 14행\(6번째 줄\)$/, dead);
   assert.ok(notes.some((n) => /가장 턴을 많이 쓴 곳은/.test(n)), notes.join(" / "));
+});
+
+test("6-20: 막다른 길 문장이 그 갈래로 들어가게 한 줄 번호를 말하고, 답(몇 칸·어느 쪽)은 말하지 않는다", () => {
+  const notes = notesOf("b6-straight-dead-end", true);
+  const dead = notes.find((n) => n.startsWith("막다른 길에 "));
+  // 갈림길(7열 6행)을 떠나 서쪽 곁길로 들어선 걸음은 9번째 줄 hero.step(5) 이다
+  assert.equal(dead, "막다른 길에 1번 들어갔어요 · 3열 6행(9번째 줄)", notes.join(" / "));
+  assert.doesNotMatch(dead as string, /hero\.|Direction|돌|꺾|칸을/, dead);
 });
 
 test("막다른 길 문장은 시작·출구·보물 칸과 들어가지 않은 판에는 나오지 않는다", () => {

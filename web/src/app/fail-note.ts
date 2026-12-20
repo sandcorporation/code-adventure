@@ -676,29 +676,50 @@ function cycleSentence(turns: FailSource["turnList"], where: (full: number) => s
 
 /**
  * 막다른 곳(이웃 길이 하나뿐인 칸, 시작·출구·보물 칸은 뺀다)에 들어간 횟수와 자리(#199 6).
- * 자리는 지도에서 왼쪽 위를 1열 1행으로 센 칸이다. 지도가 없거나 한 번도 안 들어갔으면 null.
+ * 자리는 지도에서 왼쪽 위를 1열 1행으로 센 칸이다. `where` 를 주면 자리마다 그 갈래로 들어가게 한 줄(갈림길 칸에서 갈래 쪽으로 떠난 걸음의 줄)을 괄호로 더한다(#210 6).
+ * 줄은 사실만 말한다 — 어느 갈래가 맞는지·꺾는 법은 말하지 않는다. 지도가 없거나 한 번도 안 들어갔으면 null.
  */
-export function deadEndNote(turns: FailSource["turnList"], world: WorldRules | undefined): string | null {
+export function deadEndNote(turns: FailSource["turnList"], world: WorldRules | undefined, where?: (full: number) => string): string | null {
   const map = world?.map;
   if (!map) return null;
   const open = (x: number, y: number): boolean => !!map[y] && x >= 0 && x < map[y].length && !"#P".includes(map[y][x]);
-  const tip = (x: number, y: number): boolean => open(x, y) && !"SET".includes(map[y][x]) && [[1, 0], [-1, 0], [0, 1], [0, -1]].filter(([dx, dy]) => open(x + dx, y + dy)).length === 1;
-  const spots = new Map<string, number>();
+  const exits = (x: number, y: number): number => [[1, 0], [-1, 0], [0, 1], [0, -1]].filter(([dx, dy]) => open(x + dx, y + dy)).length;
+  const tip = (x: number, y: number): boolean => open(x, y) && !"SET".includes(map[y][x]) && exits(x, y) === 1;
+  const fork = (c: Cell): boolean => exits(c.x, c.y) >= 3 || map[c.y]?.[c.x] === "S";
+  /** 막다른 칸에 닿은 걸음(`i`)에서 거슬러 올라가, 갈림길 칸을 떠나 이 갈래로 들어선 걸음의 줄 */
+  const enteringLine = (i: number): number | null => {
+    let at = i;
+    for (;;) {
+      const mv = turns[at].changes.find((c) => c.type === "move") as { from?: Cell } | undefined;
+      if (!mv?.from) return null;
+      if (fork(mv.from)) return turns[at].line;
+      let prev = at - 1;
+      while (prev >= 0 && !turns[prev].changes.some((c) => c.type === "move")) prev--;
+      if (prev < 0) return turns[at].line;
+      at = prev;
+    }
+  };
+  const spots = new Map<string, { count: number; lines: Set<number> }>();
   let total = 0;
   let prev = "";
-  for (const t of turns) {
-    if (!t.hero) continue;
+  turns.forEach((t, i) => {
+    if (!t.hero) return;
     const key = `${t.hero.x},${t.hero.y}`;
     if (key !== prev && tip(t.hero.x, t.hero.y)) {
       total++;
-      spots.set(key, (spots.get(key) ?? 0) + 1);
+      const spot = spots.get(key) ?? { count: 0, lines: new Set<number>() };
+      spot.count++;
+      const line = where ? enteringLine(i) : null;
+      if (line !== null) spot.lines.add(line);
+      spots.set(key, spot);
     }
     prev = key;
-  }
+  });
   if (total === 0) return null;
-  const places = [...spots.entries()].sort((a, b) => b[1] - a[1]).slice(0, 3).map(([k, c]) => {
+  const places = [...spots.entries()].sort((a, b) => b[1].count - a[1].count).slice(0, 3).map(([k, v]) => {
     const [x, y] = k.split(",").map(Number);
-    return `${x + 1}열 ${y + 1}행${c > 1 ? ` ${c}번` : ""}`;
+    const lines = where ? [...v.lines].map(where).filter(Boolean) : [];
+    return `${x + 1}열 ${y + 1}행${v.count > 1 ? ` ${v.count}번` : ""}${lines.length ? `(${lines.join(", ")})` : ""}`;
   });
   return `막다른 길에 ${total}번 들어갔어요 · ${places.join(" · ")}${spots.size > places.length ? " 외" : ""}`;
 }
@@ -727,7 +748,7 @@ function limitNotes(limit: string, turns: FailSource["turnList"], where: (full: 
   const cycle = cycleLine ? endingCycle(turns) : null;
   const saidOne = !!cycle && cycle.lines.length === 1 && cycle.blockedSpots > 0;
   if (top && !(saidOne && cycle.lines[0] === top[0])) out.push(`가장 턴을 많이 쓴 곳은 ${where(top[0])}(${top[1]}턴)`);
-  const dead = deadEndNote(turns, world);
+  const dead = deadEndNote(turns, world, where);
   if (dead) out.push(dead);
   if (advice && !(saidOne && kind === "막힘")) out.push(advice);
   return out;
