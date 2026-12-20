@@ -4,6 +4,7 @@
 
 import type { Diagnostic } from "./runner/types.ts";
 import type { Range } from "./layout.ts";
+import { hasBatchim } from "./app/josa.ts";
 
 export interface FriendlyDiagnostic {
   severity: "error" | "warning";
@@ -19,6 +20,7 @@ const T = "[A-Za-z_][\\w.<>\\[\\],? ]*";
 
 /** [원본 패턴, 문구]. 문구의 $1 $2 는 패턴 묶음. 위에서부터 처음 맞는 것을 쓴다. */
 const RULES: Array<[RegExp, string]> = [
+  [/^'.' or '.' expected/i, ""], // pairExpected 가 말한다(어느 기호 둘이 필요한지 읽어야 한다)
   [/^'?;'? expected/i, "줄 끝에 ; 가 빠졌어요"],
   [/^'?\)'? expected/i, "닫는 ) 가 빠졌어요. ( 와 ) 의 짝을 맞춰 보세요"],
   [/^'?\('? expected/i, "여는 ( 가 빠졌어요"],
@@ -35,6 +37,18 @@ const RULES: Array<[RegExp, string]> = [
   [/^illegal start of expression/i, "여기에는 이 코드를 쓸 수 없어요. 앞줄의 ; 나 } 를 확인해 보세요"],
   [/^illegal start of type/i, "여기에는 이 코드를 쓸 수 없어요. 앞줄의 } 를 확인해 보세요"],
   [/^not a statement/i, "명령이 아니에요. 값만 쓰지 말고 hero.step() 처럼 명령을 써 보세요"],
+  [/^illegal start of statement/i, "여기에는 이 코드를 쓸 수 없어요. 앞줄의 ; 나 } 를 확인해 보세요"],
+  [/^illegal character/i, "키보드에 없는 글자가 섞였어요. 따옴표나 괄호를 영문 키보드로 다시 쳐 보세요"],
+  [/^empty character literal/i, "작은따옴표 ' ' 안에 글자 하나를 써야 해요"],
+  [/^integer number too large/i, "숫자가 너무 커요. 더 작은 수를 써 주세요"],
+  [/^orphaned (case|default)/i, "case 는 switch { } 안에서만 쓸 수 있어요"],
+  [/^'catch' without 'try'/i, "catch 앞에 짝이 되는 try 가 없어요"],
+  [/^'try' without 'catch'/i, "try 뒤에는 catch 가 와야 해요"],
+  [/^break outside switch or loop/i, "break 는 반복문이나 switch 안에서만 쓸 수 있어요"],
+  [/^continue outside of loop/i, "continue 는 반복문 안에서만 쓸 수 있어요"],
+  [/^variable declaration not allowed here/i, "여기에서는 변수를 새로 만들 수 없어요. { } 로 감싸 보세요"],
+  [/^incompatible types: unexpected return value|^cannot return a value from method whose result type is void/i, "값을 돌려주지 않는 메서드(void)에서는 return 뒤에 값을 쓸 수 없어요"],
+  [/^class expected/i, "형(int, String 등) 이름이 와야 할 자리예요"],
   [/^unclosed string literal/i, "글자를 감싸는 닫는 \" 가 빠졌어요"],
   [/^unclosed character literal/i, "글자 하나를 감싸는 닫는 ' 가 빠졌어요"],
   [/^unclosed comment/i, "주석이 끝나지 않았어요. */ 로 닫아 주세요"],
@@ -75,7 +89,25 @@ function cannotFindSymbol(raw: string): string | null {
   return `${name} 라는 형(클래스)을 몰라요. 철자를 확인해 보세요`;
 }
 
-/** 문구를 못 정한 오류는 원문을 짧게 보인다. */
+const SYMBOL_KO: Record<string, string> = {
+  ")": "닫는 )", "(": "여는 (", ",": "쉼표(,)", ";": "세미콜론(;)", "{": "여는 {", "}": "닫는 }", "[": "여는 [", "]": "닫는 ]",
+};
+const SYMBOL_HINT: Record<string, string> = { ")": "괄호", "(": "괄호", "[": "괄호", "]": "괄호", "{": "괄호", "}": "괄호", ",": "쉼표", ";": "세미콜론" };
+
+/** `')' or ',' expected` 처럼 기호 둘 중 하나가 필요한 자리는 어느 기호인지 말해 준다. */
+function pairExpected(head: string): string | null {
+  const m = /^'(.)' or '(.)' expected/.exec(head);
+  if (!m) return null;
+  const [, a, b] = m;
+  const name = (c: string) => SYMBOL_KO[c] ?? c;
+  const hints = [...new Set([a, b].map((c) => SYMBOL_HINT[c] ?? c))];
+  return `${name(a)} 또는 ${name(b)} 가 필요한 자리예요. ${hints.join("·")}${hasBatchim(hints[hints.length - 1]) ? "을" : "를"} 확인해 보세요`;
+}
+
+/** 영어 원문 대신 보이는 한 줄(원문은 FriendlyDiagnostic.raw 에 남는다). */
+const UNKNOWN_ENGLISH = "코드에 문제가 있어요. 괄호·쉼표·세미콜론·따옴표를 확인해 보세요";
+const HANGUL = /[가-힣]/;
+/** 한글이 든 원문(엔진이 직접 쓴 한국어 문장)은 길면 줄여서 그대로 보인다. */
 const RAW_MAX = 80;
 
 export function friendlyMessage(raw: string): string {
@@ -83,12 +115,14 @@ export function friendlyMessage(raw: string): string {
   const sym = cannotFindSymbol(first);
   if (sym) return sym;
   const head = first.split("\n")[0].trim();
+  const pair = pairExpected(head);
+  if (pair) return pair;
   for (const [re, text] of RULES) {
     const m = re.exec(head);
     if (m) return text.replace(/\$(\d)/g, (_, i: string) => m[Number(i)] ?? "");
   }
-  const short = head.length > RAW_MAX ? head.slice(0, RAW_MAX - 1) + "…" : head;
-  return `알 수 없는 오류예요: ${short}`;
+  if (!HANGUL.test(head)) return UNKNOWN_ENGLISH;
+  return head.length > RAW_MAX ? head.slice(0, RAW_MAX - 1) + "…" : head;
 }
 
 function lineOf(src: string, pos: number): number {

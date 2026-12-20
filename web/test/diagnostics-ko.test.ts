@@ -49,12 +49,54 @@ for (const [raw, want] of TABLE) {
   test(`문구: ${raw.split("\n")[0]}`, () => assert.equal(friendlyMessage(raw), want));
 }
 
-test("모르는 오류는 원문을 짧게", () => {
+// 리뷰 17바퀴(#199 3): 영어 원문이 학생 화면에 그대로 나오지 않는다
+const hangul = /[가-힣]/;
+
+test("짝으로 오는 기호 오류(')' or ',' expected)는 어느 기호가 필요한지 한국어로 말한다", () => {
+  assert.equal(friendlyMessage("')' or ',' expected"), "닫는 ) 또는 쉼표(,) 가 필요한 자리예요. 괄호·쉼표를 확인해 보세요");
+  assert.equal(friendlyMessage("';' or ',' expected"), "세미콜론(;) 또는 쉼표(,) 가 필요한 자리예요. 세미콜론·쉼표를 확인해 보세요");
+  assert.equal(friendlyMessage("'(' or '[' expected"), "여는 ( 또는 여는 [ 가 필요한 자리예요. 괄호를 확인해 보세요");
+});
+
+test("모르는 영어 오류는 영어 원문 대신 한국어 한 줄", () => {
   const long = "some brand new compiler complaint ".repeat(10);
-  const m = friendlyMessage(long);
-  assert.match(m, /^알 수 없는 오류예요: some brand new/);
-  assert.ok(m.length < 120 && m.endsWith("…"));
-  assert.equal(friendlyMessage("weird"), "알 수 없는 오류예요: weird");
+  for (const raw of [long, "weird", "illegal character: '\\u201c'"]) {
+    const m = friendlyMessage(raw);
+    assert.match(m, hangul, raw);
+    assert.doesNotMatch(m, /[A-Za-z]{4,}/, m);
+    assert.ok(m.length < 120, m);
+  }
+  assert.equal(friendlyMessage("weird"), "코드에 문제가 있어요. 괄호·쉼표·세미콜론·따옴표를 확인해 보세요");
+});
+
+test("흔한 구문 오류는 모두 쉬운 말이다", () => {
+  for (const raw of [
+    "orphaned case",
+    "'catch' without 'try'",
+    "'try' without 'catch', 'finally' or resource declarations",
+    "break outside switch or loop",
+    "continue outside of loop",
+    "variable declaration not allowed here",
+    "illegal start of statement",
+    "integer number too large: 99999999999",
+    "empty character literal",
+    "illegal character: '\u201c'",
+    "incompatible types: unexpected return value",
+    "class expected",
+  ]) {
+    const m = friendlyMessage(raw);
+    assert.match(m, hangul, raw);
+    assert.doesNotMatch(m, /\b(outside|without|expected|allowed|illegal|orphaned|literal|statement|number|return value)\b/i, `${raw} → ${m}`);
+  }
+});
+
+test("hero.step(4 1 4); 같은 줄은 줄 번호와 한국어로 나온다", () => {
+  const full = buildSource("public void run() {\n    hero.step(4 1 4);\n}\n");
+  const lay = computeLayout(full, "run");
+  const line = full.split("\n").findIndex((l) => l.includes("hero.step(4 1 4)")) + 1;
+  const [d] = explainDiagnostics([{ severity: "error", line, column: -1, message: "')' or ',' expected" }], full, lay.shown);
+  assert.equal(d.text, "1번째 줄: 닫는 ) 또는 쉼표(,) 가 필요한 자리예요. 괄호·쉼표를 확인해 보세요");
+  assert.equal(d.raw, "')' or ',' expected");
 });
 
 test("보이는 범위가 run() 안쪽일 때 줄 번호가 편집기 줄과 맞는다", () => {
@@ -84,14 +126,14 @@ test("file 범위는 전체 줄 그대로, 줄을 모르면 문구만", () => {
   assert.equal(d.text, "public class 선언이 없어요");
 });
 
-// 알 수 없는 오류도 줄 번호는 짚는다(영어 원문은 줄여서 뒤에 붙는다)
+// 알 수 없는 오류도 줄 번호는 짚는다(영어 원문은 줄 문구에 쓰지 않고 raw 로만 남는다)
 test("문구를 못 정한 오류도 고칠 줄을 짚는다", () => {
   const full = buildSource("public void run() {\n    hero.step();\n}\n");
   const lay = computeLayout(full, "run");
   const stepLine = full.split("\n").findIndex((l) => l.includes("hero.step();")) + 1;
   const [d] = explainDiagnostics([{ severity: "error", line: stepLine, column: -1, message: "some brand new compiler complaint" }], full, lay.shown);
   assert.equal(d.line, 1);
-  assert.equal(d.text, "1번째 줄: 알 수 없는 오류예요: some brand new compiler complaint");
+  assert.equal(d.text, "1번째 줄: 코드에 문제가 있어요. 괄호·쉼표·세미콜론·따옴표를 확인해 보세요");
 });
 
 test("두 번 만든 메서드: 두 줄 모두 한국어 문장과 줄 번호로 나온다", () => {
