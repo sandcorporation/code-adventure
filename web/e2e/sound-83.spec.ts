@@ -97,27 +97,63 @@ test("결과 카드의 별은 하나씩 채워진다", async ({ page }) => {
   await page.evaluate(() => {
     const seen: number[] = [];
     (window as unknown as { __fills: number[] }).__fills = seen;
-    // #203 2: 받은 별 줄의 ✓ 는 별이 채워지는 만큼만 켜진다(별 ★☆☆ 아래 ✓ 세 줄이 되지 않게)
+    // #211 1: 연출은 꾸밈만이라 이번 칸의 별 글자와 받은 별 줄의 ✓ 는 채워지는 동안에도 늘 최종 값이다
     const marks: string[] = [];
     (window as unknown as { __marks: string[] }).__marks = marks;
     new MutationObserver(() => {
       const n = document.querySelectorAll(".bigstars .on[data-fill=filled]").length;
-      const ticks = Array.from(document.querySelectorAll(".row.ok .mark")).filter((m) => m.textContent === "✓").length;
-      if (ticks !== n) marks.push(`별 ${n} · ✓ ${ticks}`);
+      const glyphs = Array.from(document.querySelectorAll(".this-run .bigstars .on")).map((m) => m.textContent).join("");
+      const ticks = Array.from(document.querySelectorAll(".row.ok .mark")).map((m) => m.textContent).join("");
+      if (glyphs !== "" && (glyphs !== "★★★" || ticks !== "✓✓✓")) marks.push(`별 ${glyphs} · 줄 ${ticks}`);
       if (seen[seen.length - 1] !== n) seen.push(n);
     }).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ["data-fill"] });
   });
   await run(page, 3);
   await expect(card(page)).toBeVisible({ timeout: 45_000 });
   await expect(card(page).locator(".bigstars")).toHaveAttribute("data-stars", "3");
-  await expect(card(page).locator(".bigstars .on[data-fill=pending]")).toHaveCount(2, { timeout: 2000 }).catch(() => {});
   await page.screenshot({ path: `${SHOTS}/result-stars-mid.png` });
   await expect(card(page).locator(".bigstars .on[data-fill=filled]")).toHaveCount(3, { timeout: 5000 });
   const seen = await page.evaluate(() => (window as unknown as { __fills: number[] }).__fills);
   expect(seen.filter((n) => n > 0)).toEqual([1, 2, 3]);
-  expect(await page.evaluate(() => (window as unknown as { __marks: string[] }).__marks), "✓ 줄은 채워진 별 수와 같다").toEqual([]);
+  expect(await page.evaluate(() => (window as unknown as { __marks: string[] }).__marks), "채워지는 동안에도 별 글자·✓ 줄은 최종 값이다").toEqual([]);
   await expect(card(page).locator(".row.ok .mark")).toHaveText(["✓", "✓", "✓"]);
   await page.screenshot({ path: `${SHOTS}/result-stars-done.png` });
+});
+
+// #211 1: 리뷰어 셋이 「이번 ★★☆ · ○ 3줄 이하」인데 최고 기록은 ★★★ 인 카드를 읽었다. 서버 판정(새 JVM 마다 같은 값)이 아니라 연출 중간 상태였다:
+// 별·✓ 가 타이머로 ☆→★ · ○→✓ 로 바뀌어서, 타이머가 늦게 도는 탭(뒤로 간 탭은 1초 단위로 늦춰진다)이나 카드가 뜬 직후에 읽으면 받은 별도 빈 별·○ 로 읽혔다.
+// 타이머가 한 번도 안 돌아도 이번 칸·✓ 줄은 처음부터 최종 값이어야 한다(연출은 꾸밈만).
+test("#211 1: 결과 카드 타이머가 돌지 않아도 이번 별과 ✓ 줄은 처음부터 최종 값이다", async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await page.goto("/#/level/level-001");
+  await expect(area(page)).toBeVisible();
+  const read = await page.evaluate(async () => {
+    const { ResultView } = await import("/src/app/result-view.ts");
+    const model = {
+      stars: { escape: true, treasure: true, code: true },
+      earned: 3,
+      escaped: true,
+      turns: 9,
+      rows: [
+        { kind: "ok", star: "escape", text: "출구 도착 · 9턴" },
+        { kind: "ok", star: "treasure", text: "보물 얻기" },
+        { kind: "ok", star: "code", text: "3줄 이하" },
+      ],
+    };
+    // 타이머가 한 번도 안 도는 시계(뒤로 간 탭·느린 기계가 늦게 돌리는 것의 극단)
+    const rv = new ResultView({ title: "1-3 · 빈칸 채우기", model: model as never, best: { escape: true, treasure: true, code: true }, actions: [{ keys: ["Escape"], kbd: "Esc", label: "닫기", run: () => {} }], schedule: () => 0, cancel: () => {} });
+    (document.querySelector(".screen.game .view") as HTMLElement).append(rv.root);
+    rv.start();
+    const text = (sel: string) => Array.from(document.querySelectorAll(sel)).map((e) => e.textContent);
+    return { now: text(".this-run .bigstars .on").join(""), best: text(".best-run .beststars .on").join(""), marks: text(".row.ok .mark") };
+  });
+  expect(read.now, "이번 칸 별").toBe("★★★");
+  expect(read.best, "최고 기록 별").toBe("★★★");
+  expect(read.marks, "받은 별 줄의 표시").toEqual(["✓", "✓", "✓"]);
+  if (EVIDENCE_SHOTS) {
+    mkdirSync(SHOTS, { recursive: true });
+    await page.screenshot({ path: `${SHOTS}/211-card-timers-frozen.png` });
+  }
 });
 
 test("벽에 부딪힌 판은 실패 소리와 함께 끝난다", async ({ page }) => {

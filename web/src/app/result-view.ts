@@ -1,6 +1,6 @@
 // 결과 화면: 별 셋, 빠진 이유 한 줄, 다음 동작(키). 단계 화면 위에 덮인다.
 // 동작(ResultAction)은 목록이다 — 숨은 던전 열림 알림·들어가기(#15)는 notes 와 actions 에 줄을 더해 붙인다.
-import { el, kbd, starGlyph, starNames, starRow } from "./dom.ts";
+import { el, kbd, starNames, starRow } from "./dom.ts";
 import { isHintNextKey } from "./keys.ts";
 import type { SoundSink } from "../sound.ts";
 import { endSentence, revealPlan, type ResultModel } from "./result.ts";
@@ -58,11 +58,12 @@ export class ResultView {
     card.append(el("h3", "", opts.title));
     if (!opts.world) {
       const big = starRow(opts.model.stars, "bigstars");
-      // 깬 것과 0점이 같은 「★★★」 글로 읽히지 않게: 개수와 받은 별 이름을 말한다
-      // 받은 별은 차례가 올 때까지 `pending`(빈 별 모양) — start() 가 하나씩 `filled` 로 채운다. 글자·접근성 이름은 처음부터 최종 결과다
+      // 이번 칸의 글자(★)·접근성 이름은 처음부터 최종 결과다(#211 1). 채워지는 연출은 꾸밈(크기·소리)뿐이라 타이머가 늦어도 받은 별이 빈 별로 읽히지 않는다
+      const plan = revealPlan(opts.model, opts.floorClear === true);
       big.querySelectorAll<HTMLElement>(".on").forEach((s) => {
         s.dataset.fill = "pending";
-        s.textContent = starGlyph(false);
+        const at = plan.find((p) => p.fill === s.dataset.star)?.atMs;
+        if (at !== undefined) s.style.setProperty("--reveal-at", `${at}ms`);
       });
       big.setAttribute("aria-label", opts.model.earned > 0 ? `이번 결과 별 ${opts.model.earned}개 · ${starNames(opts.model.stars)}` : "이번 결과 별 0개");
       const now = el("div", "this-run");
@@ -86,9 +87,8 @@ export class ResultView {
       row.dataset.kind = r.kind;
       if (r.star) row.dataset.star = r.star;
       if (r.kind === "ok") {
-        // 받은 별의 ✓ 는 그 별이 채워질 때 켜진다(#203 2): 별이 채워지는 동안 ✓ 줄이 먼저 다 켜져 있으면 「이번 ★☆☆」 아래 ✓ 세 줄이 되어 최고 기록과 헷갈린다
-        row.append(el("span", "mark", opts.world ? "✓" : "○"));
-        if (!opts.world) row.dataset.fill = "pending";
+        // 받은 별의 줄은 처음부터 ✓ 다(#211 1): 연출 중간에 ○ 로 읽히면 받은 별이 실패로 보인다
+        row.append(el("span", "mark", "✓"));
       }
       if (r.clue) {
         // 판 이름은 칩 하나로만: 이름을 칩으로 쓰고 설명은 이름 없이 그 뒤에 붙인다(칩 뒤에 같은 이름이 글로 되풀이되지 않게)
@@ -134,9 +134,9 @@ export class ResultView {
   }
 
   /**
-   * 결과 카드가 화면에 오른 뒤 부른다: 별을 하나씩 채우고 소리를 낸다. 카드가 화면에서 빠지면 멈춘다.
-   * 별 셋을 받는 결과도 카드가 선 뒤 1.1초(REVEAL_FIRST_MS + 2 × REVEAL_STEP_MS)쯤 지나야 ★★★ 가 된다: 그 사이에 읽으면 ★★☆ 와 「○ 11줄 이하」 로 보인다.
-   * 판정이 늦거나 옛 코드로 센 것이 아니다 — 실행은 Ctrl+Enter 를 누른 때의 칸 글(Editor.source())로 컴파일·판정하고, 접근성 이름(aria-label)은 처음부터 최종 결과다(#207 4).
+   * 결과 카드가 화면에 오른 뒤 부른다: 별이 하나씩 튀어 오르는 연출(CSS, `--reveal-at`)에 맞춰 소리를 내고 `data-fill` 을 pending → filled 로 바꾼다. 카드가 화면에서 빠지면 멈춘다.
+   * 이번 칸의 별 글자·✓ 줄은 연출과 상관없이 처음부터 최종 값이다(#211 1). 옛 모양은 타이머가 별 글자를 ☆ → ★ 로 바꿔서, 타이머가 늦게 도는 탭이나 카드가 뜬 직후에 읽으면
+   * 「이번 ★★☆ · ○ 3줄 이하」(최고 기록은 ★★★)로 읽혔다 — 서버 판정이 갈린 것이 아니다(판정 JVM 은 실행마다 새로 떠서 같은 코드는 늘 같은 별).
    */
   start(): void {
     this.stop();
@@ -163,16 +163,7 @@ export class ResultView {
   }
 
   private fillStar(kind: string): void {
-    const star = this.root.querySelector<HTMLElement>(`.this-run [data-star="${kind}"][data-fill]`);
-    if (!star) return;
-    star.setAttribute("data-fill", "filled");
-    star.textContent = starGlyph(true);
-    const row = this.root.querySelector<HTMLElement>(`.row.ok[data-star="${kind}"][data-fill]`);
-    if (row) {
-      row.dataset.fill = "filled";
-      const mark = row.querySelector(".mark");
-      if (mark) mark.textContent = "✓";
-    }
+    this.root.querySelector<HTMLElement>(`.this-run [data-star="${kind}"][data-fill]`)?.setAttribute("data-fill", "filled");
   }
 
   /** 초점을 창 안으로: 으뜸 동작 단추(Enter 가 누르는 것)에, 없으면 첫 단추에, 단추가 없으면 창에. 이미 창 안에 있으면 그대로 둔다. */

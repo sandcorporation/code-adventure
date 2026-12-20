@@ -140,15 +140,12 @@ select.btn { padding: 5px 8px; }
 .beststars .off { color: var(--line); }
 .bigstars .on { color: var(--star); }
 .bigstars .off { color: var(--line); }
-/* 결과 카드: 받은 별은 차례가 오면 튀어 오르며 채워진다 */
-.bigstars .on[data-fill=pending] { display: inline-block; color: var(--line); transform: scale(.8); }
-.bigstars .on[data-fill=filled] { display: inline-block; animation: star-pop .42s cubic-bezier(.2,1.6,.4,1); }
+/* 결과 카드: 받은 별은 차례가 오면 튀어 오른다. 글자·색은 처음부터 최종 값이고 크기만 움직인다(#211 1) */
+.bigstars .on[data-fill] { display: inline-block; animation: star-pop .42s cubic-bezier(.2,1.6,.4,1) backwards; animation-delay: var(--reveal-at, 0ms); }
 @keyframes star-pop { 0% { transform: scale(.4) rotate(-25deg); } 100% { transform: scale(1) rotate(0); } }
-@media (prefers-reduced-motion: reduce) { .bigstars .on[data-fill=filled] { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .bigstars .on[data-fill] { animation: none; } }
 .rows { line-height: 2; }
 .row .mark { color: var(--ok); margin-right: 6px; }
-.row[data-fill=pending] { color: var(--dim); }
-.row[data-fill=pending] .mark { color: var(--line); }
 .row.miss { color: var(--acc); font-weight: 600; }
 .row.note { color: var(--dim); }
 .row .worlds { display: inline-flex; flex-wrap: wrap; gap: 4px; margin-left: 6px; max-width: 100%; vertical-align: top; }
