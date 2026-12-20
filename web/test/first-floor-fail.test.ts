@@ -57,7 +57,9 @@ test("옛 안내의 깨진 말(몇 칸가·걸은 칸는)이 어느 기록에도
 test("1-5: 맞게 걸은 줄 뒤에서 막혀도 그 줄의 칸 수가 넘쳤다고 하지 않고, 실제 틀린 줄(몸을 돌린 줄·돌아서는 곳)을 가리킨다", () => {
   const wrongTurn = notesOf(JSON.parse(readFileSync(new URL("l05-wrong-turn.json", dir), "utf8")) as Fixture);
   assert.doesNotMatch(wrongTurn.join(" / "), /1번째 줄에서 너무 많이|넘쳤|너무 많이/, wrongTurn.join(" / "));
-  assert.match(wrongTurn.join(" / "), /2번째 줄에서 돌아선 쪽이 길과 맞는지 보세요/, wrongTurn.join(" / "));
+  // #208 5: 막힌 칸이 출구 길을 벗어난 막다른 갈래이면 「돌아선 쪽이 길과 맞는지」는 헛짚이다(돌아선 쪽은 길처럼 보였다) — 갈래로 들어선 줄을 말한다
+  assert.doesNotMatch(wrongTurn.join(" / "), /돌아선 쪽이 길과 맞는지/, wrongTurn.join(" / "));
+  assert.match(wrongTurn.join(" / "), /1번째 줄부터 간 길이 출구와 안 이어져요/, wrongTurn.join(" / "));
   const noTurn = notesOf(JSON.parse(readFileSync(new URL("l05-no-turn.json", dir), "utf8")) as Fixture);
   assert.doesNotMatch(noTurn.join(" / "), /너무 많이|넘쳤/, noTurn.join(" / "));
   assert.match(noTurn.join(" / "), /돌아서는 줄이 있는지 보세요/, noTurn.join(" / "));
@@ -73,3 +75,17 @@ for (const file of ["l04-chain-314.json", "l04-chain-325.json"]) {
     assert.match(text, /처음 막힌 곳은 3번째 줄/, text);
   });
 }
+
+// #208 5: 막힌 칸이 출구 길 위에 있으면 돌아선 쪽이 틀린 것이다 — 옛 문장 그대로
+test("출구 길 위에서 틀린 쪽으로 돌아선 기록(1-1)은 「돌아선 쪽이 길과 맞는지」를 그대로 말한다", () => {
+  const notes = notesOf(JSON.parse(readFileSync(new URL("l01-wrong-turn.json", dir), "utf8")) as Fixture).join(" / ");
+  assert.match(notes, /2번째 줄에서 돌아선 쪽이 길과 맞는지 보세요/, notes);
+  assert.doesNotMatch(notes, /이어지지 않아요|안 이어져요/, notes);
+});
+
+test("갈래 문장(1-5)은 5학년 말로 두 줄 안에 든다: 갈래로 들어선 줄과 해야 할 일", () => {
+  const f = JSON.parse(readFileSync(new URL("l05-wrong-turn.json", dir), "utf8")) as Fixture;
+  const notes = notesOf(f);
+  assert.equal(notes.length, 2, notes.join(" / "));
+  assert.match(notes[1], /^1번째 줄부터 간 길이 출구와 안 이어져요 · 갈림길로 돌아가 보세요$/);
+});

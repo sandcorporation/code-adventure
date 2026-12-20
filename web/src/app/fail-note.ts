@@ -198,7 +198,7 @@ const dirOfStep = (from: Cell, to: Cell): Dir | null => (["N", "E", "S", "W"] as
  * short: 걷던 방향으로 길이 더 이어져 있는데 돌았다(칸 수 모자람) · turn: 길은 이 칸에서 다른 쪽(온 쪽 포함)으로 이어진다(방향 틀림·돌아서야 함).
  * 걷던 줄이 막히지 않고 끝난 뒤 다른 줄이 첫 걸음에 막혔다면 걷던 줄의 칸 수는 넘치지 않았다 — 칸 수가 넘쳤다는 말(옛 over)은 하지 않는다(#197 2: 1-5 에서 맞게 걸은 1번째 줄을 고치라고 했다).
  */
-function wallCause(turns: FailSource["turnList"], first: number, world: WorldRules | undefined): { kind: "short" | "turn"; turnLine: number | null; more: number } | null {
+function wallCause(turns: FailSource["turnList"], first: number, world: WorldRules | undefined): { kind: "short" | "turn"; turnLine: number | null; more: number; branchLine: number | null } | null {
   const map = world?.map;
   const stuck = turns[first];
   const facing = stuck.hero?.dir as Dir | undefined;
@@ -220,9 +220,66 @@ function wallCause(turns: FailSource["turnList"], first: number, world: WorldRul
     // 걷던 방향으로 벽까지 이어진 칸 수: 그 줄이 얼마나 더 걸어야 했는지의 사실(고칠 값은 학생이 정한다)
     let more = 0;
     for (let c = step(at, walking); open(c); c = step(c, walking)) more++;
-    return { kind: "short", turnLine, more };
+    return { kind: "short", turnLine, more, branchLine: null };
   }
-  return { kind: "turn", turnLine, more: 0 };
+  // 몸을 돌린 줄이 있을 때만: 「돌아선 쪽이 길과 맞는지」가 헛짚이 되는 경우를 가른다(돌린 줄이 없으면 그 말은 하지 않는다)
+  return { kind: "turn", turnLine, more: 0, branchLine: turnLine === null ? null : wrongBranchLine(turns, first, map) };
+}
+
+/** 지도에서 칸 `c` 가 열린 칸인가(벽 `#`·기둥 `P` 가 아니고 지도 안). */
+const openCell = (map: string[], x: number, y: number): boolean => map[y]?.[x] !== undefined && map[y][x] !== "#" && map[y][x] !== "P";
+
+/** 칸마다 `from` 에서 걸어서 몇 걸음인지(닿을 수 없으면 없음). 열린 칸만 지난다. */
+function distancesFrom(map: string[], from: Cell): Map<string, number> {
+  const dist = new Map<string, number>([[`${from.x},${from.y}`, 0]]);
+  const queue: Cell[] = [from];
+  for (let i = 0; i < queue.length; i++) {
+    const c = queue[i];
+    for (const d of ["N", "E", "S", "W"] as Dir[]) {
+      const n = { x: c.x + VEC[d].x, y: c.y + VEC[d].y };
+      if (!openCell(map, n.x, n.y) || dist.has(`${n.x},${n.y}`)) continue;
+      dist.set(`${n.x},${n.y}`, (dist.get(`${c.x},${c.y}`) as number) + 1);
+      queue.push(n);
+    }
+  }
+  return dist;
+}
+
+/**
+ * 출구로 가는 길(시작 칸에서 출구까지 가장 짧은 길)에서 벗어나 막다른 갈래로 들어가 막힌 걸음이면, 그 갈래로 들어선 첫 걸음의 줄(`turns[].line`)을 돌려준다(#208 5).
+ * 막힌 칸에서 몸을 돌린 쪽이 길처럼 보여도 까닭은 돌아선 쪽이 아니라 갈래를 잘못 고른 것이다. 막힌 칸이 출구 길 위에 있거나 지도에 시작·출구가 없으면 null.
+ */
+function wrongBranchLine(turns: FailSource["turnList"], first: number, map: string[]): number | null {
+  const find = (ch: string): Cell | null => {
+    for (let y = 0; y < map.length; y++) {
+      const x = map[y].indexOf(ch);
+      if (x >= 0) return { x, y };
+    }
+    return null;
+  };
+  const start = find("S");
+  const exit = find("E");
+  const at = turns[first].hero;
+  if (!start || !exit || !at) return null;
+  const fromStart = distancesFrom(map, start);
+  const fromExit = distancesFrom(map, exit);
+  const total = fromStart.get(`${exit.x},${exit.y}`);
+  if (total === undefined) return null;
+  const onRoute = (c: Cell): boolean => {
+    const a = fromStart.get(`${c.x},${c.y}`);
+    const b = fromExit.get(`${c.x},${c.y}`);
+    return a !== undefined && b !== undefined && a + b === total;
+  };
+  if (onRoute(at)) return null;
+  // 막힌 칸까지 길에서 벗어나 있던 마지막 구간: 거슬러 올라가 길 위의 칸을 만나는 걸음의 다음 걸음이 갈래로 들어선 걸음이다
+  let enter = -1;
+  for (let i = first; i >= 0; i--) {
+    const h = turns[i].hero;
+    if (!h) return null;
+    if (onRoute(h)) break;
+    if (turns[i].changes.some((c) => c.type === "move")) enter = i;
+  }
+  return enter >= 0 ? turns[enter].line : null;
 }
 
 const doorCellOf = (world: WorldRules | undefined) => (t: Turn): boolean => {
@@ -257,7 +314,7 @@ export function faultLine(turns: FailSource["turnList"], world: WorldRules | und
   if (!walked || walked.line === at) return at;
   const cause = wallCause(turns, r.root, world);
   if (cause?.kind === "short") return walked.line;
-  if (cause?.kind === "turn") return cause.turnLine ?? at;
+  if (cause?.kind === "turn") return cause.branchLine ?? cause.turnLine ?? at;
   return walked.line;
 }
 
@@ -311,8 +368,11 @@ function bumpNotes(turns: FailSource["turnList"], world: WorldRules | undefined,
     const head = `막히기 전에 마지막으로 걸어간 곳은 ${where(walked.line)}`;
     const cause = wallCause(turns, root, world);
     const turned = cause?.turnLine ? where(cause.turnLine) : "";
+    const branch = cause?.branchLine ? where(cause.branchLine) : "";
     out.push(
-      cause?.kind === "short"
+      cause?.kind === "turn" && branch
+        ? `${head} · ${branch}부터 간 길이 출구와 이어지지 않아요 · 길이 갈라지는 곳으로 돌아가 다른 쪽 길을 보세요`
+        : cause?.kind === "short"
         ? `${head} · 길은 그 줄이 걷던 방향으로 벽까지 ${cause.more}칸 더 이어져 있어요 · 그 줄에서 걷는 칸 수가 모자랐어요`
         : cause?.kind === "turn"
           ? `${head} · 거기까지 걸은 칸 수는 맞아요 · ${turned ? `이 칸에서 길은 보던 쪽이 아니라 다른 쪽으로 이어져요 · 몸을 돌린 줄(${turned})의 방향을 보세요` : "걷던 방향 앞은 벽이고 길은 다른 쪽으로 이어져요 · 몸을 돌리는 줄이 없어요 · 길이 이어진 쪽을 보고 있는지 보세요"}`
@@ -896,6 +956,7 @@ const EASY_SENTENCES: [RegExp, string][] = [
   [/^막히기 전에 마지막으로 걸어간 곳은 .+? · 거기까지 걸은 칸 수는 맞아요 · .*몸을 돌린 줄\((.+?)\)의 방향을 보세요$/, "$1에서 돌아선 쪽이 길과 맞는지 보세요"],
   [/^막히기 전에 마지막으로 걸어간 곳은 .+? · 거기까지 걸은 칸 수는 맞아요 · .*몸을 돌리는 줄이 없어요 · .*$/, "걷던 쪽 앞이 벽이에요 · 돌아서는 줄이 있는지 보세요"],
   [/^막히기 전에 마지막으로 걸어간 곳은 (.+?) · 거기서 몇 칸을 걸었는지, .*$/, "$1에서 몇 칸 걸었는지, 길 쪽을 보고 있는지 보세요"],
+  [/^막히기 전에 마지막으로 걸어간 곳은 .+? · (.+?)부터 간 길이 출구와 이어지지 않아요 · .*$/, "$1부터 간 길이 출구와 안 이어져요 · 갈림길로 돌아가 보세요"],
   [/걸으려던 칸 수가 알맞은지 보세요$/, "몇 칸 걸을지 다시 세어 보세요"],
   [/^그 방향 앞은 벽이에요 · 길이 이어진 쪽을 보고 있는지 보세요$/, "앞이 벽이에요 · 길이 있는 쪽을 보고 있는지 보세요"],
   [/^헛걸음도 칸 수에 세어져요 · (.+?)이 실제로 걸은 칸은 (\d+)칸이에요.* · .*$/, "$1은 $2칸만 걸었어요 · 닫힌 문 앞에서 쉬어 갈지 정해 보세요"],

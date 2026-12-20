@@ -50,8 +50,8 @@ function pointOf(file: string) {
   return pointLine(f.turns, f.source, f.shownStart, f.source.lastIndexOf("}"), level);
 }
 
-test("1-5 몸을 돌린 방향이 틀려 벽에 닿았으면 힌트는 돌린 줄(2번째 줄)을 짚는다", () => {
-  assert.equal(pointOf("l05-wrong-turn.json")?.line, 2);
+test("몸을 돌린 방향이 틀려 벽에 닿았으면 힌트는 돌린 줄을 짚는다(1-1). 출구 길을 벗어난 갈래에서 막혔으면(1-5) 갈래로 들어선 줄을 짚는다", () => {
+  assert.equal(pointOf("l05-wrong-turn.json")?.line, 1);
   assert.equal(pointOf("l01-wrong-turn.json")?.line, 2);
 });
 
