@@ -53,6 +53,15 @@ export function goalLines(level: LevelJson): { star: StarKind; text: string }[] 
   return out;
 }
 
+/**
+ * 카드 줄을 마침표로 맺는다(#204 5). 줄마다 별도 요소여도 낭독기·접근성 스냅샷은 줄 사이를 쉬지 않고 이어 읽어
+ * 「마지막으로 막힌 곳은 3번째 줄 1번째 줄에서 …」처럼 두 문장이 한 문장이 된다.
+ */
+export function endSentence(text: string): string {
+  const t = text.trimEnd();
+  return t === "" || /[.!?。…]$/.test(t) ? t : `${t}.`;
+}
+
 /** 엔진 문구의 장식 이모지를 글자 별로 바꾼다. */
 export function plainStar(text: string): string {
   return text.replace(/⭐️?/g, "★");

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { easyNotes, failNotes, isFirstFloor } from "../src/app/fail-note.ts";
-import { buildResult } from "../src/app/result.ts";
+import { buildResult, endSentence } from "../src/app/result.ts";
 import type { LevelJson } from "../src/app/levels.ts";
 
 const turn = (line: number, ...types: string[]) => ({ line, changes: types.map((type) => ({ type })) });
@@ -141,4 +141,15 @@ test("1층(보스방 빼고) 실마리는 두 줄까지, 호출·방향·칸 수
   assert.deepEqual(easyNotes(wall, "level-021"), wall);
   assert.equal(isFirstFloor("level-019"), true);
   assert.equal(isFirstFloor("level-020"), false);
+});
+
+// #204 5: 카드 줄 사이를 낭독기가 쉬지 않고 이어 읽어 「3번째 줄 1번째 줄에서 …」 한 문장처럼 들렸다. 줄마다 마침표로 맺는다.
+test("카드 줄은 마침표로 맺고, 이미 맺은 줄은 그대로 둔다", () => {
+  const lines = ["벽에 1번 막혔어요 · 마지막으로 막힌 곳은 3번째 줄", "1번째 줄에서 2칸 더 걸을 수 있었어요 · 몇 칸 걸을지 다시 세어 보세요"];
+  assert.equal(endSentence(lines[0]), "벽에 1번 막혔어요 · 마지막으로 막힌 곳은 3번째 줄.");
+  // 낭독기가 보는 글(줄을 이어 붙인 것)에서 「3번째 줄」 과 「1번째 줄」 사이가 끊긴다
+  assert.match(lines.map(endSentence).join(" "), /3번째 줄\. 1번째 줄에서 2칸/);
+  assert.equal(endSentence("몇 칸 걸을지 다시 세어 보세요."), "몇 칸 걸을지 다시 세어 보세요.");
+  assert.equal(endSentence("왜 안 될까요?"), "왜 안 될까요?");
+  assert.equal(endSentence(""), "");
 });

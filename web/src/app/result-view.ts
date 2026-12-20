@@ -3,7 +3,7 @@
 import { el, kbd, starGlyph, starNames, starRow } from "./dom.ts";
 import { isHintNextKey } from "./keys.ts";
 import type { SoundSink } from "../sound.ts";
-import { revealPlan, type ResultModel } from "./result.ts";
+import { endSentence, revealPlan, type ResultModel } from "./result.ts";
 
 export interface ResultAction {
   /** 이 동작을 부르는 `KeyboardEvent.key` 들(글자는 소문자) */
@@ -92,17 +92,18 @@ export class ResultView {
       }
       if (r.clue) {
         // 판 이름은 칩 하나로만: 이름을 칩으로 쓰고 설명은 이름 없이 그 뒤에 붙인다(칩 뒤에 같은 이름이 글로 되풀이되지 않게)
-        row.append(this.worldChips(r.clue.names), ` · ${r.clue.text}`);
+        row.append(this.worldChips(r.clue.names), endSentence(` · ${r.clue.text}`));
         rows.append(row);
         continue;
       }
-      row.append(r.text);
+      // 판 이름 칩이 뒤따르는 줄은 칩이 문장 끝이다
+      row.append(r.worlds?.length ? r.text : endSentence(r.text));
       // 탈출 줄: 설명 줄에 이름이 이미 칩으로 선 판은 여기서 뺀다. 보물 줄은 어느 판에서 놓쳤는지를 그대로 보인다
       const shown = r.star === "escape" ? r.worlds?.filter((w) => !clued.has(w)) : r.worlds;
       if (shown?.length) row.append(this.worldChips(shown));
       rows.append(row);
     }
-    for (const n of opts.notes ?? []) rows.append(el("div", "row note", n));
+    for (const n of opts.notes ?? []) rows.append(el("div", "row note", endSentence(n)));
     card.append(rows);
 
     const act = el("div", "act");
