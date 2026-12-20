@@ -72,7 +72,7 @@ test("저장하는 동안 누른 F10 도 연속 재생이 아니라 한 턴씩 �
 const fileOf = (page: Page) => area(page).inputValue();
 async function ranCode(page: Page, text: string) {
   await area(page).focus();
-  await page.keyboard.press("Control+a");
+  await page.keyboard.press(process.platform === "darwin" ? "Meta+a" : "Control+a");
   await page.keyboard.press("Delete");
   if (text) await page.keyboard.insertText(text);
   await page.keyboard.press("Control+Enter");

@@ -1,4 +1,8 @@
 import { test as base, expect, type BrowserContext } from "@playwright/test";
+import { createHash } from "node:crypto";
+import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { NodeTeaVmRunner } from "../../src/runner/node/node-teavm.ts";
 import { skipEvidenceShots } from "./shots";
@@ -18,17 +22,48 @@ const runner = new NodeTeaVmRunner(fileURLToPath(new URL("../../public/teavm", i
 const results = new Map<string, Promise<Entry>>();
 let chain: Promise<unknown> = Promise.resolve();
 
+/**
+ * 워커 둘은 서로의 메모리를 못 보니 같은 (소스, 단계)를 각자 컴파일한다(CI 에서 건당 3~4초).
+ * 결과를 디스크에도 두어 다른 워커가 가져다 쓴다. 폴더 이름에 이 시험 실행을 연 프로세스(워커의 부모)의 번호를 넣어,
+ * 다음 실행이 지난 실행의 결과(컴파일러가 바뀐 뒤의 옛 결과)를 만나지 않는다.
+ */
+const SHARED_DIR = join(tmpdir(), `dungeon-e2e-cc-${process.ppid}`);
+const sharedFile = (key: string) => join(SHARED_DIR, createHash("sha256").update(key).digest("hex") + ".json");
+function readShared(key: string): Entry | null {
+  try {
+    const f = sharedFile(key);
+    return existsSync(f) ? (JSON.parse(readFileSync(f, "utf8")) as Entry) : null;
+  } catch {
+    return null;
+  }
+}
+function writeShared(key: string, entry: Entry): void {
+  try {
+    mkdirSync(SHARED_DIR, { recursive: true });
+    const f = sharedFile(key);
+    const tmp = `${f}.${process.pid}.tmp`;
+    writeFileSync(tmp, JSON.stringify(entry));
+    renameSync(tmp, f);
+  } catch {
+    /* 못 쓰면 이 워커만 쓴다 */
+  }
+}
+
 /** 컴파일러는 한 번에 한 작업만 견딘다: 요청을 한 줄로 세운다. */
 function build(source: string, levelJson: string, levelId: string): Promise<Entry> {
   const key = `${levelId}\u0000${source}\u0000${levelJson}`;
   let hit = results.get(key);
   if (!hit) {
     hit = (chain = chain.then(async () => {
+      const shared = readShared(key);
+      if (shared) return shared;
       const t0 = Date.now();
       const r = await runner.compile(source, { id: levelId, json: levelJson });
       if (process.env.DEBUG_CC) console.log(`CC ${levelId} ${Date.now() - t0}ms ${source.length}ch`);
       const wasm = r.compiled ? (r.compiled as unknown as { wasm: Uint8Array }).wasm : null;
-      return { diagnostics: r.diagnostics, wasm: wasm ? Buffer.from(wasm).toString("base64") : null };
+      const entry: Entry = { diagnostics: r.diagnostics, wasm: wasm ? Buffer.from(wasm).toString("base64") : null };
+      writeShared(key, entry);
+      return entry;
     })) as Promise<Entry>;
     results.set(key, hit);
   }
@@ -135,18 +170,24 @@ export async function installCompileCache(context: BrowserContext): Promise<void
 const PROGRESS_KEY = "dungeon.progress";
 const LEVEL_URL = /#\/level\/level-(\d{3})(?:$|[/?])/;
 
-/** 앞 단계(1 … upto-1)를 3별로 푼 진도를 저장소에 채운다(이미 있는 단계는 그대로). 브라우저 안에서 도는 함수다. */
-const fillBefore = ([key, upto]: readonly [string, number]): void => {
+/** 앞 단계(1 … upto-1)를 3별로 푼 진도를 저장소에 채운다(이미 있는 단계는 그대로). 새로 채운 것이 있으면 true. 브라우저 안에서 도는 함수다. */
+const fillBefore = ([key, upto]: readonly [string, number]): boolean => {
   try {
+    let added = false;
     const p = JSON.parse(localStorage.getItem(key) ?? "{}") as { levels?: Record<string, unknown> };
     p.levels ??= {};
     for (let i = 1; i < upto; i++) {
       const id = `level-${String(i).padStart(3, "0")}`;
-      p.levels[id] ??= { stars: { escape: true, treasure: true, code: true }, tries: 1, fails: 0, hints: 0 };
+      if (!p.levels[id]) {
+        p.levels[id] = { stars: { escape: true, treasure: true, code: true }, tries: 1, fails: 0, hints: 0 };
+        added = true;
+      }
     }
-    localStorage.setItem(key, JSON.stringify(p));
+    if (added) localStorage.setItem(key, JSON.stringify(p));
+    return added;
   } catch {
     /* 저장소를 못 쓰면 채우지 않는다 */
+    return false;
   }
 };
 
@@ -164,12 +205,14 @@ export const test = base.extend<{ compileCache: boolean; openLevels: boolean; fr
         if (fill) await page.addInitScript(fillBefore, [PROGRESS_KEY, n] as const);
         const res = await goto(url, options);
         // 주소의 # 뒤만 바뀐 이동은 페이지를 새로 읽지 않아 위 채우기가 돌지 않는다: 채우고 다시 읽는다
-        // (이동한 화면이 이미 잠긴 단계라 지도로 되돌려 보냈을 수 있어, 주소를 단계로 되돌린 뒤 읽는다)
+        // (이동한 화면이 이미 잠긴 단계라 지도로 되돌려 보냈을 수 있어, 주소를 단계로 되돌린 뒤 읽는다).
+        // 저장소에 앞 단계가 이미 다 있으면 단계는 열려 있으니 다시 읽지 않는다 — 앱 한 번 부팅이 CI 에서 3초 안팎이다.
         if (fill && res === null) {
           const hash = url.slice(url.indexOf("#"));
-          await page.evaluate(fillBefore, [PROGRESS_KEY, n] as const);
-          await page.evaluate((h) => history.replaceState(null, "", h), hash);
-          await page.reload();
+          if (await page.evaluate(fillBefore, [PROGRESS_KEY, n] as const)) {
+            await page.evaluate((h) => history.replaceState(null, "", h), hash);
+            await page.reload();
+          }
         }
         return res;
       };

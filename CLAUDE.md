@@ -43,7 +43,7 @@ CI 가 빨강이면 `gh run list -R sandcorporation/code-adventure` → `gh run 
 | 저장소 규칙(제품 이름 grep) | `./gradlew :test` |
 | 설치본 길(Docker, 학생·강사 끝까지) | `./gradlew runtimeDeps && scripts/install/e2e.sh`(묶음을 만들어 그 묶음만으로 띄우고 `web/install/` 시험을 돈다. 이미지가 없으면 `docker build` 부터라 오래 걸린다. 끝나면 `down -v`. 단계 사진은 `SHOTS_DIR`) |
 
-화면 시험(`web/e2e/`)은 워커 둘이 파일 단위로 나란히 돈다. 그래서 파일마다 제 계정·반 이름을 쓰고 원장(owner) 비밀번호·다른 파일이 만든 목록 개수에 기대지 않는다. 반·계정 준비와 로그인은 화면을 열지 않고 `e2e/support/api.ts`(서버 API)로 한다. 단계 화면은 소프트웨어 GL 이라 열어 두기만 해도 CPU 를 먹어, 재생 중이 아닐 때 프레임을 줄인다(`frameThrottle`, 프레임 간격을 재는 시험만 `test.use({ frameThrottle: false })`). CI 는 `SHOTS_DIR` 없이는 증빙 사진을 찍지 않는다.
+화면 시험(`web/e2e/`)은 워커 둘이 파일 단위로 나란히 돈다. 그래서 파일마다 제 계정·반 이름을 쓰고 원장(owner) 비밀번호·다른 파일이 만든 목록 개수에 기대지 않는다. 반·계정 준비와 로그인은 화면을 열지 않고 `e2e/support/api.ts`(서버 API)로 한다. 단계 화면은 소프트웨어 GL 이라 열어 두기만 해도 CPU 를 먹어, 재생 중이 아닐 때 프레임을 줄인다(`frameThrottle`, 프레임 간격을 재는 시험만 `test.use({ frameThrottle: false })`). CI 는 `SHOTS_DIR` 없이는 증빙 사진을 찍지 않는다. 컴파일 결과는 워커 둘이 디스크(실행마다 따로인 임시 폴더)로 나눠 쓴다.
 
 JDK 21 이 필요하다(Gradle toolchain 이 홈 아래로 받는다).
 
