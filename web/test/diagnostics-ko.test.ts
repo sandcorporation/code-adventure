@@ -336,3 +336,29 @@ test("코드 칸의 package·import 줄은 「이 줄은 쓰지 않아요」 한
     for (const easy of [true, false]) assert.deepEqual(explainRecorded(n, easy), ["1번째 줄: 이 줄은 쓰지 않아요 — 지워요"], `${n} easy=${easy}`);
   }
 });
+
+// #212 3: `hero,step(4);` — javac 는 같은 줄에 「not a statement」(hero)와 「';' expected」(쉼표 자리)를 같이 낸다. 줄 끝에 ; 는 있으므로 앞의 것만 말한다
+test("마침표 대신 쉼표를 친 hero,step(4); 는 「명령이 아니에요」 하나만 나오고 ; 가 빠졌다는 말은 없다(#212 3)", () => {
+  const f = recorded("comma-for-dot");
+  assert.deepEqual(f.diagnostics.map((d) => d.message), ["not a statement", "';' expected"], "javac 원문이 둘이다(이 시험의 전제)");
+  for (const easy of [true, false]) {
+    const out = explainRecorded("comma-for-dot", easy);
+    assert.equal(out.length, 1, out.join(" / "));
+    assert.match(out[0], /^1번째 줄: 명령이 아니에요/);
+  }
+});
+
+test("줄 끝에 ; 가 정말 없으면 같은 줄의 「명령이 아니에요」와 함께여도 ; 안내를 남긴다(#212 3)", () => {
+  const full = "public class A {\n    void run() {\n        hero,step(4)\n    }\n}\n";
+  const shown = { start: 0, end: full.length };
+  const d = (message: string) => ({ severity: "error" as const, line: 3, column: -1, message });
+  const out = explainDiagnostics([d("not a statement"), d("';' expected")], full, shown).map((x) => x.text);
+  assert.equal(out.length, 2, out.join(" / "));
+  assert.ok(out.some((t) => t.includes("줄 끝에 ; 가 빠졌어요")));
+  // 코드 칸이 줄바꿈으로 끝나 닫는 } 가 제 줄에 있어도(실제 화면) 같다
+  const own = "public class A {\n    void run() {\n        hero,step(4);\n    }\n}\n";
+  assert.equal(explainDiagnostics([d("not a statement"), d("';' expected")], own, { start: 0, end: own.length }).length, 1);
+  // 명령이 아니라는 말 없이 ; 만 빠진 평범한 경우는 그대로 말한다
+  assert.deepEqual(explainRecorded("plain-missing-semicolon").length, 1);
+  assert.match(explainRecorded("plain-missing-semicolon")[0], /줄 끝에 ; 가 빠졌어요/);
+});

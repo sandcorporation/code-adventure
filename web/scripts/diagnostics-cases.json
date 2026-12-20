@@ -24,5 +24,6 @@
   { "name": "direction-up-turn", "body": "hero.turn(Direction.UP);" },
   { "name": "direction-forward-turn", "body": "hero.turn(Direction.FORWARD);" },
   { "name": "package-line", "body": "package kr.sandcorp.dungeon;\nhero.step(5);" },
+  { "name": "comma-for-dot", "body": "hero,step(4);" },
   { "name": "import-line", "body": "import java.util.*;\nhero.step(5);" }
 ]

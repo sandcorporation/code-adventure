@@ -298,10 +298,25 @@ function isNestedMethodHeader(full: string, fullLine: number): boolean {
   return braceDepthAt(full, pos) >= 2;
 }
 
+const SEMICOLON_EXPECTED = /^'?;'? expected$/i;
+
+/**
+ * 같은 줄에 「not a statement」가 이미 있고 그 줄이 `;`(뒤에 `}` 만 더 올 수 있다)로 끝나는데 `';' expected` 가 또 났나(#212 3).
+ * `hero,step(4);` 처럼 `.` 자리에 다른 글자를 친 줄이다 — javac 는 식 하나(hero)를 문장으로 읽고 그다음 글자(쉼표)에서 ; 를 찾는다.
+ * 세미콜론은 줄 끝에 있으므로 「줄 끝에 ; 가 빠졌어요」는 틀린 말이고, 「명령이 아니에요」 하나만 말한다.
+ */
+function isSpuriousSemicolon(d: Diagnostic, all: Diagnostic[], full: string): boolean {
+  if (d.severity !== "error" || d.line <= 0 || !SEMICOLON_EXPECTED.test(d.message.trim().split("\n")[0])) return false;
+  if (!all.some((o) => o.severity === "error" && o.line === d.line && /^not a statement/i.test(o.message))) return false;
+  const text = full.split("\n")[d.line - 1];
+  return text !== undefined && /;[\s}]*$/.test(codeOnly(text));
+}
+
 /** `locked(편집기 줄)` 가 참이면 그 줄은 잠긴 줄이다 — 학생이 친 줄이 아니라 틀 줄을 가리키는 오류임을 줄 번호 옆에 밝힌다(#197). */
 export function explainDiagnostics(diagnostics: Diagnostic[], full: string, shown: Range, locked?: (editorLine: number) => boolean, opts: { easy?: boolean } = {}): FriendlyDiagnostic[] {
   const seen = new Set<string>();
   return diagnostics.flatMap((d) => {
+    if (isSpuriousSemicolon(d, diagnostics, full)) return [];
     const line = toEditorLine(d.line, full, shown);
     const msg = d.severity === "error" && d.line > 0 && isUnusedPackageLine(full, d.line) ? UNUSED_LINE : d.severity === "error" && d.line > 0 && isNestedMethodHeader(full, d.line) ? NESTED_METHOD : friendlyMessage(d.message, { easy: opts.easy, parens: d.severity === "error" && d.line > 0 ? parenState(full, d.line) : undefined });
     const text = line > 0 ? `${line}번째 줄${locked?.(line) ? "(잠긴 줄)" : ""}: ${msg}` : d.line > 0 ? `편집기에 안 보이는 부분(맨 위나 맨 아래)에 문제가 있어요 — 보이는 코드 때문일 수 있어요: ${msg}` : msg;
