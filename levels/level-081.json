@@ -69,7 +69,7 @@
       ]
     }
   },
-  "startCode": "public void run() {\n    int n = 0;   // 연금술사가 외친 수를 담아요: hero.getShout()\n    hero.step(n);\n    hero.turn(Direction.RIGHT);\n    hero.step(n);\n    hero.turn(Direction.LEFT);\n    hero.step(n);\n}\n",
+  "startCode": "public void run() {\n    int n = 0;   // 5층 보스가 외친 수를 담아요: hero.getShout()\n    hero.step(n);\n    hero.turn(Direction.RIGHT);\n    hero.step(n);\n    hero.turn(Direction.LEFT);\n    hero.step(n);\n}\n",
   "visible": "run",
   "api": [
     "hero.step",
@@ -101,7 +101,7 @@
     "hero.isDoorOpen"
   ],
   "hints": {
-    "line": "연금술사가 외친 수를 hero.getShout() 으로 읽어 상자 n 에 담아요. 세 길 모두 n 칸이에요.",
+    "line": "5층 보스가 외친 수를 hero.getShout() 으로 읽어 상자 n 에 담아요. 세 길 모두 n 칸이에요.",
     "skeleton": "int n = ▮;\nhero.step(n);\nhero.turn(Direction.RIGHT);\nhero.step(n);"
   },
   "naiveExpect": {

@@ -194,7 +194,7 @@
     "hero.getKeyOrder"
   ],
   "hints": {
-    "line": "열쇠지기가 정한 순서는 hero.getKeyOrder() 배열에 있다. order[i] 번 열쇠 칸은 (xs[order[i]], ys[order[i]]). 줍고 복도(y 6)로 돌아와 다음 열쇠로 간다. 다 줍고 출구로.",
+    "line": "8층 보스가 정한 순서는 hero.getKeyOrder() 배열에 있다. order[i] 번 열쇠 칸은 (xs[order[i]], ys[order[i]]). 줍고 복도(y 6)로 돌아와 다음 열쇠로 간다. 다 줍고 출구로.",
     "skeleton": "int[] order = hero.getKeyOrder();\nfor (int i = 0; i < order.length; i++) {\n    int k = order[i];\n    goX(▮);\n    goY(▮);\n    goY(6);\n}"
   },
   "naiveExpect": {

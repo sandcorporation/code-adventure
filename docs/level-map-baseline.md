@@ -242,4 +242,4 @@
 | 197 | 10-17 | 시야 속 이름표 | 25×17 | 71 | 4 | 10 | 6 | 22 | 26 | variable while | 66.5 |
 | 198 | 10-18 | 짧은 전략 | 25×17 | 72 | 4 | 7 | 3 | 28 | 31 | array class foreach method variable while | 70.2 |
 | 199 | 10-19 | 전략 사전 | 25×17 | 71 | 4 | 8 | 4 | 25 | 27 | array class foreach method variable while | 71.9 |
-| 200 | 10-20 | 수문장의 방 | 20×13 | 66 | 4 | 6 | 6 | 38 | 65 | array class else foreach if method variable while | 79.5 |
+| 200 | 10-20 | 10층 보스방 | 20×13 | 66 | 4 | 6 | 6 | 38 | 65 | array class else foreach if method variable while | 79.5 |

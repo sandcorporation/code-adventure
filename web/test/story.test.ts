@@ -44,6 +44,21 @@ test("이야기 글·이름은 story.json 한 파일에만 있다: web/src 와 i
   assert.deepEqual(hits, []);
 });
 
+test("이야기 이름은 단계 글·학생 API 글에도 없다: levels/ 와 student-api.json", () => {
+  const names = [story.school, story.book, story.villain.name, story.villain.latin, ...story.floors.flatMap((f) => [f.place, f.boss])].map(fill).filter((n) => n.length >= 2);
+  const targets = [
+    ...readdirSync(join(ROOT, "levels")).filter((n) => /^level-\d+\.(json|solution\.java|naive\.java)$/.test(n)).map((n) => join(ROOT, "levels", n)),
+    join(ROOT, "engine", "src", "main", "resources", "kr", "sandcorp", "dungeon", "student-api.json"),
+  ];
+  assert.ok(targets.length > 100, "검사할 파일이 모자라다");
+  const hits: string[] = [];
+  for (const f of targets) {
+    const text = readFileSync(f, "utf8");
+    for (const n of names) if (text.includes(n)) hits.push(`${f.replace(ROOT, "")}: ${n}`);
+  }
+  assert.deepEqual(hits, []);
+});
+
 test("층 열 개: 장소·힘·보스가 있고, 층 사이 글은 1–9층에 한두 줄이다", () => {
   assert.equal(story.floors.length, 10);
   story.floors.forEach((f, i) => {

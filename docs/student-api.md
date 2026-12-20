@@ -132,7 +132,7 @@
 | method | `hero.getFacing` | `hero.getFacing()` | 81 | 바라보는 방향 (Compass.NORTH·EAST·SOUTH·WEST) |
 | method | `hero.getTurn` | `hero.getTurn()` | 81 | 지금까지 쓴 턴 수 |
 | method | `hero.isDoorOpen` | `hero.isDoorOpen(int n)` | 81 | n번째 문이 지금 열려 있으면 true (n: 문 번호, 1부터. 턴을 쓰지 않는다) |
-| method | `hero.getShout` | `hero.getShout()` | 81 | 연금술사가 외친 수 (판마다 다르다. 턴을 쓰지 않는다) |
+| method | `hero.getShout` | `hero.getShout()` | 81 | 5층 보스가 외친 수 (판마다 다르다. 턴을 쓰지 않는다) |
 | type | `Compass` | `Compass` | 81 | 바라보는 방향 (NORTH·EAST·SOUTH·WEST) |
 | constant | `Compass.NORTH` | `Compass.NORTH` | 81 | 위쪽 (형이 열리면 같이) |
 | constant | `Compass.EAST` | `Compass.EAST` | 81 | 오른쪽 (형이 열리면 같이) |
@@ -151,8 +151,8 @@
 | 종류 | id | 모양 | 단계 | 설명 |
 |---|---|---|---|---|
 | syntax | `return` | `return` | 121 | 메서드가 값을 돌려준다 (return n;) |
-| method | `hero.ask` | `hero.ask()` | 121 | 대장장이가 낸 물음의 수 (판마다 다르다. 턴을 쓰지 않는다) |
-| method | `hero.answer` | `hero.answer(int value)` | 121 | 대장장이에게 value 로 답한다 (value: 답하는 수, 한 턴을 쓴다. 맞으면 출구가 열린다) |
+| method | `hero.ask` | `hero.ask()` | 121 | 7층 보스가 낸 물음의 수 (판마다 다르다. 턴을 쓰지 않는다) |
+| method | `hero.answer` | `hero.answer(int value)` | 121 | 7층 보스에게 value 로 답한다 (value: 답하는 수, 한 턴을 쓴다. 맞으면 출구가 열린다) |
 
 ### 챕터 8 (141단계부터)
 
@@ -166,7 +166,7 @@
 | method | `Enemy.getDistance` | `Enemy.getDistance()` | 141 | 모험가까지 가로 칸 수 + 세로 칸 수 (벽은 무시) |
 | method | `hero.scan` | `hero.scan()` | 141 | 시야 안 몬스터를 가까운 순의 Enemy[] 로 (없으면 길이 0) |
 | method | `hero.scanList` | `hero.scanList()` | 141 | 시야 안 몬스터를 가까운 순의 List<Enemy> 로 |
-| method | `hero.getKeyOrder` | `hero.getKeyOrder()` | 141 | 열쇠지기가 정한 열쇠 순서: 주울 열쇠 번호를 차례대로 담은 int[] (판마다 다르다, 열쇠가 없으면 길이 0) |
+| method | `hero.getKeyOrder` | `hero.getKeyOrder()` | 141 | 8층 보스가 정한 열쇠 순서: 주울 열쇠 번호를 차례대로 담은 int[] (판마다 다르다, 열쇠가 없으면 길이 0) |
 | type | `List` | `List` | 141 | 순서 있는 값 목록 (List<Enemy>) |
 | type | `ArrayList` | `ArrayList` | 141 | List 를 만드는 클래스 (new ArrayList<>()) |
 | method | `List.size` | `List.size()` | 141 | 목록에 든 값의 개수 (형이 열리면 같이) |
@@ -191,7 +191,7 @@
 | syntax | `interface` | `interface` | 181 | 인터페이스를 만들거나 implements 로 구현한다 |
 | syntax | `string` | `문자열` | 181 | "글" 과 String 으로 글자를 다룬다 |
 | method | `hero.scanMap` | `hero.scanMap()` | 181 | 시야 안 몬스터를 id → Enemy 의 Map<String, Enemy> 로 (가까운 순) |
-| method | `hero.getSpell` | `hero.getSpell()` | 181 | 뮤텍스가 외친 주문 이름 (판마다 다르다) |
+| method | `hero.getSpell` | `hero.getSpell()` | 181 | 10층 보스가 외친 주문 이름 (판마다 다르다) |
 | method | `hero.getSpellBook` | `hero.getSpellBook()` | 181 | 주문서: 주문 이름 → 그 주문이 여는 공방 문 이름의 Map<String, String> (판마다 다르다) |
 | method | `hero.cast` | `hero.cast(String spell)` | 181 | 앞 칸의 닫힌 공방 문에 주문을 외친다 (spell: 주문 이름, 한 턴). 그 문을 여는 주문이면 문이 열린다 |
 | method | `Enemy.getId` | `Enemy.getId()` | 181 | 몬스터 이름표 (예: "m1") |
