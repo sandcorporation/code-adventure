@@ -18,6 +18,8 @@ export interface LevelJson {
   turnLimit?: number;
   /** 보스방(3–10층의 20번째): 출구 별은 기본 판과 모든 변형 판에서 출구에 닿아야 받는다 */
   boss?: true;
+  /** 결과 카드가 문·출구 칸의 가로 번호를 말하는 단계(5-20). 모든 변형 판의 칸이 같을 때만 켠다 */
+  columnNote?: true;
   timeLimitMs?: number;
   stars?: { escape?: boolean | null; treasure?: boolean | null; code?: CodeRule | null };
   startCode: string;

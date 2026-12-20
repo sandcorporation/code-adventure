@@ -919,15 +919,22 @@ export function easyNotes(notes: string[], levelId: string): string[] {
 
 /**
  * 가로 번호로 문·출구 칸을 말하는 한 줄(#202 2). `hero.getX()` 와 견줄 값을 학생이 화면에서 알 길이다:
- * 지도에는 칸 번호가 없어 3D 장면을 눈으로 세야 했다. 못 푼 판(실패·시간 초과·기본 판만 탈출한 보스방)에서만 붙고,
- * 명령 목록에 `hero.getX()` 가 있는 단계에서 문이나 출구가 있을 때만 말한다. 모범 답의 식은 말하지 않고 칸의 번호만 말한다.
+ * 지도에는 칸 번호가 없어 3D 장면을 눈으로 세야 했다. 단계 JSON 이 `columnNote` 로 켠 단계(5-20)에서, 못 푼 판(실패·시간 초과)에만 붙는다.
+ * 변형 판마다 문·출구 칸이 다르면 기본 판 값을 박게 이끄니(#204 1) 모든 판의 칸이 같을 때만 말한다. 모범 답의 식은 말하지 않고 칸의 번호만 말한다.
  */
-export function cellColumnNotes(level: { api: string[]; map?: string[]; doors?: { x: number }[] }, reason: string, escapeMissed = false): string[] {
-  if (!level.api.includes("hero.getX")) return [];
-  if (reason !== "failed" && reason !== "timeout" && !(reason === "escaped" && escapeMissed)) return [];
-  const doors = [...new Set((level.doors ?? []).map((d) => d.x))].sort((a, b) => a - b);
-  const exit = (level.map ?? []).map((row) => row.indexOf("E")).find((x) => x >= 0);
-  const parts = [...(doors.length ? [`문은 ${doors.join("·")}번 칸`] : []), ...(exit !== undefined ? [`출구는 ${exit}번 칸`] : [])];
+export function cellColumnNotes(level: { columnNote?: boolean; api: string[]; map?: string[]; doors?: { x: number }[]; variants?: { map?: string[]; doors?: { x: number }[] }[] }, reason: string): string[] {
+  if (!level.columnNote || !level.api.includes("hero.getX")) return [];
+  if (reason !== "failed" && reason !== "timeout") return [];
+  const columnsOf = (map?: string[], doors?: { x: number }[]) => ({
+    doors: [...new Set((doors ?? []).map((d) => d.x))].sort((a, b) => a - b),
+    exit: (map ?? []).map((row) => row.indexOf("E")).find((x) => x >= 0),
+  });
+  const base = columnsOf(level.map, level.doors);
+  for (const v of level.variants ?? []) {
+    const w = columnsOf(v.map ?? level.map, v.doors ?? level.doors);
+    if (w.exit !== base.exit || w.doors.join() !== base.doors.join()) return [];
+  }
+  const parts = [...(base.doors.length ? [`문은 ${base.doors.join("·")}번 칸`] : []), ...(base.exit !== undefined ? [`출구는 ${base.exit}번 칸`] : [])];
   if (parts.length === 0) return [];
   return [`칸의 가로 번호(왼쪽이 0, hero.getX() 가 돌려주는 값)로 ${parts.join(", ")}이에요`];
 }

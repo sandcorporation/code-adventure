@@ -80,7 +80,27 @@ test("5-20: 못 푼 판의 결과 카드가 문·출구 칸의 가로 번호를 
     assert.equal(Number(door) + 1, level.doors[0].x, "모범 답의 문 앞 칸은 문 바로 앞이다 — 학생이 번호에서 한 칸 앞을 셈한다");
   }
   assert.deepEqual(cellColumnNotes(level, "escaped"), []);
-  assert.equal(cellColumnNotes(level, "escaped", true).length, 1);
   assert.deepEqual(cellColumnNotes(level, "exception"), []);
   assert.deepEqual(cellColumnNotes({ ...level, api: ["hero.step()"] }, "failed"), []);
+});
+
+// #204 1: 가로 번호 줄은 5-20 에만 붙고, 변형 판마다 문·출구 칸이 다른 단계에서는 기본 판 값을 박게 이끌지 않도록 말하지 않는다.
+test("가로 번호 줄: getX 를 쓰는 다른 단계(81–200)에는 없고, 변형 판의 문·출구 칸이 다르면 말하지 않는다", () => {
+  const withRule = JSON.parse(file(100, ".json")) as LevelJson;
+  assert.equal(withRule.columnNote, true, "5-20 만 단계 JSON 에서 켠다");
+  const turned: string[] = [];
+  for (let n = 1; n <= 200; n++) {
+    const id = String(n).padStart(3, "0");
+    const level = JSON.parse(readFileSync(new URL(`../../levels/level-${id}.json`, import.meta.url), "utf8")) as LevelJson;
+    if (level.columnNote) turned.push(id);
+    else assert.deepEqual(cellColumnNotes(level, "failed"), [], `${id} 카드에 가로 번호 줄이 없다`);
+  }
+  assert.deepEqual(turned, ["100"]);
+  // 변형 판의 출구 칸이 다르면(089·101 꼴) 켜 놓아도 말하지 않는다
+  const base = JSON.parse(file(100, ".json")) as LevelJson & { map: string[] };
+  const moved = { ...base, variants: [{ name: "다른 판", map: base.map.map((r) => (r.includes("E") ? `${r.slice(0, 15)}E.#` : r)) }] };
+  assert.notEqual(moved.variants[0].map[2].indexOf("E"), base.map[2].indexOf("E"), "시험 자료의 출구가 옮겨졌다");
+  assert.deepEqual(cellColumnNotes(moved as never, "failed"), []);
+  const movedDoor = { ...base, doors: [{ x: 11, y: 2, open: 2, closed: 3 }], variants: [{ name: "문 옮김", map: base.map, doors: [{ x: 9, y: 2, open: 2, closed: 3 }] }] };
+  assert.deepEqual(cellColumnNotes(movedDoor as never, "failed"), []);
 });

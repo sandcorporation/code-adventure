@@ -118,5 +118,6 @@
   },
   "shout": 1,
   "boss": true,
+  "columnNote": true,
   "bossConcept": "variable"
 }

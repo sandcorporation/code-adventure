@@ -522,7 +522,7 @@ export class LevelScreen implements Screen {
     const shown = this.editor.shownRange();
     this.lastSource = this.editor.source();
     this.pointed = pointLine(trace.turns, this.lastSource, shown.start, shown.end, this.level);
-    this.runNotes = easyNotes([...failNotes({ ...trace.end, turnList: trace.turns }, (line) => toEditorLine(line, this.lastSource, shown), this.level, this.lastSource), ...cellColumnNotes(this.level, trace.end.reason, trace.stars.escape !== "earned")], this.level.id);
+    this.runNotes = easyNotes([...failNotes({ ...trace.end, turnList: trace.turns }, (line) => toEditorLine(line, this.lastSource, shown), this.level, this.lastSource), ...cellColumnNotes(this.level, trace.end.reason)], this.level.id);
     this.aiText = null;
     let saveError = "";
     this.saveError = "";
@@ -768,7 +768,7 @@ export class LevelScreen implements Screen {
     this.lastTrace = trace;
     const progress = this.ctx.progress();
     const src = this.editor.source();
-    const failLines = this.runNotes ?? easyNotes([...failNotes({ ...trace.end, turnList: trace.turns }, (line) => toEditorLine(line, src, this.editor.shownRange()), this.level, src), ...cellColumnNotes(this.level, trace.end.reason, trace.stars.escape !== "earned")], this.level.id);
+    const failLines = this.runNotes ?? easyNotes([...failNotes({ ...trace.end, turnList: trace.turns }, (line) => toEditorLine(line, src, this.editor.shownRange()), this.level, src), ...cellColumnNotes(this.level, trace.end.reason)], this.level.id);
     const worldClues = trace.end.reason === "escaped" ? missedWorldClues(trace, this.level, (line) => toEditorLine(line, src, this.editor.shownRange()), src) : [];
     const model = buildResult(this.level, trace, failLines, worldClues);
     const n = levelNumber(this.level.id);
