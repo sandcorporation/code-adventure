@@ -36,7 +36,7 @@ sequenceDiagram
 
 - 컴파일과 실행이 서버에서 한 번에 끝나서 `compile` 이 Trace 를 쥐고 `run` 은 그것을 돌려준다(`RunLimits.wallMs` 는 안 쓴다).
 - 격리는 진도 재판정(`docs/progress.md`「판정 격리」)과 같은 자식 JVM·같은 동시 상한(`dungeon.judge.concurrency`)을 쓴다. 이 길은 진도를 적지 않는다.
-- 응답: `{"status":"judged","trace":{…}}` · `{"status":"compile-error","diagnostics":[{line,message}]}` · `{"status":"forbidden","classes":[…]}`. 시간 한도(단계의 `timeLimitMs`, 클래스 초기화·생성자 포함)를 넘으면 `end.reason = "timeout"` 인 Trace. 로그인 안 함 401 · 없는 단계 404 · 코드 너무 김 413 · 이미 실행 중 429 · 자리가 안 남 503.
+- 응답: `{"status":"judged","trace":{…}}` · `{"status":"compile-error","diagnostics":[{line,message}]}` · `{"status":"forbidden","classes":[…]}`. 시간 한도(단계의 `timeLimitMs`, 클래스 초기화·생성자 포함)를 넘으면 `end.reason = "timeout"` 인 Trace. 로그인 안 함 401 · 없는 단계 404 · 코드 너무 김 413 · 입구가 거절하는 글 422(`{"message": …}`, 역슬래시 + `u` 또는 허용 글자 밖의 글자 — `docs/student-api.md` 「코드 입구 글자 제한」) · 이미 실행 중 429 · 자리가 안 남 503.
 - 계약 시험: 백엔드 `RunnerApiTest.serverTraceEqualsDirectJvmTrace` 가 서버가 돌려준 Trace 를 같은 코드를 JVM 에서 직접 돌린 Trace 와 글자까지 비교한다(기본은 열 번째 단계마다, `RUNNER_CONTRACT_EVERY=1` 이면 모든 단계). 막히는 코드(파일·소켓·프로세스·`System.exit`·반사·스레드)·무한 루프·메모리 폭주도 같은 시험이 본다.
 - 부하 시험: `node scripts/load/runner-load.mjs <주소> [학생 수] [단계]`.
 
