@@ -65,6 +65,30 @@ packs:
     page: https://kaylousberg.itch.io/halloween-bits
     license: CC0 1.0
     licenseUrl: https://creativecommons.org/publicdomain/zero/1.0/
+  - id: kaykit-furniture-bits
+    edition: Furniture Bits 1.0 FREE
+    licenseFile: ../licenses/kaykit-furniture-bits.txt
+    name: KayKit Furniture Bits
+    author: Kay Lousberg
+    page: https://kaylousberg.itch.io/furniture-bits
+    license: CC0 1.0
+    licenseUrl: https://creativecommons.org/publicdomain/zero/1.0/
+  - id: kaykit-rpg-tools-bits
+    edition: RPG Tools Bits 1.0 FREE
+    licenseFile: ../licenses/kaykit-rpg-tools-bits.txt
+    name: KayKit RPG Tools Bits
+    author: Kay Lousberg
+    page: https://kaylousberg.itch.io/rpg-tools-bits
+    license: CC0 1.0
+    licenseUrl: https://creativecommons.org/publicdomain/zero/1.0/
+  - id: kaykit-resource-bits
+    edition: Resource Bits 1.0 FREE
+    licenseFile: ../licenses/kaykit-resource-bits.txt
+    name: KayKit Resource Bits
+    author: Kay Lousberg
+    page: https://kaylousberg.itch.io/resource-bits
+    license: CC0 1.0
+    licenseUrl: https://creativecommons.org/publicdomain/zero/1.0/
   - id: kaykit-animations
     edition: Character Animations 1.1
     licenseFile: ../licenses/kaykit-animations.txt
@@ -368,6 +392,410 @@ assets:
     description: 숨은 던전 금화 더미
     size: { fit: height, value: 0.3 }
     generator: { type: kaykit, pack: kaykit-dungeon, file: Assets/gltf/coin_stack_large.gltf }
+
+
+
+
+
+  # ── 4–10층 장소(#182): 끝없는 회랑·연금술 실험실·주문서 도서관·대장간·보물 창고·함정 기계실·골렘 공방 ──
+  # web/regions.json 이 아래 ID 로만 모형을 부른다. 장식 막힘 칸 소품(`*-decor-*`)은 높이가 벽(0.5) 이하다.
+  # ── 4층 끝없는 회랑 ──
+  - id: corridor-floor
+    kind: tile
+    description: 4층 바닥. 작은 돌판을 촘촘히 깐 회랑 바닥
+    size: { fit: footprint, value: 1.0 }
+    generator: { type: kaykit, pack: kaykit-dungeon, file: Assets/gltf/floor_tile_small.gltf }
+  - id: corridor-wall
+    kind: tile
+    description: 4층 벽. 아치가 이어진 회랑 벽
+    size: { fit: footprint, value: 1.0 }
+    generator: { type: kaykit, pack: kaykit-dungeon, file: Assets/gltf/wall_arched.gltf }
+  - id: corridor-base
+    kind: tile
+    description: 4층 벽 칸 밑 바닥. 무늬 없는 큰 돌판
+    size: { fit: footprint, value: 1.0 }
+    generator: { type: kaykit, pack: kaykit-dungeon, file: Assets/gltf/floor_tile_large.gltf }
+  - id: corridor-pillar
+    kind: prop
+    description: 4층 무늬 기둥
+    size: { fit: height, value: 1.1 }
+    generator: { type: kaykit, pack: kaykit-dungeon, file: Assets/gltf/pillar_decorated.gltf }
+  - id: corridor-torch
+    kind: prop
+    description: 4층 벽에 건 횃불
+    size: { fit: height, value: 0.7 }
+    generator: { type: kaykit, pack: kaykit-dungeon, file: Assets/gltf/torch_mounted.gltf }
+  - id: corridor-banner
+    kind: prop
+    description: 4층 깃발 셋
+    size: { fit: footprint, value: 0.9 }
+    generator: { type: kaykit, pack: kaykit-dungeon, file: Assets/gltf/banner_triple_red.gltf }
+  - id: corridor-shield
+    kind: prop
+    description: 4층 부러진 칼과 방패
+    size: { fit: footprint, value: 0.6 }
+    generator: { type: kaykit, pack: kaykit-dungeon, file: Assets/gltf/sword_shield_broken.gltf }
+  - id: corridor-candles
+    kind: prop
+    description: 4층 촛불 무더기
+    size: { fit: height, value: 0.4 }
+    generator: { type: kaykit, pack: kaykit-dungeon, file: Assets/gltf/candle_triple.gltf }
+  - id: corridor-decor-barrier
+    kind: prop
+    description: 4층 장식 막힘 칸. 낮은 방책
+    size: { fit: height, value: 0.5 }
+    generator: { type: kaykit, pack: kaykit-dungeon, file: Assets/gltf/barrier_half.gltf }
+  - id: corridor-decor-stool
+    kind: prop
+    description: 4층 장식 막힘 칸. 나무 의자
+    size: { fit: height, value: 0.45 }
+    generator: { type: kaykit, pack: kaykit-dungeon, file: Assets/gltf/stool.gltf }
+  - id: corridor-decor-column
+    kind: prop
+    description: 4층 장식 막힘 칸. 부러진 방책 기둥
+    size: { fit: height, value: 0.5 }
+    generator: { type: kaykit, pack: kaykit-dungeon, file: Assets/gltf/barrier_colum_half.gltf }
+  # ── 5층 연금술 실험실 ──
+  - id: lab-floor
+    kind: tile
+    description: 5층 바닥. 배수 격자를 낸 돌바닥
+    size: { fit: footprint, value: 1.0 }
+    generator: { type: kaykit, pack: kaykit-dungeon, file: Assets/gltf/floor_tile_grate.gltf }
+  - id: lab-wall
+    kind: tile
+    description: 5층 벽. 창틀이 난 실험실 벽
+    size: { fit: footprint, value: 1.0 }
+    generator: { type: kaykit, pack: kaykit-dungeon, file: Assets/gltf/wall_window_closed_scaffold.gltf }
+  - id: lab-base
+    kind: tile
+    description: 5층 벽 칸 밑 바닥. 무늬 없는 큰 돌판
+    size: { fit: footprint, value: 1.0 }
+    generator: { type: kaykit, pack: kaykit-dungeon, file: Assets/gltf/floor_tile_large.gltf }
+  - id: lab-bottle-green
+    kind: prop
+    description: 5층 초록 약병
+    size: { fit: height, value: 0.5 }
+    generator: { type: kaykit, pack: kaykit-dungeon, file: Assets/gltf/bottle_A_green.gltf }
+  - id: lab-bottle-brown
+    kind: prop
+    description: 5층 갈색 약병
+    size: { fit: height, value: 0.5 }
+    generator: { type: kaykit, pack: kaykit-dungeon, file: Assets/gltf/bottle_B_brown.gltf }
+  - id: lab-bottle-labeled
+    kind: prop
+    description: 5층 이름표 붙은 약병
+    size: { fit: height, value: 0.55 }
+    generator: { type: kaykit, pack: kaykit-dungeon, file: Assets/gltf/bottle_A_labeled_green.gltf }
+  - id: lab-shelf
+    kind: prop
+    description: 5층 촛불 얹은 작은 선반
+    size: { fit: height, value: 0.9 }
+    generator: { type: kaykit, pack: kaykit-dungeon, file: Assets/gltf/shelf_small_candles.gltf }
+  - id: lab-table
+    kind: prop
+    description: 5층 실험대
+    size: { fit: footprint, value: 0.9 }
+    generator: { type: kaykit, pack: kaykit-dungeon, file: Assets/gltf/table_medium_tablecloth.gltf }
+  - id: lab-decor-barrel
+    kind: prop
+    description: 5층 장식 막힘 칸. 큰 통
+    size: { fit: height, value: 0.5 }
+    generator: { type: kaykit, pack: kaykit-dungeon, file: Assets/gltf/barrel_large.gltf }
+  - id: lab-decor-flasks
+    kind: prop
+    description: 5층 장식 막힘 칸. 약병
+    size: { fit: height, value: 0.4 }
+    generator: { type: kaykit, pack: kaykit-dungeon, file: Assets/gltf/bottle_C_brown.gltf }
+  - id: lab-decor-box
+    kind: prop
+    description: 5층 장식 막힘 칸. 작은 상자
+    size: { fit: height, value: 0.45 }
+    generator: { type: kaykit, pack: kaykit-dungeon, file: Assets/gltf/box_small.gltf }
+  # ── 6층 주문서 도서관 ──
+  - id: library-floor
+    kind: tile
+    description: 6층 바닥. 어두운 나무 널
+    size: { fit: footprint, value: 1.0 }
+    generator: { type: kaykit, pack: kaykit-dungeon, file: Assets/gltf/floor_wood_small_dark.gltf }
+  - id: library-wall
+    kind: tile
+    description: 6층 벽. 닫힌 창이 난 서고 벽
+    size: { fit: footprint, value: 1.0 }
+    generator: { type: kaykit, pack: kaykit-dungeon, file: Assets/gltf/wall_window_closed.gltf }
+  - id: library-base
+    kind: tile
+    description: 6층 벽 칸 밑 바닥. 큰 나무 널
+    size: { fit: footprint, value: 1.0 }
+    generator: { type: kaykit, pack: kaykit-dungeon, file: Assets/gltf/floor_wood_large_dark.gltf }
+  - id: library-shelf
+    kind: prop
+    description: 6층 큰 책장
+    size: { fit: footprint, value: 0.95 }
+    generator: { type: kaykit, pack: kaykit-furniture-bits, file: Assets/gltf/shelf_B_large_decorated.gltf }
+  - id: library-books
+    kind: prop
+    description: 6층 쌓인 책
+    size: { fit: height, value: 0.35 }
+    generator: { type: kaykit, pack: kaykit-furniture-bits, file: Assets/gltf/book_set.gltf }
+  - id: library-journal
+    kind: prop
+    description: 6층 펼친 주문서
+    size: { fit: footprint, value: 0.6 }
+    generator: { type: kaykit, pack: kaykit-rpg-tools-bits, file: Assets/gltf/journal_open.gltf }
+  - id: library-map
+    kind: prop
+    description: 6층 말아 둔 지도
+    size: { fit: footprint, value: 0.6 }
+    generator: { type: kaykit, pack: kaykit-rpg-tools-bits, file: Assets/gltf/map_rolled.gltf }
+  - id: library-lamp
+    kind: prop
+    description: 6층 서 있는 등
+    size: { fit: height, value: 0.9 }
+    generator: { type: kaykit, pack: kaykit-furniture-bits, file: Assets/gltf/lamp_standing.gltf }
+  - id: library-decor-books
+    kind: prop
+    description: 6층 장식 막힘 칸. 책 더미
+    size: { fit: footprint, value: 0.7 }
+    generator: { type: kaykit, pack: kaykit-furniture-bits, file: Assets/gltf/book_set.gltf }
+  - id: library-decor-table
+    kind: prop
+    description: 6층 장식 막힘 칸. 낮은 책상
+    size: { fit: footprint, value: 0.9 }
+    generator: { type: kaykit, pack: kaykit-furniture-bits, file: Assets/gltf/table_low.gltf }
+  - id: library-decor-stool
+    kind: prop
+    description: 6층 장식 막힘 칸. 나무 걸상
+    size: { fit: height, value: 0.45 }
+    generator: { type: kaykit, pack: kaykit-furniture-bits, file: Assets/gltf/chair_stool_wood.gltf }
+  # ── 7층 대장간 ──
+  - id: forge-floor
+    kind: tile
+    description: 7층 바닥. 그을린 흙바닥
+    size: { fit: footprint, value: 1.0 }
+    generator: { type: kaykit, pack: kaykit-dungeon, file: Assets/gltf/floor_dirt_large.gltf }
+  - id: forge-wall
+    kind: tile
+    description: 7층 벽. 창이 뚫린 돌벽
+    size: { fit: footprint, value: 1.0 }
+    generator: { type: kaykit, pack: kaykit-dungeon, file: Assets/gltf/wall_window_open.gltf }
+  - id: forge-base
+    kind: tile
+    description: 7층 벽 칸 밑 바닥. 무늬 없는 큰 돌판
+    size: { fit: footprint, value: 1.0 }
+    generator: { type: kaykit, pack: kaykit-dungeon, file: Assets/gltf/floor_tile_large.gltf }
+  - id: forge-anvil
+    kind: prop
+    description: 7층 모루
+    size: { fit: footprint, value: 0.6 }
+    generator: { type: kaykit, pack: kaykit-rpg-tools-bits, file: Assets/gltf/anvil.gltf }
+  - id: forge-hammer
+    kind: prop
+    description: 7층 망치
+    size: { fit: footprint, value: 0.5 }
+    generator: { type: kaykit, pack: kaykit-rpg-tools-bits, file: Assets/gltf/hammer.gltf }
+  - id: forge-tongs
+    kind: prop
+    description: 7층 집게
+    size: { fit: height, value: 0.6 }
+    generator: { type: kaykit, pack: kaykit-rpg-tools-bits, file: Assets/gltf/tongs.gltf }
+  - id: forge-grindstone
+    kind: prop
+    description: 7층 숫돌
+    size: { fit: footprint, value: 0.7 }
+    generator: { type: kaykit, pack: kaykit-rpg-tools-bits, file: Assets/gltf/grindstone.gltf }
+  - id: forge-ingots
+    kind: prop
+    description: 7층 쇠막대 더미
+    size: { fit: height, value: 0.45 }
+    generator: { type: kaykit, pack: kaykit-resource-bits, file: Assets/gltf/Iron_Bars_Stack_Small.gltf }
+  - id: forge-cog
+    kind: prop
+    description: 7층 톱니바퀴
+    size: { fit: footprint, value: 0.5 }
+    generator: { type: kaykit, pack: kaykit-resource-bits, file: Assets/gltf/Parts_Cog.gltf }
+  - id: forge-decor-bucket
+    kind: prop
+    description: 7층 장식 막힘 칸. 쇠물통
+    size: { fit: height, value: 0.45 }
+    generator: { type: kaykit, pack: kaykit-rpg-tools-bits, file: Assets/gltf/bucket_metal.gltf }
+  - id: forge-decor-nuggets
+    kind: prop
+    description: 7층 장식 막힘 칸. 쇳덩이
+    size: { fit: height, value: 0.4 }
+    generator: { type: kaykit, pack: kaykit-resource-bits, file: Assets/gltf/Iron_Nuggets.gltf }
+  - id: forge-decor-bricks
+    kind: prop
+    description: 7층 장식 막힘 칸. 돌벽돌 더미
+    size: { fit: footprint, value: 0.6 }
+    generator: { type: kaykit, pack: kaykit-resource-bits, file: Assets/gltf/Stone_Bricks_Stack_Small.gltf }
+  # ── 8층 보물 창고 ──
+  - id: treasury-floor
+    kind: tile
+    description: 8층 바닥. 큰 돌판
+    size: { fit: footprint, value: 1.0 }
+    generator: { type: kaykit, pack: kaykit-dungeon, file: Assets/gltf/floor_tile_large.gltf }
+  - id: treasury-wall
+    kind: tile
+    description: 8층 벽. 기둥이 선 돌벽
+    size: { fit: footprint, value: 1.0 }
+    generator: { type: kaykit, pack: kaykit-dungeon, file: Assets/gltf/wall_pillar.gltf }
+  - id: treasury-trunk
+    kind: prop
+    description: 8층 큰 짐궤
+    size: { fit: height, value: 0.5 }
+    generator: { type: kaykit, pack: kaykit-dungeon, file: Assets/gltf/trunk_large_A.gltf }
+  - id: treasury-coins
+    kind: prop
+    description: 8층 금화 더미
+    size: { fit: height, value: 0.4 }
+    generator: { type: kaykit, pack: kaykit-dungeon, file: Assets/gltf/coin_stack_small.gltf }
+  - id: treasury-shield
+    kind: prop
+    description: 8층 금 칼과 방패
+    size: { fit: footprint, value: 0.6 }
+    generator: { type: kaykit, pack: kaykit-dungeon, file: Assets/gltf/sword_shield_gold.gltf }
+  - id: treasury-keys
+    kind: prop
+    description: 8층 열쇠 꾸러미
+    size: { fit: height, value: 0.5 }
+    generator: { type: kaykit, pack: kaykit-dungeon, file: Assets/gltf/keyring_hanging.gltf }
+  - id: treasury-gold
+    kind: prop
+    description: 8층 금괴 더미
+    size: { fit: height, value: 0.45 }
+    generator: { type: kaykit, pack: kaykit-resource-bits, file: Assets/gltf/Gold_Bars_Stack_Small.gltf }
+  - id: treasury-decor-coins
+    kind: prop
+    description: 8층 장식 막힘 칸. 금화 더미
+    size: { fit: height, value: 0.3 }
+    generator: { type: kaykit, pack: kaykit-dungeon, file: Assets/gltf/coin_stack_medium.gltf }
+  - id: treasury-decor-box
+    kind: prop
+    description: 8층 장식 막힘 칸. 장식한 작은 상자
+    size: { fit: height, value: 0.45 }
+    generator: { type: kaykit, pack: kaykit-dungeon, file: Assets/gltf/box_small_decorated.gltf }
+  - id: treasury-decor-nuggets
+    kind: prop
+    description: 8층 장식 막힘 칸. 금덩이
+    size: { fit: height, value: 0.4 }
+    generator: { type: kaykit, pack: kaykit-resource-bits, file: Assets/gltf/Gold_Nuggets.gltf }
+  # ── 9층 함정 기계실 ──
+  - id: trap-floor
+    kind: tile
+    description: 9층 바닥. 큰 쇠창살 바닥
+    size: { fit: footprint, value: 1.0 }
+    generator: { type: kaykit, pack: kaykit-dungeon, file: Assets/gltf/floor_tile_big_grate.gltf }
+  - id: trap-wall
+    kind: tile
+    description: 9층 벽. 철창이 달린 벽
+    size: { fit: footprint, value: 1.0 }
+    generator: { type: kaykit, pack: kaykit-dungeon, file: Assets/gltf/wall_gated.gltf }
+  - id: trap-base
+    kind: tile
+    description: 9층 벽 칸 밑 바닥. 무늬 없는 큰 돌판
+    size: { fit: footprint, value: 1.0 }
+    generator: { type: kaykit, pack: kaykit-dungeon, file: Assets/gltf/floor_tile_large.gltf }
+  - id: trap-cog
+    kind: prop
+    description: 9층 큰 톱니바퀴
+    size: { fit: footprint, value: 0.7 }
+    generator: { type: kaykit, pack: kaykit-resource-bits, file: Assets/gltf/Parts_Cog.gltf }
+  - id: trap-jerrycan
+    kind: prop
+    description: 9층 기름통
+    size: { fit: height, value: 0.5 }
+    generator: { type: kaykit, pack: kaykit-resource-bits, file: Assets/gltf/Fuel_B_Jerrycan.gltf }
+  - id: trap-spikes
+    kind: prop
+    description: 9층 가시 판
+    size: { fit: footprint, value: 0.9 }
+    generator: { type: kaykit, pack: kaykit-dungeon, file: Assets/gltf/floor_tile_big_spikes.gltf }
+  - id: trap-wrench
+    kind: prop
+    description: 9층 큰 렌치
+    size: { fit: height, value: 0.5 }
+    generator: { type: kaykit, pack: kaykit-rpg-tools-bits, file: Assets/gltf/wrench_A.gltf }
+  - id: trap-barrier
+    kind: prop
+    description: 9층 방책 기둥
+    size: { fit: footprint, value: 0.9 }
+    generator: { type: kaykit, pack: kaykit-dungeon, file: Assets/gltf/barrier_column.gltf }
+  - id: trap-decor-cog
+    kind: prop
+    description: 9층 장식 막힘 칸. 톱니바퀴
+    size: { fit: height, value: 0.45 }
+    generator: { type: kaykit, pack: kaykit-resource-bits, file: Assets/gltf/Parts_Cog.gltf }
+  - id: trap-decor-barrier
+    kind: prop
+    description: 9층 장식 막힘 칸. 낮은 방책
+    size: { fit: height, value: 0.5 }
+    generator: { type: kaykit, pack: kaykit-dungeon, file: Assets/gltf/barrier_half.gltf }
+  - id: trap-decor-barrel
+    kind: prop
+    description: 9층 장식 막힘 칸. 기름통
+    size: { fit: height, value: 0.5 }
+    generator: { type: kaykit, pack: kaykit-resource-bits, file: Assets/gltf/Fuel_B_Barrel.gltf }
+  # ── 10층 골렘 공방 ──
+  - id: golem-floor
+    kind: tile
+    description: 10층 바닥. 돌이 박힌 큰 돌판
+    size: { fit: footprint, value: 1.0 }
+    generator: { type: kaykit, pack: kaykit-dungeon, file: Assets/gltf/floor_tile_large_rocks.gltf }
+  - id: golem-wall
+    kind: tile
+    description: 10층 벽. 비탈진 돌벽
+    size: { fit: footprint, value: 1.0 }
+    generator: { type: kaykit, pack: kaykit-dungeon, file: Assets/gltf/wall_sloped.gltf }
+  - id: golem-base
+    kind: tile
+    description: 10층 벽 칸 밑 바닥. 무늬 없는 큰 돌판
+    size: { fit: footprint, value: 1.0 }
+    generator: { type: kaykit, pack: kaykit-dungeon, file: Assets/gltf/floor_tile_large.gltf }
+  - id: golem-chisel
+    kind: prop
+    description: 10층 정
+    size: { fit: height, value: 0.5 }
+    generator: { type: kaykit, pack: kaykit-rpg-tools-bits, file: Assets/gltf/chisel.gltf }
+  - id: golem-mallet
+    kind: prop
+    description: 10층 나무 망치
+    size: { fit: footprint, value: 0.5 }
+    generator: { type: kaykit, pack: kaykit-rpg-tools-bits, file: Assets/gltf/mallet.gltf }
+  - id: golem-blueprint
+    kind: prop
+    description: 10층 설계도
+    size: { fit: footprint, value: 0.7 }
+    generator: { type: kaykit, pack: kaykit-rpg-tools-bits, file: Assets/gltf/blueprint_stacked.gltf }
+  - id: golem-bricks
+    kind: prop
+    description: 10층 쌓은 돌벽돌
+    size: { fit: footprint, value: 0.8 }
+    generator: { type: kaykit, pack: kaykit-resource-bits, file: Assets/gltf/Stone_Bricks_Stack_Medium.gltf }
+  - id: golem-chunks
+    kind: prop
+    description: 10층 돌덩이
+    size: { fit: height, value: 0.5 }
+    generator: { type: kaykit, pack: kaykit-resource-bits, file: Assets/gltf/Stone_Chunks_Small.gltf }
+  - id: golem-pickaxe
+    kind: prop
+    description: 10층 곡괭이
+    size: { fit: footprint, value: 0.6 }
+    generator: { type: kaykit, pack: kaykit-rpg-tools-bits, file: Assets/gltf/pickaxe.gltf }
+  - id: golem-decor-chunks
+    kind: prop
+    description: 10층 장식 막힘 칸. 작은 돌덩이
+    size: { fit: footprint, value: 0.6 }
+    generator: { type: kaykit, pack: kaykit-resource-bits, file: Assets/gltf/Stone_Chunks_Small.gltf }
+  - id: golem-decor-bricks
+    kind: prop
+    description: 10층 장식 막힘 칸. 돌벽돌 더미
+    size: { fit: footprint, value: 0.6 }
+    generator: { type: kaykit, pack: kaykit-resource-bits, file: Assets/gltf/Stone_Bricks_Stack_Small.gltf }
+  - id: golem-decor-bucket
+    kind: prop
+    description: 10층 장식 막힘 칸. 쇠물통
+    size: { fit: height, value: 0.45 }
+    generator: { type: kaykit, pack: kaykit-rpg-tools-bits, file: Assets/gltf/bucket_metal.gltf }
 
 # ── 효과음 ──
 # 게임(web/src/sound.ts)은 이 ID 로만 소리를 부른다. 다른 소리로 바꿀 때는 generator 칸만 고친다. 파일은 원본 그대로(Ogg Vorbis) 복사한다.

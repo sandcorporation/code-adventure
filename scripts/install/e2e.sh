@@ -59,7 +59,8 @@ export RESTORE_STATE="$work/restore-state.json"
 restore_step() { INSTALL_STEP="$1" npm run e2e:install:restore; }
 restore_step before
 "$dir/backup.sh" "$work/backup.db"
-[[ "$(stat -c %a "$work/backup.db")" == "600" ]] || { echo "백업 파일 권한이 600 이 아니다" >&2; exit 1; }
+mode="$(stat -c %a "$work/backup.db" 2>/dev/null || stat -f %Lp "$work/backup.db")"
+[[ "$mode" == "600" ]] || { echo "백업 파일 권한이 600 이 아니다" >&2; exit 1; }
 restore_step after-backup
 "${compose[@]}" down -v
 "$dir/restore.sh" "$work/backup.db"
@@ -160,7 +161,7 @@ print(db.execute("SELECT MAX(CAST(version AS INTEGER)) FROM flyway_schema_histor
 PY
 )"
 [[ "$migrated" == "$latest 0" ]] || { echo "옛 판 백업을 되살린 뒤 이주가 최신(V$latest)까지 가고 모든 계정의 session_version 이 0 이어야 한다(최신 이주 · 0 아닌 계정 수): $migrated" >&2; exit 1; }
-echo "옛 판(V7) 백업 되살리기 확인: V8 이주가 붙었고 로그인·진도가 그대로다"
+echo "옛 판(V7) 백업 되살리기 확인: V8 이후 이주가 붙었고 로그인·진도가 그대로다"
 
 # 진짜 옛 판 이미지로 만든 DB(스키마가 V8 보다 앞선다)도 되살려지고 관리자 로그인이 된다. OLD_IMAGE 를 주면 돈다(예: ghcr.io/sandcorporation/dungeon:0.1.4).
 if [[ -n "${OLD_IMAGE:-}" ]]; then

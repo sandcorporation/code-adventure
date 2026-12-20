@@ -7,6 +7,7 @@ import {
   HINT_AFTER_FAILS,
   badges,
   canEnter,
+  enterDeniedNote,
   isOpenFor,
   chapterComplete,
   hiddenLevelId,
@@ -228,4 +229,13 @@ test("잠금 이유: 앞 단계를 풀어야 열리는 칸과 보스방 관문�
   assert.equal(lockReason(catalog, p, 20), "이 층 별 36개를 모으면 열려요 (지금 0개)");
   assert.equal(lockReason(catalog, all3(range(1, 11)), 20), "이 층 별 36개를 모으면 열려요 (지금 33개)");
   assert.equal(lockReason(catalog, p, 50), "준비 중");
+});
+
+test("잠긴 단계 주소로 들어오면 돌려보내며 까닭 한 줄을 말한다(#183 3)", () => {
+  const p = emptyProgress();
+  assert.equal(enterDeniedNote(catalog, p, "level-001"), null);
+  assert.equal(enterDeniedNote(catalog, p, "level-002"), "1-2 은 아직 잠겨 있어요 — 앞 단계 1-1 을 풀면 열려요");
+  assert.equal(enterDeniedNote(catalog, p, "level-020"), "1-20 은 아직 잠겨 있어요 — 이 층 별 36개를 모으면 열려요 (지금 0개)");
+  assert.match(enterDeniedNote(catalog, p, "level-901") ?? "", /숨은 던전/);
+  assert.equal(enterDeniedNote(catalog, run(p, 1, three), "level-002"), null);
 });

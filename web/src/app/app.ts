@@ -15,7 +15,8 @@ import { MapScreen } from "./map-screen.ts";
 import { emptyProgress, type Progress, type ProgressStore, type RunRecord } from "./progress.ts";
 import { parseRoute, routeHref, sameRoute, type Route } from "./router.ts";
 import type { AppContext, Screen } from "./screen.ts";
-import { canEnter } from "./rules.ts";
+import { canEnter, enterDeniedNote } from "./rules.ts";
+import { documentTitle } from "./titles.ts";
 import { LoginScreen } from "./login-screen.ts";
 import { StartScreen } from "./start-screen.ts";
 import { StoryScreen } from "./story-screen.ts";
@@ -40,6 +41,8 @@ export interface AuthPort {
   classes?: ClassPort;
   /** 로그인한 사람의 모험가 꾸미기 서버 저장소(없으면 이 브라우저에 둔다) */
   lookStore?(): LookStore;
+  /** 로그인한 사람에게 적용되는 반 설정(받지 못하면 null: 기본값을 쓴다) */
+  settings?(): Promise<{ sound: boolean } | null>;
 }
 
 export interface AppDeps {
@@ -71,6 +74,8 @@ export class App implements AppContext {
   private readonly who = el("div", "who");
   private current: Progress = emptyProgress();
   private screen: Screen | null = null;
+  /** 잠긴 단계 주소에서 지도로 돌려보낸 까닭(지도 화면이 한 번 말한다) */
+  private mapNote: string | null = null;
   private route: Route | null = null;
   /** 지금 안내 화면을 보이는 중인가(좁은 창·터치 전용 기기) */
   private notice = false;
@@ -107,6 +112,7 @@ export class App implements AppContext {
   login = async (username: string, password: string): Promise<void> => {
     if (!this.auth) return;
     this.me = await this.auth.login(username, password);
+    await this.syncClassSettings();
     await this.useStore(this.auth.store());
     await this.resumeAfterEnd();
   };
@@ -191,6 +197,7 @@ export class App implements AppContext {
     if (!this.auth) return;
     await this.auth.logout();
     this.me = null;
+    this.sound.setClassOn(true);
     await this.useStore(this.guest);
   };
 
@@ -230,6 +237,7 @@ export class App implements AppContext {
       }
       if (this.me) {
         try {
+          await this.syncClassSettings();
           await this.useStore(this.auth.store());
           return;
         } catch {
@@ -240,6 +248,12 @@ export class App implements AppContext {
     }
     this.current = await this.guest.load();
     await this.loadLook();
+  }
+
+  /** 반 설정이 소리를 허락하는가(학생 자신의 끄기와는 따로 곱해진다). 로그아웃·읽기 실패는 기본(켬). */
+  private async syncClassSettings(): Promise<void> {
+    const s = this.me && this.auth?.settings ? await this.auth.settings().catch(() => null) : null;
+    this.sound.setClassOn(s?.sound ?? true);
   }
 
   private renderWho(): void {
@@ -290,6 +304,12 @@ export class App implements AppContext {
   };
 
   recallTeacher: ProgressStore["recallTeacher"] = (levelId) => this.guarded(() => this.store.recallTeacher(levelId));
+
+  takeMapNote = (): string | null => {
+    const note = this.mapNote;
+    this.mapNote = null;
+    return note;
+  };
 
   setCrumb = (text: string): void => {
     this.crumb.textContent = text;
@@ -413,6 +433,7 @@ export class App implements AppContext {
     // 잠긴 단계(앞 단계를 풀기 전·보스방 별 관문·숨은 던전 열쇠)는 학생에게 주소를 쳐서 들어오는 길도 막고, 그 단계가 든 층의 지도로 돌려보낸다
     if (route.name === "level" && !canEnter(this.catalog, this.current, route.id, this.me?.role)) {
       const n = levelNumber(route.id);
+      this.mapNote = enterDeniedNote(this.catalog, this.current, route.id);
       this.go({ name: "map", chapter: n === null ? undefined : (chapterOf(n) ?? undefined) });
       return;
     }
@@ -461,6 +482,7 @@ export class App implements AppContext {
 
   private mount(screen: Screen): void {
     this.screen = screen;
+    if (this.route) document.title = documentTitle(this.route, this.brand, this.route.name === "level" ? this.catalog.get(this.route.id)?.title : undefined);
     this.host.replaceChildren(screen.root);
     screen.focus();
   }

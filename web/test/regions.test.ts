@@ -169,3 +169,16 @@ test("대비 검사가 실제로 나쁜 팔레트를 잡는다", () => {
 test.after(() => {
   console.log(`장소별 대비 (한도: 주인공·상자·출구/바닥 ≥ ${LIMITS.objectRatio}(윤곽선 포함), 상자 ΔE ≥ ${LIMITS.chestDeltaE}, 길/벽 ≥ ${LIMITS.pathOverWall}; 가장 먼 거리 ${distance.toFixed(1)})\n${rows.join("\n")}`);
 });
+
+test("4–10층 장소 일곱 곳은 서로 다른 바닥·벽 모형, 소품 5종 이상, 장식 3종 이상, 다른 배경·빛을 쓴다", () => {
+  const places = chapterRegions.slice(3, 10).map((id) => regions[id]);
+  assert.equal(new Set(places.map((r) => r.id)).size, 7);
+  for (const key of ["floor", "wall"] as const) assert.equal(new Set(places.map((r) => r.models[key])).size, 7, `${key} 모형이 겹친다`);
+  assert.equal(new Set(places.map((r) => r.palette["scene-bg"])).size, 7, "배경색이 겹친다");
+  assert.equal(new Set(places.map((r) => r.light.sun.color + r.light.sun.position.join())).size, 7, "빛이 겹친다");
+  for (const r of places) {
+    assert.ok(r.props.length >= 5, `${r.id}: 소품 종류 ${r.props.length}`);
+    assert.ok(r.decor.length >= 3, `${r.id}: 장식 종류 ${r.decor.length}`);
+    assert.ok(r.palette.floor && r.palette.wall && r.palette["scene-bg"], `${r.id}: 바닥·벽·배경 색을 덮어쓰지 않았다`);
+  }
+});

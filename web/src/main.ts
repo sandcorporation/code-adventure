@@ -47,7 +47,8 @@ if (app && location.pathname.replace(/\/$/, "") === "/admin") {
     logout: () => api.logout(),
     store: () => new ServerProgressStore(api.raw),
     lookStore: () => new ServerLookStore(api.raw),
-    classes: { classrooms: api.classrooms, progress: api.classProgress, endCall: api.endCall },
+    classes: { classrooms: api.classrooms, progress: api.classProgress, endCall: api.endCall, settings: api.classSettings, setSettings: api.setClassSettings },
+    settings: () => api.mySettings().catch(() => null),
   };
   const frame = new App(app, { brand: brand.name, catalog, runner, store, auth });
   const replay = import.meta.env.DEV ? new URLSearchParams(location.search).get("replay") : null;

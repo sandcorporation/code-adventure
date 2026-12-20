@@ -60,6 +60,8 @@ test("상태 칸: 마지막 실행이 탈출이면 깼어요, 실패였으면 �
   assert.deepEqual(statusOf(student({ current: { ...cleared, lastEnd: "failed" } })), { kind: "working", text: "풀이 중" });
   // 힌트만 열고 돌려 보지 않은 단계(lastEnd 없음)도 풀이 중
   assert.deepEqual(statusOf(student({ current: at("level-001", 0, ["line"]) })), { kind: "working", text: "풀이 중" });
+  // 보스방: 기본 판은 탈출했지만 다른 판을 놓쳐 출구 별이 없으면 다음 층이 잠겨 있으니 깼다고 하지 않는다
+  assert.deepEqual(statusOf(student({ current: { ...cleared, levelId: "level-100", stars: { escape: false, treasure: false, code: true } } })), { kind: "working", text: "풀이 중" });
 });
 
 test("챕터 별 칸 이름: 안 시작한 학생은 시작 전, 챕터 밖 단계는 챕터 밖으로 읽힌다", () => {

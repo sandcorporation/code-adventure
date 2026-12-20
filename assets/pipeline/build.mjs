@@ -2,7 +2,7 @@
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { NodeIO } from '@gltf-transform/core';
-import { loadCatalog, usedPackIds } from './catalog.mjs';
+import { loadCatalog, packsOf, usedPackIds } from './catalog.mjs';
 import { GENERATORS } from './generators/index.mjs';
 import { normalize } from './normalize.mjs';
 import { checkDocument, checkOutputs, noticesPath } from './check.mjs';

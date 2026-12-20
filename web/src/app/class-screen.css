@@ -4,7 +4,7 @@
 .tbox { width: 1200px; max-width: 100%; padding: 28px 0 40px; }
 .classhead { margin-bottom: 16px; }
 .classhead h1 { font-size: 22px; margin: 2px 0 0; }
-.classhead select { margin-top: 10px; }
+.classhead select, .classhead [data-role=class-sound] { margin: 10px 8px 0 0; }
 .kpis { display: flex; gap: 10px; margin-bottom: 18px; }
 .kpi { flex: 1; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); padding: 12px 14px; }
 .kpi b { font-size: 22px; display: block; font-weight: 600; font-variant-numeric: tabular-nums; }

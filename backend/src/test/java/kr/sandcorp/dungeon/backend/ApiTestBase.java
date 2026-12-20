@@ -96,7 +96,7 @@ public abstract class ApiTestBase {
 
     @BeforeEach
     void seed() {
-        for (String table : new String[] {"hint_use", "level_progress", "classroom_member", "classroom", "app_user", "academy"}) {
+        for (String table : new String[] {"hint_use", "level_progress", "classroom_setting", "classroom_member", "classroom", "app_user", "academy"}) {
             jdbc.sql("DELETE FROM " + table).update();
         }
         academyA = academies.insert("학원 A");

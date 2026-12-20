@@ -7,7 +7,7 @@ const fixtures: Record<string, { default: LevelJson }> = import.meta.env.DEV ? i
 
 /** 숨은 던전(9xx)과 시험용 단계도 id 로 열 수 있다. 챕터 목록에는 챕터 1–10 의 단계만 든다. */
 export function loadLevels(): LevelJson[] {
-  return [...(levels as LevelJson[]), ...Object.values(fixtures).map((m) => m.default)];
+  return [...levels, ...Object.values(fixtures).map((m) => m.default)];
 }
 
 export function loadCatalog(): Catalog {

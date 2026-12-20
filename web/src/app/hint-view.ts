@@ -9,6 +9,7 @@ export class HintView {
   constructor(cards: HintCard[], canOpenNext: boolean, confirmTeacher = false) {
     this.root.dataset.screen = "hint";
     this.root.setAttribute("role", "dialog");
+    this.root.setAttribute("aria-modal", "true");
     this.root.setAttribute("aria-label", "힌트");
     this.root.tabIndex = -1;
     const card = el("div", "card hintcard");

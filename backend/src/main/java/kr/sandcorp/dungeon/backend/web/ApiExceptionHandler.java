@@ -1,6 +1,13 @@
 package kr.sandcorp.dungeon.backend.web;
 
+import jakarta.servlet.http.HttpServletRequest;
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.nio.charset.StandardCharsets;
 import java.util.Map;
+import org.springframework.core.io.ClassPathResource;
+import org.springframework.http.MediaType;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.jdbc.UncategorizedSQLException;
 import org.sqlite.SQLiteErrorCode;
@@ -14,6 +21,18 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 @RestControllerAdvice
 class ApiExceptionHandler {
+    private static final ClassPathResource NOT_FOUND_PAGE = new ClassPathResource("static/error/404.html");
+
+    /** 없는 화면 주소(`/login` 처럼)는 영어 기본 오류 쪽지 대신 한국어 404 화면. `/api` 아래는 기본 처리 그대로다. */
+    @ExceptionHandler(NoResourceFoundException.class)
+    ResponseEntity<String> noResource(NoResourceFoundException e, HttpServletRequest request) throws NoResourceFoundException {
+        if (request.getRequestURI().startsWith("/api/")) throw e;
+        try (var in = NOT_FOUND_PAGE.getInputStream()) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).contentType(MediaType.TEXT_HTML).body(new String(in.readAllBytes(), StandardCharsets.UTF_8));
+        } catch (IOException io) {
+            throw new UncheckedIOException(io);
+        }
+    }
 
     @ExceptionHandler(ApiException.class)
     ResponseEntity<Map<String, String>> api(ApiException e) {

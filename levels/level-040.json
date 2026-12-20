@@ -28,7 +28,7 @@
       ]
     }
   },
-  "startCode": "public void run() {\n    \n}",
+  "startCode": "public void run() {\n    // 2층 보스방이에요. 길은 넓은 방 하나이고 문·함정·몬스터가 있어요.\n    // 같은 걸음이 되풀이되는 곳은 for 로 줄여 쓰면 코드 별이에요.\n    // 한 구간씩 써서 돌려 보세요 — 코드가 끝난 곳에서 모험가가 멈추고, 결과가 어디까지 왔는지 알려 줘요.\n    \n}",
   "visible": "run",
   "api": [
     "hero.step",

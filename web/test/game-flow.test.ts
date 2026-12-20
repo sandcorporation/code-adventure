@@ -188,6 +188,8 @@ test("세계 변형: 목표 줄에 「모든 판」, 결과에 놓친 판 이름
   assert.equal(goalLines(base).find((g) => g.star === "treasure")?.text, "보물 얻기");
   const withVariants = { ...base, variants: [{ name: "긴 복도", map: ["######", "#S.T.E"] }] } as LevelJson;
   assert.equal(goalLines(withVariants).find((g) => g.star === "treasure")?.text, "보물 얻기 · 모든 판");
+  assert.equal(goalLines(withVariants).find((g) => g.star === "escape")?.text, "출구 도착");
+  assert.equal(goalLines({ ...withVariants, boss: true }).find((g) => g.star === "escape")?.text, "출구 도착 · 모든 판");
   const r = buildResult(withVariants, {
     stars: { escape: "earned", treasure: "missed", code: "pending" },
     missed: { treasure: "다른 판(긴 복도)에서는 보물을 못 주웠다 — 모든 판에서 보물을 주우면 ⭐ 하나 더" },

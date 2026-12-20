@@ -79,21 +79,21 @@ test("10-2 초안: 움직이는 명령이 한 줄도 없으면 그렇게 말한�
   assert.ok(notes.some((n) => /hero\.step 같은 명령이 한 줄도 없어요/.test(n)), notes.join(" / "));
 });
 
-test("6-20: 모범 답안과 반복문 한 덩이 답은 한도(120)의 1/3 도 안 쓴다 — 한도는 빠듯하지 않다", () => {
+test("6-20: 모범 답안과 반복문 한 덩이 답은 한도(140)의 1/3 도 안 쓴다 — 한도는 빠듯하지 않다", () => {
   const limit = levelOf("level-120").turnLimit as number;
-  assert.equal(limit, 120);
+  assert.equal(limit, 140);
   for (const name of ["solution", "loop-escapes"]) {
     const f = load("clue", name);
     assert.equal(f.end.reason, "escaped");
-    assert.ok(f.end.turns <= 40, `${name} ${f.end.turns}턴`);
+    assert.ok(f.end.turns <= Math.floor(limit / 3), `${name} ${f.end.turns}턴`);
   }
 });
 
 test("6-20: 턴 한도에 걸리면 쉬느라 쓴 턴이 대부분이라고 말한다", () => {
   const notes = notesOf("clue", "turn-limit-rest");
-  assert.match(notes[0], /^턴 한도\(120\) 안에 출구에 못 닿았어요/);
-  assert.ok(notes.some((n) => /^턴을 쓴 곳 · 쉬기 118턴 · 걷기 2턴$/.test(n)), notes.join(" / "));
-  assert.ok(notes.some((n) => /^가장 턴을 많이 쓴 곳은 \d+번째 줄\(118턴\)/.test(n)), notes.join(" / "));
+  assert.match(notes[0], /^턴 한도\(140\) 안에 출구에 못 닿았어요/);
+  assert.ok(notes.some((n) => /^턴을 쓴 곳 · 쉬기 104턴 · 걷기 30턴 · 돌기 6턴$/.test(n)), notes.join(" / "));
+  assert.ok(notes.some((n) => /^가장 턴을 많이 쓴 곳은 \d+번째 줄\(102턴\)/.test(n)), notes.join(" / "));
   assert.ok(notes.some((n) => /쉬는 턴이 대부분/.test(n)), notes.join(" / "));
   noAnswer(notes.join(" "));
 });

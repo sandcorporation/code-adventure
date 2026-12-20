@@ -31,6 +31,15 @@ export interface ClassCurrent {
   updatedAt: string;
 }
 
+/** 반 설정(`/api/classrooms/{id}/settings`). `slot1`~`slot4` 는 묶음 3 기능의 자리(기본 꺼짐). */
+export interface ClassSettings {
+  sound: boolean;
+  slot1: boolean;
+  slot2: boolean;
+  slot3: boolean;
+  slot4: boolean;
+}
+
 export interface ClassCall {
   id: number;
   levelId: string;
@@ -117,6 +126,10 @@ export const api = {
   createClassroom: (name: string) => call<Classroom>("POST", "/api/classrooms", { name }),
   members: (classroomId: number) => call<Account[]>("GET", `/api/classrooms/${classroomId}/members`),
   classProgress: (classroomId: number) => call<ClassProgress>("GET", `/api/classrooms/${classroomId}/progress`),
+  classSettings: (classroomId: number) => call<ClassSettings>("GET", `/api/classrooms/${classroomId}/settings`),
+  setClassSettings: (classroomId: number, patch: Partial<ClassSettings>) => call<ClassSettings>("PATCH", `/api/classrooms/${classroomId}/settings`, patch),
+  /** 로그인한 사람에게 적용되는 반 설정(소리: 속한 반 중 하나라도 껐으면 false) */
+  mySettings: () => call<{ sound: boolean }>("GET", "/api/me/settings"),
   endCall: (classroomId: number, userId: number) => call<void>("DELETE", `/api/classrooms/${classroomId}/students/${userId}/call`),
   addMember: (classroomId: number, userId: number) => call<void>("PUT", `/api/classrooms/${classroomId}/members/${userId}`),
   removeMember: (classroomId: number, userId: number) => call<void>("DELETE", `/api/classrooms/${classroomId}/members/${userId}`),

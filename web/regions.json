@@ -4,13 +4,13 @@
     "ruined-entrance",
     "echo-cave",
     "forest-crossroads",
-    "dungeon",
-    "dungeon",
-    "dungeon",
-    "dungeon",
-    "dungeon",
-    "dungeon",
-    "dungeon"
+    "endless-corridor",
+    "alchemy-lab",
+    "spell-library",
+    "forge",
+    "treasury",
+    "trap-machine-room",
+    "golem-workshop"
   ],
   "default": {
     "models": {
@@ -369,6 +369,321 @@
         }
       },
       "fog": null
+    },
+    "endless-corridor": {
+      "models": {
+        "floor": "corridor-floor",
+        "wall": "corridor-wall",
+        "base": "corridor-base"
+      },
+      "props": [
+        "corridor-pillar",
+        "corridor-torch",
+        "corridor-banner",
+        "corridor-shield",
+        "corridor-candles"
+      ],
+      "decor": [
+        "corridor-decor-barrier",
+        "corridor-decor-stool",
+        "corridor-decor-column"
+      ],
+      "palette": {
+        "scene-bg": "#14121c",
+        "floor": "#82838c",
+        "floor2": "#75767e",
+        "wall": "#545b76",
+        "base": "#343a56"
+      },
+      "light": {
+        "ambient": {
+          "color": "#c0c8f0",
+          "intensity": 1.6
+        },
+        "sun": {
+          "color": "#e8e0ff",
+          "intensity": 2.8,
+          "position": [
+            0,
+            10,
+            8
+          ]
+        }
+      },
+      "fog": {
+        "color": "#14121c",
+        "near": 40,
+        "far": 200
+      }
+    },
+    "alchemy-lab": {
+      "models": {
+        "floor": "lab-floor",
+        "wall": "lab-wall",
+        "base": "lab-base"
+      },
+      "props": [
+        "lab-bottle-green",
+        "lab-bottle-brown",
+        "lab-bottle-labeled",
+        "lab-shelf",
+        "lab-table"
+      ],
+      "decor": [
+        "lab-decor-barrel",
+        "lab-decor-flasks",
+        "lab-decor-box"
+      ],
+      "palette": {
+        "scene-bg": "#0c1a14",
+        "floor": "#929992",
+        "floor2": "#848a84",
+        "wall": "#305848",
+        "base": "#1d3d31"
+      },
+      "light": {
+        "ambient": {
+          "color": "#b8f0d0",
+          "intensity": 1.6
+        },
+        "sun": {
+          "color": "#d8ffd0",
+          "intensity": 2.8,
+          "position": [
+            -5,
+            9,
+            5
+          ]
+        }
+      },
+      "fog": {
+        "color": "#0c1a14",
+        "near": 42,
+        "far": 210
+      }
+    },
+    "spell-library": {
+      "models": {
+        "floor": "library-floor",
+        "wall": "library-wall",
+        "base": "library-base"
+      },
+      "props": [
+        "library-shelf",
+        "library-books",
+        "library-journal",
+        "library-map",
+        "library-lamp"
+      ],
+      "decor": [
+        "library-decor-books",
+        "library-decor-table",
+        "library-decor-stool"
+      ],
+      "palette": {
+        "scene-bg": "#1a1208",
+        "floor": "#e6dcca",
+        "floor2": "#cfc6b5",
+        "wall": "#b08858",
+        "base": "#7a5a38"
+      },
+      "light": {
+        "ambient": {
+          "color": "#ffe4b8",
+          "intensity": 1.6
+        },
+        "sun": {
+          "color": "#ffd890",
+          "intensity": 3.0,
+          "position": [
+            6,
+            9,
+            5
+          ]
+        }
+      },
+      "fog": null
+    },
+    "forge": {
+      "models": {
+        "floor": "forge-floor",
+        "wall": "forge-wall",
+        "base": "forge-base"
+      },
+      "props": [
+        "forge-anvil",
+        "forge-hammer",
+        "forge-tongs",
+        "forge-grindstone",
+        "forge-ingots",
+        "forge-cog"
+      ],
+      "decor": [
+        "forge-decor-bucket",
+        "forge-decor-nuggets",
+        "forge-decor-bricks"
+      ],
+      "palette": {
+        "scene-bg": "#1e0c08",
+        "floor": "#a69b92",
+        "floor2": "#958b84",
+        "wall": "#7b4e3f",
+        "base": "#552d22"
+      },
+      "light": {
+        "ambient": {
+          "color": "#ffc8a0",
+          "intensity": 1.5
+        },
+        "sun": {
+          "color": "#ff9a58",
+          "intensity": 3.2,
+          "position": [
+            -6,
+            8,
+            5
+          ]
+        }
+      },
+      "fog": {
+        "color": "#2a0e08",
+        "near": 40,
+        "far": 200
+      }
+    },
+    "treasury": {
+      "models": {
+        "floor": "treasury-floor",
+        "wall": "treasury-wall"
+      },
+      "props": [
+        "treasury-trunk",
+        "treasury-coins",
+        "treasury-gold",
+        "treasury-keys",
+        "treasury-shield"
+      ],
+      "decor": [
+        "treasury-decor-coins",
+        "treasury-decor-box",
+        "treasury-decor-nuggets"
+      ],
+      "palette": {
+        "scene-bg": "#1c1604",
+        "floor": "#b3a88c",
+        "floor2": "#a1977e",
+        "wall": "#b4903a",
+        "base": "#7c5f1d"
+      },
+      "light": {
+        "ambient": {
+          "color": "#ffeaa0",
+          "intensity": 1.7
+        },
+        "sun": {
+          "color": "#ffe070",
+          "intensity": 3.2,
+          "position": [
+            5,
+            10,
+            6
+          ]
+        }
+      },
+      "fog": null
+    },
+    "trap-machine-room": {
+      "models": {
+        "floor": "trap-floor",
+        "wall": "trap-wall",
+        "base": "trap-base"
+      },
+      "props": [
+        "trap-cog",
+        "trap-spikes",
+        "trap-wrench",
+        "trap-barrier",
+        "trap-jerrycan"
+      ],
+      "decor": [
+        "trap-decor-cog",
+        "trap-decor-barrier",
+        "trap-decor-barrel"
+      ],
+      "palette": {
+        "scene-bg": "#101418",
+        "floor": "#ced3d9",
+        "floor2": "#b9bec3",
+        "wall": "#788898",
+        "base": "#4a5868"
+      },
+      "light": {
+        "ambient": {
+          "color": "#c8d8e8",
+          "intensity": 1.5
+        },
+        "sun": {
+          "color": "#ffd0c8",
+          "intensity": 2.8,
+          "position": [
+            0,
+            10,
+            4
+          ]
+        }
+      },
+      "fog": {
+        "color": "#101418",
+        "near": 44,
+        "far": 220
+      }
+    },
+    "golem-workshop": {
+      "models": {
+        "floor": "golem-floor",
+        "wall": "golem-wall",
+        "base": "golem-base"
+      },
+      "props": [
+        "golem-chisel",
+        "golem-mallet",
+        "golem-blueprint",
+        "golem-bricks",
+        "golem-chunks",
+        "golem-pickaxe"
+      ],
+      "decor": [
+        "golem-decor-chunks",
+        "golem-decor-bricks",
+        "golem-decor-bucket"
+      ],
+      "palette": {
+        "scene-bg": "#181410",
+        "floor": "#a6a29c",
+        "floor2": "#95918c",
+        "wall": "#8b7c6c",
+        "base": "#5f5143"
+      },
+      "light": {
+        "ambient": {
+          "color": "#e8dcc8",
+          "intensity": 1.6
+        },
+        "sun": {
+          "color": "#fff0d0",
+          "intensity": 3.0,
+          "position": [
+            4,
+            9,
+            6
+          ]
+        }
+      },
+      "fog": {
+        "color": "#181410",
+        "near": 46,
+        "far": 230
+      }
     }
   },
   "variants": {

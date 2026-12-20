@@ -42,6 +42,8 @@ export interface AppContext {
   /** 강사 화면이 반 진도를 읽는 통로. 로그인한 강사·관리자가 아니면 없다 */
   classes(): ClassPort | undefined;
   go(route: Route): void;
+  /** 지도로 돌려보내진 까닭(잠긴 단계 주소). 한 번 부르면 비운다. 없으면 null */
+  takeMapNote(): string | null;
   /** 효과음(학생 설정·반 설정·첫 키 입력 전 무음) */
   sound: SoundService;
   /** 고른 모양(투구·망토·색). 장면이 주인공을 만들 때 쓴다 */

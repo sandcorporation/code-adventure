@@ -66,6 +66,21 @@ class LevelSchemaTest {
         if (visible.equals("run")) assertTrue(code.startsWith("public void run()"), file + ": run 은 run() 메서드 하나만");
     }
 
+    /** 보스방(층의 20번 자리) 시작 코드는 run() 안에 「N층 보스방이에요.」로 여는 머리 주석을 둔다(1-20 꼴). */
+    @ParameterizedTest(name = "{0} 보스방 시작 코드는 머리 주석으로 연다")
+    @MethodSource("levelFiles")
+    void bossStartCodeOpensWithAHeaderComment(String file) throws Exception {
+        int n = Integer.parseInt(file.substring("level-".length(), "level-".length() + 3));
+        if (n > 200 || n % 20 != 0) return;
+        Map<?, ?> d = (Map<?, ?>) Json.parse(Files.readString(LEVELS.resolve(file)));
+        String code = (String) d.get("startCode");
+        String floor = (n / 20) + "층 보스방이에요.";
+        if (n == 20) floor = "첫 보스방이에요.";
+        assertTrue(code.contains("// " + floor), file + ": 시작 코드에 「// " + floor + "」 머리 주석이 있어야 한다");
+        int run = code.indexOf("void run()");
+        assertTrue(code.indexOf("// " + floor) > run, file + ": 머리 주석은 run() 안에 둔다");
+    }
+
     /** 시작 코드의 들여쓰기: 줄마다 여는 중괄호 수(닫는 중괄호 줄은 하나 덜)만큼 네 칸씩, 탭 없이. switch 의 case 줄을 쓰는 코드는 case 몸통 들여쓰기가 자유라 건너뛴다. */
     @ParameterizedTest(name = "{0} 시작 코드는 중괄호 깊이대로 네 칸씩 들여쓴다")
     @MethodSource("levelFiles")
