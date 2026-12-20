@@ -59,7 +59,8 @@ export RESTORE_STATE="$work/restore-state.json"
 restore_step() { INSTALL_STEP="$1" npm run e2e:install:restore; }
 restore_step before
 "$dir/backup.sh" "$work/backup.db"
-[[ "$(stat -c %a "$work/backup.db")" == "600" ]] || { echo "백업 파일 권한이 600 이 아니다" >&2; exit 1; }
+mode="$(stat -c %a "$work/backup.db" 2>/dev/null || stat -f %Lp "$work/backup.db")"
+[[ "$mode" == "600" ]] || { echo "백업 파일 권한이 600 이 아니다" >&2; exit 1; }
 restore_step after-backup
 "${compose[@]}" down -v
 "$dir/restore.sh" "$work/backup.db"
