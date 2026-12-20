@@ -32,18 +32,46 @@
 | 1–3 | 보스방 | `boss-floor` `boss-banner` `boss-pillar` | `floor_tile_small_decorated` `banner_red` `pillar_decorated` (Dungeon) |
 | 1–3 | 숨은 던전 | `hidden-floor` `hidden-candles` `hidden-lantern` `hidden-coins` | `floor_tile_small_weeds_A` `candle_triple` (Dungeon), `lantern_standing` (Halloween Bits), `coin_stack_large` (Dungeon) |
 
-## 4–10층·보스 후보 (만들지 않음)
+## 지금 쓰는 모형 (4–10층)
 
-| 층 | 장소 | 후보(KayKit 무료판) | 무료판에 없는 것 |
-|---|---|---|---|
-| 4 | 끝없는 회랑 | Dungeon: `wall_arched`, `pillar_decorated`, `torch_mounted`, `banner_shield_red`, `floor_tile_large` | — |
-| 5 | 연금술 실험실 | Dungeon: `bottle_A_green`, `bottle_B_brown`, `shelf_small_candles`, `table_medium_decorated_A` | 증류기·가마솥 같은 연금술 장비 |
-| 6 | 주문서 도서관 | Furniture: `shelf_B_large_decorated`, `book_set`, `book_single` + RPG Tools: `journal_open`, `map_rolled` | — |
-| 7 | 대장간 | RPG Tools: `anvil`, `hammer`, `tongs`, `grindstone` + Resource: `Iron_Bars_Stack_Medium`, `Parts_Cog` | 용광로·불 |
-| 8 | 보물 창고 | Dungeon: `chest_gold`, `coin_stack_large`, `crates_stacked`, `keyring_hanging` + Resource: `Gold_Bars_Stack_Large` | 보석 |
-| 9 | 함정 기계실 | Dungeon: `floor_tile_big_spikes`, `floor_tile_grate_open` + Resource: `Parts_Cog` + Platformer 무료판 | 톱니 장치·레버 함정 |
-| 10 | 골렘 공방 | RPG Tools: `chisel`, `hammer`, `blueprint`, `anvil` + Resource: `Stone_Brick`, `Stone_Chunks_Large` | 골렘 |
-| 보스 | 각 층 보스방 | 그 층 장소 모형을 그대로 쓴다. 보스 몬스터는 Skeletons 팩(`monster-skeleton`) | 10층 골렘, 층마다 다른 보스 |
+바닥·벽·벽 밑 바닥은 벽 칸·길 칸에, 소품은 벽 칸 위에, 장식 막힘 칸은 `P` 칸 위에 선다. 보스방은 각 층 장소 모형을 그대로 쓴다(보스 몬스터는 Skeletons 팩 `monster-skeleton`).
+
+| 층 | 장소 | 칸 | ID | 지금 모형(팩) | 교체 후보 |
+|---|---|---|---|---|---|
+| 4 | 끝없는 회랑 | 바닥 | `corridor-floor` | `floor_tile_small` (Dungeon) | `floor_tile_large` (Dungeon) · 유료판·생성 모형 |
+| 4 | 끝없는 회랑 | 벽 | `corridor-wall` | `wall_arched` (Dungeon) | `wall_archedwindow_open`(635삼각형), `wall_pillar` |
+| 4 | 끝없는 회랑 | 벽 밑 바닥 | `corridor-base` | `floor_tile_large` (Dungeon) | 유료판·생성 모형 |
+| 4 | 끝없는 회랑 | 소품 | `corridor-pillar` `corridor-torch` `corridor-banner` `corridor-shield` `corridor-candles` | `pillar_decorated` `torch_mounted` `banner_triple_red` `sword_shield_broken` `candle_triple` (Dungeon) | `pillar`(136삼각형), `banner_shield_red`(639삼각형), 조각상(무료판에 없음) |
+| 4 | 끝없는 회랑 | 장식 막힘 칸 | `corridor-decor-barrier` `corridor-decor-stool` `corridor-decor-column` | `barrier_half` `stool` `barrier_colum_half` (Dungeon) | `barrier` `barrier_corner`, `chair` |
+| 5 | 연금술 실험실 | 바닥 | `lab-floor` | `floor_tile_grate` (Dungeon) | `floor_tile_grate_open`, `floor_wood_large_dark` |
+| 5 | 연금술 실험실 | 벽 | `lab-wall` | `wall_window_closed_scaffold` (Dungeon) | `wall_shelves`(1,582삼각형 — 합친 뒤 예산을 넘겨 쓰지 않음), `wall_window_open_scaffold` |
+| 5 | 연금술 실험실 | 벽 밑 바닥 | `lab-base` | `floor_tile_large` (Dungeon) | 유료판·생성 모형 |
+| 5 | 연금술 실험실 | 소품 | `lab-bottle-green` `lab-bottle-brown` `lab-bottle-labeled` `lab-shelf` `lab-table` | `bottle_A_green` `bottle_B_brown` `bottle_A_labeled_green` `shelf_small_candles` `table_medium_tablecloth` (Dungeon) | `table_medium_decorated_A`(1,186삼각형), `bottle_C_green`, 증류기·가마솥(무료판에 없음) — 생성 모형 |
+| 5 | 연금술 실험실 | 장식 막힘 칸 | `lab-decor-barrel` `lab-decor-flasks` `lab-decor-box` | `barrel_large` `bottle_C_brown` `box_small` (Dungeon) | `keg_decorated`(2,058삼각형), `box_small_decorated`(928삼각형) |
+| 6 | 주문서 도서관 | 바닥 | `library-floor` | `floor_wood_small_dark` (Dungeon) | `floor_wood_large`(밝은 나무) · 유료판·생성 모형 |
+| 6 | 주문서 도서관 | 벽 | `library-wall` | `wall_window_closed` (Dungeon) | `wall_archedwindow_gated`, `wall_window_open` |
+| 6 | 주문서 도서관 | 벽 밑 바닥 | `library-base` | `floor_wood_large_dark` (Dungeon) | `floor_wood_small_dark` · 유료판·생성 모형 |
+| 6 | 주문서 도서관 | 소품 | `library-shelf` `library-books` `library-journal` `library-map` `library-lamp` | `shelf_B_large_decorated` `book_set` (Furniture Bits), `journal_open` `map_rolled` (RPG Tools Bits), `lamp_standing` (Furniture Bits) | `shelf_B_large_decorated`(482삼각형), `journal_closed`, `map`, `book_single` |
+| 6 | 주문서 도서관 | 장식 막힘 칸 | `library-decor-books` `library-decor-table` `library-decor-stool` | `book_set` `table_low` `chair_stool_wood` (Furniture Bits) | `table_small`, `chair_stool` |
+| 7 | 대장간 | 바닥 | `forge-floor` | `floor_dirt_large` (Dungeon) | `floor_dirt_small_A`~`D`, `floor_tile_large_rocks` · 유료판·생성 모형 |
+| 7 | 대장간 | 벽 | `forge-wall` | `wall_window_open` (Dungeon) | `wall_window_open_scaffold`, `wall_half` |
+| 7 | 대장간 | 벽 밑 바닥 | `forge-base` | `floor_tile_large` (Dungeon) | 유료판·생성 모형 |
+| 7 | 대장간 | 소품 | `forge-anvil` `forge-hammer` `forge-tongs` `forge-grindstone` `forge-ingots` `forge-cog` | `anvil` `hammer` `tongs` `grindstone` (RPG Tools Bits), `Iron_Bars_Stack_Small` `Parts_Cog` (Resource Bits) | `axe`, `saw`, `Iron_Bars_Stack_Medium`(1,296삼각형), 용광로·불(무료판에 없음) — 생성 모형 |
+| 7 | 대장간 | 장식 막힘 칸 | `forge-decor-bucket` `forge-decor-nuggets` `forge-decor-bricks` | `bucket_metal` (RPG Tools Bits), `Iron_Nuggets` `Stone_Bricks_Stack_Small` (Resource Bits) | `Iron_Bars_Stack_Small`(648삼각형), `Wood_Log_B` |
+| 8 | 보물 창고 | 바닥 | `treasury-floor` | `floor_tile_large` (Dungeon) | `floor_tile_small_decorated`(390삼각형) · 유료판·생성 모형 |
+| 8 | 보물 창고 | 벽 | `treasury-wall` | `wall_pillar` (Dungeon) | `wall_doorway_sides`, `wall_cracked`(2,010삼각형 — 쓰지 않음) |
+| 8 | 보물 창고 | 소품 | `treasury-trunk` `treasury-coins` `treasury-gold` `treasury-keys` `treasury-shield` | `trunk_large_A` `coin_stack_small` (Dungeon), `Gold_Bars_Stack_Small` (Resource Bits), `keyring_hanging` `sword_shield_gold` (Dungeon) | `chest_gold`(1,568삼각형 — 진짜 상자와 헷갈려 쓰지 않음), `coin_stack_large`(1,776삼각형), `Gold_Bars_Stack_Large`(5,184삼각형), 보석(무료판에 없음) |
+| 8 | 보물 창고 | 장식 막힘 칸 | `treasury-decor-coins` `treasury-decor-box` `treasury-decor-nuggets` | `coin_stack_medium` `box_small_decorated` (Dungeon), `Gold_Nuggets` (Resource Bits) | `coin_stack_small`, `Gold_Bars_Stack_Small` |
+| 9 | 함정 기계실 | 바닥 | `trap-floor` | `floor_tile_big_grate` (Dungeon) | `floor_tile_extralarge_grates`(772삼각형), `floor_tile_grate` · 유료판·생성 모형 |
+| 9 | 함정 기계실 | 벽 | `trap-wall` | `wall_gated` (Dungeon) | `wall_scaffold`, `wall_open_scaffold` |
+| 9 | 함정 기계실 | 벽 밑 바닥 | `trap-base` | `floor_tile_large` (Dungeon) | 유료판·생성 모형 |
+| 9 | 함정 기계실 | 소품 | `trap-cog` `trap-spikes` `trap-wrench` `trap-barrier` `trap-jerrycan` | `Parts_Cog` (Resource Bits), `floor_tile_big_spikes` (Dungeon), `wrench_A` (RPG Tools Bits), `barrier_column` (Dungeon), `Fuel_B_Jerrycan` (Resource Bits) | `Parts_Pile_Medium`(1,556삼각형), `screwdriver_A_long`, `Fuel_A_Barrel`, 톱니 장치·레버(무료판에 없음) — 생성 모형 |
+| 9 | 함정 기계실 | 장식 막힘 칸 | `trap-decor-cog` `trap-decor-barrier` `trap-decor-barrel` | `Parts_Cog` (Resource Bits), `barrier_half` (Dungeon), `Fuel_B_Barrel` (Resource Bits) | `Parts_Pile_Small`(1,148삼각형), `barrier` |
+| 10 | 골렘 공방 | 바닥 | `golem-floor` | `floor_tile_large_rocks` (Dungeon) | `floor_tile_large` · 유료판·생성 모형 |
+| 10 | 골렘 공방 | 벽 | `golem-wall` | `wall_sloped` (Dungeon) | `wall_half_endcap_sloped`, `wall_pillar` |
+| 10 | 골렘 공방 | 벽 밑 바닥 | `golem-base` | `floor_tile_large` (Dungeon) | 유료판·생성 모형 |
+| 10 | 골렘 공방 | 소품 | `golem-chisel` `golem-mallet` `golem-blueprint` `golem-bricks` `golem-chunks` `golem-pickaxe` | `chisel` `mallet` `blueprint_stacked` (RPG Tools Bits), `Stone_Bricks_Stack_Medium` `Stone_Chunks_Small` (Resource Bits), `pickaxe` (RPG Tools Bits) | `blueprint`, `hammer`, `Stone_Brick`, `Stone_Chunks_Large`(1,578삼각형), 골렘(무료판에 없음) — 생성 모형 |
+| 10 | 골렘 공방 | 장식 막힘 칸 | `golem-decor-chunks` `golem-decor-bricks` `golem-decor-bucket` | `Stone_Chunks_Small` `Stone_Bricks_Stack_Small` (Resource Bits), `bucket_metal` (RPG Tools Bits) | `Stone_Chunks_Large`, `Stone_Bricks_Stack_Large`(1,444삼각형) |
 
 ## 무료판에 없어 비는 곳
 
