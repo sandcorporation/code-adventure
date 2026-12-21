@@ -16,7 +16,7 @@
     "prepare:runner": "node scripts/prepare-runner.mjs",
     "prebuild": "node scripts/prepare-runner.mjs",
     "test": "node --max-old-space-size=3072 --experimental-strip-types --test --test-timeout=30000 \"test/**/*.test.{ts,mjs}\"",
-    "test:runner": "npm run prepare:runner && node --max-old-space-size=3072 --experimental-strip-types --test --test-timeout=60000 \"contract/*.test.ts\""
+    "test:runner": "npm run prepare:runner && node --max-old-space-size=3072 --experimental-strip-types --test \"contract/*.test.ts\""
   },
   "devDependencies": {
     "@playwright/test": "^1.65.0",
