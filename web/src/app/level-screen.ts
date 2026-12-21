@@ -13,7 +13,9 @@ import { FxDirector, treasureCellOf } from "../effects.ts";
 import { Player } from "../player.ts";
 import { Stage } from "../stage.ts";
 import { DECOR_CELL } from "../props.ts";
-import { toEditorLine } from "../diagnostics-ko.ts";
+import { explainDiagnostics, toEditorLine, type FriendlyDiagnostic } from "../diagnostics-ko.ts";
+import { buildSource } from "../layout.ts";
+import { forbiddenClassesOf } from "../runner/forbidden.ts";
 import { startPose, type Trace as ViewTrace } from "../trace.ts";
 import type { Trace } from "../runner/types.ts";
 import { el, keyHint } from "./dom.ts";
@@ -21,7 +23,7 @@ import { chapterOf, CHAPTERS, levelCardTitle, levelHeading, levelLabel, levelNum
 import { playOnce } from "./play.ts";
 import { previewTrace, toLevelData } from "./preview.ts";
 import { judgedTrace } from "./verdict.ts";
-import { cellColumnNotes, easyNotes, failNotes, runErrorSentence } from "./fail-note.ts";
+import { cellColumnNotes, easyNotes, failNotes, isFirstFloor, runErrorSentence } from "./fail-note.ts";
 import { missedWorldClues, missedWorldNames, worldLevel, worldNotes, worldRunOf } from "./world-notes.ts";
 import { apiItems } from "./api-list.ts";
 import { buildResult, goalLines, type ResultModel } from "./result.ts";
@@ -497,13 +499,7 @@ export class LevelScreen implements Screen {
       const out = await playOnce(this.ctx.runner, this.level, source, this.editor.shownRange(), (p) => this.setStatus(this.busyText(p)), (n) => this.editor.isLockedLine(n));
       if (this.disposed) return;
       if (out.kind === "compile-error") {
-        this.showDiag(out.diagnostics.map((d) => ({ text: d.text, raw: d.raw })));
-        this.setStatus("");
-        this.backToEditing();
-        // 컴파일 오류도 시도·실패다(#211 2): 입문반에서 가장 흔한 막힘이 강사 화면에 「시작 전」으로 남지 않게 서버에 센다. 코드는 싣지 않는다. 힌트 셈에는 넣지 않는다(#212 1)
-        void this.ctx.recordCompileError(this.level.id).catch(() => {});
-        const at = out.diagnostics.find((d) => d.line > 0);
-        if (at) this.editor.revealLine(at.line);
+        this.showCompileError(out.diagnostics);
         return;
       }
       await this.finishRun(out.trace);
@@ -514,6 +510,17 @@ export class LevelScreen implements Screen {
       this.setStatus("");
       this.backToEditing();
     }
+  }
+
+  /** 컴파일 오류 문장을 보이고 편집으로 돌아간다. 컴파일 오류·쓸 수 없는 클래스·입구 거절은 모두 이 길로 와서 같이 센다. */
+  private showCompileError(diagnostics: FriendlyDiagnostic[]): void {
+    this.showDiag(diagnostics.map((d) => ({ text: d.text, raw: d.raw })));
+    this.setStatus("");
+    this.backToEditing();
+    // 컴파일 오류도 시도·실패다(#211 2): 입문반에서 가장 흔한 막힘이 강사 화면에 「시작 전」으로 남지 않게 서버에 센다. 코드는 싣지 않는다. 힌트 셈에는 넣지 않는다(#212 1)
+    void this.ctx.recordCompileError(this.level.id).catch(() => {});
+    const at = diagnostics.find((d) => d.line > 0);
+    if (at) this.editor.revealLine(at.line);
   }
 
   private busyText(p: "compile" | "run"): string {
@@ -537,8 +544,16 @@ export class LevelScreen implements Screen {
       const recorded = await this.ctx.record({ levelId: this.level.id, stars, code: this.lastSource });
       trace = judgedTrace(trace, recorded.verdict);
     } catch (err) {
+      const message = err instanceof Error ? err.message : String(err);
+      // 브라우저 검사(class-allowlist)를 빠져나간 쓸 수 없는 클래스를 서버가 거절했다: 서버 고장이 아니라 학생이 고칠 코드다. 컴파일 오류처럼 세고 재생하지 않는다(#214)
+      if (forbiddenClassesOf(message)) {
+        if (this.disposed) return;
+        const shownNow = this.editor.shownRange();
+        this.showCompileError(explainDiagnostics([{ severity: "error", line: -1, column: -1, message }], this.lastSource, shownNow, (n) => this.editor.isLockedLine(n), { easy: isFirstFloor(this.level.id), original: buildSource(this.level.startCode) }));
+        return;
+      }
       // 서버에 못 남겨도 재생은 계속한다
-      saveError = `진도를 저장하지 못했어요: ${err instanceof Error ? err.message : String(err)}`;
+      saveError = `진도를 저장하지 못했어요: ${message}`;
     }
     if (this.disposed) return;
     this.syncHintKey();

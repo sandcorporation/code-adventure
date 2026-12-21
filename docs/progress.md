@@ -88,7 +88,7 @@ sequenceDiagram
 - 동시에 도는 판정은 `dungeon.judge.concurrency`(3)개까지, 나머지는 줄을 선다. 서버 실행기(`docs/runner.md`)도 같은 자식 JVM·같은 줄을 쓴다(진도는 적지 않는다). 한 계정은 제출·실행을 합쳐 한 번에 한 건만 쥔다(`JudgeGate`): 겹치면 429 「이미 채점·실행 중이다」 — 한 학생이 자리를 다 쥐지 못한다.
 - 컴파일은 실행 한도와 따로 `dungeon.judge.compile-limit`(10s) 안에 끝나야 한다. 넘으면 `{"status":"timeout"}`.
 - 학생 클래스의 초기화·생성자(`static {}`·`Bad() {}`)도 학생 코드다: 따로 만든 스레드에서 돌리고 단계의 `timeLimitMs` 만 기다린다. 넘으면 결과 `{"status":"timeout"}` 로 끝낸다.
-- 컴파일은 애노테이션 처리기를 끄고(`-proc:none`), 만들어진 클래스 파일의 상수 풀에 허용 목록 밖 클래스(`System`·`Runtime`·`Thread`·`java.io`·`java.net`·`java.nio`·`Class` 등 반사)가 나오면 실행하지 않고 거절한다. 허용 목록은 학생 API(`Adventure`·`Hero`·`Enemy`·`Direction`·`Compass`·`Strategy`), `java.lang` 의 기본 값·문자열·수학·예외, `java.util` 의 모음 클래스다.
+- 컴파일은 애노테이션 처리기를 끄고(`-proc:none`), 만들어진 클래스 파일의 상수 풀에 허용 목록 밖 클래스(`System`·`Runtime`·`Thread`·`java.io`·`java.net`·`java.nio`·`Class` 등 반사)가 나오면 실행하지 않고 거절한다. 브라우저의 TeaVM 컴파일도 같은 허용 목록(정본 `engine/src/main/resources/kr/sandcorp/dungeon/class-allowlist.json`)을 javac 가 만든 클래스 파일에 먼저 대 보고, 어긋나면 wasm 을 만들지 않고 컴파일 오류 문장(「`System.out` 같은 건 이 게임에서 쓸 수 없어요. hero 명령만 써요」)으로 보여 `compile-errors` 로 센다. 허용 목록은 학생 API(`Adventure`·`Hero`·`Enemy`·`Direction`·`Compass`·`Strategy`), `java.lang` 의 기본 값·문자열·수학·예외, `java.util` 의 모음 클래스다.
 
 ### 컨테이너(설치본 compose)
 

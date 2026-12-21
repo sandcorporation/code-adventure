@@ -6,6 +6,7 @@ import type { Diagnostic } from "./runner/types.ts";
 import type { Range } from "./layout.ts";
 import { hasBatchim } from "./app/josa.ts";
 import { argCountsOf, constantsOf } from "./api-table.ts";
+import { forbiddenClassesOf } from "./runner/forbidden.ts";
 
 export interface FriendlyDiagnostic {
   severity: "error" | "warning";
@@ -312,6 +313,28 @@ function isSpuriousSemicolon(d: Diagnostic, all: Diagnostic[], full: string): bo
   return text !== undefined && /;[\s}]*$/.test(codeOnly(text));
 }
 
+/**
+ * 쓸 수 없는 클래스(`System`·`Runtime`·`Thread`…)를 쓴 코드의 안내(#214 2): 진도를 저장하지 못했다는 서버 고장 말투가 아니라 학생이 고칠 일로 말한다.
+ * 어느 줄인지는 서버도 브라우저 검사도 모르므로(클래스 파일 검사) 소스에서 그 이름이 처음 나오는 줄을 찾고, 못 찾으면(`getClass()` 처럼 이름이 안 보이는 것) 줄 없이 말한다.
+ */
+function forbiddenNote(classes: string[], full: string): { line: number; text: string } {
+  const lines = full.split("\n").map(codeOnly);
+  let best: { line: number; token: string } | null = null;
+  for (const c of classes) {
+    const simple = c.slice(c.lastIndexOf("/") + 1).replace(/\$/g, ".");
+    const re = simple === "System" ? /\bSystem\s*\.\s*\w+/ : new RegExp(`\\b${simple.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`);
+    for (let i = 0; i < lines.length && (!best || i + 1 < best.line); i++) {
+      const m = re.exec(lines[i]);
+      if (m) {
+        best = { line: i + 1, token: m[0].replace(/\s+/g, "") };
+        break;
+      }
+    }
+  }
+  const token = best?.token ?? classes.filter((c) => c !== "java/io/PrintStream").map((c) => c.slice(c.lastIndexOf("/") + 1).replace(/\$/g, "."))[0] ?? "이것";
+  return { line: best?.line ?? -1, text: `${token} 같은 건 이 게임에서 쓸 수 없어요. hero 명령만 써요` };
+}
+
 const HERO_COMMA = "hero 뒤에는 쉼표(,)가 아니라 점(.)을 써요 — hero.step() 처럼";
 
 /** 「not a statement」가 난 줄이 `hero,` 로 시작하나(#214 3): `.` 자리에 쉼표를 친 줄이다. 「명령이 아니에요」만으로는 쉼표를 못 찾는다. */
@@ -424,17 +447,20 @@ export function explainDiagnostics(diagnostics: Diagnostic[], full: string, show
       if (line <= 0) return [];
       return [{ severity: "error" as const, line, text: `${line}번째 줄${locked?.(line) ? "(잠긴 줄)" : ""}: ${x.where === "above" ? FRAME_ABOVE : FRAME_BELOW}`, raw: "duplicated frame line" }];
     });
-  const rest = diagnostics.flatMap((d) => {
+  const rest = diagnostics.flatMap((raw) => {
+    const forbidden = raw.severity === "error" ? forbiddenClassesOf(raw.message) : null;
+    const note = forbidden ? forbiddenNote(forbidden, full) : null;
+    const d = note ? { ...raw, line: note.line } : raw;
     if (d.severity === "error" && dupLines.has(d.line)) return [];
     if (isSpuriousSemicolon(d, diagnostics, full)) return [];
     const line = toEditorLine(d.line, full, shown);
-    const msg = d.severity === "error" && d.line > 0 && isUnusedPackageLine(full, d.line) ? UNUSED_LINE : d.severity === "error" && d.line > 0 && isNestedMethodHeader(full, d.line) ? NESTED_METHOD : d.severity === "error" && d.line > 0 && /^not a statement/i.test(d.message) && isHeroComma(full, d.line) ? HERO_COMMA : d.severity === "error" && d.line > 0 && /^(?:<identifier> expected|illegal start of type)/i.test(d.message) && isStatementAtClassLevel(full, d.line) ? FRAME_ERASED : friendlyMessage(d.message, { easy: opts.easy, parens: d.severity === "error" && d.line > 0 ? parenState(full, d.line) : undefined });
+    const msg = note ? note.text : d.severity === "error" && d.line > 0 && isUnusedPackageLine(full, d.line) ? UNUSED_LINE : d.severity === "error" && d.line > 0 && isNestedMethodHeader(full, d.line) ? NESTED_METHOD : d.severity === "error" && d.line > 0 && /^not a statement/i.test(d.message) && isHeroComma(full, d.line) ? HERO_COMMA : d.severity === "error" && d.line > 0 && /^(?:<identifier> expected|illegal start of type)/i.test(d.message) && isStatementAtClassLevel(full, d.line) ? FRAME_ERASED : friendlyMessage(d.message, { easy: opts.easy, parens: d.severity === "error" && d.line > 0 ? parenState(full, d.line) : undefined });
     const text = line > 0 ? `${line}번째 줄${locked?.(line) ? "(잠긴 줄)" : ""}: ${msg}` : d.line > 0 ? `편집기에 안 보이는 부분(맨 위나 맨 아래)에 문제가 있어요 — 보이는 코드 때문일 수 있어요: ${msg}` : msg;
     // javac 는 }가 모자란 코드 같은 데서 같은 줄에 같은 진단을 두 번 낸다(예: level-120 21번째 줄 `';' expected` ×2). 같은 줄·같은 문장은 한 번만 보여 준다(#201 4).
     const key = `${d.severity}\n${text}`;
     if (seen.has(key)) return [];
     seen.add(key);
-    return [{ severity: d.severity, line, text, raw: d.message }];
+    return [{ severity: d.severity, line, text, raw: raw.message }];
   });
   return [...first, ...rest];
 }

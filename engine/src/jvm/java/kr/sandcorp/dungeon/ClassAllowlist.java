@@ -10,54 +10,47 @@ import java.util.TreeSet;
 
 /**
  * 학생 코드의 클래스 파일이 기대도 되는 클래스만 쓰는지 본다(서버 재판정의 보안 경계, JVM 전용).
- * 브라우저에서는 TeaVM 이 못 쓰는 클래스(파일·네트워크·스레드·반사)가 애초에 컴파일되지 않는다. 서버는 진짜 JDK 에서 돌리므로
- * 같은 울타리를 클래스 파일의 상수 풀로 세운다: 클래스 항목(메서드·필드의 주인, 클래스 상수)과 메서드·필드 서술자(`(…)Ljava/lang/Class;`)에
+ * 브라우저의 TeaVM 은 `System`·`Runtime` 도 컴파일해 주므로 브라우저 컴파일도 같은 목록(`class-allowlist.json`, web 의 `runner/class-allowlist.ts`)으로
+ * 실행하기 전에 막는다. 서버는 진짜 JDK 에서 돌리므로 같은 울타리를 클래스 파일의 상수 풀로 세운다: 클래스 항목(메서드·필드의 주인, 클래스 상수)과 메서드·필드 서술자(`(…)Ljava/lang/Class;`)에
  * 나오는 클래스가 모두 허용 목록 안이어야 한다. `System`·`Runtime`·`Thread`·`java.io`·`java.net`·`java.nio`·`Class`(반사) 는 목록에 없다.
  */
 public final class ClassAllowlist {
     private ClassAllowlist() {}
 
-    /** 학생 API 의 클래스(`kr.sandcorp.dungeon`). 엔진 안쪽(Simulation·Trace 등)은 뺀다. */
-    private static final Set<String> ENGINE = Set.of(
-            "kr/sandcorp/dungeon/Adventure", "kr/sandcorp/dungeon/Hero", "kr/sandcorp/dungeon/Enemy",
-            "kr/sandcorp/dungeon/Direction", "kr/sandcorp/dungeon/Compass", "kr/sandcorp/dungeon/Strategy");
+    private static final String RESOURCE = "/kr/sandcorp/dungeon/class-allowlist.json";
 
-    /** `java.lang` 에서 열어 두는 것: 기본 값·문자열·수학·예외, 열거형·레코드·람다·문자열 이어 붙이기가 쓰는 바탕. */
-    private static final Set<String> LANG = Set.of(
-            "Object", "String", "StringBuilder", "StringBuffer", "CharSequence", "Math", "Number", "Integer", "Long",
-            "Double", "Float", "Short", "Byte", "Boolean", "Character", "Void", "Enum", "Record", "Comparable", "Iterable",
-            "Runnable", "Cloneable", "Override", "FunctionalInterface", "SuppressWarnings", "Deprecated", "SafeVarargs", "Throwable", "Exception",
-            "RuntimeException", "Error", "IllegalArgumentException", "IllegalStateException", "ArithmeticException",
-            "IndexOutOfBoundsException", "ArrayIndexOutOfBoundsException", "StringIndexOutOfBoundsException",
-            "NullPointerException", "NumberFormatException", "UnsupportedOperationException", "ClassCastException",
-            "NegativeArraySizeException", "ArrayStoreException", "StackOverflowError", "OutOfMemoryError",
-            "NoSuchFieldError", "IncompatibleClassChangeError", "MatchException", "AssertionError");
+    // 정본은 class-allowlist.json 한 곳이다(브라우저 컴파일도 같은 글을 읽는다): 학생 API 의 클래스(`kr.sandcorp.dungeon`, 엔진 안쪽은 뺀다) ·
+    // `java.lang` 에서 열어 두는 것(기본 값·문자열·수학·예외, 열거형·레코드·람다·문자열 이어 붙이기가 쓰는 바탕) ·
+    // 람다·문자열 이어 붙이기·레코드·switch 패턴이 컴파일되면 쓰는 부트스트랩(이것만으로는 반사에 못 닿는다 — `Class` 가 서술자에 나오면 걸린다) ·
+    // `java.util` 에서 열어 두는 것(모음·도우미, 입출력(Scanner)·시계(Timer)·파일 읽기(Properties) 는 뺀다) ·
+    // 컴파일러가 열거형·레코드·람다·문자열 이어 붙이기에 끼워 넣는 호출(서술자에 `Class`·`TypeDescriptor` 가 나오지만 학생이 반사에 닿는 길이 아니라 서술자는 검사하지 않고 주인 클래스만 검사한다).
+    private static final Set<String> ENGINE;
+    private static final Set<String> LANG;
+    private static final Set<String> BOOTSTRAP;
+    private static final Set<String> UTIL;
+    private static final List<String> OPEN_PACKAGES;
+    private static final Set<String> SYNTHETIC_CALLS;
 
-    /** 람다·문자열 이어 붙이기·레코드·switch 패턴이 컴파일되면 쓰는 부트스트랩. 이것만으로는 반사에 못 닿는다(`Class` 가 서술자에 나오면 걸린다). */
-    private static final Set<String> BOOTSTRAP = Set.of(
-            "java/lang/invoke/LambdaMetafactory", "java/lang/invoke/StringConcatFactory", "java/lang/invoke/MethodHandles",
-            "java/lang/invoke/MethodHandles$Lookup", "java/lang/invoke/MethodHandle", "java/lang/invoke/MethodType",
-            "java/lang/invoke/CallSite", "java/lang/runtime/ObjectMethods", "java/lang/runtime/SwitchBootstraps");
+    static {
+        try (java.io.InputStream in = ClassAllowlist.class.getResourceAsStream(RESOURCE)) {
+            if (in == null) throw new IllegalStateException(RESOURCE + " 가 없다");
+            @SuppressWarnings("unchecked")
+            java.util.Map<String, Object> m = (java.util.Map<String, Object>) Json.parse(new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8));
+            ENGINE = strings(m, "engine");
+            LANG = strings(m, "lang");
+            BOOTSTRAP = strings(m, "bootstrap");
+            UTIL = strings(m, "util");
+            OPEN_PACKAGES = List.copyOf(strings(m, "openPackages"));
+            SYNTHETIC_CALLS = strings(m, "syntheticCalls");
+        } catch (IOException e) {
+            throw new IllegalStateException(RESOURCE + " 를 못 읽었다", e);
+        }
+    }
 
-    /** `java.util` 에서 열어 두는 것: 모음·도우미. 입출력(Scanner)·시계(Timer)·파일 읽기(Properties) 는 뺀다. */
-    private static final Set<String> UTIL = Set.of(
-            "List", "ArrayList", "LinkedList", "Map", "HashMap", "LinkedHashMap", "TreeMap", "SortedMap", "NavigableMap",
-            "Set", "HashSet", "LinkedHashSet", "TreeSet", "SortedSet", "NavigableSet", "Queue", "Deque", "ArrayDeque",
-            "PriorityQueue", "Stack", "Vector", "Collection", "Collections", "Arrays", "Objects", "Optional", "OptionalInt",
-            "OptionalLong", "OptionalDouble", "Iterator", "ListIterator", "Comparator", "Random", "StringJoiner", "BitSet",
-            "EnumMap", "EnumSet", "AbstractMap", "NoSuchElementException", "ConcurrentModificationException",
-            "EmptyStackException", "InputMismatchException", "IntSummaryStatistics", "LongSummaryStatistics",
-            "DoubleSummaryStatistics");
-
-    /**
-     * 컴파일러가 열거형·레코드·람다·문자열 이어 붙이기에 끼워 넣는 호출. 서술자에 `Class`·`TypeDescriptor` 가 나오지만
-     * 학생이 반사에 닿는 길이 아니라서 이 호출들의 서술자는 검사하지 않는다(주인 클래스는 그대로 검사한다).
-     */
-    private static final Set<String> SYNTHETIC_CALLS = Set.of(
-            "java/lang/Enum.valueOf", "java/lang/runtime/ObjectMethods.bootstrap", "java/lang/runtime/SwitchBootstraps.typeSwitch",
-            "java/lang/runtime/SwitchBootstraps.enumSwitch", "java/lang/invoke/LambdaMetafactory.metafactory",
-            "java/lang/invoke/LambdaMetafactory.altMetafactory", "java/lang/invoke/StringConcatFactory.makeConcatWithConstants",
-            "java/lang/invoke/StringConcatFactory.makeConcat");
+    @SuppressWarnings("unchecked")
+    private static Set<String> strings(java.util.Map<String, Object> m, String key) {
+        return Set.copyOf(((List<Object>) m.get(key)).stream().map(String.class::cast).toList());
+    }
 
     /** 클래스 파일 하나가 허용 밖 클래스를 쓰면 그 이름(내부 이름 `java/lang/System`)들을, 아니면 빈 목록을 돌려준다. `own` 은 학생이 만든 클래스 이름들. */
     public static List<String> violations(byte[] classFile, Set<String> own) {
@@ -75,7 +68,7 @@ public final class ClassAllowlist {
         if (own.contains(top)) return true;
         if (ENGINE.contains(top) || BOOTSTRAP.contains(internalName) || BOOTSTRAP.contains(top)) return true;
         if (top.startsWith("java/lang/") && top.indexOf('/', 10) < 0) return LANG.contains(top.substring(10));
-        if (top.startsWith("java/util/function/") || top.startsWith("java/util/stream/")) return top.indexOf('/', 19) < 0;
+        for (String open : OPEN_PACKAGES) if (top.startsWith(open)) return top.indexOf('/', open.length()) < 0;
         if (top.startsWith("java/util/") && top.indexOf('/', 10) < 0) return UTIL.contains(top.substring(10));
         return false;
     }

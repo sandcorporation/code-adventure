@@ -1,5 +1,7 @@
 // TeaVM 위의 javac: 학생 소스 + 엔진 소스 → javac 진단 → wasm. 주 스레드·Worker·Node 어디서나 같은 코드가 돈다.
 import { instrumentLines } from "./instrument.ts";
+import { violations } from "./class-allowlist.ts";
+import { forbiddenMessage } from "./forbidden.ts";
 import { entranceRefusal } from "./student-code.ts";
 import type { Diagnostic } from "./types.ts";
 
@@ -15,6 +17,8 @@ interface TeaVmCompiler {
   compile(): boolean;
   generateWebAssembly(o: { outputName: string; mainClass: string }): Promise<boolean>;
   getWebAssemblyOutputFile(name: string): Int8Array | null;
+  listOutputFiles(): string[];
+  getOutputFile(name: string): Int8Array | null;
   onDiagnostic(cb: (d: RawDiagnostic) => void): void;
 }
 interface RawDiagnostic {
@@ -87,6 +91,11 @@ export class Toolchain {
       }
       return { diagnostics };
     }
+    const forbidden = this.forbiddenClasses(name);
+    if (forbidden.length > 0) {
+      // 서버 재판정과 같은 울타리(class-allowlist.json): TeaVM 은 System·Runtime 도 컴파일해 주므로 실행하기 전에 여기서 막는다(#214)
+      return { diagnostics: [...diagnostics, { severity: "error", line: -1, column: -1, message: forbiddenMessage(forbidden) }] };
+    }
     if (diagnosticsOnly) return { diagnostics };
     if (!this.teavmClasslib) {
       c.setTeaVMClasslib(asInt8(await this.assets("runtime-classlib-teavm.bin")));
@@ -98,6 +107,20 @@ export class Toolchain {
       return { diagnostics: [...diagnostics, { severity: "error", line: -1, column: -1, message: "wasm 만들기에 실패했다" }] };
     }
     return { diagnostics, wasm: new Uint8Array(out.buffer, out.byteOffset, out.byteLength) };
+  }
+
+  /** javac 가 만든 학생의 클래스 파일(패키지 없는 것, 진입점 RunnerMain 은 뺀다)이 허용 목록 밖 클래스를 쓰면 그 이름들. */
+  private forbiddenClasses(name: string): string[] {
+    const c = this.compiler;
+    const files = c.listOutputFiles().filter((f) => f.endsWith(".class") && !f.includes("/") && f !== "RunnerMain.class");
+    const own = new Set(files.map((f) => f.slice(0, -".class".length)));
+    own.add(name);
+    const bad = new Set<string>();
+    for (const f of files) {
+      const bytes = c.getOutputFile(f);
+      if (bytes) for (const v of violations(new Uint8Array(bytes.buffer, bytes.byteOffset, bytes.byteLength), own)) bad.add(v);
+    }
+    return [...bad].sort();
   }
 
   /** 빈 코드를 한 번 끝까지(wasm 까지) 컴파일해 둔다. */

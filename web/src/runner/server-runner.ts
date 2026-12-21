@@ -1,6 +1,7 @@
 // 서버 실행기: 소스를 백엔드로 보내면 백엔드가 따로 띄운 JVM 에서 컴파일·실행해 진단 또는 Trace 를 돌려준다.
 // 로그인한 계정만 부를 수 있다. 컴파일과 실행이 서버에서 한 번에 끝나므로 compile 이 결과(Trace)를 쥐고 run 은 그것을 돌려준다.
 // 시간 한도는 서버가 단계 데이터의 timeLimitMs 로 건다(RunLimits.wallMs 는 쓰지 않는다).
+import { forbiddenMessage } from "./forbidden.ts";
 import { entranceRefusal } from "./student-code.ts";
 import type { CompileResult, Compiled, Diagnostic, LevelSource, RunLimits, Runner, Trace } from "./types.ts";
 
@@ -48,7 +49,7 @@ export class ServerRunner implements Runner {
       case "compile-error":
         return { diagnostics: res.diagnostics.map((d): Diagnostic => ({ severity: "error", line: d.line > 0 ? d.line : -1, column: -1, message: d.message })) };
       case "forbidden":
-        return { diagnostics: [{ severity: "error", line: -1, column: -1, message: `쓸 수 없는 클래스를 쓴다: ${res.classes.join(", ")}` }] };
+        return { diagnostics: [{ severity: "error", line: -1, column: -1, message: forbiddenMessage(res.classes) }] };
       default:
         throw new Error("서버가 알 수 없는 답을 보냈다");
     }
