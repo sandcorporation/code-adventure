@@ -1,6 +1,6 @@
 # 장소 모형 교체 후보
 
-장소(`web/regions.json`)는 `assets/assets.yaml` 의 ID 로만 모형을 부른다. 바꿀 때는 그 ID 의 `generator` 칸만 고치고 `cd assets && npm run build` 로 다시 만든다(크기 맞춤·방향 정규화는 그대로 거친다). KayKit 무료판만 쓴다.
+장소(`web/regions.json`)는 `assets/assets.yaml` 의 ID 로만 모형을 부른다. 바꿀 때는 그 ID 의 `generator` 칸을 고치되, 같은 ID 의 `description` 과 이 문서의 「지금 모형」 표도 같이 고쳐야 `cd assets && npm test` 가 초록이다. 그다음 `cd assets && npm run build` 로 다시 만든다(크기 맞춤·방향 정규화는 그대로 거친다). KayKit 무료판만 쓴다.
 
 **`npm run build` 가 팩 받기에서 429 를 만나면** 다시 돌리거나 같은 이름의 zip 을 `assets/vendor/kaykit/<팩>.zip` 에 직접 받아 둔다(`pipeline/fetch-kaykit.mjs` 머리와 같은 길).
 
